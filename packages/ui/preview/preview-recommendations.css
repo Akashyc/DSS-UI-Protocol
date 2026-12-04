@@ -1,0 +1,431 @@
+/* Windows rc.5 随包 Action Cards Card.module.css:1–7 与两种正文 Card.tsx；只有卡框共用。 */
+.dsh-action-card {
+  --_recommend-platform: #f5f6f7;
+  --_recommend-skeleton: rgb(0 0 0 / 4%);
+
+  margin: 16px 0;
+  overflow: hidden;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: var(--primary, CanvasText);
+  background: var(--layer-1, Canvas);
+  border: 0.5px solid var(--edge-2, ButtonBorder);
+  border-radius: 16px;
+}
+
+:where(.specimen-dark) .dsh-action-card {
+  --_recommend-platform: #353638;
+  --_recommend-skeleton: rgb(255 255 255 / 8%);
+}
+
+/* Action Cards 的说明、无正文退化、暂不反馈。 */
+.dsh-action-card-body {
+  padding: 12px 20px 20px;
+}
+
+.dsh-action-card-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dsh-action-card p.dsh-action-card-description {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--secondary, CanvasText);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dsh-action-card .dsh-action-card-toggle {
+  height: auto;
+  min-height: 24px;
+  padding-inline: 0;
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.dsh-action-card p.dsh-action-card-status {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-action-card-footer {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+/* ProposeRow.module.css:1–6；DisclosureRow 由离线原生折叠替代，不借用卡框。 */
+.dsh-action-process-line {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.dsh-action-process-line > svg {
+  flex: none;
+}
+
+summary.dsh-action-process-line {
+  cursor: pointer;
+}
+
+summary.dsh-action-process-line::after {
+  margin-inline-start: auto;
+  content: '▸';
+}
+
+.dsh-action-process details[open] > summary::after {
+  content: '▾';
+}
+
+.dsh-action-process-summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  margin-inline-start: 8px;
+  font-size: 12px;
+  color: inherit;
+}
+
+.dsh-action-process-summary > :first-child {
+  flex-shrink: 0;
+}
+
+.dsh-action-process-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-action-process pre.dsh-action-process-reason {
+  padding: 12px;
+  margin: 8px 0;
+  font-size: 12px;
+  color: var(--secondary, CanvasText);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--layer-1, Canvas);
+  border-radius: 16px;
+}
+
+.dsh-action-process button.dsh-action-process-inspect {
+  align-self: flex-start;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--business, LinkText);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+/* 创建推荐 Card.module.css:1–28；业务位置、阶段和 feedback 不借插件结果样式。 */
+.dsh-creation-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-creation-heading {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.dsh-creation-heading .dsh-creation-info-button {
+  width: 28px;
+  padding: 0;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-creation-phase {
+  color: var(--primary, CanvasText);
+}
+
+.dsh-creation-info {
+  padding: 12px;
+  margin: 12px 20px 0;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  background: var(--_recommend-platform);
+  border-radius: 12px;
+}
+
+.dsh-action-card .dsh-creation-info > p {
+  margin: 0;
+}
+
+.dsh-action-card .dsh-creation-info > p + p {
+  margin-top: 4px;
+}
+
+.dsh-creation-info strong {
+  font-weight: 500;
+}
+
+.dsh-creation-body {
+  padding: 12px 20px 20px;
+}
+
+.dsh-creation-body p.dsh-creation-status {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-creation-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 0.5px solid var(--edge-1, ButtonBorder);
+}
+
+.dsh-creation-location {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.dsh-creation-location-label {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-creation-location .dsh-creation-location-button {
+  gap: 8px;
+  font-size: 13px;
+}
+
+.dsh-creation-location-picker {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.dsh-creation-location:has(.dsh-creation-location-button[aria-expanded='true']) {
+  align-items: start;
+}
+
+.dsh-creation-location-menu {
+  max-width: 100%;
+}
+
+.dsh-creation-location-menu .fnd-menu {
+  width: 264px;
+  max-width: min(calc(100vw - 24px), 100%);
+}
+
+.dsh-creation-location-menu .fnd-menu-item > .dsh-creation-location-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.dsh-creation-location-option > span + span {
+  font-size: 12px;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-creation-custom:not([hidden]) {
+  display: flex;
+  flex: 1 0 100%;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dsh-creation-custom textarea.dsh-creation-custom-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--primary, CanvasText);
+  resize: vertical;
+  background: var(--layer-1, Canvas);
+  border: 0.5px solid var(--edge-4, ButtonBorder);
+  border-radius: 12px;
+}
+
+.dsh-creation-custom textarea.dsh-creation-custom-input:focus-visible {
+  outline: 1px solid var(--business, Highlight);
+  outline-offset: 1px;
+}
+
+.dsh-creation-custom-input::placeholder {
+  color: var(--secondary, CanvasText);
+  opacity: 1;
+}
+
+.dsh-creation-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 0 auto;
+}
+
+.dsh-creation-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.dsh-creation-placement {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  margin-top: 16px;
+  border-top: 0.5px solid var(--edge-1, ButtonBorder);
+}
+
+.dsh-creation-placement p.dsh-creation-placement-label {
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--secondary, CanvasText);
+  overflow-wrap: anywhere;
+}
+
+/* 插件推荐 Card.module.css:1–13；目录详情、范围、反馈与操作区保持独立。 */
+.dsh-plugin-recommend-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--secondary, CanvasText);
+  background: var(--_recommend-platform);
+}
+
+.dsh-plugin-recommend-badge {
+  font-size: 12px;
+}
+
+.dsh-plugin-recommend-body {
+  padding: 20px;
+}
+
+.dsh-plugin-recommend-body button.dsh-plugin-recommend-details {
+  box-sizing: border-box;
+  display: block;
+  width: calc(100% + 16px);
+  max-width: none;
+  padding: 8px;
+  margin: -8px;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  transition: background-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .dsh-plugin-recommend-body button.dsh-plugin-recommend-details:hover {
+    background: var(--hover);
+  }
+}
+
+.dsh-plugin-recommend-body button.dsh-plugin-recommend-details:focus-visible {
+  outline: none;
+  background: var(--hover);
+  box-shadow: inset 0 0 0 2px var(--business, Highlight);
+}
+
+.dsh-plugin-recommend-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dsh-plugin-recommend-description {
+  display: block;
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--secondary, CanvasText);
+  overflow-wrap: anywhere;
+}
+
+.dsh-plugin-recommend-placeholder {
+  display: inline-block;
+  width: 50%;
+  height: 0.8em;
+  vertical-align: middle;
+  background: var(--_recommend-skeleton);
+  border-radius: 4px;
+}
+
+.dsh-plugin-recommend-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 0.5px solid var(--edge-1, ButtonBorder);
+}
+
+.dsh-plugin-recommend-scope {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-plugin-recommend-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.dsh-plugin-recommend-body p.dsh-plugin-recommend-status {
+  padding-top: 12px;
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--secondary, CanvasText);
+  border-top: 0.5px solid var(--edge-1, ButtonBorder);
+}

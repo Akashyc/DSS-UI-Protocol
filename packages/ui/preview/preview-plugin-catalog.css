@@ -1,0 +1,529 @@
+/* 随包 PluginManagerPage.module.css:278–567,1600–1722；管理行不套库存卡底。 */
+.dsh-plugin-managed-group-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.dsh-plugin-managed-card,
+.dsh-plugin-discover-card {
+  min-width: 0;
+  color: var(--primary, CanvasText);
+  border-radius: 20px;
+}
+
+.dsh-plugin-managed-head,
+.dsh-plugin-catalog-skeleton-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 8px;
+}
+
+.dsh-plugin-catalog-icon {
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--secondary, #61666b);
+  border: 0.5px solid var(--edge-3, #0002);
+  border-radius: 16px;
+}
+
+.dsh-plugin-managed-card.is-component {
+  padding: 12px 2px;
+}
+
+.dsh-plugin-managed-card.is-component + .dsh-plugin-managed-card.is-component {
+  border-block-start: 0.5px solid var(--edge-2, #0002);
+}
+
+.dsh-plugin-managed-card.is-component > .dsh-plugin-managed-head {
+  gap: 16px;
+  padding: 0;
+}
+
+.dsh-plugin-managed-card.is-component .dsh-plugin-catalog-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.dsh-plugin-managed-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.dsh-plugin-managed-title,
+.dsh-plugin-discover-main > strong {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.dsh-plugin-managed-card.is-subdued {
+  color: var(--secondary, #61666b);
+}
+
+.dsh-plugin-managed-card > summary {
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+}
+
+.dsh-plugin-managed-card > summary::-webkit-details-marker,
+.dsh-plugin-inventory-content::-webkit-details-marker {
+  display: none;
+}
+
+.dsh-plugin-managed-card[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
+.dsh-plugin-managed-details {
+  display: grid;
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+
+.dsh-plugin-managed-reason {
+  padding-inline-start: 56px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--error, #ec1313);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dsh-plugin-managed-muted,
+.dsh-plugin-discover-muted,
+.dsh-plugin-inventory-muted {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--tertiary, #81858c);
+}
+
+.dsh-plugin-managed-error,
+.dsh-plugin-discover-error,
+.dsh-plugin-inventory-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--error, #ec1313);
+}
+
+/* PluginManagerPage.module.css:256–276、DiscoverSection.module.css:41–61、库存 CSS:12–44。 */
+.dsh-plugin-catalog-feedback[data-state]:not([data-state='muted']) {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dsh-plugin-catalog-failure,
+.dsh-plugin-version-failure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.dsh-plugin-catalog-feedback-mark {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: currentcolor;
+  border-radius: 50%;
+}
+
+[data-state='pending'] > .dsh-plugin-catalog-feedback-mark {
+  width: 12px;
+  height: 12px;
+  background: none;
+  border: 1px solid currentcolor;
+  border-inline-end-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-state='pending'] > .dsh-plugin-catalog-feedback-mark {
+    animation: dsh-plugin-catalog-spin 0.8s linear infinite;
+  }
+}
+
+@keyframes dsh-plugin-catalog-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* PluginManagerPage.tsx:425–443,801–809／CSS:1490–1493。中性版本标识沿用离线标签外观。 */
+.dsh-plugin-bundle-version {
+  flex: none;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary, #61666b);
+  border: 0.5px solid var(--edge-3, #0002);
+  border-radius: 20px;
+}
+
+/* versions.tsx:76–89,272–296：拒绝摘要不是正文或配置贡献。 */
+.dsh-plugin-version-failure > p {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.dsh-plugin-version-failure > p > span {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--error, #ec1313);
+  background: color-mix(in srgb, var(--error, #ec1313) 10%, transparent);
+  border-radius: 50%;
+}
+
+/* DiscoverSection.module.css:10–38。仅迁折行和搜索尺寸，不替换现有离线 select。 */
+.dsh-plugin-discover-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dsh-plugin-discover-search-label {
+  min-width: 120px;
+}
+
+/* DiscoverSection.module.css:41–133,138–205,412–439。发现结果是悬停行，不是可展开库存卡。 */
+.dsh-plugin-discover-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 8px;
+}
+
+@media (hover: hover) {
+  .dsh-plugin-managed-card > summary:hover,
+  .dsh-plugin-discover-card:hover {
+    background: var(--hover, rgb(38 49 72 / 6%));
+  }
+}
+
+.dsh-plugin-discover-main {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dsh-plugin-discover-meta {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--tertiary, #81858c);
+}
+
+.dsh-plugin-discover-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dsh-plugin-discover-notice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--secondary, #61666b);
+  background: var(--warn-bg, #fef5e7);
+  border-radius: 12px;
+}
+
+.dsh-plugin-discover-notice > svg {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--warning, #f59e0b);
+}
+
+.dsh-plugin-catalog-skeleton {
+  --_plugin-skeleton-fill: rgb(0 0 0 / 4%);
+
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+:where(.specimen-dark, [data-theme='dark']) .dsh-plugin-catalog-skeleton {
+  --_plugin-skeleton-fill: rgb(255 255 255 / 8%);
+}
+
+.dsh-plugin-catalog-skeleton-text {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+}
+
+.dsh-plugin-catalog-skeleton-text > span {
+  width: min(144px, 60%);
+  height: 12px;
+  border-radius: 4px;
+}
+
+.dsh-plugin-catalog-skeleton-text > span + span {
+  width: min(280px, 85%);
+}
+
+.dsh-plugin-catalog-skeleton .dsh-plugin-catalog-icon {
+  border-color: transparent;
+}
+
+.dsh-plugin-catalog-skeleton :is(.dsh-plugin-catalog-icon, .dsh-plugin-catalog-skeleton-text > span) {
+  background: var(--_plugin-skeleton-fill);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dsh-plugin-catalog-skeleton :is(.dsh-plugin-catalog-icon, .dsh-plugin-catalog-skeleton-text > span) {
+    animation: dsh-plugin-catalog-pulse 2s cubic-bezier(0.36, 0, 0.64, 1) infinite;
+  }
+}
+
+@keyframes dsh-plugin-catalog-pulse {
+  0%,
+  80%,
+  100% {
+    opacity: 1;
+  }
+
+  40% {
+    opacity: 0.6;
+  }
+}
+
+/* DiscoverSection.module.css:360–368。只迁来源弹层宽度与正文间距。 */
+.dsh-plugin-discover-sources {
+  --dsh-modal-width: 480px;
+}
+
+.dsh-plugin-discover-sources .dsh-modal-body {
+  gap: 12px;
+}
+
+/* PluginInventorySettingsTab.module.css:53–87,101–184,428–441；设置卡取色不转作公用声明。 */
+.dsh-plugin-inventory-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  color: var(--tertiary, #81858c);
+}
+
+.dsh-plugin-inventory-search > svg {
+  position: absolute;
+  inset-inline-start: 12px;
+  pointer-events: none;
+}
+
+.dsh-plugin-inventory-search > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding-inline: 36px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--primary, CanvasText);
+  background: var(--layer-1, Canvas);
+  border: 0.5px solid var(--edge-4, #0003);
+  border-radius: 12px;
+}
+
+.dsh-plugin-inventory-search > input::placeholder {
+  color: var(--tertiary, #81858c);
+}
+
+.dsh-plugin-inventory-search > input:focus-visible {
+  outline: 2px solid transparent;
+  border-color: var(--business, #4176e6);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--business, #4176e6) 18%, transparent);
+}
+
+@media (forced-colors: active) {
+  .dsh-plugin-inventory-search > input:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+.dsh-plugin-inventory-card {
+  --_plugin-inventory-stroke: var(--edge-4, #0003);
+  --_plugin-inventory-fill: var(--layer-2, Canvas);
+  --_plugin-inventory-details-fill: #f5f6f7;
+
+  overflow: hidden;
+  color: var(--primary, CanvasText);
+  background: var(--_plugin-inventory-fill);
+  border: 0.5px solid var(--_plugin-inventory-stroke);
+  border-radius: 20px;
+}
+
+:where(.specimen-dark, [data-theme='dark']) .dsh-plugin-inventory-card {
+  --_plugin-inventory-details-fill: #353638;
+}
+
+.dsh-plugin-inventory-card[open] {
+  border-color: var(--edge-3, #0002);
+}
+
+.dsh-plugin-inventory-content {
+  box-sizing: border-box;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.dsh-plugin-inventory-content > strong {
+  font-weight: 500;
+}
+
+.dsh-plugin-inventory-content:focus-visible {
+  outline: 2px solid var(--business, #4176e6);
+  outline-offset: -2px;
+}
+
+.dsh-plugin-inventory-card[open] > summary {
+  background: var(--hover, rgb(38 49 72 / 6%));
+}
+
+@media (hover: hover) {
+  .dsh-plugin-inventory-content:hover {
+    background: var(--hover, rgb(38 49 72 / 6%));
+  }
+}
+
+.dsh-plugin-inventory-card > .dsh-plugin-inventory-content:active {
+  background: var(--dsh-sample-active, rgb(38 49 72 / 10%));
+}
+
+.dsh-plugin-inventory-trailing {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  color: var(--tertiary, #81858c);
+}
+
+.dsh-plugin-inventory-card[open] .dsh-plugin-inventory-trailing > svg {
+  transform: rotate(180deg);
+}
+
+.dsh-plugin-inventory-card > .dsh-plugin-inventory-details {
+  padding: 10px 14px 12px;
+  margin: 0;
+  color: var(--secondary, #61666b);
+  background: var(--_plugin-inventory-details-fill);
+  border-block-start: 0.5px solid var(--edge-2, #0002);
+}
+
+/* PluginManagerPage.module.css:725–741,1319–1407；局部外观，不扩充皮肤契约。 */
+.dsh-plugin-install-dialog {
+  --dsh-modal-width: 560px;
+  --dsh-modal-padding: 0;
+}
+
+.dsh-plugin-install-body {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  max-height: 800px;
+  padding: 22px 24px;
+  overflow: auto;
+}
+
+.dsh-plugin-install-notice {
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--secondary, #61666b);
+  background: var(--warn-bg, #fef5e7);
+  border: 0.5px solid color-mix(in srgb, var(--warning, #f59e0b) 40%, transparent);
+  border-radius: 16px;
+}
+
+/* PluginManagerPage.module.css:1169–1193,1319–1341；进行中标记不是进度条。 */
+.dsh-plugin-install-mark {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.dsh-plugin-install-mark > svg {
+  flex: none;
+}
+
+.dsh-plugin-install-mark[data-state='success'] {
+  padding: 8px 12px;
+  color: var(--primary, CanvasText);
+  background: color-mix(in srgb, var(--success, #22c55e) 10%, transparent);
+  border-radius: 12px;
+}
+
+.dsh-plugin-install-mark[data-state='error'] {
+  color: var(--error, #ec1313);
+}
+
+.dsh-plugin-install-mark[data-state='error'] > svg {
+  color: var(--warning, #f59e0b);
+}
+
+.dsh-plugin-install-terminal > .shared-terminal {
+  margin-block-start: 4px;
+  font-size: 11px;
+  line-height: 18px;
+  border: 0.5px solid var(--edge-1, #0001);
+}
+
+.dsh-plugin-install-terminal .shared-terminal pre {
+  max-height: 240px;
+}
+
+.dsh-plugin-uninstall-dependents {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--secondary, #61666b);
+}
+
+.dsh-modal.dsh-plugin-uninstall .dsh-button.dsh-button-primary.dsh-plugin-danger,
+.dsh-modal.dsh-plugin-uninstall .dsh-button.dsh-button-primary.dsh-plugin-danger:hover:not(:disabled) {
+  color: var(--on-brand, #fff);
+  background-color: var(--error, #ec1313);
+}

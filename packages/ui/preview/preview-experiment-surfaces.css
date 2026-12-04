@@ -1,0 +1,624 @@
+/* 用点消费的是离线色域；这些局部变量不是宿主换肤键。 */
+.dsh-voice-trigger.dsh-button {
+  flex: none;
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+}
+
+.dsh-voice-round.dsh-button {
+  flex: none;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  background: var(--dsh-voice-selector, #f5f6f7);
+  border-radius: 50%;
+}
+
+.specimen-dark .dsh-voice-round {
+  --dsh-voice-selector: #353638;
+}
+
+@media (hover: hover) {
+  .dsh-voice-round.dsh-button:hover:not(:disabled) {
+    background: var(--dsh-sample-hover-solid, #f1f3f5);
+  }
+}
+
+.dsh-voice-activity {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+}
+
+.dsh-voice-waveform {
+  display: block;
+  flex: 1;
+  width: 0;
+  min-width: 24px;
+  height: 24px;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-voice-feedback {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-voice-feedback > :last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 原生下拉，仅给独立自绘的八格留位。系统弹出层不在这里绘制。 */
+.dsh-voice-device {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 280px);
+  gap: 6px 12px;
+  align-items: center;
+}
+
+.dsh-voice-device-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.dsh-voice-device-field > select {
+  width: 100%;
+}
+
+.dsh-voice-device-field > .dsh-voice-device-with-meter {
+  padding-inline-end: 72px;
+}
+
+.dsh-voice-meter {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 24px;
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.dsh-voice-meter > span {
+  width: 3px;
+  height: 12px;
+  background: var(--edge-1);
+  border-radius: 1px;
+}
+
+.dsh-voice-meter > [data-active='true'] {
+  background: var(--success, #22c55e);
+}
+
+.dsh-voice-device-error,
+.dsh-voice-preparation-error {
+  font-size: 12px;
+  color: var(--error, #ec1313);
+  overflow-wrap: anywhere;
+}
+
+.dsh-voice-device-error {
+  grid-column: 2;
+  min-width: 0;
+}
+
+@media (width <= 480px) {
+  .dsh-voice-device {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dsh-voice-device-error {
+    grid-column: 1;
+  }
+}
+
+.dsh-voice-preparation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  margin-block: 12px;
+  font-size: 13px;
+  border: 0.5px solid var(--edge-1);
+  border-radius: 10px;
+}
+
+.dsh-voice-preparation-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dsh-voice-download-progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--business);
+}
+
+.dsh-voice-download-readout {
+  font-size: 12px;
+  color: var(--tertiary, CanvasText);
+}
+
+/* 创建／编辑在 headless 承载内自理标题和操作，管理清单不是同一内层。 */
+.dsh-liveshare-owner {
+  --dsh-modal-width: 520px;
+  --dsh-modal-padding: 0;
+}
+
+.dsh-liveshare-owner-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+}
+
+.dsh-liveshare-owner-head {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  padding: 14px 16px 10px;
+}
+
+.dsh-liveshare-owner-head > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dsh-liveshare-owner-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dsh-liveshare-owner-session {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--secondary, CanvasText);
+  white-space: nowrap;
+}
+
+.dsh-liveshare-owner-close {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  padding: 4px;
+  margin-inline-start: auto;
+  color: var(--secondary, CanvasText);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+@media (hover: hover) {
+  .dsh-liveshare-owner-close:hover {
+    color: var(--primary, CanvasText);
+    background: var(--layer-2, Canvas);
+  }
+}
+
+.dsh-liveshare-owner-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 0 16px 4px;
+  overflow-y: auto;
+}
+
+.dsh-liveshare-owner-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 16px 16px;
+}
+
+.dsh-liveshare-owner-feedback {
+  display: block;
+  font-size: 12px;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-liveshare-owner-identity {
+  color: var(--primary, CanvasText);
+}
+
+.dsh-liveshare-owner-success {
+  color: var(--success, #22c55e);
+}
+
+.dsh-liveshare-owner-warning {
+  color: var(--warning, #f59e0b);
+}
+
+.dsh-liveshare-owner-error {
+  color: var(--error, #ec1313);
+}
+
+.dsh-liveshare-owner-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.dsh-liveshare-owner-field > label {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-liveshare-owner-field input {
+  font-family: var(--ds-font-family-code, ui-monospace), monospace;
+}
+
+.dsh-liveshare-manager {
+  --dsh-modal-width: 520px;
+}
+
+.dsh-liveshare-manager .dsh-modal-body {
+  gap: 14px;
+}
+
+.dsh-liveshare-inventory {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.dsh-liveshare-inventory > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(80px, 20%) auto;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 10px;
+  font-size: 12px;
+  border: 0.5px solid var(--edge-2);
+  border-radius: 8px;
+}
+
+.dsh-liveshare-inventory strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-liveshare-inventory-status {
+  color: var(--secondary, CanvasText);
+  white-space: nowrap;
+}
+
+.dsh-liveshare-inventory-status::before {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 5px;
+  content: '';
+  background: var(--tertiary, GrayText);
+  border-radius: 50%;
+}
+
+.dsh-liveshare-inventory-status[data-online='true']::before {
+  background: var(--success, #22c55e);
+}
+
+.dsh-liveshare-inventory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: end;
+}
+
+@media (width <= 390px) {
+  .dsh-liveshare-inventory > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .dsh-liveshare-inventory-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 横幅位于观看文档。只在规则加载后，缺失的变量才回落到系统色。 */
+.dsh-liveshare-viewer-banner {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(640px, 100%);
+  padding: 12px 16px;
+  margin-inline: auto;
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+  color: var(--primary, CanvasText);
+  text-align: center;
+  background: var(--layer-2, Canvas);
+  border: 0.5px solid var(--edge-2, CanvasText);
+  border-radius: 10px;
+}
+
+.dsh-liveshare-viewer-hint {
+  margin-block-start: 2px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.dsh-liveshare-viewer-banner > button {
+  margin-block-start: 8px;
+}
+
+.dsh-liveshare-viewer-seat {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--tertiary, GrayText);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+}
+
+.dsh-liveshare-viewer-seat[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.dsh-liveshare-viewer-value,
+.dsh-liveshare-viewer-owner,
+.dsh-liveshare-viewer-origin {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-liveshare-viewer-note {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.dsh-liveshare-viewer-brand {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  height: 24px;
+  color: var(--primary, CanvasText);
+}
+
+.dsh-liveshare-viewer-brand-top {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 12px;
+}
+
+.dsh-liveshare-viewer-owner {
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--secondary, CanvasText);
+}
+
+.dsh-liveshare-viewer-version {
+  flex: none;
+  padding: 0 4px;
+  font-family: var(--ds-font-family-code, ui-monospace), monospace;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--dsh-liveshare-version-ink, #fff);
+  white-space: nowrap;
+  background: var(--primary, CanvasText);
+  border-radius: 3px;
+}
+
+.specimen-dark .dsh-liveshare-viewer-brand {
+  --dsh-liveshare-version-ink: #353638;
+}
+
+.dsh-liveshare-viewer-origin {
+  max-width: 100%;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--tertiary, GrayText);
+}
+
+/* Translation.module.css：工具条局部文字与反馈；不改推理正文。 */
+
+/* Translation.module.css:11–13：服务选择不套用模型配置区的输入样式。 */
+.dsh-translation-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dsh-translation-field > label {
+  font-size: 13px;
+  color: var(--primary);
+}
+
+.dsh-translation-field > select {
+  min-inline-size: 0;
+  min-block-size: 32px;
+  padding-inline: 8px;
+  font: inherit;
+  color: var(--primary);
+  background: var(--base);
+  border: 0.5px solid var(--edge-4);
+  border-radius: 12px;
+}
+
+.dsh-translation-field > select:focus-visible {
+  outline: 2px solid var(--business);
+  outline-offset: 1px;
+}
+
+.dsh-translation-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  min-height: 28px;
+  margin-bottom: 4px;
+}
+
+.dsh-translation-toolbar > .dsh-translation-toggle {
+  margin-inline-start: -10px;
+  color: var(--tertiary);
+}
+
+.dsh-translation-toolbar > .dsh-translation-toggle:is(:active, :focus-visible):not(:disabled) {
+  color: var(--secondary);
+}
+
+@media (hover: hover) {
+  .dsh-translation-toolbar > .dsh-translation-toggle:hover:not(:disabled) {
+    color: var(--secondary);
+  }
+}
+
+.dsh-translation-failure {
+  font-size: 13px;
+  color: var(--primary);
+}
+
+.dsh-translation-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentcolor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dsh-translation-spinner {
+    animation: dsh-translation-spin 1s linear infinite;
+  }
+}
+
+@keyframes dsh-translation-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* PermissionPanel.module.css:3–19,44–52；不绘制系统权限窗口。 */
+.dsh-cua-permission-card {
+  min-width: 0;
+  border: 0.5px solid var(--edge-3);
+  border-radius: 12px;
+}
+
+.dsh-cua-permission-row {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  min-height: 80px;
+  padding: 16px;
+}
+
+.dsh-cua-permission-row + .dsh-cua-permission-row {
+  border-top: 0.5px solid var(--edge-3);
+}
+
+.dsh-cua-permission-row > div:first-child {
+  flex: 1;
+  min-width: min(140px, 100%);
+}
+
+.dsh-cua-permission-row strong {
+  font-weight: 500;
+}
+
+.dsh-cua-permission-row p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--secondary);
+}
+
+.dsh-cua-permission-row .dsh-cua-error {
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+
+.dsh-cua-permission-row .dsh-cua-configured:disabled {
+  width: min(168px, 100%);
+  color: var(--primary);
+  cursor: default;
+  opacity: 1;
+}
+
+.dsh-cua-applications,
+.dsh-cua-empty {
+  padding: 16px;
+}
+
+.dsh-cua-applications h4,
+.dsh-cua-applications p,
+.dsh-cua-empty {
+  margin: 0;
+  color: var(--secondary);
+}
+
+.dsh-cua-applications h4 {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dsh-cua-applications ul {
+  display: grid;
+  padding: 0;
+  margin: 4px 0 0;
+  list-style: none;
+}
+
+.dsh-cua-applications li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+}
+
+.dsh-cua-applications li:last-child {
+  padding-block-end: 0;
+}
+
+.dsh-cua-applications li > div {
+  flex: 1;
+  min-width: min(140px, 100%);
+}

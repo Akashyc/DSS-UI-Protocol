@@ -1,0 +1,924 @@
+/* Windows rc.5 证据：Forge HeaderButton、ForgeTab、ChangesTab、ChangedFiles 与审阅相关模块。 */
+.dsh-forge-trigger.dsh-button {
+  position: relative;
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+  color: var(--secondary);
+}
+
+.dsh-forge-trigger.dsh-button[data-forge-active='true'] {
+  color: var(--primary);
+  background: var(--dsh-sample-active);
+}
+
+@media (hover: hover) {
+  .dsh-forge-trigger.dsh-button:hover:not(:disabled) {
+    color: var(--primary);
+    background: var(--dsh-sample-active);
+  }
+}
+
+.dsh-forge-forge-pane,
+.dsh-forge-changes-pane {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--primary);
+}
+
+.dsh-forge-forge-pane .dsh-forge-checkout {
+  padding: 8px 10px;
+  background: var(--dsh-forge-card-fill, #fafafa);
+  border-radius: 8px;
+}
+
+.specimen-dark :is(.dsh-forge-forge-pane, .dsh-forge-diff-card) {
+  --dsh-forge-card-fill: #212123;
+}
+
+.dsh-forge-changes-pane {
+  background: var(--base);
+}
+
+.dsh-forge-added {
+  color: var(--success, #22c55e);
+}
+
+.dsh-forge-removed {
+  color: var(--error);
+}
+
+.dsh-forge-files-pane {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 8px 4px 6px;
+  font-size: 12px;
+  color: var(--primary);
+  border-inline-end: 0.5px solid var(--edge-3);
+}
+
+.dsh-forge-files-pane input[type='search']::placeholder,
+.dsh-forge-diff-directory {
+  color: var(--secondary);
+}
+
+.dsh-forge-files-pane button.dsh-forge-file-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 6px;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+
+.dsh-forge-files-pane button.dsh-forge-file-row:is(:hover, [aria-pressed='true']) {
+  background: var(--hover);
+}
+
+.dsh-forge-file-row > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-forge-thread-count {
+  flex: none;
+  min-width: 16px;
+  padding: 0 5px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--business);
+  text-align: center;
+  background: color-mix(in srgb, var(--business) 12%, transparent);
+  border-radius: 4px;
+}
+
+/* Forge file-diff-* 专用行，不依赖 FileDiff 或 Markdown Diff。 */
+.dsh-forge-diff-card {
+  --_forge-add-bg: #e6f4e7;
+  --_forge-add-gutter: #edf7ed;
+  --_forge-add-marker: #01a241;
+  --_forge-del-bg: #fce6e2;
+  --_forge-del-gutter: #fdece9;
+  --_forge-del-marker: #ba2723;
+
+  margin-block: 12px;
+  container: dsh-forge-diff / inline-size;
+  overflow: clip;
+  font-size: 12px;
+  line-height: 18px;
+  background: var(--base);
+  border: 0.5px solid var(--edge-4);
+  border-radius: 16px;
+}
+
+.specimen-dark .dsh-forge-diff-card {
+  --_forge-add-bg: #1f3124;
+  --_forge-add-gutter: #132016;
+  --_forge-add-marker: #41c977;
+  --_forge-del-bg: #3c1f1b;
+  --_forge-del-gutter: #28130e;
+  --_forge-del-marker: #fa423e;
+}
+
+.dsh-forge-diff-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 4px 0 8px;
+  background: linear-gradient(var(--hover), var(--hover)), var(--base);
+  border-bottom: 0.5px solid var(--edge-3);
+}
+
+.dsh-forge-diff-head:has([aria-expanded='false']) {
+  border-bottom: 0;
+}
+
+.dsh-forge-diff-head button.dsh-forge-diff-toggle,
+.dsh-forge-diff-menu > summary {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 24px;
+  padding: 0;
+  color: var(--tertiary);
+  cursor: pointer;
+  list-style: none;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+
+.dsh-forge-diff-head button.dsh-forge-diff-toggle:hover {
+  color: var(--primary);
+  background: transparent;
+}
+
+.dsh-forge-diff-toggle[aria-expanded='false'] svg {
+  transform: rotate(-90deg);
+}
+
+.dsh-forge-diff-path {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.dsh-forge-diff-path > svg {
+  flex: none;
+}
+
+.dsh-forge-diff-path > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-forge-diff-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dsh-forge-diff-head label.dsh-forge-diff-viewed {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px 0 6px;
+  color: var(--secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  border: 0.5px solid var(--edge-2);
+  border-radius: 8px;
+}
+
+.dsh-forge-diff-head label.dsh-forge-diff-viewed:hover {
+  color: var(--primary);
+}
+
+.dsh-forge-diff-viewed input {
+  margin: 0;
+  accent-color: var(--business);
+}
+
+.dsh-forge-diff-viewed:has(:checked) {
+  background: var(--hover);
+}
+
+.dsh-forge-diff-viewed:has(input:focus-visible) {
+  outline: 2px solid var(--business);
+  outline-offset: -1px;
+}
+
+.dsh-forge-diff-viewed input:focus-visible {
+  outline: none;
+}
+
+@container dsh-forge-diff (max-width: 520px) {
+  .dsh-forge-diff-head label.dsh-forge-diff-viewed {
+    padding-inline: 6px;
+  }
+
+  .dsh-forge-diff-viewed > span {
+    display: none;
+  }
+}
+
+.dsh-forge-diff-code {
+  display: grid;
+  grid-template-columns: minmax(max-content, 100%);
+  overflow-x: auto;
+  font-family: ui-monospace, monospace;
+}
+
+.dsh-forge-diff-code[hidden] {
+  display: none;
+}
+
+.dsh-forge-diff-line {
+  display: grid;
+  grid-template-columns: 2.5em 2.5em 1.4em max-content;
+  min-height: 22px;
+  line-height: 22px;
+  white-space: pre;
+}
+
+.dsh-forge-diff-line > span {
+  color: var(--_forge-marker, var(--tertiary));
+  text-align: right;
+  user-select: none;
+}
+
+.dsh-forge-diff-line > span:nth-child(-n + 2) {
+  padding-inline-end: 6px;
+  background: var(--_forge-gutter, transparent);
+}
+
+.dsh-forge-diff-line > span:nth-child(3) {
+  text-align: center;
+}
+
+.dsh-forge-diff-line code {
+  padding-inline: 6px 16px;
+  font: inherit;
+}
+
+.dsh-forge-diff-line[data-forge-line='context'] code {
+  color: var(--secondary);
+}
+
+.dsh-forge-diff-line[data-forge-line='add'] {
+  --_forge-gutter: var(--_forge-add-gutter);
+  --_forge-marker: var(--_forge-add-marker);
+
+  background: var(--_forge-add-bg);
+}
+
+.dsh-forge-diff-line[data-forge-line='del'] {
+  --_forge-gutter: var(--_forge-del-gutter);
+  --_forge-marker: var(--_forge-del-marker);
+
+  background: var(--_forge-del-bg);
+}
+
+.dsh-forge-diff-gap,
+.dsh-forge-diff-branch > p {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 12px;
+  font-family: system-ui, sans-serif;
+  color: var(--tertiary);
+  background: var(--dsh-forge-card-fill, #fafafa);
+}
+
+.dsh-forge-diff-gap {
+  cursor: pointer;
+  list-style: none;
+}
+
+.dsh-forge-diff-gap:hover {
+  color: var(--primary);
+  background: var(--hover);
+}
+
+.dsh-forge-diff-gap:focus-visible,
+.dsh-forge-diff-toggle:focus-visible {
+  outline: 2px solid var(--business);
+  outline-offset: -2px;
+}
+
+.dsh-forge-diff-branch > summary,
+.dsh-forge-diff-branch > label {
+  padding: 8px 12px;
+}
+
+.dsh-forge-diff-branch input {
+  accent-color: var(--business);
+}
+
+.dsh-forge-changes-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-size: 13px;
+  color: var(--secondary);
+  text-align: center;
+}
+
+.dsh-forge-review-ring {
+  flex: none;
+  fill: none;
+  stroke-width: 2px;
+  transform: rotate(-90deg);
+}
+
+.dsh-forge-review-ring > :first-child {
+  stroke: var(--edge-3);
+}
+
+.dsh-forge-review-ring > :last-child {
+  stroke: var(--success, #22c55e);
+}
+
+.dsh-forge-review-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+
+.dsh-forge-review-editor,
+.dsh-forge-review-thread {
+  box-sizing: border-box;
+  max-width: 680px;
+  padding: 12px;
+  margin: 10px;
+  font-size: 13px;
+  color: var(--primary);
+  background: var(--layer-1);
+  border: 0.5px solid var(--edge-3);
+  border-radius: 12px;
+}
+
+.dsh-forge-review-editor {
+  background: var(--layer-2);
+  border-radius: 16px;
+}
+
+.dsh-forge-review-editor:focus-within {
+  border-color: var(--edge-4);
+}
+
+.dsh-forge-review-editor textarea.dsh-forge-review-input {
+  min-height: 88px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.dsh-forge-review-editor textarea::placeholder {
+  color: var(--dsh-sample-dimmed);
+}
+
+.dsh-forge-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 0.5px solid var(--edge-2);
+}
+
+.dsh-forge-submit.dsh-modal {
+  width: min(520px, calc(100% - 2rem));
+}
+
+.dsh-forge-submit textarea {
+  min-height: 112px;
+}
+
+.dsh-forge-submit .dsh-forge-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.dsh-forge-submit .dsh-forge-verdict label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 28px;
+  color: var(--primary);
+}
+
+.dsh-forge-verdict input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.dsh-forge-verdict input:focus-visible {
+  outline: 2px solid var(--business);
+  outline-offset: 2px;
+}
+
+.dsh-forge-verdict label:has(input:disabled) {
+  opacity: 0.5;
+}
+
+.dsh-forge-submit .dsh-forge-discard {
+  padding: 10px 12px;
+  background: var(--layer-2);
+  border: 0.5px solid var(--edge-3);
+  border-radius: 12px;
+}
+
+.dsh-forge-worktree {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 10px 8px 6px 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--primary);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 0.5px var(--edge-1),
+    0 4px 14px rgb(0 0 0 / 8%);
+  isolation: isolate;
+}
+
+/* 内部 specific-menu 离线基准，不绑定公开 bg-overlay 或 Modal。 */
+.dsh-forge-worktree::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: '';
+  background: rgb(252 253 254 / 70%);
+  border-radius: inherit;
+  backdrop-filter: blur(40px) saturate(150%);
+}
+
+.specimen-dark .dsh-forge-worktree::before {
+  background: rgb(48 49 54 / 64%);
+}
+
+.dsh-forge-worktree ul {
+  display: grid;
+  gap: 2px;
+  padding: 0 0 0 22px;
+  margin: 0;
+  list-style: none;
+}
+
+.dsh-forge-worktree li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 24px;
+  color: var(--secondary);
+}
+
+.dsh-forge-worktree li[data-step='running'] {
+  color: var(--primary);
+}
+
+.dsh-forge-worktree li[data-step='failed'] {
+  color: var(--error);
+}
+
+.dsh-forge-worktree li > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+
+.dsh-forge-worktree li[data-step='waiting'] > span {
+  box-sizing: border-box;
+  border: 1.5px solid var(--dsh-sample-dimmed);
+  border-radius: 50%;
+}
+
+.dsh-forge-worktree li[data-step='running'] > span::before {
+  width: 7px;
+  height: 7px;
+  content: '';
+  background: var(--tertiary);
+  border-radius: 50%;
+}
+
+.dsh-forge-worktree li[data-step='done'] > span {
+  color: var(--success, #22c55e);
+}
+
+.dsh-forge-worktree-note span {
+  color: var(--warning);
+}
+
+.dsh-forge-worktree :is(.dsh-forge-worktree-note, details) {
+  padding-inline-start: 22px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+.dsh-forge-worktree details > p {
+  max-height: 120px;
+  overflow: auto;
+}
+
+.dsh-forge-worktree summary {
+  width: fit-content;
+  padding: 0 6px;
+  color: var(--tertiary);
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.dsh-forge-worktree summary:is(:hover, :focus-visible) {
+  color: var(--secondary);
+  background: var(--hover);
+}
+
+.dsh-forge-worktree footer {
+  justify-self: end;
+}
+
+/* inspector/bottom/page：透明拖柄；会话详情有独立分隔，不复用。 */
+.dsh-inspector-bottom {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--base);
+  border-top: 0.5px solid var(--edge-3);
+}
+
+.dsh-inspector-bottom > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px 4px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--primary);
+}
+
+.dsh-inspector-bottom > header button {
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+}
+
+.dsh-inspector-bottom-handle {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+}
+
+.dsh-inspector-bottom-handle:is(:hover, :focus-visible) {
+  background: var(--hover);
+}
+
+.dsh-inspector-bottom-content {
+  min-width: 0;
+  border: 0;
+}
+
+/* Session Inspector 自有日志／详情；平台底色与主题叠层分开。 */
+.dsh-session-inspector-log,
+.dsh-session-inspector-details {
+  --_inspector-platform: #f5f6f7;
+
+  font-size: 11px;
+  color: var(--primary);
+}
+
+.specimen-dark :is(.dsh-session-inspector-log, .dsh-session-inspector-details) {
+  --_inspector-platform: #353638;
+}
+
+.dsh-session-inspector-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 0.5px solid var(--edge-2);
+}
+
+.dsh-session-inspector-log :is(.dsh-session-inspector-toolbar, .dsh-session-inspector-table) button {
+  padding: 2px 4px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+
+.dsh-session-inspector-log .dsh-session-inspector-toolbar button:is(:hover, [aria-pressed='true']) {
+  color: var(--business);
+  background: var(--hover);
+}
+
+.dsh-session-inspector-scroll {
+  overflow: auto;
+}
+
+.dsh-session-inspector-table {
+  width: 100%;
+  font-family: monospace;
+  border-collapse: collapse;
+}
+
+.dsh-session-inspector-table :is(th, td) {
+  height: 30px;
+  padding: 4px 8px;
+  text-align: start;
+  border-bottom: 0.5px solid var(--edge-1);
+}
+
+.dsh-session-inspector-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--_inspector-platform);
+}
+
+.dsh-session-inspector-table tbody tr:is(:hover, .dsh-session-inspector-current) {
+  background: var(--hover);
+}
+
+.dsh-session-inspector-table .dsh-session-inspector-current button {
+  color: var(--business);
+}
+
+.dsh-session-inspector-filter-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.dsh-session-inspector-log .dsh-session-inspector-filter input[type='search'],
+.dsh-session-inspector-log .dsh-session-inspector-filter-actions button {
+  padding: 3px 6px;
+  font: inherit;
+  background: transparent;
+  border: 0.5px solid var(--edge-2);
+  border-radius: 4px;
+}
+
+.dsh-session-inspector-filter label:has(input[type='search']) {
+  display: block;
+}
+
+.dsh-session-inspector-filter input[type='search'] {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.dsh-session-inspector-option {
+  color: var(--business);
+  background: var(--hover);
+}
+
+.dsh-session-inspector-reveal {
+  outline: 1px solid var(--business);
+  background: #d3e2ff;
+  border-radius: 6px;
+}
+
+.specimen-dark .dsh-session-inspector-reveal {
+  background: #43454a;
+}
+
+.dsh-session-inspector-handle {
+  height: 5px;
+  background: var(--edge-2);
+}
+
+.dsh-session-inspector-handle:is(:active, :hover, :focus-visible) {
+  background: var(--business);
+}
+
+.dsh-session-inspector-details pre.dsh-session-inspector-json {
+  padding: 8px;
+  margin: 0;
+  overflow: auto;
+  font-size: inherit;
+  white-space: pre-wrap;
+}
+
+.dsh-session-inspector-object {
+  padding: 8px;
+}
+
+.dsh-session-inspector-object p {
+  font-family: monospace;
+  color: var(--primary);
+}
+
+.dsh-session-inspector-object code {
+  color: var(--secondary);
+}
+
+.dsh-session-inspector-crumb {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 8px;
+  background: var(--_inspector-platform);
+  border-bottom: 0.5px solid var(--edge-1);
+}
+
+.dsh-session-inspector-details .dsh-session-inspector-object button {
+  padding: 0;
+  font: inherit;
+  color: var(--business);
+  background: transparent;
+  border: 0;
+}
+
+.dsh-session-inspector-details .dsh-session-inspector-object button:hover {
+  text-decoration: underline;
+  background: transparent;
+}
+
+/* 独立 Statistics 视图，不复用行内 StatsPills 或 Trajectory。 */
+.dsh-stats-scroll {
+  overflow: auto;
+}
+
+.dsh-stats-table {
+  width: 100%;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  border-collapse: collapse;
+}
+
+.dsh-stats-table :is(td, th) {
+  padding: 6px 8px;
+  text-align: start;
+  border-bottom: 0.5px solid var(--edge-1);
+}
+
+.dsh-stats-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 4px;
+  font-weight: 500;
+  color: var(--tertiary);
+  background: var(--layer-1);
+  border-bottom: 0.5px solid var(--edge-2);
+}
+
+.dsh-stats-table tfoot :is(td, th) {
+  font-weight: 600;
+  background: var(--layer-1);
+  border-top: 0.5px solid var(--edge-2);
+}
+
+.dsh-stats-error {
+  background: color-mix(in srgb, var(--error) 8%, transparent);
+}
+
+.dsh-stats-error-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 6px;
+  font-size: 10px;
+  color: var(--base);
+  background: var(--error);
+  border-radius: 2px;
+}
+
+.dsh-stats-event > :is(td, th) {
+  background: var(--layer-2);
+}
+
+.dsh-stats-duration {
+  display: flex;
+  min-width: 32px;
+  height: 6px;
+  overflow: hidden;
+  background: var(--layer-2);
+  border-radius: 2px;
+}
+
+.dsh-stats-duration > span {
+  flex-basis: 0;
+  background: var(--business);
+}
+
+.dsh-stats-duration > span:first-child {
+  opacity: 0.5;
+}
+
+.dsh-stats-duration > span:nth-child(3) {
+  background: var(--warning);
+}
+
+.dsh-stats-duration > span:last-child {
+  background: var(--caption);
+}
+
+.dsh-stats-tool-detail {
+  padding: 6px 8px 12px 22px;
+  font-size: 13px;
+  border-bottom: 0.5px solid var(--edge-1);
+  box-shadow: inset 2px 0 0 var(--edge-1);
+}
+
+.dsh-stats-answer {
+  padding: 8px;
+  overflow: auto;
+  color: var(--primary);
+  background: var(--layer-2);
+  border-radius: 6px;
+}
+
+.dsh-stats-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-block: 8px;
+  margin-block-start: 8px;
+  font-size: 12px;
+  color: var(--secondary);
+  border-top: 0.5px solid var(--edge-1);
+}
+
+.dsh-stats-footer > span {
+  margin-inline-end: auto;
+}
+
+.dsh-stats-session-total {
+  padding: 4px 8px;
+  color: var(--primary);
+  background: var(--layer-1);
+}
+
+.dsh-stats-feedback-empty {
+  padding: 24px 0;
+  color: var(--secondary);
+}
+
+.dsh-stats-feedback-older {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 10px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+.dsh-stats-feedback-older button.dsh-stats-feedback-button {
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--primary);
+  background: var(--layer-2);
+  border: 0.5px solid var(--edge-1);
+  border-radius: 6px;
+}
+
+.dsh-stats-feedback-older button.dsh-stats-feedback-button:hover {
+  background: var(--hover);
+}
+
+.dsh-stats-feedback-button:focus-visible {
+  outline: 1px solid var(--business);
+  outline-offset: 1px;
+}

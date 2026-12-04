@@ -1,0 +1,371 @@
+/* 会话用点的离线外观。原生门户、数据与业务命中均不在此接线。 */
+.dsh-conv-model-menu {
+  box-sizing: border-box;
+  inline-size: min(100%, 420px);
+  max-block-size: 360px;
+  padding: 4px;
+  margin-block-start: 4px;
+  overflow: auto;
+  color: var(--primary, #0f1115);
+  background: var(--material, #fff);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px var(--edge-1, #0001),
+    0 4px 14px rgb(0 0 0 / 7%);
+}
+
+.dsh-conv-model-group {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.dsh-conv-model-group legend {
+  padding: 4px 7px 2px;
+  font-size: 12px;
+  color: var(--tertiary, #81858c);
+}
+
+.dsh-conv-model-filter-group:not(:has([data-filter-item]:not([hidden]))) {
+  display: none;
+}
+
+.dsh-conv-model-option {
+  display: flex;
+  align-items: center;
+  min-block-size: 34px;
+  padding: 5px 7px;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.dsh-conv-model-option[hidden] {
+  display: none;
+}
+
+.dsh-conv-model-option:has(input:disabled) {
+  color: var(--caption, #81858c);
+  cursor: default;
+}
+
+.dsh-conv-model-name,
+.dsh-conv-permission-name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-conv-model-option > input,
+.dsh-conv-permission-option > input,
+.dsh-conv-feedback-announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.dsh-conv-model-option:has(:focus-visible),
+.dsh-conv-permission-option:has(:focus-visible) {
+  outline: 2px solid var(--business, #4176e6);
+  outline-offset: -2px;
+  background: var(--hover, #2631480f);
+}
+
+@media (hover: hover) {
+  .dsh-conv-model-option:hover:not(:has(input:disabled)) {
+    background: var(--hover, #2631480f);
+  }
+}
+
+.dsh-conv-model-check,
+.dsh-conv-permission-check {
+  visibility: hidden;
+  flex: 0 0 14px;
+  text-align: center;
+}
+
+.dsh-conv-model-option input:checked ~ .dsh-conv-model-check,
+.dsh-conv-permission-option input:checked ~ .dsh-conv-permission-check {
+  visibility: visible;
+}
+
+.dsh-conv-model-status {
+  padding: 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--tertiary, #81858c);
+}
+
+.dsh-conv-model-status:is(.is-error, .is-warning) {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 6px 7px;
+  margin-block-end: 3px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--error, #ac2929);
+  background: color-mix(in srgb, var(--error, #ac2929) 8%, transparent);
+  border-radius: 8px;
+}
+
+.dsh-conv-model-status.is-warning {
+  color: var(--warning, #9a5c00);
+  background: var(--layer-2, #fff);
+}
+
+.dsh-conv-model-status[hidden] {
+  display: none;
+}
+
+.dsh-conv-model-status .dsh-conv-model-retry {
+  flex: none;
+  padding: 0 4px;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.dsh-conv-permission > .fnd-menu {
+  max-inline-size: 100%;
+  margin-block-start: 4px;
+}
+
+.dsh-conv-permission .dsh-conv-permission-trigger,
+button.dsh-conv-permission-trigger {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  max-inline-size: min(100%, 220px);
+  block-size: 28px;
+  padding: 0 4px 0 8px;
+  font:
+    500 13px/20px system-ui,
+    sans-serif;
+  color: var(--secondary, #61666b);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+
+button.dsh-conv-permission-trigger:disabled {
+  color: var(--caption, #81858c);
+  cursor: default;
+}
+
+.dsh-conv-permission-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.dsh-conv-permission-trigger::marker {
+  content: '';
+}
+
+.dsh-conv-permission-trigger:focus-visible {
+  outline: 2px solid var(--business, #4176e6);
+  outline-offset: 1px;
+}
+
+.dsh-conv-permission .dsh-conv-permission-trigger:hover {
+  background: var(--hover, #2631480f);
+}
+
+.dsh-conv-permission-icon,
+.dsh-conv-permission-chevron {
+  flex: none;
+}
+
+.dsh-conv-permission-trigger > .dsh-conv-permission-icon {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.dsh-conv-permission-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-conv-permission-chevron {
+  color: var(--caption, #81858c);
+}
+
+.dsh-conv-permission[open] .dsh-conv-permission-chevron {
+  rotate: 180deg;
+}
+
+.dsh-conv-permission .dsh-conv-permission-option {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dsh-conv-quote-action {
+  padding: 5px 10px;
+  font:
+    13px/20px system-ui,
+    sans-serif;
+  color: var(--primary, #0f1115);
+  cursor: pointer;
+  background: var(--layer-1, #fff);
+  border: 0;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1px var(--edge-3, #0002),
+    0 2px 6px rgb(0 0 0 / 8%);
+}
+
+.dsh-conv-quote-action:hover,
+.dsh-conv-quote-action:focus-visible {
+  background: var(--dsh-sample-hover-solid, #f1f3f5);
+}
+
+.dsh-conv-quote-preview {
+  min-inline-size: 0;
+  padding-inline-start: 8px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--secondary, #61666b);
+  border-inline-start: 2px solid var(--edge-2, #0002);
+}
+
+.dsh-conv-quote-preview p {
+  margin: 0;
+}
+
+.dsh-conv-quote-label {
+  font-size: 11px;
+}
+
+.dsh-conv-quote-node {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 12px;
+}
+
+.dsh-conv-quote-node .dsh-conv-quote-remove {
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  font: inherit;
+  color: var(--secondary, #61666b);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.dsh-conv-quote-remove:hover {
+  background: var(--hover, #2631480f);
+}
+
+.dsh-conv-feedback-result:not([hidden]) {
+  margin-block-start: 6px;
+}
+
+.dsh-conv-attachment-rejection {
+  position: relative;
+  inline-size: 64px;
+}
+
+.dsh-conv-attachment-rejection .dsh-conv-attachment-rejection-face {
+  display: block;
+  padding: 0;
+  cursor: default;
+  background: transparent;
+}
+
+.dsh-conv-attachment-rejection-face::-webkit-details-marker {
+  display: none;
+}
+
+.dsh-conv-attachment-rejection-face::marker {
+  content: '';
+}
+
+.dsh-conv-attachment-rejection-face .dsh-attachment-thumbnail {
+  display: block;
+}
+
+.dsh-conv-attachment-rejection-reason {
+  position: absolute;
+  inset-block-end: calc(100% + 4px);
+  inset-inline-start: 0;
+  z-index: 1;
+  inline-size: max-content;
+  max-inline-size: 15rem;
+  padding: 3px 7px;
+  font-size: 12px;
+  color: var(--base, #fff);
+  background: var(--primary, #0f1115);
+  border-radius: 6px;
+}
+
+.dsh-conv-suggestion-listbox {
+  max-block-size: 14rem;
+  overflow: auto;
+}
+
+.dsh-conv-suggestion-group + .dsh-conv-suggestion-group {
+  border-block-start: 1px solid var(--edge-1, #0001);
+}
+
+.dsh-conv-suggestion-heading {
+  padding: 4px 7px 2px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--tertiary, #81858c);
+}
+
+.dsh-conv-suggestion-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 7px;
+}
+
+.dsh-conv-suggestion-listbox .dsh-conv-suggestion-option {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 34px;
+  padding: 4px 7px;
+  font: inherit;
+  color: var(--primary, #0f1115);
+  text-align: start;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+
+.dsh-conv-suggestion-listbox .dsh-conv-suggestion-option:is(:hover, :focus-visible, [aria-selected='true']) {
+  background: var(--hover, #2631480f);
+}
+
+.dsh-conv-suggestion-copy {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.dsh-conv-suggestion-option small {
+  color: var(--secondary, #61666b);
+}

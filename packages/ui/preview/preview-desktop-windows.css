@@ -1,0 +1,468 @@
+/* Windows rc.5 renderer/welcome.css + assets/window-material.css；只画本地染色，不仿原生材质。 */
+.dsh-desktop-welcome {
+  --dw-text: #0f1115;
+  --dw-secondary: #61666b;
+  --dw-inverted: #fff;
+  --dw-primary-hover: #43454a;
+  --dw-elevated: #fff;
+  --dw-secondary-hover: #f1f3f5;
+  --dw-border: #0000001a;
+  --dw-caption: #adb2b8;
+  --dw-tint: rgb(255 255 255 / 40%);
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
+  padding: 6px 16px;
+  font:
+    300 14px/22px Montserrat,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: var(--dw-text);
+  color-scheme: light;
+  background: var(--dw-tint);
+}
+
+.specimen-dark .dsh-desktop-welcome {
+  --dw-text: #f9fafb;
+  --dw-secondary: #cfd3d6;
+  --dw-inverted: #353638;
+  --dw-primary-hover: #ebeef2;
+  --dw-elevated: #43454a;
+  --dw-secondary-hover: #353638;
+  --dw-border: #ffffff1f;
+  --dw-caption: #81858c;
+  --dw-tint: rgb(24 25 28 / 50%);
+
+  color-scheme: dark;
+}
+
+.dsh-desktop-welcome-caption {
+  flex: 0 0 36px;
+}
+
+.dsh-desktop-welcome-grid {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  row-gap: 16px;
+  place-items: center;
+  padding: 28px clamp(12px, calc((100% - 240px) / 2), 48px) 32px;
+  text-align: center;
+}
+
+.dsh-desktop-welcome-brand {
+  width: 100%;
+  height: 40px;
+  font:
+    500 26px/40px Montserrat,
+    'Segoe UI',
+    sans-serif;
+}
+
+.dsh-desktop-welcome-tagline {
+  font-size: 24px;
+  line-height: 40px;
+  color: var(--dw-secondary);
+}
+
+.dsh-desktop-welcome-auth {
+  padding-top: 28px;
+  color: var(--dw-secondary);
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-grid h4 {
+  font: inherit;
+  color: var(--dw-text);
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-auth h4 {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-grid p {
+  margin: 0;
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-auth p {
+  margin-top: 12px;
+  line-height: 16px;
+}
+
+.dsh-desktop-welcome-actions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-self: stretch;
+  width: min(100%, 240px);
+}
+
+.dsh-desktop-welcome .dsh-desktop-action {
+  font: inherit;
+  color: inherit;
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-actions button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 8px 16px;
+  font:
+    500 14px/22px -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition:
+    background-color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out,
+    opacity 0.2s ease-in-out,
+    color 0.3s ease-in-out;
+}
+
+.dsh-desktop-welcome .dsh-desktop-primary {
+  color: var(--dw-inverted);
+  background: var(--dw-text);
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-actions .dsh-desktop-secondary {
+  color: var(--dw-text);
+  background: var(--dw-elevated);
+  border-color: var(--dw-border);
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-actions .dsh-desktop-welcome-back {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 50%;
+  min-width: 58px;
+  height: 28px;
+  padding: 4px 10px;
+  font:
+    300 14px/20px Montserrat,
+    'Segoe UI',
+    sans-serif;
+  color: var(--dw-secondary);
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 24px;
+  transform: translateX(-50%);
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-copy {
+  width: min(100%, 240px);
+  min-height: 17px;
+  padding: 0;
+  margin-top: 20px;
+  line-height: 20px;
+  color: var(--dw-secondary);
+  text-decoration: underline;
+  background: transparent;
+  border: 0;
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-grid button:focus-visible {
+  outline: 2px solid var(--dw-text);
+  outline-offset: 3px;
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-actions button:disabled {
+  opacity: 0.4;
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-actions button[aria-busy='true'] {
+  opacity: 1;
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-actions .dsh-desktop-welcome-back:disabled {
+  color: var(--dw-caption);
+  opacity: 1;
+}
+
+.dsh-desktop-welcome .dsh-desktop-primary:hover:not(:disabled) {
+  background: var(--dw-primary-hover);
+}
+
+.dsh-desktop-welcome .dsh-desktop-secondary:hover:not(:disabled) {
+  background: var(--dw-secondary-hover);
+}
+
+.dsh-desktop-welcome .dsh-desktop-welcome-actions .dsh-desktop-welcome-back:hover:not(:disabled) {
+  color: var(--dw-text);
+}
+
+/* 两份更新 HTML 均加载 renderer 自己的设计词符。摘录证实绑定位置，未包含该词符文件；以下为离线局部回退。 */
+.dsh-desktop-update {
+  --du-mask: rgb(0 0 0 / 24%);
+  --du-surface: Canvas;
+  --du-text: CanvasText;
+  --du-secondary: GrayText;
+  --du-fill: CanvasText;
+  --du-inverted: Canvas;
+  --du-dimmed: color-mix(in srgb, CanvasText 10%, Canvas);
+  --du-primary-hover: color-mix(in srgb, CanvasText 82%, Canvas);
+  --du-hover: color-mix(in srgb, CanvasText 8%, transparent);
+  --du-border: color-mix(in srgb, CanvasText 12%, transparent);
+  --du-code: color-mix(in srgb, CanvasText 5%, Canvas);
+  --du-link: LinkText;
+  --du-error: #b42318;
+
+  display: grid;
+  place-items: center;
+  max-width: 560px;
+  padding: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  color: var(--du-text);
+  color-scheme: light;
+  background: var(--du-mask);
+}
+
+.specimen-dark .dsh-desktop-update {
+  --du-mask: rgb(0 0 0 / 50%);
+  --du-error: #ff9b94;
+
+  color-scheme: dark;
+}
+
+.dsh-desktop-update-panel {
+  box-sizing: border-box;
+  width: min(100%, 380px);
+  max-height: min(32rem, calc(100vh - 32px));
+  padding: 22px 24px 24px;
+  overflow: auto;
+  background: var(--du-surface);
+  border-radius: 24px;
+}
+
+.specimen-dark .dsh-desktop-update-panel {
+  box-shadow: inset 0 0 0 1px var(--du-border);
+}
+
+.dsh-desktop-update-panel > header {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.dsh-desktop-update-panel header h4 {
+  min-height: 28px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.dsh-desktop-update .dsh-desktop-update-panel p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dsh-desktop-update-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+  background: var(--du-surface);
+}
+
+.dsh-desktop-update .dsh-desktop-action {
+  min-height: 44px;
+  padding: 9px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+  color: inherit;
+  border: 0;
+  border-radius: 12px;
+}
+
+.dsh-desktop-update .dsh-desktop-primary {
+  color: var(--du-inverted);
+  background: var(--du-fill);
+}
+
+.dsh-desktop-update .dsh-desktop-secondary {
+  background: var(--du-dimmed);
+}
+
+.dsh-desktop-update .dsh-desktop-update-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 7px;
+  background: transparent;
+  border-radius: 50%;
+}
+
+.dsh-desktop-update .dsh-desktop-update-panel :is(button, summary, pre, textarea):focus-visible {
+  outline: 2px solid var(--du-link);
+  outline-offset: 3px;
+}
+
+.dsh-desktop-update .dsh-desktop-update-panel button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.dsh-desktop-update .dsh-desktop-update-panel button[aria-busy='true'] {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+}
+
+.dsh-desktop-update-details {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.dsh-desktop-update-details > summary {
+  font-weight: 400;
+  color: var(--du-secondary);
+  cursor: pointer;
+}
+
+.dsh-desktop-update-details > pre {
+  max-height: min(180px, 30vh);
+  padding: 10px;
+  margin: 8px 0 0;
+  overflow: auto;
+  font: 12px/18px monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--du-code);
+  border-radius: 8px;
+}
+
+.dsh-desktop-update .dsh-desktop-action[aria-busy='true']::before {
+  box-sizing: border-box;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  content: '';
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: dsh-desktop-update-spin 800ms linear infinite;
+}
+
+@keyframes dsh-desktop-update-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (hover: hover) {
+  .dsh-desktop-update .dsh-desktop-primary:hover:not(:disabled) {
+    background: var(--du-primary-hover);
+  }
+
+  .dsh-desktop-update .dsh-desktop-action:not(.dsh-desktop-primary):hover:not(:disabled) {
+    background: var(--du-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsh-desktop-welcome .dsh-desktop-welcome-actions button {
+    transition: none;
+  }
+
+  .dsh-desktop-update .dsh-desktop-action[aria-busy='true']::before {
+    animation: none;
+  }
+}
+
+/* mandatory-update.css：状态、错误与回退另行绘制；仅下载时复用已有确定型进度基元。 */
+.dsh-desktop-mandatory .dsh-desktop-update-panel :is(.dsh-desktop-update-version, .dsh-desktop-update-status) {
+  margin-top: 12px;
+  color: var(--du-secondary);
+}
+
+.dsh-desktop-mandatory .dsh-desktop-update-panel .dsh-desktop-update-error {
+  margin-top: 12px;
+  color: var(--du-error);
+}
+
+.dsh-desktop-mandatory .dsh-progress-desktop-update {
+  --edge-2: var(--du-border);
+  --brand: var(--du-fill);
+
+  margin-top: 12px;
+}
+
+.dsh-desktop-mandatory .dsh-desktop-primary {
+  border-radius: 100px;
+}
+
+.dsh-desktop-mandatory .dsh-desktop-mandatory-page {
+  min-height: 32px;
+  padding: 5px 8px;
+  color: var(--du-secondary);
+  background: transparent;
+}
+
+.dsh-desktop-update-fallback {
+  padding-top: 12px;
+  margin-top: 12px;
+  color: var(--du-secondary);
+  border-top: 1px solid var(--du-border);
+}
+
+.dsh-desktop-update .dsh-desktop-update-fallback p,
+.dsh-desktop-update-fallback label {
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.dsh-desktop-update .dsh-desktop-update-fallback .dsh-desktop-copy-error {
+  color: var(--du-error);
+}
+
+.dsh-desktop-update .dsh-desktop-update-copy {
+  min-height: 32px;
+  padding: 3px 0;
+  font-size: 12px;
+  color: var(--du-link);
+  background: transparent;
+}
+
+.dsh-desktop-update-fallback label {
+  display: block;
+  margin-top: 8px;
+}
+
+.dsh-desktop-update .dsh-desktop-update-fallback textarea {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  font: 12px/20px monospace;
+  color: var(--du-secondary);
+  overflow-wrap: anywhere;
+  resize: vertical;
+  background: var(--du-code);
+  border: 1px solid var(--du-border);
+  border-radius: 8px;
+}

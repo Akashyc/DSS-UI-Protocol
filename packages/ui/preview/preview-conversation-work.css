@@ -1,0 +1,523 @@
+/* Windows rc.5 会话工作部位的离线参考，不是宿主主题变量或独立映射。 */
+.dsh-work-dot {
+  display: inline-block;
+  flex: none;
+  inline-size: 0.6em;
+  block-size: 0.6em;
+  vertical-align: 0.05em;
+  background: currentcolor;
+  border-radius: 50%;
+}
+
+.dsh-work-idle {
+  color: var(--idle, var(--tertiary, #81858c));
+}
+
+.dsh-work-done {
+  color: var(--success, #288657);
+}
+
+.dsh-work-warning {
+  color: var(--warning, #9a5c00);
+}
+
+.dsh-work-error {
+  color: var(--error, #ac2929);
+}
+
+.dsh-work-ongoing {
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  color: var(--tertiary, #81858c);
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dsh-work-ongoing {
+    animation: dsh-work-spin 1s linear infinite;
+  }
+}
+
+@keyframes dsh-work-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.dsh-work-queue,
+.dsh-work-goal,
+.dsh-work-todo,
+.dsh-work-jobs {
+  min-inline-size: 0;
+  color: var(--primary, #0f1115);
+  background: var(--material, var(--layer-1, #fff));
+  border-radius: 12px;
+}
+
+.dsh-work-goal,
+.dsh-work-todo,
+.dsh-work-jobs {
+  box-shadow:
+    0 0 0 1px var(--edge-1, #d4d5da),
+    0 4px 14px rgb(0 0 0 / 0.07);
+}
+
+.dsh-work-queue {
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid var(--edge-1, #d4d5da);
+}
+
+.dsh-work-queue > summary,
+.dsh-work-todo > summary {
+  font-weight: 500;
+  color: var(--primary, #0f1115);
+  cursor: pointer;
+}
+
+.dsh-work-queue > ol,
+.dsh-work-todo > ul,
+ul.dsh-work-jobs,
+.dsh-work-workflow-stage > ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.dsh-work-queue-row,
+.dsh-work-queue-actions,
+.dsh-work-goal,
+.dsh-work-goal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.dsh-work-queue-row {
+  min-block-size: 28px;
+  color: var(--secondary, #61666b);
+}
+
+.dsh-work-queue-text {
+  min-inline-size: 0;
+}
+
+.dsh-work-queue-attachment {
+  padding-inline: 4px;
+  background: var(--base, #fff);
+  border-radius: 4px;
+}
+
+.dsh-work-queue-pending {
+  color: var(--tertiary, #81858c);
+}
+
+.dsh-work-queue-actions,
+.dsh-work-goal-actions {
+  margin-inline-start: auto;
+}
+
+.dsh-work-queue-row .dsh-work-queue-action,
+.dsh-work-goal-actions > button {
+  color: var(--tertiary, #81858c);
+  background: transparent;
+  border-color: transparent;
+}
+
+.dsh-work-queue-row .dsh-work-queue-action:hover:not(:disabled),
+.dsh-work-goal-actions > button:hover:not(:disabled) {
+  color: var(--secondary, #61666b);
+  background: var(--hover, #edf0f6);
+}
+
+.dsh-work-todo {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.dsh-work-todo-progress {
+  float: inline-end;
+  font-variant-numeric: tabular-nums;
+  color: var(--tertiary, #81858c);
+}
+
+.dsh-work-todo > ul {
+  max-block-size: 180px;
+  overflow-y: auto;
+}
+
+.dsh-work-todo li,
+.dsh-work-workflow-stage li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  padding: 4px 6px;
+  color: var(--secondary, #61666b);
+}
+
+.dsh-work-todo-status {
+  margin-inline-start: auto;
+}
+
+.dsh-work-plan-exit {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.dsh-work-plan-exit .dsh-work-plan-chip {
+  padding: 3px 7px;
+  color: var(--business, #4176e6);
+  background: color-mix(in srgb, var(--business, #4176e6) 12%, transparent);
+  border-color: transparent;
+  border-radius: 6px;
+}
+
+.dsh-work-plan-chip > span::before {
+  content: '▤';
+}
+
+.dsh-work-plan-chip:disabled > span::before {
+  content: none;
+}
+
+.dsh-work-plan-chip:not(:disabled):is(:hover, :focus-visible) > span::before {
+  content: '×';
+}
+
+.dsh-work-plan-exit-error,
+.dsh-work-review-error,
+.dsh-work-goal-error,
+.dsh-work-team-error,
+.dsh-work-job-error {
+  color: var(--error, #ac2929);
+}
+
+.dsh-work-plan-preview {
+  padding: 9px;
+  color: var(--primary, #0f1115);
+}
+
+.dsh-work-plan-preview ol {
+  padding-inline-start: 18px;
+}
+
+.dsh-work-plan-empty {
+  color: var(--secondary, #61666b);
+}
+
+.dsh-work-plan-review {
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--primary, #0f1115);
+  background: var(--input-major, #fff);
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 0.5px var(--edge-2, #d2d5da),
+    0 4px 14px rgb(0 0 0 / 0.07);
+}
+
+.dsh-work-review-banner {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--warning, #9a5c00);
+  background: var(--warn-bg, #fef5e7);
+}
+
+.dsh-work-review-preview-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.dsh-work-review-open {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-block-size: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--secondary, #61666b);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+@media (hover: hover) {
+  .dsh-work-review-open:hover {
+    color: var(--primary, #0f1115);
+    background: transparent;
+  }
+}
+
+.dsh-work-review-preview-actions > .dsh-work-review-open:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--business, #4176e6));
+  outline-offset: 3px;
+}
+
+.dsh-work-review-summary {
+  min-inline-size: 0;
+  padding: 14px 16px 12px;
+}
+
+.dsh-work-review-summary > h4 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.dsh-work-review-summary > p {
+  display: -webkit-box;
+  margin-block-start: 8px;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--secondary, #61666b);
+  -webkit-box-orient: vertical;
+}
+
+.dsh-work-review-footer,
+.dsh-work-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.dsh-work-review-footer {
+  gap: 12px;
+  align-items: center;
+  padding: 8px 16px 12px;
+}
+
+.dsh-work-review-error {
+  margin-inline-end: auto;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.dsh-work-review-actions .dsh-button-outline {
+  gap: 6px;
+}
+
+.dsh-work-team-mode {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 34px;
+  padding-inline: 8px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--primary, #0f1115);
+  border-radius: 12px;
+}
+
+.dsh-work-team-mode-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  min-inline-size: 0;
+}
+
+.dsh-work-team-mode-label summary {
+  color: var(--tertiary, #81858c);
+  cursor: pointer;
+}
+
+.dsh-work-team-mode:has(input:focus-visible) {
+  background: var(--hover, #edf0f6);
+}
+
+@media (hover: hover) {
+  .dsh-work-team-mode:has(input:enabled):hover {
+    background: var(--hover, #edf0f6);
+  }
+}
+
+.dsh-work-team-disable > p + p {
+  margin-block-start: 8px;
+}
+
+.dsh-work-team-board {
+  min-inline-size: 0;
+  padding: 8px 7px;
+  color: var(--primary, #0f1115);
+}
+
+.dsh-work-team-board > h4,
+.dsh-work-team-board > .dsh-work-team-members {
+  margin-block-end: 4px;
+}
+
+.dsh-work-team-board > h4 > span,
+.dsh-work-team-members,
+.dsh-work-team-task-detail {
+  font-size: 12px;
+  color: var(--secondary, #61666b);
+}
+
+.dsh-work-team-tasks summary {
+  inline-size: 100%;
+  color: var(--primary, #0f1115);
+  cursor: pointer;
+}
+
+.dsh-work-team-tasks summary > span:last-child {
+  float: inline-end;
+  color: var(--secondary, #61666b);
+}
+
+.dsh-work-team-task-detail {
+  padding: 3px 8px;
+}
+
+.dsh-work-team-board > .dsh-work-team-error {
+  padding-block: 8px;
+  font-size: 12px;
+}
+
+.dsh-work-goal {
+  padding: 7px 10px;
+  margin-block: 4px;
+}
+
+.dsh-work-goal > strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dsh-work-goal-summary {
+  font-size: 13px;
+  color: var(--secondary, #61666b);
+}
+
+.dsh-work-goal-error {
+  font-size: 12px;
+}
+
+.dsh-work-goal-edit > input {
+  flex: 1 1 8rem;
+}
+
+.dsh-work-jobs,
+ul.dsh-work-jobs {
+  padding: 4px 8px;
+}
+
+.dsh-work-jobs-disclosure > summary {
+  inline-size: fit-content;
+  font-size: 12px;
+  color: var(--secondary, #61666b);
+  cursor: pointer;
+}
+
+.dsh-work-jobs-disclosure > .dsh-work-jobs {
+  margin-block-start: 4px;
+}
+
+.dsh-work-job + .dsh-work-job {
+  border-block-start: 1px solid var(--edge-2, #d2d5da);
+}
+
+.dsh-work-job-line {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-block: 5px;
+}
+
+.dsh-work-job-line > span:last-child {
+  margin-inline-start: auto;
+  color: var(--secondary, #61666b);
+}
+
+.dsh-work-job .dsh-work-job-stop {
+  color: var(--error, #ac2929);
+  background: color-mix(in srgb, var(--error, #ac2929) 12%, transparent);
+}
+
+.dsh-work-job-output > summary {
+  cursor: pointer;
+}
+
+.dsh-work-job-output-body {
+  max-block-size: 9rem;
+  padding: 5px;
+  overflow: auto;
+  border: 1px solid var(--edge-2, #d2d5da);
+  border-radius: 7px;
+}
+
+.dsh-work-job-notice {
+  color: var(--secondary, #61666b);
+}
+
+.dsh-work-job-output-body > pre {
+  padding: 6px;
+  margin-block-start: 3px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  background: var(--layer-2, #edf0f6);
+  border-radius: 6px;
+}
+
+.dsh-work-workflow {
+  padding: 2px 7px;
+  border: 1px solid var(--edge-2, #d2d5da);
+  border-radius: 9px;
+}
+
+.dsh-work-workflow > summary {
+  inline-size: 100%;
+  cursor: pointer;
+  background: var(--hover, #edf0f6);
+}
+
+.dsh-work-workflow > :not(summary) {
+  margin: 4px 0 4px 9px;
+}
+
+.dsh-work-workflow-status,
+.dsh-work-workflow-stage > summary {
+  color: var(--secondary, #61666b);
+}
+
+.dsh-work-workflow-empty {
+  color: var(--tertiary, #81858c);
+}
+
+.dsh-work-workflow-stage {
+  padding-inline-start: 7px;
+  border-inline-start: 1px solid var(--edge-2, #d2d5da);
+}
+
+.dsh-work-workflow-stage > summary {
+  cursor: pointer;
+}
+
+.dsh-work-workflow-stage .dsh-work-workflow-entry {
+  padding-inline: 2px;
+  color: var(--business, #4176e6);
+  background: transparent;
+  border-color: transparent;
+}
+
+.dsh-work-workflow-entry:is(:hover, :focus-visible) {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}

@@ -1,0 +1,530 @@
+/* DSH rc.5 Windows：13jw0、kjs70、1cyuy、15hvo 及 FileDiff。离线默认值，不是宿主选择器或皮肤声明。 */
+.shared-markdown {
+  --_md-quote: #adb2b8;
+  --_md-inline: #fafafa;
+
+  min-inline-size: 0;
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--primary, #0f1115);
+  overflow-wrap: anywhere;
+}
+
+:where(.specimen-dark) .shared-markdown {
+  --_md-quote: #81858c;
+  --_md-inline: #292929;
+}
+
+.shared-markdown h4 {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.shared-markdown h5 {
+  margin: 16px 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.shared-markdown li::marker {
+  color: var(--secondary, #61666b);
+}
+
+.shared-markdown .shared-task {
+  list-style: none;
+}
+
+.shared-markdown .shared-task input[type='checkbox'] {
+  margin: 0 8px 0 0;
+  accent-color: var(--secondary, #61666b);
+}
+
+.shared-markdown blockquote {
+  padding-inline-start: 14px;
+  margin: 16px 0 0;
+  border-inline-start: 2px solid var(--_md-quote);
+}
+
+.shared-markdown hr {
+  height: 0.5px;
+  margin: 32px 0;
+  background: var(--edge-2, #0002);
+  border: 0;
+}
+
+/* 13jw0: 独立链接色和焦点，不借正文颜色。 */
+.shared-markdown a {
+  position: relative;
+  margin-inline: -3px;
+  font-weight: 500;
+  color: var(--dsh-markdown-link, #4176e6);
+  text-decoration: none;
+  border: solid transparent;
+  border-width: 2px 3px;
+}
+
+.specimen-dark .shared-markdown {
+  --dsh-markdown-link: #7aaaff;
+}
+
+.shared-markdown a:is(:hover, :focus) {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.shared-markdown a:focus-visible {
+  outline: 2px solid var(--business, Highlight);
+  outline-offset: 0;
+}
+
+/* kjs70:56–74,107–136：代码复制键无独立底，关闭换行保留原有横滚。 */
+.shared-code-heading:has(.dsh-code-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dsh-code-actions,
+.dsh-code-actions label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dsh-code-actions {
+  flex-wrap: wrap;
+}
+
+.dsh-code-actions input {
+  margin: 0;
+  accent-color: var(--business);
+}
+
+.dsh-code-copy {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.dsh-code-copy:focus-visible,
+.dsh-code-wrap:focus-visible {
+  outline: 2px solid var(--business);
+  outline-offset: 2px;
+}
+
+.shared-code-block:has(.dsh-code-wrap:not(:checked)) :is(pre, .shared-numbered) {
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.shared-markdown code:not(:where(pre *, .shared-code-block *, .shared-terminal *)) {
+  padding-inline: 5px;
+  font:
+    0.875em/19px 'SF Mono',
+    'JetBrains Mono',
+    'Fira Code',
+    Consolas,
+    'Liberation Mono',
+    Menlo,
+    Courier,
+    'Microsoft YaHei',
+    monospace;
+  background: var(--_md-inline);
+  border: 0.5px solid var(--edge-1, #0001);
+  border-radius: 8px;
+}
+
+.shared-markdown-compact {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--secondary, #61666b);
+}
+
+.shared-markdown-compact code:not(:where(pre *, .shared-code-block *, .shared-terminal *)) {
+  padding-inline: 3px;
+  border-radius: 4px;
+}
+
+.shared-table {
+  overflow-x: auto;
+}
+
+.shared-table table {
+  border-collapse: collapse;
+}
+
+.shared-table :is(th, td) {
+  min-width: 100px;
+  max-width: min(30vw, 320px);
+  padding: 10px 16px;
+  font-size: 13px;
+  line-height: 22px;
+  text-align: start;
+  border-bottom: 0.5px solid var(--edge-2, #0002);
+}
+
+.shared-table th {
+  font-weight: 500;
+  border-color: var(--edge-3, #0003);
+}
+
+/* 代码块与只读终端共用源码里的 markdown-code-block 底色，但语言栏另用内部颜色。 */
+:is(.shared-code-block:where(:not(.shared-tool-diff)), .shared-terminal) {
+  --_code-fill: #f9fafb;
+
+  min-inline-size: 0;
+  color: var(--primary, #0f1115);
+  background: var(--_code-fill);
+  border-radius: 16px;
+}
+
+:where(.specimen-dark) :is(.shared-code-block:where(:not(.shared-tool-diff)), .shared-terminal) {
+  --_code-fill: #1b1b1c;
+}
+
+:is(.shared-code-block, .shared-terminal, .shared-tool-body) {
+  --_code-mono: 'SF Mono', 'JetBrains Mono', 'Fira Code', consolas, 'Liberation Mono', menlo, courier, 'Microsoft YaHei', monospace;
+}
+
+.shared-code-heading {
+  --_code-heading-fill: #f9fafb;
+
+  padding: 9px 14px;
+  margin: 0;
+  font: 11px/18px var(--_code-mono);
+  background: var(--_code-heading-fill);
+  border-radius: 16px 16px 0 0;
+}
+
+:where(.specimen-dark) .shared-code-heading {
+  --_code-heading-fill: #2c2c2e;
+}
+
+.shared-code-block:not(.shared-tool-diff) pre {
+  padding: 16px;
+  margin: 0;
+  font: 11px/19px var(--_code-mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.shared-code-block pre[tabindex] {
+  overflow: auto;
+}
+
+:is(.shared-code-block, .shared-terminal, .shared-tool-body) code {
+  font: inherit;
+}
+
+.shared-numbered {
+  display: inline-flex;
+  gap: 12px;
+}
+
+.shared-numbered > span {
+  flex: none;
+  color: var(--tertiary, #81858c);
+  user-select: none;
+}
+
+/* 三种差异不共用行的配色规则：Markdown Diff 只着色符号；工具 DiffBlock 着色整行。 */
+.shared-diff-line {
+  display: block;
+}
+
+.shared-diff-line.is-context,
+.shared-path {
+  color: var(--secondary, #61666b);
+}
+
+.shared-path {
+  font-weight: 500;
+}
+
+.shared-markdown-diff {
+  --_md-add-fill: #e6f4e7;
+  --_md-del-fill: #fce6e2;
+  --_md-add-mark: #01a241;
+  --_md-del-mark: #ba2723;
+}
+
+:where(.specimen-dark) .shared-markdown-diff {
+  --_md-add-fill: #1f3124;
+  --_md-del-fill: #3c1f1b;
+  --_md-add-mark: #41c977;
+  --_md-del-mark: #fa423e;
+}
+
+.shared-markdown-diff .is-addition {
+  --_md-row-fill: var(--_md-add-fill);
+  --_md-row-mark: var(--_md-add-mark);
+}
+
+.shared-markdown-diff .is-deletion {
+  --_md-row-fill: var(--_md-del-fill);
+  --_md-row-mark: var(--_md-del-mark);
+}
+
+.shared-markdown-diff :is(.is-addition, .is-deletion) {
+  background: var(--_md-row-fill);
+  box-shadow: inset 3px 0 var(--_md-row-mark);
+}
+
+.shared-markdown-diff :is(.is-addition, .is-deletion) > span {
+  color: var(--_md-row-mark);
+}
+
+.shared-tool-diff {
+  min-inline-size: 0;
+}
+
+.shared-tool-body {
+  --_tool-add-fill: rgb(34 197 94 / 8%);
+  --_tool-del-fill: rgb(236 19 19 / 8%);
+  --_tool-del-ink: #ec1313;
+
+  padding: 6px 0 20px;
+  margin: 0;
+  overflow-x: auto;
+  font: 11px/19px var(--_code-mono);
+  white-space: pre;
+}
+
+:where(.specimen-dark) .shared-tool-body {
+  --_tool-add-fill: rgb(34 197 94 / 12%);
+  --_tool-del-fill: rgb(242 90 90 / 12%);
+  --_tool-del-ink: #f25a5a;
+}
+
+.shared-tool-body code {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr);
+}
+
+.shared-tool-body .shared-diff-line {
+  padding-inline: 16px;
+}
+
+.shared-tool-body .is-addition {
+  --_tool-row-fill: var(--_tool-add-fill);
+  --_tool-row-mark: var(--success, #22c55e);
+}
+
+.shared-tool-body .is-deletion {
+  --_tool-row-fill: var(--_tool-del-fill);
+  --_tool-row-mark: var(--error, var(--_tool-del-ink));
+}
+
+.shared-tool-body :is(.is-addition, .is-deletion) {
+  color: var(--_tool-row-mark);
+  background: var(--_tool-row-fill);
+  box-shadow: inset 3px 0 var(--_tool-row-mark);
+}
+
+/* FileDiff 增删正文保留主文字；旧／新行号槽、符号和标线与增删底分开。 */
+.dsh-file-diff {
+  --_file-add-fill: #e6f4e7;
+  --_file-add-gutter: #edf7ed;
+  --_file-add-mark: #01a241;
+  --_file-del-fill: #fce6e2;
+  --_file-del-gutter: #fdece9;
+  --_file-del-mark: #ba2723;
+
+  min-inline-size: 0;
+  overflow: auto;
+  font: 11px/22px monospace;
+  color: var(--primary, #0f1115);
+}
+
+:where(.specimen-dark) .dsh-file-diff {
+  --_file-add-fill: #1f3124;
+  --_file-add-gutter: #132016;
+  --_file-add-mark: #41c977;
+  --_file-del-fill: #3c1f1b;
+  --_file-del-gutter: #28130e;
+  --_file-del-mark: #fa423e;
+}
+
+.dsh-file-diff-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(max-content, 1fr));
+}
+
+.dsh-file-diff-row {
+  display: grid;
+  grid-template-columns: 3.5em 3.5em 1.2em minmax(0, 1fr);
+}
+
+.dsh-file-diff-split > .dsh-file-diff-row {
+  grid-template-columns: 3.5em 1.2em minmax(0, 1fr);
+}
+
+.dsh-file-diff-split > :nth-child(even) {
+  border-inline-start: 0.5px solid var(--edge-2, #0002);
+}
+
+.dsh-file-diff-row > code {
+  font: inherit;
+  color: inherit;
+  white-space: pre;
+}
+
+.dsh-file-diff-row.is-context > code {
+  color: var(--secondary, #61666b);
+}
+
+.dsh-file-diff-row.is-addition {
+  --_file-row-fill: var(--_file-add-fill);
+  --_file-row-gutter: var(--_file-add-gutter);
+  --_file-row-mark: var(--_file-add-mark);
+}
+
+.dsh-file-diff-row.is-deletion {
+  --_file-row-fill: var(--_file-del-fill);
+  --_file-row-gutter: var(--_file-del-gutter);
+  --_file-row-mark: var(--_file-del-mark);
+}
+
+.dsh-file-diff-row:is(.is-addition, .is-deletion) {
+  background: var(--_file-row-fill);
+}
+
+.dsh-file-diff-row :is(.dsh-file-diff-gutter, .dsh-file-diff-sign) {
+  color: var(--_file-row-mark, var(--tertiary, #81858c));
+  text-align: center;
+}
+
+.dsh-file-diff-gutter {
+  background: var(--_file-row-gutter, transparent);
+}
+
+.dsh-file-diff-row:is(.is-addition, .is-deletion) > .dsh-file-diff-gutter:first-child {
+  box-shadow: inset 3px 0 var(--_file-row-mark);
+}
+
+.shared-terminal {
+  overflow: hidden;
+}
+
+.shared-terminal-heading {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  padding: 9px 14px 9px 30px;
+  font: 11px/22px var(--_code-mono);
+}
+
+.shared-terminal:has(pre) > .shared-terminal-heading {
+  border-block-end: 0.5px solid var(--edge-2, #0002);
+}
+
+.shared-cwd {
+  color: var(--tertiary, #81858c);
+}
+
+/* 15hvo:91–106：运行标记在提示行左沟槽，标签独立供辅助技术读取。 */
+.shared-terminal-running {
+  position: absolute;
+  inset-block-start: 15px;
+  inset-inline-start: 8px;
+  inline-size: 10px;
+  block-size: 10px;
+  border: 1px solid var(--secondary);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+
+.shared-terminal-running-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shared-terminal-running {
+    animation: dsh-terminal-spin 1s linear infinite;
+  }
+}
+
+@keyframes dsh-terminal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.shared-terminal-error {
+  margin-inline-start: auto;
+  color: var(--error, #ec1313);
+}
+
+.shared-terminal pre {
+  padding: 12px 14px 12px 30px;
+  margin: 0;
+  overflow-x: auto;
+  font: 11px/22px var(--_code-mono);
+  white-space: pre;
+}
+
+/* 1cyuy:66–85：DiffBlock 的展开只改变内容可见性和文字。 */
+.dsh-tool-diff-disclosure > summary {
+  padding-inline: 22px;
+  color: var(--tertiary);
+  cursor: pointer;
+}
+
+.dsh-tool-diff-disclosure > summary:hover {
+  color: var(--secondary);
+}
+
+.dsh-tool-diff-disclosure > summary:focus-visible {
+  outline: 2px solid var(--business);
+  outline-offset: -2px;
+}
+
+/* 15hvo:132,185–201：复制和展开不使用普通 Button 的背景。 */
+.dsh-terminal-copy {
+  position: sticky;
+  inset-block-start: 0;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--secondary);
+  cursor: pointer;
+  background: var(--_code-fill);
+  border: 0;
+}
+
+.dsh-terminal-disclosure > summary {
+  padding-inline: 30px 14px;
+  color: var(--tertiary);
+  cursor: pointer;
+}
+
+.dsh-terminal-disclosure > summary:hover {
+  color: var(--secondary);
+}
+
+.dsh-terminal-copy:focus-visible,
+.dsh-terminal-disclosure > summary:focus-visible {
+  outline: 2px solid var(--business);
+  outline-offset: 2px;
+}
+
+/* 离线滚动区键盘提示，并非复刻宿主焦点色。 */
+:where(.shared-table, .shared-code-block pre, .shared-tool-body, .shared-terminal pre, .dsh-file-diff):focus-visible {
+  outline: 2px solid var(--business, #4176e6);
+  outline-offset: -2px;
+}

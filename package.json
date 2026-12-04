@@ -1,0 +1,25 @@
+{
+  "name": "dss-ui-protocol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DSS·UI协议：组件契约、通用样式词元、皮肤材质规则与离线对照预览",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-protocol.ts",
+    "sync": "node scripts/build-protocol.ts --sync",
+    "preview": "node scripts/build-native-preview.ts --explore-whale",
+    "check": "oxfmt --check . && oxlint . && tsc --noEmit",
+    "format": "oxfmt --write .",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "18.3.31",
+    "oxfmt": "0.78.0",
+    "oxlint": "1.93.0",
+    "pixi.js": "8.23.0",
+    "react": "18.3.1",
+    "typescript": "5.9.3"
+  },
+  "packageManager": "pnpm@12.22.0"
+}

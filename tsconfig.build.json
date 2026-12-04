@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "jsx": "react-jsx",
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "rootDir": "packages",
+    "outDir": "dist/protocol",
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "skipLibCheck": true,
+    "types": ["node", "react"]
+  },
+  "include": ["packages/ui/*.ts", "packages/ui/*.tsx", "packages/appearance/**/*.ts"],
+  "exclude": ["packages/ui/preview", "node_modules", "dist"]
+}

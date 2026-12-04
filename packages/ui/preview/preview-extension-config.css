@@ -1,0 +1,687 @@
+:root,
+.specimen-light {
+  --extension-module-fallback: #f5f6f7;
+  --extension-code-fallback: #f9fafb;
+  --extension-menu-fallback: rgb(252 253 254 / 70%);
+  --extension-run-notice-fallback: #ebeef2;
+}
+
+:root[data-theme='dark'],
+.specimen-dark {
+  --extension-module-fallback: #353638;
+  --extension-code-fallback: #1b1b1c;
+  --extension-menu-fallback: rgb(48 49 54 / 64%);
+  --extension-run-notice-fallback: #43454a;
+}
+
+/* PluginsSettingsSection：独立下划线标签；单贡献不呈现标签条。 */
+.dsh-extension-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  align-items: flex-end;
+  margin-block-start: 2px;
+  border-block-end: 0.5px solid var(--edge-2);
+}
+
+.dsh-extension-tabs > button {
+  position: relative;
+  padding: 7px 1px 9px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--tertiary);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+}
+
+.dsh-extension-tabs > button:is([aria-selected='true'], :focus-visible) {
+  color: var(--primary);
+}
+
+.dsh-extension-tabs > button:is([aria-selected='true'], :focus-visible)::after {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  content: '';
+  background: currentcolor;
+  border-radius: 2px 2px 0 0;
+}
+
+.dsh-extension-tabs > button:focus-visible {
+  outline: 2px solid var(--business);
+  outline-offset: 2px;
+}
+
+.dsh-extension-tab-panel {
+  min-width: 0;
+  padding-block-start: 2px;
+}
+
+.dsh-extension-tab-empty {
+  font-size: 13px;
+  color: var(--tertiary);
+}
+
+/* PluginManagerPage：仅详情标题和配置座间距，不设置贡献正文样式。 */
+.dsh-extension-detail {
+  min-width: 0;
+  color: var(--primary);
+}
+
+.dsh-extension-detail .dsh-extension-detail-title {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.dsh-extension-detail .dsh-extension-detail-section {
+  padding-block-start: 12px;
+}
+
+.dsh-extension-detail-section > p {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--secondary);
+}
+
+/* Shell 与子代理数值字段共用证据明确的 34px SettingsValueField 结构。 */
+.dsh-extension-form {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dsh-extension-number {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding-block: 12px;
+}
+
+.dsh-extension-number > label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--primary);
+}
+
+.dsh-extension-number > input.dsh-settings-field {
+  width: 100%;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-extension-number > p:not(.dsh-settings-field-error) {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--tertiary);
+}
+
+.dsh-extension-number + .dsh-extension-number {
+  border-block-start: 0.5px solid var(--edge-2);
+}
+
+.dsh-extension-limits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+}
+
+.dsh-extension-limits > .dsh-extension-number {
+  border-block-start: 0;
+}
+
+/* UploadRow 与 SubagentModelSelectionFields 的反馈不是共享 Switch 的一部分。 */
+.dsh-extension-log-row,
+.dsh-extension-access-toggle {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  color: var(--primary);
+}
+
+.dsh-extension-log-row {
+  gap: 24px;
+  align-items: center;
+  padding-block: 16px;
+  border-block-end: 0.5px solid var(--edge-2);
+}
+
+.dsh-extension-log-title {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.dsh-extension-log-row .dsh-extension-log-hint {
+  margin-block-start: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+.dsh-extension-access {
+  display: grid;
+  gap: 6px;
+  padding-block: 12px;
+}
+
+.dsh-extension-access-list fieldset {
+  min-width: 0;
+  max-height: 280px;
+  padding: 10px;
+  overflow: auto;
+  border: 0.5px solid var(--edge-4);
+  border-radius: 16px;
+}
+
+.dsh-extension-access-list legend {
+  padding-inline: 4px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+.dsh-extension-access-option {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 6px;
+  color: var(--primary);
+  border-radius: 12px;
+}
+
+.dsh-extension-access-option code,
+.dsh-extension-access-hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--tertiary);
+}
+
+.dsh-extension-access-error,
+.dsh-extension-provider-error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--error);
+}
+
+.dsh-extension-access-error > button {
+  padding: 0;
+  color: var(--brand);
+  background: transparent;
+  border: 0;
+}
+
+/* WebSearchCard：提供方闭合控件和参数区；展开选择仍是离线原生 select。 */
+.dsh-extension-provider-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.dsh-extension-provider-section + .dsh-extension-provider-section {
+  margin-block-start: 32px;
+}
+
+.dsh-extension-provider-section > h3 {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--primary);
+}
+
+.dsh-extension-provider-field {
+  display: grid;
+  gap: 6px;
+  padding-block: 8px 12px;
+}
+
+select.dsh-extension-provider-select {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding-inline: 12px;
+  font: inherit;
+  color: var(--primary);
+  cursor: pointer;
+  background: var(--layer-3);
+  border: 0.5px solid var(--edge-4);
+  border-radius: 12px;
+}
+
+select.dsh-extension-provider-select:focus-visible {
+  outline: none;
+  border-color: var(--business);
+}
+
+select.dsh-extension-provider-select:disabled {
+  color: var(--tertiary);
+  cursor: default;
+  opacity: 1;
+}
+
+.dsh-extension-provider-panel {
+  padding-inline: 16px;
+  background: var(--dsw-alias-bg-module-platform, var(--extension-module-fallback));
+  border-radius: 12px;
+}
+
+.dsh-extension-provider-hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--tertiary);
+}
+
+/* 固定 Reference：弹层复用 Modal 承载，不复刻宿主快捷键捕获。 */
+dialog.dsh-modal.dsh-shortcut-reference {
+  --dsh-modal-width: 480px;
+  --dsh-modal-padding: 0;
+
+  height: 600px;
+  max-height: calc(100dvh - 48px);
+  border-radius: 24px;
+  box-shadow:
+    0 0 1px rgb(0 0 0 / 20%),
+    0 0 4px rgb(0 0 0 / 2%),
+    0 12px 32px rgb(0 0 0 / 8%);
+}
+
+dialog.dsh-modal.dsh-shortcut-reference[open] {
+  gap: 0;
+}
+
+.dsh-shortcut-header {
+  flex: none;
+  padding: 22px 24px 0;
+}
+
+.dsh-shortcut-reference .dsh-shortcut-header h3 {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--primary);
+}
+
+.dsh-shortcut-search {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  padding: 8px 14px;
+  margin: 14px 20px 10px;
+  color: var(--caption);
+  background: var(--dsw-alias-markdown-code-block, var(--extension-code-fallback));
+  border: 0.5px solid var(--edge-2);
+  border-radius: 12px;
+}
+
+.dsh-shortcut-search svg {
+  flex: none;
+}
+
+.dsh-shortcut-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--primary);
+  background: transparent;
+  border: 0;
+}
+
+.dsh-shortcut-search input::placeholder {
+  color: var(--tertiary);
+  opacity: 1;
+}
+
+.dsh-shortcut-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dsh-shortcut-list .dsh-shortcut-group {
+  margin: 18px 8px 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--tertiary);
+}
+
+.dsh-shortcut-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 8px;
+  color: var(--primary);
+}
+
+.dsh-shortcut-keycap {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 26px;
+  padding-inline: 12px;
+  font-size: 12px;
+  color: var(--secondary);
+  background: var(--dsw-alias-bg-module-platform, var(--extension-module-fallback));
+  border-radius: 10px;
+}
+
+.dsh-shortcut-keycap > kbd {
+  font: inherit;
+}
+
+.dsh-shortcut-hint {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--tertiary);
+}
+
+.dsh-shortcut-editor {
+  display: grid;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+input.dsh-shortcut-recorder {
+  width: 96px;
+  max-width: 100%;
+  height: 26px;
+  padding: 3px 14px;
+  font: inherit;
+  color: var(--secondary);
+  background: var(--dsw-alias-bg-module-platform, var(--extension-module-fallback));
+  border: 0.5px solid var(--edge-4);
+  border-radius: 10px;
+}
+
+input.dsh-shortcut-recorder[aria-invalid='true'] {
+  border: 1px solid var(--error);
+  box-shadow: none;
+}
+
+input.dsh-shortcut-recorder:focus-visible {
+  outline: 1px solid var(--business);
+  outline-offset: 2px;
+}
+
+.dsh-shortcut-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 24px;
+  border-block-start: 0.5px solid var(--edge-2);
+}
+
+.dsh-shortcut-footer .dsh-shortcut-reset {
+  padding: 6px 0;
+  font-size: 12px;
+  color: var(--secondary);
+  background: transparent;
+  border: 0;
+}
+
+/* 固定 CordisPanel：specific-menu 内部底与 border-l1 投影边分开；不借用 Modal/Menu 布局。 */
+.dsh-cordis-entry {
+  width: min(420px, 100%);
+}
+
+.dsh-cordis-entry > summary {
+  padding: 11px 10px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--primary);
+  border-radius: 12px;
+}
+
+.dsh-cordis-entry[open] > summary {
+  background: var(--hover);
+}
+
+.dsh-cordis-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 60vh;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 0.5px var(--edge-1),
+    0 3px 8px rgb(0 0 0 / 4%),
+    0 0 20px rgb(0 0 0 / 5%);
+  isolation: isolate;
+}
+
+.dsh-cordis-panel::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: '';
+  background: var(--dsw-specific-menu, var(--extension-menu-fallback));
+  border-radius: inherit;
+  backdrop-filter: var(--dsw-menu-backdrop-filter, blur(40px) saturate(150%));
+}
+
+.dsh-cordis-panel > h3 {
+  flex: none;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--primary);
+}
+
+.dsh-cordis-inventory {
+  min-height: 0;
+  padding: 0 12px 12px;
+  overflow-y: auto;
+}
+
+.dsh-cordis-inventory .dsh-cordis-group {
+  margin: 8px 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--caption);
+  letter-spacing: 0.04em;
+}
+
+.dsh-cordis-inventory-row {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 14px 12px 10px;
+  border: 0.5px solid var(--edge-4);
+  border-radius: 12px;
+}
+
+.dsh-cordis-inventory-row[data-cordis-awaiting] {
+  border-color: var(--business);
+}
+
+.dsh-cordis-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.dsh-cordis-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.dsh-cordis-version {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--caption);
+}
+
+.dsh-cordis-version > select {
+  height: 26px;
+  padding-inline: 8px;
+  color: var(--secondary);
+  background: transparent;
+  border: 0.5px solid var(--edge-3);
+  border-radius: 7px;
+}
+
+.dsh-cordis-purpose {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--tertiary);
+}
+
+.dsh-cordis-status {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--caption);
+}
+
+.dsh-cordis-inventory-row .dsh-cordis-status {
+  font-size: 11px;
+}
+
+.dsh-cordis-inventory-row .dsh-cordis-status[data-cordis-status='running'] > span,
+.dsh-cordis-run .dsh-cordis-status[data-cordis-status='running'] {
+  color: var(--success, #22c55e);
+}
+
+.dsh-cordis-run .dsh-cordis-status[data-cordis-status='awaiting-approval'] {
+  color: var(--dsw-alias-state-warn-label, var(--tertiary));
+}
+
+.dsh-cordis-run .dsh-cordis-status[data-cordis-status='failed'] {
+  color: var(--error);
+}
+
+/* 定义卡的源码/输出与运行卡的提示各自独立；不画动态 Seat。 */
+:is(.dsh-cordis-define, .dsh-cordis-run) > summary {
+  min-height: 32px;
+  padding-block: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--business);
+}
+
+.dsh-cordis-source-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 32px;
+  border-block-end: 0.5px solid var(--edge-2);
+}
+
+.dsh-cordis-source-tabs > button {
+  position: relative;
+  padding: 0 10px;
+  color: var(--tertiary);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.dsh-cordis-source-tabs > button[aria-pressed='true'] {
+  color: var(--business);
+  background: transparent;
+}
+
+.dsh-cordis-source-tabs > button[aria-pressed='true']::after {
+  position: absolute;
+  inset: auto 10px 0;
+  height: 2px;
+  content: '';
+  background: currentcolor;
+  border-radius: 1px 1px 0 0;
+}
+
+.dsh-cordis-source-tabs > button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.dsh-cordis-source-tabs > button:focus-visible {
+  outline: 1px solid var(--business);
+  outline-offset: -1px;
+}
+
+.dsh-cordis-source-panel {
+  max-height: 260px;
+  overflow: auto;
+}
+
+.dsh-cordis-define-output {
+  max-height: 260px;
+  padding: 8px 10px;
+  overflow: auto;
+  font: var(--dsw-font-markdown-code-block-small, 12px/18px ui-monospace, monospace);
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--dsw-alias-markdown-code-block, var(--extension-code-fallback));
+  border: 0.5px solid var(--edge-1);
+  border-radius: 8px;
+}
+
+.dsh-cordis-define-output[data-error] {
+  color: var(--error);
+}
+
+.dsh-cordis-message {
+  padding: 8px 12px;
+  background: var(--dsw-alias-button-ghost-active-fill, var(--extension-run-notice-fallback));
+  border-radius: 8px;
+}
+
+@media (hover: hover) {
+  .dsh-extension-tabs > button:hover {
+    color: var(--primary);
+    background: transparent;
+  }
+
+  .dsh-extension-access-option:hover {
+    background: var(--layer-4, var(--hover));
+  }
+
+  select.dsh-extension-provider-select:enabled:hover,
+  .dsh-cordis-entry > summary:hover {
+    background: var(--hover);
+  }
+
+  .dsh-cordis-source-tabs > button:enabled:hover {
+    color: var(--primary);
+    background: var(--hover);
+  }
+}

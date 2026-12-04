@@ -1,0 +1,87 @@
+/* 导入窗保留浏览器的轨道、填充和不定动画；只设高度和强调色。 */
+.dsh-progress {
+  width: 100%;
+}
+
+.dsh-progress:not([hidden]) {
+  display: block;
+}
+
+.dsh-progress-import {
+  height: 6px;
+  accent-color: var(--business);
+}
+
+/* Desktop 强制更新是独立 renderer；此处只重现已证的确定进度。 */
+.dsh-progress-desktop-update {
+  height: 4px;
+  appearance: none;
+  accent-color: var(--brand);
+  background: var(--edge-2);
+  border: 0;
+}
+
+.dsh-progress-desktop-update::-webkit-progress-bar {
+  background: var(--edge-2);
+}
+
+.dsh-progress-desktop-update::-webkit-progress-value {
+  background: var(--brand);
+}
+
+.dsh-progress-desktop-update::-moz-progress-bar {
+  background: var(--brand);
+}
+
+@media (forced-colors: active) {
+  .dsh-progress-desktop-update {
+    appearance: auto;
+  }
+}
+
+/* FileCard:142–169 与 ComposerAttachments:54–81 的轨道分别定位。 */
+.dsh-upload-progress {
+  position: absolute;
+  display: block;
+  block-size: 2px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 8%);
+  border-radius: 1px;
+}
+
+.dsh-upload-progress-file {
+  inset: auto 12px 5px;
+}
+
+.dsh-upload-progress-thumbnail {
+  inset: auto 8px 6px;
+  pointer-events: none;
+}
+
+.dsh-upload-progress > span {
+  display: block;
+  inline-size: var(--dsh-upload-fill, 35%);
+  block-size: 100%;
+  background: var(--brand);
+  border-radius: inherit;
+}
+
+.dsh-upload-progress:not([aria-valuenow]) > span {
+  animation: dsh-upload-progress 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes dsh-upload-progress {
+  from {
+    transform: translateX(-70%);
+  }
+
+  to {
+    transform: translateX(220%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsh-upload-progress:not([aria-valuenow]) > span {
+    animation: none;
+  }
+}

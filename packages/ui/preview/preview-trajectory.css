@@ -1,0 +1,571 @@
+/* Windows rc.5 随包 TrajectoryToolbar、TrajectoryTable、TrajectoryTimeline；离线基准，不声明宿主注入。 */
+:is(.dsh-trajectory-toolbar, .dsh-trajectory-ledger, .dsh-trajectory-inspector, .dsh-trajectory-inspector-content, .dsh-trajectory-plot) {
+  --dsh-trace-primary: var(--dsw-alias-label-primary, var(--primary, CanvasText));
+  --dsh-trace-secondary: var(--dsw-alias-label-secondary, var(--secondary, GrayText));
+  --dsh-trace-tertiary: var(--dsw-alias-label-tertiary, var(--tertiary, GrayText));
+  --dsh-trace-caption: var(--dsw-alias-label-caption, var(--caption, GrayText));
+  --dsh-trace-layer: var(--dsw-alias-bg-layer-1, var(--layer-1, Canvas));
+  --dsh-trace-plot: var(--dsw-alias-bg-layer-2, var(--layer-2, Canvas));
+  --dsh-trace-edge-1: var(--dsw-alias-border-l1, var(--edge-1, transparent));
+  --dsh-trace-edge-2: var(--dsw-alias-border-l2, var(--edge-2, transparent));
+  --dsh-trace-hover: var(--dsw-alias-interactive-bg-hover, var(--hover, transparent));
+  --dsh-trace-business: var(--dsw-alias-state-business-primary, var(--business, Highlight));
+  --dsh-trace-focus: var(--dsw-focus-ring-color, var(--dsh-trace-business));
+  --dsh-trace-accent: var(--dsw-alias-brand-primary-new-colorprimary-new-color, var(--dsh-trace-business));
+  --dsh-trace-error: var(--dsw-alias-state-error-primary, var(--error, CanvasText));
+}
+
+.dsh-trajectory-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 4px 6px;
+  background: var(--dsh-trace-layer);
+  border-block-end: 0.5px solid var(--dsh-trace-edge-2);
+}
+
+.dsh-trajectory-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.dsh-trajectory-controls button.dsh-trajectory-toggle,
+.dsh-trajectory-controls .dsh-trajectory-fold {
+  position: relative;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-block-size: 24px;
+  padding-inline: 5px;
+  font: var(--dsw-font-xxs-12, 12px/16px system-ui);
+  color: var(--dsh-trace-tertiary);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--dsw-radius-sm, 6px);
+}
+
+.dsh-trajectory-controls button.dsh-trajectory-toggle[aria-pressed='true'],
+.dsh-trajectory-fold:has(input:checked) {
+  color: var(--dsh-trace-primary);
+  background: var(--dsh-trace-hover);
+}
+
+.dsh-trajectory-fold > input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+
+.dsh-trajectory-fold > span[aria-hidden='true']::before {
+  content: '⊟';
+}
+
+.dsh-trajectory-fold > input:checked + span::before {
+  content: '⊞';
+}
+
+.dsh-trajectory-controls button.dsh-trajectory-toggle:disabled {
+  color: var(--dsw-alias-label-dimmed, GrayText);
+  cursor: not-allowed;
+}
+
+.dsh-trajectory-controls button.dsh-trajectory-toggle:focus-visible,
+.dsh-trajectory-controls .dsh-trajectory-fold:focus-within {
+  outline: 1px solid var(--dsh-trace-focus);
+  outline-offset: 1px;
+}
+
+.dsh-trajectory-search {
+  display: flex;
+  flex: 0 1 164px;
+  gap: 4px;
+  align-items: center;
+  min-inline-size: 84px;
+  min-block-size: 22px;
+  padding-inline: 6px;
+  margin-inline-start: auto;
+  color: var(--dsh-trace-caption);
+  background: var(--dsh-trace-plot);
+  border: 0.5px solid var(--dsw-alias-border-l4, var(--edge-4, transparent));
+  border-radius: var(--dsw-radius-sm, 6px);
+}
+
+.dsh-trajectory-search > svg {
+  flex: none;
+}
+
+.dsh-trajectory-search > input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0;
+  font: var(--dsw-font-xxs-12, 12px/16px system-ui);
+  color: var(--dsh-trace-primary);
+  outline: none;
+  background: transparent;
+  border: 0;
+}
+
+.dsh-trajectory-search > input::placeholder {
+  color: var(--dsh-trace-caption);
+}
+
+.dsh-trajectory-search:focus-within {
+  background: var(--dsh-trace-layer);
+  border-color: var(--dsh-trace-business);
+}
+
+.dsh-trajectory-body {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.dsh-trajectory-split {
+  position: relative;
+  display: flex;
+  container-type: inline-size;
+}
+
+.dsh-trajectory-body-ledger {
+  flex: 1;
+  min-inline-size: min(100%, 280px);
+  min-block-size: 0;
+}
+
+.dsh-trajectory-inspector {
+  flex: 0 0 clamp(320px, 38%, 440px);
+  min-inline-size: 0;
+  color: var(--dsh-trace-primary);
+  background: var(--dsh-trace-layer);
+  border-inline-start: 0.5px solid var(--dsh-trace-edge-2);
+}
+
+.dsh-trajectory-inspector > header {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-block-size: 42px;
+  padding-inline: 12px 8px;
+  border-block-end: 0.5px solid var(--dsh-trace-edge-2);
+}
+
+.dsh-trajectory-inspector-location {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 11px/16px monospace;
+  color: var(--dsh-trace-tertiary);
+  white-space: nowrap;
+}
+
+.dsh-trajectory-inspector > header > button.dsh-trajectory-inspector-close {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  font: 18px/1 system-ui;
+  color: var(--dsh-trace-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--dsw-radius-sm, 6px);
+}
+
+.dsh-trajectory-inspector > header > button.dsh-trajectory-inspector-close:focus-visible {
+  outline: 1px solid var(--dsh-trace-focus);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .dsh-trajectory-inspector > header > button.dsh-trajectory-inspector-close:hover {
+    color: var(--dsh-trace-primary);
+    background: var(--dsh-trace-hover);
+  }
+}
+
+.dsh-trajectory-inspector-body {
+  min-inline-size: 0;
+  color: var(--dsh-trace-primary);
+}
+
+.dsh-trajectory-detail-tabs {
+  display: flex;
+  gap: 1px;
+  align-items: stretch;
+  min-inline-size: 0;
+  block-size: 34px;
+  padding-inline: 8px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  white-space: nowrap;
+  scrollbar-width: none;
+  border-block-end: 0.5px solid var(--dsh-trace-edge-2, var(--edge-2, transparent));
+}
+
+.dsh-trajectory-detail-tabs > :is(button[role='tab'], span) {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0 9px;
+  font: var(--dsw-font-xs-13, 13px/18px system-ui);
+  color: var(--dsh-trace-tertiary, var(--tertiary, GrayText));
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.dsh-trajectory-detail-tabs > :is(button[aria-selected='true'], span[data-active]) {
+  color: var(--dsh-trace-business, var(--business, Highlight));
+}
+
+.dsh-trajectory-detail-tabs > :is(button[aria-selected='true'], span[data-active])::after {
+  position: absolute;
+  inset: auto 9px 0;
+  content: '';
+  border-block-end: 2px solid currentcolor;
+}
+
+.dsh-trajectory-detail-tabs > button[role='tab']:focus-visible {
+  outline: 1px solid var(--dsh-trace-focus);
+  outline-offset: -1px;
+}
+
+@media (hover: hover) {
+  .dsh-trajectory-detail-tabs[role='tablist'] > button[role='tab']:hover {
+    color: var(--dsh-trace-primary);
+    background: var(--dsh-trace-hover);
+  }
+}
+
+.dsh-trajectory-detail-panel {
+  padding: 8px 14px;
+}
+
+.dsh-trajectory-detail-panel p.dsh-trajectory-detail-empty {
+  padding-block: 10px;
+  margin: 0;
+  font: var(--dsw-font-xs-13, 13px/18px system-ui);
+  color: var(--dsh-trace-tertiary, var(--tertiary, GrayText));
+}
+
+.dsh-trajectory-detail-raw {
+  font: 12px/19px var(--ds-font-family-code, monospace);
+  color: inherit;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@container (width <= 760px) {
+  .dsh-trajectory-inspector {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 5;
+    inline-size: min(92%, 420px);
+    overflow: auto;
+    border-inline-start-color: var(--dsw-alias-border-l3, var(--dsh-trace-edge-2));
+    box-shadow: -12px 0 32px rgb(0 0 0 / 14%);
+  }
+}
+
+.dsh-trajectory-ledger {
+  font: var(--dsw-font-xxs-12, 12px/16px system-ui);
+  color: var(--dsh-trace-primary);
+  background: var(--dsh-trace-layer);
+}
+
+.dsh-trajectory-ledger .dsh-trajectory-history-bar,
+.dsh-trajectory-ledger > button.dsh-trajectory-history-row:disabled {
+  box-sizing: border-box;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 30px;
+  padding: 0;
+  color: var(--dsh-trace-secondary);
+  background: var(--dsh-trace-layer);
+  border: 0;
+  border-block-end: 0.5px solid var(--dsh-trace-edge-2);
+  border-radius: 0;
+  opacity: 1;
+}
+
+.dsh-trajectory-loading-dot {
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--dsh-trace-accent);
+  border-radius: 50%;
+}
+
+.dsh-trajectory-group > summary {
+  padding: 6px 8px;
+  cursor: pointer;
+  border-block-end: 0.5px solid var(--dsh-trace-edge-2);
+}
+
+.dsh-trajectory-group-turn > summary {
+  border-block-end-color: var(--dsh-trace-edge-1);
+}
+
+.dsh-trajectory-group-request > summary {
+  color: var(--dsh-trace-secondary);
+}
+
+.dsh-trajectory-group-call {
+  margin-inline-start: 10px;
+}
+
+.dsh-trajectory-ledger .dsh-trajectory-group > summary:focus-visible {
+  outline: 1px solid var(--dsh-trace-focus);
+  outline-offset: -1px;
+}
+
+.dsh-trajectory-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content);
+  gap: 6px;
+  align-items: center;
+  min-block-size: 30px;
+  padding-inline: 8px;
+  border-block-end: 0.5px solid var(--dsh-trace-edge-1);
+}
+
+.dsh-trajectory-row:is([data-selected='true'], :has(.dsh-trajectory-row-title > button[aria-pressed='true'])) {
+  background: var(--dsw-alias-interactive-bg-active, var(--dsh-sample-active, transparent));
+  box-shadow: inset 3px 0 var(--dsh-trace-accent);
+}
+
+.dsh-trajectory-row[data-outside='true'] {
+  opacity: 0.24;
+}
+
+.dsh-trajectory-row-mark {
+  inline-size: 5px;
+  block-size: 5px;
+  background: var(--dsh-trace-caption);
+  border-radius: 50%;
+}
+
+.dsh-trajectory-row[data-state='running'] .dsh-trajectory-row-mark {
+  background: var(--dsh-trace-accent);
+}
+
+.dsh-trajectory-row[data-state='error'] .dsh-trajectory-row-mark {
+  background: var(--dsh-trace-error);
+}
+
+.dsh-trajectory-row-detail {
+  color: var(--dsh-trace-secondary);
+}
+
+.dsh-trajectory-row .dsh-trajectory-row-title > button {
+  max-inline-size: 100%;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.dsh-trajectory-row .dsh-trajectory-row-title > button:focus-visible {
+  outline: 1px solid var(--dsh-trace-focus);
+  outline-offset: 1px;
+}
+
+.dsh-trajectory-inspector-content {
+  color: var(--dsh-trace-primary);
+  background: var(--dsh-trace-layer);
+}
+
+.dsh-trajectory-inspector-content > header {
+  display: flex;
+  align-items: center;
+  min-block-size: 42px;
+  padding-inline: 12px;
+  border-block-end: 0.5px solid var(--dsh-trace-edge-2);
+}
+
+.dsh-trajectory-inspector-content > div {
+  padding: 8px 12px;
+}
+
+.dsh-trajectory-plot {
+  --dsh-trace-gutter: 44px;
+
+  position: relative;
+  min-block-size: 50px;
+  padding-block: 4px;
+  overflow: hidden;
+  background: var(--dsh-trace-plot);
+  border-block-end: 0.5px solid var(--dsh-trace-edge-2);
+  isolation: isolate;
+}
+
+.dsh-trajectory-plot > button.dsh-trajectory-history-boundary {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--dsh-trace-gutter);
+  z-index: 5;
+  inline-size: 28px;
+  padding: 0 0 0 3px;
+  font: var(--dsw-font-xs-13, 13px/18px system-ui);
+  color: var(--dsh-trace-secondary);
+  text-align: start;
+  cursor: default;
+  background: linear-gradient(to right, var(--dsh-trace-plot) 38%, transparent);
+  border: 0;
+  border-radius: 0;
+  opacity: 0.72;
+}
+
+.dsh-trajectory-plot > button.dsh-trajectory-history-boundary:focus-visible {
+  outline: 1px solid var(--dsh-trace-focus);
+  outline-offset: -1px;
+  opacity: 1;
+}
+
+.dsh-trajectory-lane {
+  display: grid;
+  grid-template-columns: var(--dsh-trace-gutter) minmax(0, 1fr);
+  min-block-size: 14px;
+}
+
+.dsh-trajectory-lane > span {
+  font: 10px/14px system-ui;
+  color: var(--dsh-trace-caption);
+  text-align: center;
+  border-inline-end: 0.5px solid var(--dsh-trace-edge-1);
+}
+
+.dsh-trajectory-lane > div {
+  position: relative;
+  z-index: 2;
+  border-block-end: 0.5px solid var(--dsh-trace-edge-1);
+}
+
+.dsh-trajectory-guides {
+  position: absolute;
+  inset: 0 0 0 var(--dsh-trace-gutter);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dsh-trajectory-boundary,
+.dsh-trajectory-selection {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--dsh-trajectory-position);
+}
+
+.dsh-trajectory-boundary {
+  z-index: 3;
+  inline-size: 0.5px;
+  background: var(--dsh-trace-edge-2);
+}
+
+.dsh-trajectory-selection {
+  inline-size: var(--dsh-trajectory-size);
+  min-inline-size: 1px;
+  background: color-mix(in srgb, var(--dsh-trace-business) 12%, transparent);
+  border-inline: 3px solid var(--dsh-trace-business);
+  box-shadow: 0 0 0 100vw color-mix(in srgb, var(--dsh-trace-layer) 58%, transparent);
+}
+
+.dsh-trajectory-plot .dsh-trajectory-empty {
+  display: grid;
+  place-items: center;
+  min-block-size: 42px;
+  margin: 0;
+  font: var(--dsw-font-xs-13, 13px/18px system-ui);
+  color: var(--dsh-trace-caption);
+}
+
+.dsh-trajectory-plot button.dsh-trajectory-event {
+  --dsh-trace-event-color: var(--dsh-trace-secondary);
+
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: var(--dsh-trajectory-event-start);
+  inline-size: var(--dsh-trajectory-event-size);
+  min-inline-size: 2px;
+  block-size: 8px;
+  padding: 0;
+  cursor: pointer;
+  background: var(--dsh-trace-event-color);
+  border: 0;
+  border-radius: 1px;
+  opacity: var(--dsh-trajectory-search-opacity, var(--dsh-trace-event-opacity, 0.78));
+}
+
+.dsh-trajectory-plot button.dsh-trajectory-event[data-kind='user'] {
+  --dsh-trace-event-color: var(--dsh-trace-business);
+}
+
+.dsh-trajectory-plot button.dsh-trajectory-event[data-kind='context'] {
+  --dsh-trace-event-color: color-mix(in srgb, var(--dsw-alias-state-success-primary, #22c55e) 68%, var(--dsh-trace-secondary));
+}
+
+.dsh-trajectory-plot button.dsh-trajectory-event[data-kind='message'] {
+  --dsh-trace-event-color: color-mix(in srgb, var(--dsh-trace-accent) 60%, var(--dsw-alias-state-error-secondary, var(--dsh-trace-error)));
+  --dsh-trace-event-opacity: 1;
+}
+
+.dsh-trajectory-plot button.dsh-trajectory-event[data-kind='tool'] {
+  --dsh-trace-event-color: var(--dsw-alias-state-warn-label, #dd8629);
+  --dsh-trace-event-opacity: 1;
+}
+
+.dsh-trajectory-plot button.dsh-trajectory-event[data-error='true'] {
+  --dsh-trace-event-color: var(--dsh-trace-error);
+}
+
+.dsh-trajectory-plot button.dsh-trajectory-event[data-outside='true'] {
+  --dsh-trace-event-opacity: 0.2;
+}
+
+.dsh-trajectory-plot button.dsh-trajectory-event[aria-current='true'],
+.dsh-trajectory-plot button.dsh-trajectory-event:focus-visible {
+  z-index: 1;
+  outline: 1px solid var(--dsh-trace-focus);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .dsh-trajectory-controls button.dsh-trajectory-toggle:hover:not(:disabled),
+  .dsh-trajectory-fold:hover {
+    color: var(--dsh-trace-primary);
+    background: var(--dsh-trace-hover);
+  }
+
+  .dsh-trajectory-search:hover:not(:focus-within) {
+    border-color: var(--dsh-trace-caption);
+  }
+
+  .dsh-trajectory-row:not([data-selected='true']):hover {
+    background: var(--dsh-trace-hover);
+  }
+
+  .dsh-trajectory-plot button.dsh-trajectory-event:hover:not(:disabled) {
+    z-index: 1;
+    outline: 1px solid var(--dsh-trace-focus);
+    outline-offset: 1px;
+    background: var(--dsh-trace-event-color);
+  }
+}

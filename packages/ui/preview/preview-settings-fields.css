@@ -1,0 +1,174 @@
+/* 随包主 Web 181ew：原生设置字段与独立错误行，非共享 Input。 */
+input.dsh-settings-field {
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--primary);
+  background: var(--layer-3, var(--layer-2));
+  border: 0.5px solid var(--edge-4);
+  border-radius: 12px;
+}
+
+input.dsh-settings-field:focus-visible {
+  outline: none;
+  border-color: var(--business);
+}
+
+input.dsh-settings-field:disabled {
+  color: var(--tertiary);
+  cursor: default;
+  opacity: 1;
+}
+
+input.dsh-settings-field[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.dsh-settings-field-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--error);
+}
+
+/* 随包 181ew:3–110,148：可折叠帮助用原生 details，重置只作用于当前草稿。 */
+.dsh-field-assistance {
+  display: grid;
+  gap: 6px;
+  padding-block: 12px;
+}
+
+.dsh-field-assistance-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dsh-field-assistance-head > label {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.dsh-field-assistance-badges {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dsh-field-assistance-head > .dsh-field-reset {
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--secondary);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.dsh-field-assistance-head > .dsh-field-reset:hover {
+  color: var(--primary);
+  background: transparent;
+}
+
+.dsh-field-assistance-help > summary {
+  inline-size: fit-content;
+  padding: 2px 6px;
+  font-size: 12px;
+  color: var(--tertiary);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.dsh-field-assistance-help[open] > summary,
+.dsh-field-assistance-help > summary:hover {
+  color: var(--secondary);
+  background: var(--layer-4);
+}
+
+.dsh-field-assistance-help > p {
+  padding-block-start: 10px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--secondary);
+}
+
+.dsh-field-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--tertiary);
+}
+
+.dsh-field-assistance-help > summary:focus-visible,
+.dsh-field-reset:focus-visible {
+  outline: 2px solid var(--business);
+  outline-offset: 1px;
+}
+
+/* 随包 ModelsSection.module.css:808–842,887–899：模型区专用输入。 */
+:is(input, select).dsh-model-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--primary);
+  background: var(--layer-1);
+  border: 0.5px solid var(--edge-4);
+  border-radius: 12px;
+}
+
+:is(input, select).dsh-model-input:focus {
+  outline: none;
+  border-color: var(--business);
+}
+
+.dsh-model-input::placeholder {
+  color: var(--dsh-sample-dimmed, var(--dsw-alias-label-dimmed, var(--tertiary)));
+  opacity: 1;
+}
+
+.dsh-model-input:disabled {
+  color: var(--primary);
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* 固定色 SVG 只替换闭合框的箭头，选项仍由原生 select 展开。 */
+select.dsh-model-select {
+  max-width: 240px;
+  padding-inline-end: 32px;
+  appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%2381858C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 12px;
+}
+
+select.dsh-model-select:disabled {
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  select.dsh-model-select {
+    padding-inline-end: 10px;
+    appearance: auto;
+    background-image: none;
+  }
+
+  :is(input, select).dsh-model-input:focus {
+    border-color: Highlight;
+  }
+}

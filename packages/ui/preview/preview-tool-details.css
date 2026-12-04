@@ -1,0 +1,515 @@
+/* Windows rc.5 ToolRow/QuestionToolRow；CSS 类只用于离线渲染，不是宿主选择器。 */
+.dsh-tool-header-links {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-tool-header-link {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+}
+
+@media (hover: hover) {
+  .dsh-tool-header-link:where(button):hover {
+    color: var(--dsw-alias-label-secondary, var(--secondary, GrayText));
+  }
+}
+
+.dsh-tool-question {
+  display: flex;
+  align-items: start;
+  min-inline-size: 0;
+}
+
+.dsh-tool-question-action {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  min-block-size: calc(22px + var(--dsh-content-font-delta, 0px));
+  padding: 0 10px;
+  margin-inline-start: 8px;
+  font: inherit;
+  font-size: calc(var(--dsh-content-font-size-secondary, 13px) - 1px);
+  line-height: 1;
+  color: var(--dsw-alias-label-primary, var(--primary, CanvasText));
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--dsw-alias-button-floating-fill, var(--layer-2, Canvas));
+  border: 0;
+  border-radius: 999px;
+}
+
+.dsh-tool-question-icon {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 13px;
+  block-size: 13px;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+}
+
+@media (hover: hover) {
+  .dsh-tool-question-action:hover {
+    background: var(--dsw-alias-button-floating-hover, var(--hover, transparent));
+  }
+}
+
+/* 官方 9c2670d 的 AskQuestionCard 样式，仅用于离线展开记录。 */
+.dsh-tool-question-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-block-size: 360px;
+  padding: 16px 20px;
+  margin: 4px 0 4px 4px;
+  overflow-y: auto;
+  background: var(--dsw-alias-bg-base, var(--base, Canvas));
+  border: 0.5px solid var(--dsw-alias-border-l1, var(--edge-1, transparent));
+  border-radius: var(--dsw-radius-lg, 12px);
+}
+
+.dsh-tool-question-transcript > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.dsh-tool-question-transcript :is(dt, dd, p, li) {
+  margin: 0;
+  font-size: var(--dsh-content-font-size, 14px);
+  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+}
+
+.dsh-tool-question-transcript :is(dt, dd, li) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dsh-tool-question-transcript :is(dt, li, .dsh-tool-question-skipped) {
+  color: var(--dsw-alias-label-tertiary, var(--tertiary, GrayText));
+}
+
+.dsh-tool-question-transcript :is(dd, p) {
+  color: var(--dsw-alias-label-primary, var(--primary, CanvasText));
+}
+
+.dsh-tool-question-answer-line {
+  display: block;
+}
+
+.dsh-tool-question-transcript > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-inline-start: 20px;
+  margin: 0;
+}
+
+.dsh-tool-web,
+.dsh-tool-details,
+.dsh-tool-skill-instructions {
+  --dsh-tool-detail-code-fill: #f9fafb;
+
+  min-inline-size: 0;
+}
+
+.specimen-dark :is(.dsh-tool-web, .dsh-tool-details, .dsh-tool-skill-instructions) {
+  --dsh-tool-detail-code-fill: #1b1b1c;
+}
+
+/* rc.5 编译 WebBlock 1j4y1；抓取只展示 URL 和元数据。 */
+.dsh-tool-web {
+  padding: 12px 14px;
+  color: var(--dsw-alias-label-primary, var(--primary, CanvasText));
+  background: var(--dsw-alias-markdown-code-block, var(--dsh-tool-detail-code-fill));
+  border-radius: var(--dsw-radius-lg, 12px);
+}
+
+.dsh-tool-web .dsh-tool-web-answer {
+  margin-block-end: 8px;
+}
+
+.dsh-tool-web-answer > :first-child {
+  margin-block-start: 0;
+}
+
+.dsh-tool-web-answer > :last-child {
+  margin-block-end: 0;
+}
+
+.dsh-tool-web-sources {
+  display: grid;
+  gap: 10px;
+  max-block-size: 320px;
+  padding-inline-start: 2.5em;
+  margin: 0;
+  overflow: auto;
+}
+
+.dsh-tool-web-sources > li {
+  min-inline-size: 0;
+}
+
+.dsh-tool-web :is(.dsh-tool-web-source, .dsh-tool-web-url) {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--dsw-alias-link, var(--business, LinkText));
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.dsh-tool-web :is(.dsh-tool-web-source, .dsh-tool-web-url):is(:hover, :focus-visible) {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.dsh-tool-web .dsh-tool-web-url {
+  font-family: var(--ds-font-family-code, ui-monospace, monospace);
+  font-size: 13px;
+  line-height: 19px;
+  word-break: break-all;
+}
+
+.dsh-tool-web-snippet {
+  margin-block-start: 2px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--dsw-alias-label-secondary, var(--secondary, GrayText));
+  overflow-wrap: anywhere;
+}
+
+.dsh-tool-web-date,
+.dsh-tool-web-truncated,
+.dsh-tool-web-empty,
+.dsh-tool-web-meta {
+  font: var(--dsw-font-xs-13, 13px/18px system-ui);
+}
+
+.dsh-tool-web-date,
+.dsh-tool-web-truncated {
+  color: var(--dsw-alias-label-tertiary, var(--tertiary, GrayText));
+}
+
+.dsh-tool-web-date {
+  margin-block-start: 2px;
+}
+
+.dsh-tool-web > .dsh-tool-web-truncated {
+  display: block;
+  margin-block-start: 8px;
+}
+
+.dsh-tool-web-empty,
+.dsh-tool-web-meta {
+  color: var(--dsw-alias-label-secondary, var(--secondary, GrayText));
+}
+
+.dsh-tool-web-fetch {
+  display: grid;
+  gap: 6px;
+}
+
+.dsh-tool-web-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: baseline;
+}
+
+/* ToolRow 图片元数据与槽分开；不移植附件画廊。 */
+.dsh-tool-image-meta,
+.dsh-tool-image-extra {
+  margin-block-start: 4px;
+  color: var(--dsw-alias-label-tertiary, var(--tertiary, GrayText));
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dsh-tool-image-meta {
+  font: var(--dsw-font-markdown-code-block-small, 12px/18px ui-monospace, monospace);
+}
+
+.dsh-tool-image-extra {
+  font: var(--dsw-font-xs-13, 13px/18px system-ui);
+}
+
+/* ToolDetails / Inspect，非通用 IO 卡。 */
+.dsh-tool-details {
+  position: relative;
+}
+
+.dsh-tool-detail-values,
+.dsh-tool-skill-instructions {
+  overflow: hidden;
+  color: var(--dsw-alias-label-secondary, var(--secondary, GrayText));
+  background: var(--dsw-alias-markdown-code-block, var(--dsh-tool-detail-code-fill));
+  border: 0.5px solid var(--dsw-alias-border-l1, var(--edge-1, transparent));
+  border-radius: var(--dsw-radius-lg, 12px);
+}
+
+.dsh-tool-detail-values {
+  font: var(--dsw-font-xs-13, 13px/18px system-ui);
+}
+
+.dsh-tool-detail-values > ul {
+  max-block-size: 320px;
+  padding: 0;
+  margin: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.dsh-tool-detail-values > ul > li {
+  padding: 10px 14px;
+}
+
+.dsh-tool-details:has(.dsh-tool-inspect-action) .dsh-tool-detail-values > ul > li {
+  padding-inline-end: 88px;
+}
+
+.dsh-tool-detail-values dl,
+.dsh-tool-detail-field > dd {
+  margin: 0;
+}
+
+.dsh-tool-detail-field {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  gap: 12px;
+}
+
+.dsh-tool-detail-field + .dsh-tool-detail-field {
+  margin-block-start: 4px;
+}
+
+.dsh-tool-detail-field > dt {
+  color: var(--dsw-alias-label-caption, var(--caption, GrayText));
+}
+
+.dsh-tool-detail-field > dd {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dsh-tool-inspect-action {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 8px;
+  font: 11px/16px system-ui;
+  color: var(--dsw-alias-label-secondary, var(--secondary, GrayText));
+  cursor: pointer;
+  background: var(--dsw-alias-bg-base, var(--base, Canvas));
+  border: 0.5px solid var(--dsw-alias-border-l3, var(--edge-3, transparent));
+  border-radius: 999px;
+}
+
+@media (hover: hover) {
+  .dsh-tool-inspect-action {
+    opacity: 0;
+    transition: opacity 100ms ease;
+  }
+
+  .dsh-tool-row:hover .dsh-tool-inspect-action,
+  .dsh-tool-inspect-action:focus-visible {
+    opacity: 1;
+  }
+
+  .dsh-tool-inspect-action:hover {
+    color: var(--dsw-alias-label-primary, var(--primary, CanvasText));
+    background: var(--dsw-alias-interactive-bg-hover-solid, var(--dsh-sample-hover-solid, Canvas));
+  }
+}
+
+.dsh-tool-call {
+  border-radius: var(--dsw-radius-sm, 6px);
+}
+
+.dsh-tool-subcalls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline-start: 8px;
+  margin: 4px 0 2px 22px;
+  border-inline-start: 0.5px solid var(--dsw-alias-border-l2, var(--edge-2, transparent));
+}
+
+/* 固定源码 SkillRow 只用来定位工具指引，不推断当前宿主挂载。 */
+.dsh-tool-skill-instructions {
+  display: flex;
+  flex-direction: column;
+  max-block-size: 260px;
+}
+
+.dsh-tool-skill-instructions > div {
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--dsw-alias-label-caption, var(--caption, GrayText));
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--dsw-alias-markdown-code-block-banner, var(--layer-2, Canvas));
+  border-block-end: 0.5px solid var(--dsw-alias-border-l2, var(--edge-2, transparent));
+}
+
+.dsh-tool-skill .dsh-tool-skill-instructions > pre {
+  min-block-size: 0;
+  padding: 10px 12px 12px;
+  margin: 0;
+  overflow: auto;
+  font: var(--dsw-font-markdown-code-block-small, 12px/18px ui-monospace, monospace);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dsh-tool-skill-instructions > pre[data-error] {
+  color: var(--dsw-alias-state-error-primary, var(--error, CanvasText));
+}
+
+/* SubagentHeaderLineage：复用菜单材质，仅补树行、反馈和动作。 */
+.dsh-lineage-menu > .fnd-menu {
+  inline-size: min(360px, 100%);
+  padding: 6px;
+}
+
+.dsh-lineage-menu > .fnd-menu > ul {
+  max-block-size: min(560px, 70vh);
+}
+
+.dsh-lineage-entry {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.dsh-lineage-row {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  gap: 7px;
+  align-items: center;
+  justify-content: space-between;
+  min-inline-size: 0;
+  min-block-size: 40px;
+  padding: 4px 6px 4px 9px;
+  font: 13px/17px system-ui;
+  color: var(--dsw-alias-label-primary, var(--primary, CanvasText));
+  text-align: start;
+  overflow-wrap: anywhere;
+  background: transparent;
+  border: 0;
+  border-radius: var(--dsw-radius-md, 8px);
+}
+
+.dsh-lineage-row[aria-current] {
+  font-weight: 500;
+}
+
+.dsh-lineage-row[aria-disabled] {
+  color: var(--dsw-alias-label-tertiary, var(--tertiary, GrayText));
+}
+
+.dsh-lineage-row[aria-pressed='true'] {
+  background: var(--dsw-alias-interactive-bg-active, var(--dsh-sample-active, transparent));
+}
+
+.dsh-lineage-current {
+  flex: none;
+}
+
+.dsh-lineage-branch > summary {
+  justify-content: flex-start;
+  cursor: pointer;
+}
+
+.dsh-lineage-branch > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dsh-lineage-branch > summary::before {
+  color: var(--dsw-alias-label-tertiary, var(--tertiary, GrayText));
+  content: '›';
+}
+
+.dsh-lineage-branch[open] > summary::before {
+  rotate: 90deg;
+}
+
+.dsh-lineage-branch > ul {
+  padding: 0 0 0 3px;
+  margin: 0 0 0 16px;
+  list-style: none;
+  border-inline-start: 0.5px solid var(--dsw-alias-border-l3, var(--edge-3, transparent));
+}
+
+.dsh-lineage-aside,
+.dsh-lineage-retry {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  align-items: center;
+  padding: 3px 5px;
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--dsw-radius-sm, 6px);
+}
+
+.dsh-lineage-aside {
+  min-block-size: 28px;
+  padding: 4px 6px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary, var(--secondary, GrayText));
+}
+
+.dsh-lineage-retry {
+  color: inherit;
+}
+
+.dsh-lineage-error {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  font: 11px/16px system-ui;
+  color: var(--dsw-alias-state-error-primary, var(--error, CanvasText));
+}
+
+.dsh-lineage-menu :is(button, summary):focus-visible {
+  background: var(--dsw-alias-interactive-bg-hover, var(--hover, transparent));
+}
+
+@media (hover: hover) {
+  .dsh-lineage-menu :is(button, summary):hover {
+    background: var(--dsw-alias-interactive-bg-hover, var(--hover, transparent));
+  }
+}
+
+.dsh-lineage-aside:focus-visible {
+  color: var(--dsw-alias-label-primary, var(--primary, CanvasText));
+}
+
+@media (hover: hover) {
+  .dsh-lineage-aside:hover {
+    color: var(--dsw-alias-label-primary, var(--primary, CanvasText));
+  }
+}

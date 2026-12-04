@@ -1,0 +1,170 @@
+/* rc.5 Windows 随包 ModelSelect.module.css:6–90；仅离线部位。 */
+.dsh-model-picker-trigger {
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-inline-size: 0;
+  max-inline-size: min(360px, 100%);
+  block-size: 28px;
+  padding: 0 4px 0 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--secondary, CanvasText);
+  outline: none;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+
+button.dsh-model-picker-trigger:enabled {
+  cursor: pointer;
+}
+
+button.dsh-model-picker-trigger:focus-visible:not([data-selection-focus]) {
+  box-shadow: 0 0 0 2px var(--dsh-model-picker-trigger-focus, var(--business, Highlight));
+}
+
+button.dsh-model-picker-trigger:disabled {
+  color: GrayText;
+  color: light-dark(#e1e5ee, #43454a);
+  cursor: default;
+  opacity: 1;
+}
+
+.dsh-model-picker-trigger-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.dsh-model-picker-name,
+.dsh-model-picker-effort {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-model-picker-effort {
+  flex-shrink: 1000;
+  color: var(--caption, GrayText);
+}
+
+.dsh-model-picker-chevron {
+  flex: none;
+  color: var(--caption, GrayText);
+  transition: transform 120ms ease;
+}
+
+.dsh-model-picker-trigger[aria-expanded='true'] .dsh-model-picker-chevron {
+  transform: rotate(180deg);
+}
+
+/* 同文件:171–239。输入域只保留编辑光标，不画共享输入框／焦点外环。 */
+.dsh-model-picker-search-row {
+  position: relative;
+  flex-shrink: 0;
+  margin: 2px 0 3px;
+}
+
+.dsh-model-picker-search {
+  display: flex;
+  block-size: auto;
+  padding: 5px 7px;
+  background: transparent;
+  border: 0 solid transparent;
+  border-radius: 12px;
+}
+
+.dsh-model-picker-search:focus-within {
+  border-color: transparent;
+}
+
+.dsh-model-picker-search:has(.dsh-model-picker-search-field:not(:placeholder-shown)) {
+  padding-inline-end: 34px;
+}
+
+.dsh-model-picker-search .dsh-model-picker-search-field {
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  line-height: normal;
+  color: var(--primary, CanvasText);
+  appearance: none;
+  outline: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.dsh-model-picker-search-field::placeholder {
+  color: var(--caption, GrayText);
+  opacity: 1;
+}
+
+.dsh-model-picker-search-field::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.dsh-model-picker-search-row .dsh-model-picker-search-clear {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 4px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 24px;
+  block-size: 24px;
+  min-block-size: 0;
+  padding: 0;
+  color: var(--secondary, CanvasText);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.dsh-model-picker-search-row:has(.dsh-model-picker-search-field:not(:placeholder-shown)) .dsh-model-picker-search-clear {
+  display: inline-flex;
+}
+
+.dsh-model-picker-search-row .dsh-model-picker-search-clear:focus-visible {
+  outline: none;
+  background: var(--hover, rgb(38 49 72 / 6%));
+}
+
+@media (hover: hover) {
+  button.dsh-model-picker-trigger:hover:not(:disabled),
+  .dsh-model-picker-search-row .dsh-model-picker-search-clear:hover {
+    background: var(--hover, rgb(38 49 72 / 6%));
+  }
+}
+
+@media (pointer: coarse) {
+  .dsh-model-picker-search .dsh-model-picker-search-field {
+    font-size: 16px;
+  }
+}
+
+@media (forced-colors: active) {
+  button.dsh-model-picker-trigger:focus-visible:not([data-selection-focus]),
+  .dsh-model-picker-search-row .dsh-model-picker-search-clear:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsh-model-picker-chevron {
+    transition: none;
+  }
+}
