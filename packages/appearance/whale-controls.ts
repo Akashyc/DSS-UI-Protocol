@@ -216,6 +216,7 @@ export const whaleControlRules = [
   `
   },
   { part: 'switch.face.studs', css: `--dss-whale-control-decoration: ${whaleStuds};` },
+  { part: 'switch.thumb', css: 'display: none;' },
   { part: 'switch.caption', css: `content: var(--dss-whale-switch-caption); content: var(--dss-whale-switch-caption) / ''; pointer-events: none;` },
   // 按字体度量裁去行盒余量；旧浏览器仍按原行盒居中，不用像素位移补偿。
   { part: 'switch.caption.centered', css: 'text-shadow: none; text-box: trim-both cap alphabetic;' },

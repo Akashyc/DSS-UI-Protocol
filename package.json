@@ -7,8 +7,9 @@
   "scripts": {
     "build": "node scripts/build-protocol.ts",
     "sync": "node scripts/build-protocol.ts --sync",
-    "preview": "node scripts/build-dsh-preview.ts && node scripts/build-native-preview.ts --explore-whale",
+    "preview": "pnpm run preview:native && pnpm run preview:whale",
     "preview:native": "node scripts/build-dsh-preview.ts",
+    "preview:whale": "pnpm run build && node scripts/build-native-preview.ts",
     "reference": "node scripts/build-native-reference.ts",
     "check": "oxfmt --check . && oxlint . && tsc --noEmit",
     "format": "oxfmt --write .",

@@ -21,7 +21,8 @@ export function renderGallery(
   skinCss = '',
   skinName = '探索鲸影 · 深海蓝',
   scrollbarClient = '',
-  mappedCardIds?: ReadonlySet<string>
+  mappedCardIds?: ReadonlySet<string>,
+  sourceDate = ''
 ) {
   const sections = new Map<string, GalleryCard[]>()
   for (const card of cards) {
@@ -58,7 +59,7 @@ ${card.examples
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
 <title>${escape(skinName)}</title><style>${styles}\n${skinCss}</style></head>
 <body class="specimen-light" data-gallery-theme><a class="gallery-skip" href="#main">跳转到内容</a>
-<header class="gallery-top"><div class="gallery-top-inner"><a class="gallery-brand" href="#overview">${escape(skinName)}</a><span class="gallery-meta">DSH 真实组件皮肤对照</span>
+<header class="gallery-top"><div class="gallery-top-inner"><a class="gallery-brand" href="#overview">${escape(skinName)}</a><span class="gallery-meta">DSH 样式基线 · ${escape(sourceDate)}</span>
 <form class="gallery-search gallery-enhanced-only" role="search" data-search-form><span class="dsh-input">${searchIcon}<input id="component-search" type="search" aria-label="搜索组件或样例" placeholder="搜索组件或样例" data-search></span><button class="dsh-button dsh-button-outline dsh-button-small" type="button" data-clear-search>清空</button></form>
 <a class="dsh-button dsh-button-small dsh-button-outline" href="./native/index.html">DSH 原生图鉴</a>
 <div class="gallery-enhanced-only"><label class="dsh-switch"><input type="checkbox" role="switch" data-theme-switch><span class="dsh-switch-track" aria-hidden="true"></span>暗色预览</label></div></div></header>
