@@ -3,6 +3,7 @@ import { copyFile, cp, readFile, readdir, writeFile } from 'node:fs/promises'
 import type * as ExploreWhale from '../packages/appearance/explore-whale.ts'
 import type * as WhaleButton from '../packages/appearance/whale-button.ts'
 import type { WhaleButtonVariant } from '../packages/appearance/whale-button.ts'
+import type * as WhaleInput from '../packages/appearance/whale-input.ts'
 import { whalePrimitiveRules } from '../packages/appearance/whale-primitives.ts'
 import { renderDssTerminalSection } from './preview/gallery-dss-terminal.ts'
 import { whaleShadowOverlay } from './preview/gallery-native-specimens.ts'
@@ -16,12 +17,30 @@ const preview = createExploreWhaleSkin()
 if (!preview.ok) throw new Error(preview.error)
 
 const { whaleButtonProps, renderWhaleButtonStyles } = (await import(new URL('dist/protocol/appearance/whale-button.js', root).href)) as typeof WhaleButton
-const buttonCss = renderWhaleButtonStyles({
+const { whaleInputProps, renderWhaleInputStyles } = (await import(new URL('dist/protocol/appearance/whale-input.js', root).href)) as typeof WhaleInput
+const scopes = {
   base: ':host',
   light: ':host(:not([data-ds-dark-theme]))',
   dark: ':host([data-ds-dark-theme])',
   lite: ':host([data-dss-hud-lite])'
-})
+}
+const buttonCss = renderWhaleButtonStyles(scopes)
+const inputCss = renderWhaleInputStyles(preview.skin, scopes)
+
+function replaceInputs(id: string, html: string) {
+  if (id === 'input') {
+    return html
+      .replace(/<span class="wrap( forceFocus)?"/gu, (_, focused) => `<span ${whaleInputProps.field}${focused ? ` ${whaleInputProps.focusPreview}` : ''}`)
+      .replaceAll('<input class="input"', `<input ${whaleInputProps.input}`)
+  }
+  if (id === 'task-manager-page') {
+    return html
+      .replaceAll('<div class="c2-searchField"', `<div class="c2-searchField" ${whaleInputProps.field} ${whaleInputProps.group}`)
+      .replaceAll('<span class="c1-wrap">', '<span>')
+      .replaceAll('<input class="c1-input" type="search"', `<input ${whaleInputProps.input} type="search"`)
+  }
+  return html
+}
 const buttonCards: Readonly<Record<string, string>> = { button: '', modal: 'c1-', 'risk-confirmation': 'c2-', 'task-manager-page': 'c0-' }
 function replaceButtons(id: string, html: string) {
   if (!Object.hasOwn(buttonCards, id)) return html
@@ -88,10 +107,12 @@ for (const { name } of pages) {
         (specimen, css: string, end: string, body: string) => {
           row.samples++
           const overlay = whaleShadowOverlay(id, body, skin)
-          const renderedBody = replaceButtons(id, body)
-          if (!overlay && renderedBody === body) return specimen
+          const withButtons = replaceButtons(id, body)
+          const renderedBody = replaceInputs(id, withButtons)
+          const sheets = [overlay, withButtons !== body ? buttonCss : '', renderedBody !== withButtons ? inputCss : ''].filter(Boolean)
+          if (!sheets.length) return specimen
           row.themed++
-          return `${css}\n/* DSS·探索鲸影 */\n${paint}\n${overlay}${renderedBody === body ? '' : `\n${buttonCss}`}${end}${renderedBody}</template>`
+          return `${css}\n/* DSS·探索鲸影 */\n${paint}\n${sheets.join('\n')}${end}${renderedBody}</template>`
         }
       )
       if (row.samples) coverage.push(row)

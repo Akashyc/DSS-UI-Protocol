@@ -199,7 +199,7 @@ export function whaleShadowOverlay(id: string, html: string, skin: SkinDefinitio
       scopes
     )}`
   }
-  if (id !== 'switch' && id !== 'input') return ''
+  if (id !== 'switch') return ''
   const classes = new Set(Array.from(html.matchAll(/\bclass="([^"]*)"/gu), (match) => match[1].split(/\s+/u)).flat())
   if (id === 'switch' && classes.has('switch') && classes.has('thumb') && html.includes('role="switch"')) {
     const colors = skin.rules.flatMap((rule): SurfaceRule[] =>
@@ -207,18 +207,5 @@ export function whaleShadowOverlay(id: string, html: string, skin: SkinDefinitio
     )
     return renderSurfaceRules([...colors, ...whalePrimitiveRules, ...whaleControlRules], { ...switchBindings, 'switch.accent': checked }, scopes)
   }
-  if (id !== 'input' || !classes.has('wrap') || !classes.has('input')) return ''
-  const focus = skin.rules.flatMap((rule): SurfaceRule[] =>
-    rule.part === 'input.surface' && rule.state === 'focus' ? [{ part: rule.part, css: `border-color: ${rule.value};` }] : []
-  )
-  return renderSurfaceRules(
-    [...shared, ...focus],
-    {
-      'material.palette': ':scope',
-      'control.edge': '.wrap',
-      'search.field': '.wrap:has(> input[type="search"])',
-      'input.surface': classes.has('forceFocus') ? '.wrap:focus-within, .wrap.forceFocus' : '.wrap:focus-within'
-    },
-    scopes
-  )
+  return ''
 }
