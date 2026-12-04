@@ -528,3 +528,157 @@ h3 {
     margin-inline-start: 0;
   }
 }
+
+/* 预览页自身壳层控件基础样式（消费 --dsw-* 与探索鲸影词元） */
+.dsh-preview-link {
+  display: block;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--primary);
+  text-decoration: none;
+  border-radius: 0.5rem;
+}
+
+.dsh-preview-link[aria-current] {
+  font-weight: 600;
+  background: var(--edge-2);
+}
+
+.dsh-preview-card {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+
+.dsh-preview-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dsh-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--secondary);
+  background: var(--layer-2);
+  border: 1px solid var(--edge-2);
+  border-radius: 999px;
+}
+
+.dsh-input {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  height: 32px;
+  padding: 0 0.65rem;
+  color: var(--primary);
+  background: var(--layer-1);
+  border: 1px solid var(--edge-2);
+  border-radius: var(--dsw-radius-sm, 6px);
+}
+
+.dsh-input > input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.dsh-button {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--primary);
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--layer-1);
+  border: 1px solid var(--edge-2);
+  border-radius: var(--dsw-radius-sm, 6px);
+}
+
+.dsh-button-small {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 0.8rem;
+}
+
+.dsh-switch {
+  position: relative;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.dsh-switch > input[role='switch'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.dsh-switch-track {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--layer-2);
+  border: 1px solid var(--edge-2);
+  border-radius: 999px;
+}
+
+.dsh-segment-control {
+  display: inline-grid;
+  grid-auto-columns: max-content;
+  grid-auto-flow: column;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  background: var(--layer-2);
+  border: 1px solid var(--edge-2);
+  border-radius: 10px;
+}
+
+.dsh-segment-control > button {
+  height: 28px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--secondary);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+}
+
+.dsh-segment-control > button[aria-pressed='true'] {
+  color: var(--primary);
+  background: var(--layer-1);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
+}
+
+.dsh-shadow-stage {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}

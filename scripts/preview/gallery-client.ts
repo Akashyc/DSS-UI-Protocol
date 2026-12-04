@@ -1,4 +1,7 @@
-import { previewLinkParts } from '../../packages/ui/preview/preview.ts'
+const previewLinkParts = {
+  row: 'dsh-preview-link',
+  context: 'dsh-preview-link-context'
+} as const
 
 // 本地预览专用；字符串内脚本不访问存储、网络或宿主。
 export const galleryClient = String.raw`
@@ -185,6 +188,7 @@ export const galleryClient = String.raw`
   const theme = value => {
     const dark = value === 'dark'
     page.dataset.theme = dark ? 'dark' : 'light'
+    doc.body.toggleAttribute('data-ds-dark-theme', dark)
     for (const item of themed) {
       item.classList.toggle('specimen-dark', dark)
       item.classList.toggle('specimen-light', !dark)
@@ -193,6 +197,16 @@ export const galleryClient = String.raw`
   const fillThumbnail = tile => {
     const source = doc.getElementById(tile.getAttribute('data-thumbnail'))?.querySelector('[data-thumbnail-source]')
     if (!source) return
+    const shadowStage = source.querySelector('.dsh-shadow-stage')
+    if (shadowStage?.shadowRoot) {
+      const cloneStage = doc.createElement('div')
+      cloneStage.className = 'dsh-shadow-stage'
+      const sr = cloneStage.attachShadow({ mode: 'open' })
+      for (const child of shadowStage.shadowRoot.childNodes) sr.append(child.cloneNode(true))
+      for (const control of sr.querySelectorAll('input, button, select, textarea')) control.tabIndex = -1
+      tile.append(cloneStage)
+      return
+    }
     const fragment = doc.createDocumentFragment()
     for (const child of source.childNodes) fragment.append(child.cloneNode(true))
     for (const item of fragment.querySelectorAll('[data-demo-controls], [data-result], dialog, script, style, iframe, audio, video, form')) item.remove()

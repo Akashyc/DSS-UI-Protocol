@@ -5,4 +5,4 @@ export type { SurfaceRule, SurfaceBindings, SurfaceScopes } from './component-su
 export { defineSkin } from './style-contract.ts'
 export type { ButtonColorPair, ButtonColorRule, ButtonVariant, SkinDefinition, SkinRule, StylePart } from './style-contract.ts'
 export { dshFoundationTokens } from './foundation-tokens.ts'
-export type { FoundationCategory, FoundationTokenSpec } from './foundation-tokens.ts'
+export type { FoundationTokenSpec } from './foundation-tokens.ts'

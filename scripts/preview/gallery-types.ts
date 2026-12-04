@@ -1,8 +1,6 @@
 import type { SkinRule, StylePart } from '../../packages/ui/index.ts'
 
-type PreviewExports = typeof import('../../packages/ui/preview/preview.ts')
-
-export type GalleryLibraryRef = Readonly<{ part: StylePart } | { export: keyof PreviewExports }>
+export type GalleryLibraryRef = Readonly<{ part: StylePart } | { export: string }>
 
 export type GalleryMigration = Readonly<
   ({ status: 'library' | 'reuse'; library: GalleryLibraryRef } | { status: 'host' | 'gap' | 'na' | 'pending'; evidence: string; reason: string }) & {
