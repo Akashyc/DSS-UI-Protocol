@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { cp, mkdir, rm } from 'node:fs/promises'
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -10,6 +10,7 @@ const tscBin = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', impor
 
 await rm(distDir, { recursive: true, force: true })
 execFileSync(process.execPath, [tscBin, '-p', 'tsconfig.build.json'], { cwd: root, stdio: 'inherit' })
+await writeFile(new URL('../dist/protocol/package.json', import.meta.url), '{\n  "type": "module"\n}\n', 'utf8')
 
 if (process.argv.includes('--sync')) {
   await rm(mainVendorDir, { recursive: true, force: true })

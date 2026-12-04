@@ -15,5 +15,5 @@
     "types": ["node", "react"]
   },
   "include": ["packages/ui/*.ts", "packages/ui/*.tsx", "packages/appearance/**/*.ts"],
-  "exclude": ["packages/ui/preview", "node_modules", "dist"]
+  "exclude": ["packages/ui/preview", "packages/ui/foundation-tokens.ts", "node_modules", "dist"]
 }
