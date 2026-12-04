@@ -2,6 +2,7 @@ import { exploreWhalePalette } from '../../packages/appearance/explore-whale.ts'
 import { selectionPickerCss } from '../../packages/appearance/selection-menu.ts'
 import { whaleControlRules } from '../../packages/appearance/whale-controls.ts'
 import { whalePrimitiveRules } from '../../packages/appearance/whale-primitives.ts'
+import type { whaleSwitchProps } from '../../packages/appearance/whale-switch.ts'
 import { renderSurfaceRules } from '../../packages/ui/component-surfaces.ts'
 import { sidebarSessionCardStyles } from './sidebar-session-card-styles.ts'
 
@@ -13,8 +14,6 @@ const scopes = {
 }
 const material = { 'material.palette': ':scope', 'control.palette': ':scope', 'terminal.surface': ':scope' }
 const select = 'select.dss-appearance-select'
-const toggle = '.dss-terminal-switch-control'
-const face = '.dss-terminal-switch-face'
 const choices = '.dss-choice-strip'
 const row = `:is(.dss-terminal-appearance-toggle, ${choices}, .dss-select-row)`
 
@@ -34,8 +33,6 @@ ${row}:not(:last-child) { border-block-end: 1px solid var(--dss-rule, GrayText);
 .dss-terminal-appearance-toggle { cursor: pointer; }
 .dss-terminal-switch-copy { display: grid; gap: .25rem; overflow-wrap: anywhere; }
 .dss-terminal-switch-hint { font-size: .8125rem; }
-${toggle} { display: inline-grid; justify-self: end; }
-${face} { display: none; }
 ${choices} { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 ${choices} > legend, ${choices} input {
   position: absolute; inline-size: 1px; block-size: 1px; margin: 0; padding: 0;
@@ -63,20 +60,12 @@ ${renderSurfaceRules(
     'field.surface': select,
     'field.select': select,
     'field.focus': `${select}:focus`,
-    'switch.control': toggle,
-    'switch.input': `${toggle} > input`,
-    'switch.face': face,
-    'switch.face.studs': face,
-    'switch.caption': `${face}::before`,
-    'switch.caption.centered': `${face}::before`,
-    'switch.face.hover': `.dss-terminal-appearance-toggle:hover input:enabled:not(:checked) + ${face}`,
-    'switch.face.checked': `input:checked + ${face}`,
     'parameter.options': '.dss-choice-options',
     'parameter.choice': '.dss-choice-face',
     'parameter.choice.hover': 'label:hover input:enabled:not(:checked) + .dss-choice-face',
     'parameter.choice.selected': 'input:checked + .dss-choice-face',
-    'control.focus': `:is(input:focus-visible + :is(${face}, .dss-choice-face), ${select}:focus-visible)`,
-    'control.disabled': `input:disabled + :is(${face}, .dss-choice-face), ${select}:disabled`
+    'control.focus': `input:focus-visible + .dss-choice-face, ${select}:focus-visible`,
+    'control.disabled': `input:disabled + .dss-choice-face, ${select}:disabled`
   },
   scopes
 )}
@@ -155,12 +144,12 @@ const hud = `<div class="dss-sidebar-session-cards">
   </section>
 </div>`
 
-const controls = `<div class="dss-terminal-demo">
+const controls = (parts: typeof whaleSwitchProps) => `<div class="dss-terminal-demo">
   <label class="dss-terminal-appearance-toggle">
     <span class="dss-terminal-switch-copy"><span id="dss-lite-label">轻量模式</span><span id="dss-lite-hint" class="dss-terminal-switch-hint">减弱模糊与持续动效，保留清晰层次。</span></span>
-    <span class="dss-terminal-switch-control">
-      <input class="dss-terminal-switch" type="checkbox" role="switch" aria-labelledby="dss-lite-label" aria-describedby="dss-lite-hint" checked>
-      <span class="dss-terminal-switch-face" aria-hidden="true"></span>
+    <span ${parts.frame}>
+      <input ${parts.control} type="checkbox" role="switch" aria-labelledby="dss-lite-label" aria-describedby="dss-lite-hint" checked>
+      <span ${parts.face} aria-hidden="true"></span>
     </span>
   </label>
   <fieldset class="dss-choice-strip">
@@ -222,10 +211,10 @@ function card(id: string, title: string, name: string, caption: string, paint: s
 </article>`
 }
 
-export function renderDssTerminalSection(paint: string): string {
+export function renderDssTerminalSection(paint: string, switchCss: string, switchParts: typeof whaleSwitchProps): string {
   return `<section class="section" id="dss-terminal"><h2>DSS 终端组件</h2>
 ${card('dss-sidebar-session-cards', '左栏会话数据卡', 'SidebarSessionCards', '静态合成摘要：费用、速度、缓存命中与上下文', paint, hudStyles, hud)}
-${card('dss-terminal-controls', '终端开关、分段与下拉', 'TerminalSwitch / ChoiceStrip / AppearanceSelect', '可试用：勾选、方向键单选和真实下拉，仅改变样例状态', paint, controlStyles, controls)}
+${card('dss-terminal-controls', '终端开关、分段与下拉', 'TerminalSwitch / ChoiceStrip / AppearanceSelect', '可试用：勾选、方向键单选和真实下拉，仅改变样例状态', paint, `${controlStyles}\n${switchCss}`, controls(switchParts))}
 ${card('dss-whale-palette', '探索鲸影主题色板', 'ExploreWhalePalette', '静态选色样例：预设强调色、色域、色相与通道值', paint, paletteStyles, palette)}
 </section>`
 }

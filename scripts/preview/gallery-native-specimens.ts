@@ -4,24 +4,12 @@ import { whaleMotion } from '../../packages/appearance/whale-motion.ts'
 import { whalePrimitiveRules } from '../../packages/appearance/whale-primitives.ts'
 import { whaleShellRules } from '../../packages/appearance/whale-shell.ts'
 import { renderSurfaceRules, type SurfaceBindings, type SurfaceRule } from '../../packages/ui/component-surfaces.ts'
-import type { SkinDefinition } from '../../packages/ui/style-contract.ts'
 
 const scopes = {
   base: ':host',
   light: ':host(:not([data-ds-dark-theme]))',
   dark: ':host([data-ds-dark-theme])',
   lite: ':host([data-dss-hud-lite="true"])'
-}
-const nativeSwitch = 'button.switch[role="switch"]:has(> .thumb)'
-const checked = `${nativeSwitch}[aria-checked="true"]`
-const switchBindings = {
-  'material.palette': nativeSwitch,
-  'control.palette': nativeSwitch,
-  'switch.face': nativeSwitch,
-  'switch.thumb': `${nativeSwitch} > .thumb`,
-  'switch.caption': `${nativeSwitch}::before`,
-  'switch.face.checked': checked,
-  'switch.face.hover': `${nativeSwitch}[aria-checked="false"]:hover:not(:disabled)`
 }
 
 const menu = (surface: string, prefix: string): SurfaceBindings => {
@@ -189,7 +177,7 @@ const shared: readonly SurfaceRule[] = [
 const toastSkin = '--dsw-alias-toast-bg:var(--dss-whale-toast); --dsw-alias-toast-label:var(--dss-whale-toast-text);'
 const tooltipSkin = '--dsw-alias-tooltip-bg:var(--dss-whale-tooltip); --dsw-alias-tooltip-key-bg:var(--dss-whale-tooltip-key);'
 
-export function whaleShadowOverlay(id: string, html: string, skin: SkinDefinition): string {
+export function whaleShadowOverlay(id: string): string {
   const surface = Object.hasOwn(sharedBindings, id) ? sharedBindings[id] : undefined
   const tokenCss = id === 'toast' || id.endsWith('-toast') || id === 'toast-entry' ? toastSkin : id === 'tooltip' ? tooltipSkin : ''
   if (surface || tokenCss) {
@@ -198,14 +186,6 @@ export function whaleShadowOverlay(id: string, html: string, skin: SkinDefinitio
       { ...palettes, ...surface, 'native.tokens': ':scope' },
       scopes
     )}`
-  }
-  if (id !== 'switch') return ''
-  const classes = new Set(Array.from(html.matchAll(/\bclass="([^"]*)"/gu), (match) => match[1].split(/\s+/u)).flat())
-  if (id === 'switch' && classes.has('switch') && classes.has('thumb') && html.includes('role="switch"')) {
-    const colors = skin.rules.flatMap((rule): SurfaceRule[] =>
-      rule.part === 'switch.track' && rule.state === 'checked' ? [{ part: 'switch.accent', css: `--dss-whale-accent: ${rule.value};` }] : []
-    )
-    return renderSurfaceRules([...colors, ...whalePrimitiveRules, ...whaleControlRules], { ...switchBindings, 'switch.accent': checked }, scopes)
   }
   return ''
 }
