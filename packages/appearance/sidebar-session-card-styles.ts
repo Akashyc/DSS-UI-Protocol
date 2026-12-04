@@ -1,6 +1,6 @@
 /*! HUD geometry adapted from DSS-Operation-UI (MIT), © 2026 Paper Skin contributors and Yuu (Akashyc); full notice in packages/appearance/whale-primitives.ts. */
-import { whalePrimitiveRules } from '../../packages/appearance/whale-primitives.ts'
-import { renderSurfaceRules } from '../../packages/ui/component-surfaces.ts'
+import { renderSurfaceRules } from '../ui/component-surfaces.ts'
+import { whalePrimitiveRules } from './whale-primitives.ts'
 
 const root = '.dss-sidebar-session-cards'
 const material = renderSurfaceRules(

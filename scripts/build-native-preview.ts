@@ -4,7 +4,7 @@ import type * as ExploreWhale from '../packages/appearance/explore-whale.ts'
 import type * as WhaleButton from '../packages/appearance/whale-button.ts'
 import type { WhaleButtonVariant } from '../packages/appearance/whale-button.ts'
 import type * as WhaleInput from '../packages/appearance/whale-input.ts'
-import { whalePrimitiveRules } from '../packages/appearance/whale-primitives.ts'
+import type * as WhaleSurfaces from '../packages/appearance/whale-surfaces.ts'
 import type * as WhaleSwitch from '../packages/appearance/whale-switch.ts'
 import { renderDssTerminalSection } from './preview/gallery-dss-terminal.ts'
 import { whaleShadowOverlay } from './preview/gallery-native-specimens.ts'
@@ -13,13 +13,16 @@ const root = new URL('../', import.meta.url)
 const gallery = new URL('native/gallery/', root)
 const output = new URL('dist/preview/whale/', root)
 const builtSkin = new URL('dist/protocol/appearance/explore-whale.js', root)
-const { createExploreWhaleSkin, whalePaint } = (await import(builtSkin.href)) as typeof ExploreWhale
+const { createExploreWhaleSkin, whalePaint, exploreWhalePalette } = (await import(builtSkin.href)) as typeof ExploreWhale
 const preview = createExploreWhaleSkin()
 if (!preview.ok) throw new Error(preview.error)
 
 const { whaleButtonProps, renderWhaleButtonStyles } = (await import(new URL('dist/protocol/appearance/whale-button.js', root).href)) as typeof WhaleButton
 const { whaleInputProps, renderWhaleInputStyles } = (await import(new URL('dist/protocol/appearance/whale-input.js', root).href)) as typeof WhaleInput
 const { whaleSwitchProps, renderWhaleSwitchStyles } = (await import(new URL('dist/protocol/appearance/whale-switch.js', root).href)) as typeof WhaleSwitch
+const { renderWhaleSurfaces, whalePrimitiveRules, selectionPickerCss, sidebarSessionCardStyles } = (await import(
+  new URL('dist/protocol/appearance/whale-surfaces.js', root).href
+)) as typeof WhaleSurfaces
 const scopes = {
   base: ':host',
   light: ':host(:not([data-ds-dark-theme]))',
@@ -116,7 +119,7 @@ for (const { name } of pages) {
         /(<template shadowrootmode="open"><style>[\s\S]*?)(<\/style>)([\s\S]*?)<\/template>/gu,
         (specimen, css: string, end: string, body: string) => {
           row.samples++
-          const overlay = whaleShadowOverlay(id)
+          const overlay = whaleShadowOverlay(id, renderWhaleSurfaces)
           const withButtons = replaceButtons(id, body)
           const withInputs = replaceInputs(id, withButtons)
           const renderedBody = replaceSwitches(id, withInputs)
@@ -135,7 +138,10 @@ for (const { name } of pages) {
       return rendered
     })
   if (name === 'index.html') {
-    const overview = html.replace('</main>', `${renderDssTerminalSection(paint, switchCss, whaleSwitchProps)}\n</main>`)
+    const overview = html.replace(
+      '</main>',
+      `${renderDssTerminalSection(paint, switchCss, whaleSwitchProps, renderWhaleSurfaces, selectionPickerCss, exploreWhalePalette, sidebarSessionCardStyles)}\n</main>`
+    )
     await writeFile(new URL(name, output), overview, 'utf8')
     const entry = overview.replace(/href="([a-z-]+\.html)(?=["#])/gu, 'href="whale/$1')
     await writeFile(new URL('../DSS-探索鲸影-深海蓝.html', output), entry.replaceAll('\r\n', '\n'), 'utf8')

@@ -1,10 +1,6 @@
-import { exploreWhalePalette } from '../../packages/appearance/explore-whale.ts'
-import { selectionPickerCss } from '../../packages/appearance/selection-menu.ts'
-import { whaleControlRules } from '../../packages/appearance/whale-controls.ts'
-import { whalePrimitiveRules } from '../../packages/appearance/whale-primitives.ts'
+import type { exploreWhalePalette } from '../../packages/appearance/explore-whale.ts'
+import type { renderWhaleSurfaces } from '../../packages/appearance/whale-surfaces.ts'
 import type { whaleSwitchProps } from '../../packages/appearance/whale-switch.ts'
-import { renderSurfaceRules } from '../../packages/ui/component-surfaces.ts'
-import { sidebarSessionCardStyles } from './sidebar-session-card-styles.ts'
 
 const scopes = {
   base: ':host',
@@ -17,7 +13,7 @@ const select = 'select.dss-appearance-select'
 const choices = '.dss-choice-strip'
 const row = `:is(.dss-terminal-appearance-toggle, ${choices}, .dss-select-row)`
 
-const controlStyles = `
+const controlStyles = (render: typeof renderWhaleSurfaces, selectionPickerCss: string) => `
 .dss-terminal-demo { inline-size: min(100%, 34rem); text-align: start; }
 ${row} { position: relative; }
 ${row}:not(:last-child) { border-block-end: 1px solid var(--dss-rule, GrayText); }
@@ -47,8 +43,7 @@ input:focus-visible + .dss-choice-face { outline: 2px solid Highlight; outline-o
 }
 ${select} { min-inline-size: 0; inline-size: 100%; font: inherit; }
 ${selectionPickerCss}
-${renderSurfaceRules(
-  [...whalePrimitiveRules, ...whaleControlRules],
+${render(
   {
     ...material,
     'form.action': row,
@@ -71,7 +66,7 @@ ${renderSurfaceRules(
 )}
 `
 
-const paletteStyles = `
+const paletteStyles = (render: typeof renderWhaleSurfaces) => `
 .dss-terminal-demo { inline-size: min(100%, 34rem); text-align: start; }
 .dss-whale-swatches { display: flex; flex-wrap: wrap; gap: .625rem; margin-block: .375rem; padding: 0; }
 .dss-whale-swatch { display: grid; justify-items: center; gap: 5px; min-inline-size: 2.75rem; font-size: .75rem; }
@@ -90,8 +85,7 @@ const paletteStyles = `
 .dss-terminal-color-rgb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
 .dss-terminal-color-fields input { min-inline-size: 0; font: inherit; }
 .dss-terminal-appearance-swatch { display: block; inline-size: 34px; block-size: 34px; border: 1px solid GrayText; }
-${renderSurfaceRules(
-  [...whalePrimitiveRules, ...whaleControlRules],
+${render(
   {
     ...material,
     'palette.swatch': '.dss-terminal-appearance-swatch',
@@ -111,9 +105,9 @@ ${renderSurfaceRules(
 .dss-terminal-color-hue { cursor: default; }
 `
 
-const hudStyles = `
+const hudStyles = (render: typeof renderWhaleSurfaces, sidebarSessionCardStyles: string) => `
 ${sidebarSessionCardStyles}
-${renderSurfaceRules([...whalePrimitiveRules, ...whaleControlRules], material, scopes)}
+${render(material, scopes)}
 .dss-sidebar-session-cards { inline-size: min(100% - 12px, 260px); }
 .dss-sidebar-session-cards dd > span { grid-column: 1 / -1; }
 `
@@ -174,9 +168,9 @@ const controls = (parts: typeof whaleSwitchProps) => `<div class="dss-terminal-d
   </label>
 </div>`
 
-const palette = `<div class="dss-terminal-demo">
+const palette = (swatches: typeof exploreWhalePalette) => `<div class="dss-terminal-demo">
   <ul class="dss-whale-swatches" aria-label="预设强调色">
-    ${exploreWhalePalette.map((item) => `<li class="dss-whale-swatch"><span aria-hidden="true" class="dss-terminal-appearance-swatch" style="background-color:${item.accent}"></span>${item.name}</li>`).join('')}
+    ${swatches.map((item) => `<li class="dss-whale-swatch"><span aria-hidden="true" class="dss-terminal-appearance-swatch" style="background-color:${item.accent}"></span>${item.name}</li>`).join('')}
   </ul>
   <div class="dss-terminal-color-editor">
     <div class="dss-terminal-color-picker" role="img" aria-label="静态色域与色相带：色相 210 度，饱和度 60%，明度 80%">
@@ -211,10 +205,18 @@ function card(id: string, title: string, name: string, caption: string, paint: s
 </article>`
 }
 
-export function renderDssTerminalSection(paint: string, switchCss: string, switchParts: typeof whaleSwitchProps): string {
+export function renderDssTerminalSection(
+  paint: string,
+  switchCss: string,
+  switchParts: typeof whaleSwitchProps,
+  render: typeof renderWhaleSurfaces,
+  selectionPickerCss: string,
+  swatches: typeof exploreWhalePalette,
+  sidebarSessionCardStyles: string
+): string {
   return `<section class="section" id="dss-terminal"><h2>DSS 终端组件</h2>
-${card('dss-sidebar-session-cards', '左栏会话数据卡', 'SidebarSessionCards', '静态合成摘要：费用、速度、缓存命中与上下文', paint, hudStyles, hud)}
-${card('dss-terminal-controls', '终端开关、分段与下拉', 'TerminalSwitch / ChoiceStrip / AppearanceSelect', '可试用：勾选、方向键单选和真实下拉，仅改变样例状态', paint, `${controlStyles}\n${switchCss}`, controls(switchParts))}
-${card('dss-whale-palette', '探索鲸影主题色板', 'ExploreWhalePalette', '静态选色样例：预设强调色、色域、色相与通道值', paint, paletteStyles, palette)}
+${card('dss-sidebar-session-cards', '左栏会话数据卡', 'SidebarSessionCards', '静态合成摘要：费用、速度、缓存命中与上下文', paint, hudStyles(render, sidebarSessionCardStyles), hud)}
+${card('dss-terminal-controls', '终端开关、分段与下拉', 'TerminalSwitch / ChoiceStrip / AppearanceSelect', '可试用：勾选、方向键单选和真实下拉，仅改变样例状态', paint, `${controlStyles(render, selectionPickerCss)}\n${switchCss}`, controls(switchParts))}
+${card('dss-whale-palette', '探索鲸影主题色板', 'ExploreWhalePalette', '静态选色样例：预设强调色、色域、色相与通道值', paint, paletteStyles(render), palette(swatches))}
 </section>`
 }
