@@ -113,12 +113,14 @@ function linkCatalog(rows: readonly CatalogRow[], packs: readonly GalleryPack[])
         if (!example.markup.trim() || !example.evidence.trim()) throw new Error(`示例缺少内容或证据：${owner}`)
         const linked = new Set(resolve(pack.files, example.refs, owner))
         const migrations = new Map<Part, GalleryMigration>()
-        for (const mark of example.migration ?? []) {
-          const matches = resolve(pack.files, [mark.ref], owner)
-          if (!matches.length || matches.some((part) => !linked.has(part) || migrations.has(part))) {
-            throw new Error(`${owner}：迁移标记 ${mark.ref} 未命中本示例的已有登记，或重复标注了同一部位`)
+        if (rows.length) {
+          for (const mark of example.migration ?? []) {
+            const matches = resolve(pack.files, [mark.ref], owner)
+            if (!matches.length || matches.some((part) => !linked.has(part) || migrations.has(part))) {
+              throw new Error(`${owner}：迁移标记 ${mark.ref} 未命中本示例的已有登记，或重复标注了同一部位`)
+            }
+            for (const part of matches) migrations.set(part, mark)
           }
-          for (const part of matches) migrations.set(part, mark)
         }
         for (const part of linked) part.links.push({ card, example, index, migration: migrations.get(part) })
       })
@@ -251,6 +253,7 @@ ${entries
 <body class="specimen-light" data-gallery-theme><a class="gallery-skip" href="#main">跳转到内容</a>
 <header class="gallery-top"><div class="gallery-top-inner"><a class="gallery-brand" href="#overview">${escape(skinName ?? 'DSH 组件预览')}</a><span class="gallery-meta">${escape(pageContext)}</span>
 <form class="gallery-search gallery-enhanced-only" role="search" data-search-form>${renderInput({ id: 'component-search', label: '搜索组件或样例', type: 'search', placeholder: '搜索组件或样例', showIcon: true, catalogSearch: true })}${renderButton({ label: '清空', clearSearch: true, small: true })}</form>
+<a class="dsh-button dsh-button-small dsh-button-outline" href="./native/index.html">DSH 原生图鉴</a>
 <div class="gallery-enhanced-only">${renderSwitch({ label: '暗色预览', previewTheme: true })}</div></div></header>
 <div class="gallery-layout"><nav class="gallery-nav" aria-label="组件分类" data-gallery-nav><div class="gallery-nav-home">${renderPreviewLink({ href: '#overview', label: '组件总览' })}</div>${groups
     .map(

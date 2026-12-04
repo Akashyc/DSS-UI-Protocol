@@ -1,6 +1,6 @@
-import { sidebarSessionCardStyles } from '../../../DSS-Soul-System/apps/dsh/terminal/sidebar-session-card-styles.ts'
 import { exploreWhalePalette } from '../../packages/appearance/explore-whale.ts'
 import type { GalleryCard } from './gallery-types.ts'
+import { sidebarSessionCardStyles } from './sidebar-session-card-styles.ts'
 
 export const dssTerminalStyles = `
 ${sidebarSessionCardStyles}
