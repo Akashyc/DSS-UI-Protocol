@@ -25,7 +25,7 @@ const stripTags = (value: string) => decodeBasic(value.replace(/<[^>]+>/gu, '').
 const entries: ExtractedEntry[] = []
 
 for (const page of pages) {
-  const html = await readFile(new URL(`../dist/preview/native/${page}`, import.meta.url), 'utf8')
+  const html = await readFile(new URL(`../native/gallery/${page}`, import.meta.url), 'utf8')
   const sections = [...html.matchAll(/<section class="section" id="([^"]+)">\s*<h2>([^<]+)/gu)]
   const sectionAt = (pos: number) => {
     let current = page.replace('.html', '')

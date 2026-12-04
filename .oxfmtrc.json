@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "endOfLine": "lf",
-  "ignorePatterns": ["AGENTS.md", "docs/**", "pnpm-lock.yaml", "**/vendor/**", "**/*.min.*", "node_modules/**", "dist/**", "**/.TMP/**"],
+  "ignorePatterns": ["AGENTS.md", "docs/**", "pnpm-lock.yaml", "**/vendor/**", "**/*.min.*", "node_modules/**", "dist/**", "native/gallery/**", "**/.TMP/**"],
   "insertFinalNewline": true,
   "jsdoc": true,
   "jsxSingleQuote": false,
