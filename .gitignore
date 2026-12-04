@@ -1,4 +1,5 @@
 node_modules/
 dist/protocol/
 dist/preview/native/
+dist/reference/
 *.log

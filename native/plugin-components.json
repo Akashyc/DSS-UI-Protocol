@@ -1,0 +1,42 @@
+{
+  "hostModule": "@deepseek-ai/dsh-client-ui-primitives",
+  "sourcePackage": "packages/client/ui-primitives",
+  "loader": "DSH Client factory require（不是 Node require）",
+  "externalField": "dsh.client.external",
+  "evidence": {
+    "repository": "DSS-Soul-System",
+    "commit": "4194a8432747642ad5c6ad537c34a4c8d4f457dd",
+    "file": "apps/dsh/terminal/preset-picker.tsx",
+    "loaderLines": "62–63、108–120",
+    "kind": "已有插件源码接入；不是目标宿主版本的实机验证"
+  },
+  "exports": {
+    "Menu": {
+      "usage": "从 Client factory 解析宿主模块后读取 Menu。调用方管理 open，提供触发元素 anchor、选项 items（每项为 { id: string, label: ReactNode }）、onClose 和 onSelect(id)，并在关闭或选中后更新 open。单选回显用 selectedId，浮层被容器裁切时用 portal。",
+      "usedProps": ["open", "anchor", "items", "onClose", "onSelect", "selectedId", "align", "portal", "className"],
+      "evidenceLines": "286–319"
+    },
+    "IconAgentPresetOutlineRegular": {
+      "usage": "从宿主模块读取该图标，为预设触发器提供前置图标。无障碍名称由触发器提供。",
+      "usedProps": ["size", "className"],
+      "evidenceLines": "301–317"
+    },
+    "IconChevronDownOutlineRegular": {
+      "usage": "从宿主模块读取该图标，为下拉触发器提供展开指示。触发器仍负责 aria-expanded。",
+      "usedProps": ["size", "className"],
+      "evidenceLines": "301–317"
+    },
+    "Toast": {
+      "usage": "仅在宿主提供此导出时使用。传入通知文字并在 onDone 中卸载；宿主未提供 Toast 时保留原有通知或状态通道。",
+      "usedProps": ["text", "icon", "holdMs", "anchor", "onDone"],
+      "evidenceLines": "320–334",
+      "guarded": true
+    },
+    "IconWarningOutlineRegular": {
+      "usage": "仅在宿主提供此导出时读取，作为警告通知的图标。",
+      "usedProps": ["size"],
+      "evidenceLines": "320–334",
+      "guarded": true
+    }
+  }
+}
