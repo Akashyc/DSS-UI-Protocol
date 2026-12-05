@@ -40,15 +40,17 @@ const rules: readonly SurfaceRule[] = [
   { part: 'tree.nested', css: '--dss-chat-tree-axis:-4px;' },
   { part: 'tree.tokens', css: '--dss-chat-tree-gap:4px;--dss-chat-tree-font-delta:0px;--dss-chat-tree-subcall-shift:11px;--dss-chat-tree-inset:4px;' },
   { part: 'shimmer.tokens', css: '--dsw-alias-label-shimmer:var(--dss-whale-shimmer);' },
+  { part: 'shimmer.separator', css: 'background-color:var(--dss-whale-host-secondary);' },
   { part: 'chat.send.visual', css: 'border-radius:var(--dss-whale-radius-xs);background-color:var(--dss-chat-send-fill);color:var(--dss-chat-send-ink);' },
   { part: 'chat.send.hover', css: 'background-color:var(--dss-chat-send-hover);' },
   { part: 'navigation.indicator.native', css: 'visibility:hidden;' },
-  {
+  ...(['light', 'dark'] as const).map((when) => ({
     part: 'code.json.palette',
+    when,
     css: `--json-tree-property:var(--dss-whale-accent-text);--json-tree-string:var(--dss-whale-host-success);
     --json-tree-number:var(--dss-whale-host-warning);--json-tree-keyword:var(--dss-whale-accent-text);
     --json-tree-punctuation:var(--dss-whale-host-secondary);--json-tree-icon:var(--dss-whale-host-secondary);--json-tree-hover:var(--dss-whale-hover);`
-  },
+  })),
   { part: 'preview.skeleton', css: 'background-color:var(--dss-whale-layer-3);border-radius:var(--dss-whale-radius-xs);' },
   {
     part: 'status.error.surface',

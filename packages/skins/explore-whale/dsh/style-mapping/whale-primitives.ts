@@ -145,7 +145,11 @@ const item = `button._item_70kcw_173[role="menuitem"]${outsideLocal}`
 const hotItem = `${item}:hover${enabled}`
 const viewport = `:is(._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19)${outsideLocal}`
 const scroller = `:where(*)${outsideLocal}`
-export const whaleHostScrollbars = `${scroller}:not(:where(${viewport}))`
+// ChatView 的内滚动口只在独立挂载时持有 overflow；嵌入时由 conversation-scroll 接管。
+export const whaleHostScrollbars = `:is([data-conversation-scroll], :is([class$="_scroll"],[class*="_scroll_"]):has(> [data-chat-flow]):not([data-conversation-scroll] *),
+  [data-context-injection-body], [data-input-scroll], [data-question-scroll], [data-approval-scroll],
+  [data-document-zoom-scrollport], [data-textpreview-body], [data-trajectory-scroll], ${settingsBody},
+  .olCj9W_pageScroll, .olCj9W_detailScroll, .olCj9W_confirmContent, .LyoXsq_sourcePanel[role="tabpanel"])${outsideLocal}`
 
 // 设置正文，不跨到设置导航、外观分段、共享 Modal 按钮或系统弹出的 <option>。
 const keyFrame = `${settingsBody} div[class*="_keyInput"]:has(> input[autocomplete="new-password"])`
@@ -159,10 +163,16 @@ const mainButton =
   `[data-slot="main"] button._button_1ulci_2${ordinary}:not([aria-checked]):not([role="switch"]):not([data-plugin-row] *)` +
   `:not(:is(button,[role="button"]) *):not(:where(${feedbackButtonStuds},${modelButtonStuds}))`
 
+const contextBreakdown = `div[role="dialog"]${modelPart('panel')}:has(> dl${modelPart('rows')} dt > span${modelPart('colorSystem')}) > div${modelPart('bar')}`
+const fileProgress = `div[title]${modelPart('card')} > span[aria-hidden="true"]${modelPart('progressTrack')}:has(> span${modelPart('progressBar')})`
+const preparationProgress = `section[data-speech-provider] [data-step][data-step-state] progress[value][max]${modelPart('progress')}`
+
 /** 仅绑定静态有证的宿主元素；所用 CSS Module 类属于此版适配器，不是皮肤或公开接口。 */
 export const whalePrimitiveBindings: SurfaceBindings = {
   'material.palette': ':scope',
   'host.material.tokens': ':scope',
+  'progress.grid': `${contextBreakdown}, ${fileProgress}, ${preparationProgress}`,
+  'progress.breakdown': contextBreakdown,
   'host.switch.thumb': `${nativeSwitch} > ${switchThumb}`,
   'material.elevation': `:scope, ${scroller}`,
   'typography.prose': ':scope',
@@ -181,6 +191,7 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   ...whaleScrollbarBindings(whaleHostScrollbars),
   'host.scrollbar.inset': `[data-conversation-content] [data-conversation-scroll]${outsideLocal}`,
   'modal.panel': modal,
+  'modal.plane': `${modal}:not([data-shortcut-modal])::after`,
   'button.primary.outline': `${primary}, ${modelSubmit}`,
   'button.primary.outline.hover': `${primary}:hover${enabled}, ${modelSubmit}:hover${enabled}`,
   'button.danger.label': `${danger}, ${danger}:hover${enabled}, ${modelRemove}, ${modelRemove}:hover${enabled}`,

@@ -1,5 +1,16 @@
-import { defineSkin, type SkinDefinition } from '../../ui/index.ts'
 import { accentText, contrast, fromOklch, toOklch } from '../../ui/color.ts'
+import { defineSkin, type SkinDefinition } from '../../ui/index.ts'
+
+// 铰链放在近端，让宽面向内退，而不是将远角投出裁切边界。
+export const whaleProjection = { depth: 1000, side: 7, panel: 6.5, chat: 3.5 } as const
+export const whaleInsetPlane = (angle: number, left = false) =>
+  `@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
+    inset-block-start:7px;
+    transform:perspective(max(${whaleProjection.depth}px,400vw,400vh)) rotateY(${left ? angle : -angle}deg) rotateX(${angle / 4}deg) skewY(atan2(${left ? -5 : 5}px,100vw));
+    transform-origin:${left ? 0 : 100}% 100%;
+  }`
+export const whalePlaneRim = `content:"";position:absolute;inset:2px;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 1px 1px rgb(255 255 255 / .14),inset -1px -1px rgb(12 14 20 / .14),inset 0 0 0 1px var(--dss-whale-edge-3);`
 
 /** 旧终端静态背景的浅色与深色表面。 */
 export const staticSurfaces = { light: '#F2F3F6', dark: '#1B1C20' } as const

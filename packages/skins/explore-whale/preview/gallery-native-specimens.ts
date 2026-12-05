@@ -9,6 +9,10 @@ const scopes = {
   lite: ':host([data-dss-hud-lite="true"])'
 }
 
+const nativeShellScroll = (target: string): SurfaceBindings => whaleScrollbarBindings(target, false)
+const inputScroll = nativeShellScroll('[data-input-scroll]')
+const conversationScroll = nativeShellScroll('[data-conversation-scroll]')
+
 const menu = (surface: string, prefix: string): SurfaceBindings => {
   const item = `button.${prefix}-item[role="menuitem"]`
   const available = `${item}:not(:disabled,[aria-disabled="true"])`
@@ -39,6 +43,11 @@ const menu = (surface: string, prefix: string): SurfaceBindings => {
   }
 }
 
+const menuListShadow = (prefix: string): SurfaceBindings => {
+  const list = `[data-menu-material]:is(.${prefix}-list,.${prefix}-submenu)`
+  return { 'material.elevation': list, 'popover.elevation': list }
+}
+
 const navigationTabs = (tab: string): SurfaceBindings => {
   const selected = `${tab}[aria-selected="true"]`
   return {
@@ -50,6 +59,8 @@ const navigationTabs = (tab: string): SurfaceBindings => {
   }
 }
 
+const toolSeparator = ':is(.c2-root > .c2-content,.c3-root > .c3-content) > [data-shimmer-decoration]'
+
 const questionAnswer = (prefix: string): SurfaceBindings => ({
   'chat.question-card': `.${prefix}card`,
   'panel.edge': `.${prefix}card`,
@@ -59,9 +70,11 @@ const questionAnswer = (prefix: string): SurfaceBindings => ({
 })
 const questionReply: SurfaceBindings = {
   'chat.reply-bubble': '.bubble',
+  'chat.message-bubble-face': '.bubble',
   'panel.edge': '.bubble',
+  'panel.border': '.bubble > .details',
   'label.primary': '.bubble :is(.label,.questionText,.text)',
-  'label.secondary': '.bubble :is(.summary,.options,.answerLabel,.time)',
+  'label.secondary': '.bubble :is(.summary,.detail,.header,.options,.answerLabel), .bubble .details dt, [data-question-reply] .actions > .time',
   'control.edge': '.bubble button:is(.toggle,.action)',
   'disclosure.trigger.hover': '.bubble button:is(.toggle,.action):hover',
   'control.focus': '.bubble button:is(.toggle,.action):focus-visible'
@@ -78,8 +91,14 @@ const rails = (row: string): SurfaceBindings => ({
 const confirmation = '[role="dialog"][aria-modal="true"]'
 const modalMask = `:is(.c0-mask,.c1-mask,.c2-mask)[aria-hidden="true"]:has(~ ${confirmation})`
 const modalElevation = `${confirmation}:is(.c0-dialog,.c1-dialog,.c2-dialog)`
+const panelClose = {
+  'control.icon-action': `${confirmation} button.c1-close`,
+  'control.icon-action.hover': `${confirmation} button.c1-close:enabled:is(:hover,:focus-visible)`,
+  'control.focus': `${confirmation} button.c1-close:focus-visible`
+}
 const modalBindings = {
   'modal.panel': confirmation,
+  'modal.plane': `${modalElevation}::after`,
   'panel.edge': confirmation,
   'dialog.scrim': modalMask,
   'material.elevation': modalElevation,
@@ -110,6 +129,12 @@ const modalCards = [
   'agent-preset-section',
   'preset-guide-dialog'
 ]
+const assistantMessage: SurfaceBindings = {
+  'chat.prose': '.c0-body',
+  'typography.prose': '.c1-markdown',
+  'chat.inline-code': '.c1-markdown code:not(pre *)',
+  'label.tag': '.c0-stopped'
+}
 const send = (button: string): SurfaceBindings => ({
   'chat.send': button,
   'chat.send.visual': button,
@@ -143,6 +168,7 @@ const attachmentFile = (prefix: string, iconPrefix: string): SurfaceBindings => 
   'icon.file': `.${prefix}-icon > svg`,
   'icon.file.pdf': `.${prefix}-icon > svg.${iconPrefix}-pdf`,
   'status.spinner': `.${prefix}-icon > .${prefix}-spinner`,
+  'progress.grid': `.${prefix}-progressTrack`,
   'progress.track': `.${prefix}-progressTrack`,
   'progress.fill': `.${prefix}-progressBar`,
   'feedback.motion': `.${prefix}-icon > .${prefix}-spinner, .${prefix}-progressBar:not([style])`,
@@ -156,6 +182,16 @@ const noticeDialog: SurfaceBindings = {
   'control.icon-action.hover': `${confirmation} button.c0-close:enabled:is(:hover,:focus-visible)`,
   'control.focus': `${confirmation} button.c0-close:focus-visible`
 }
+const fenceAction = '[data-code-block-banner] :is(.c0-actions > button.c0-action,.c1-action > button.c1-copyButton)'
+const fence: SurfaceBindings = {
+  ...outputToolbar('c0-', fenceAction),
+  'chat.code-block': '.c1-block',
+  'chat.code-body': '.c1-block pre.c1-plain',
+  'control.icon-action': '[data-code-block-banner] .c1-action:has(> button.c1-copyButton)',
+  'chat.output-metadata': '[data-code-block-banner] :is(.c0-language,.c1-infostring), .c1-numbered pre.c1-plain code > .c1-line::before',
+  'chat.output-action-pressed': `${fenceAction}:enabled[aria-pressed="true"]`
+}
+const terminalAction = '[data-terminal] button:is(.c3-copyButton,.c3-expand)'
 const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   'welcome-notice': {
     'dialog.scrim': `${modalMask}::after`,
@@ -193,6 +229,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus': `${confirmation} button.c1-close:focus-visible`
   },
   'approval-panel': {
+    ...nativeShellScroll('[data-approval-scroll]'),
     'field.select': '.c2-root > .c2-card',
     'feedback.warning.edge': '.c2-root > .c2-card',
     'feedback.warning.surface': '.c2-card > .c2-strip',
@@ -225,10 +262,13 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus': 'button.c2-clearButton:focus-visible'
   },
   'session-archive-confirm-dialog': {
+    ...panelClose,
     'dialog.scrim': `${modalMask}::after`,
     'label.primary': `${confirmation} :is(h2.c1-title,p.c1-description)`
   },
   'session-rename-dialog': {
+    ...panelClose,
+    'field.error': `${confirmation} .c2-renameError`,
     'dialog.scrim': `${modalMask}::after`,
     'label.primary': `${confirmation} :is(h2.c1-title,input.c2-renameInput:enabled)`,
     'field.surface': 'input.c2-renameInput',
@@ -265,8 +305,15 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   'quota-notice-host': { 'toast.tokens': ':scope' },
   'directory-browser': {
     'dialog.scrim': `${modalMask}::after`,
-    'panel.border': '.c1-header, .c1-footerBar, .c1-crumbBar:has(.c1-pathInput)',
-    'label.primary': `${confirmation} :is(h2.c1-title,h3.c1-createTitle,p.c1-createIn)`,
+    'panel.border': '.c1-header, .c1-footerBar, .c1-crumbBar:has(.c1-pathInput,.c1-crumbEditZone:enabled:is(:hover,:focus-visible))',
+    'label.primary':
+      `${confirmation} :is(h2.c1-title,h3.c1-createTitle,p.c1-createIn,.c1-rowName,.c1-crumb:hover,.c1-pathInput), ` +
+      '.c1-crumbEditZone:enabled:is(:hover,:focus-visible) .c1-crumbEditGlyph',
+    'label.secondary': '.c1-crumb:not(:hover), .c1-crumbEditGlyph, .c1-crumbChevron, .c1-rowIcon, .c1-rowChevron',
+    'label.tag.info': '.c1-rowSelected .c1-rowIconSelected',
+    'choice.option.hover': 'button.c1-row:enabled:not(.c1-rowSelected):hover',
+    'choice.option.selected': 'button.c1-row.c1-rowSelected',
+    'control.focus.inset': 'button:is(.c1-crumb,.c1-row):focus-visible',
     'field.error': `${confirmation} .c1-error`
   },
   'agent-preset-section': { 'panel.border': '.c3-cardFoot, button.c3-creatorButton, pre.c3-viewerCode' },
@@ -294,6 +341,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.secondary': '.c0-modelCatalogTitle, .c0-modelEmpty, button.c0-linkButton:not(:hover)',
     'control.icon-action.hover': 'button.c0-linkButton:enabled:hover'
   },
+  'voice-setup-prompt': { 'dialog.scrim': `${modalMask}::after` },
   'voice-setup-dialog': {
     'dialog.scrim': `${modalMask}::after`,
     'label.primary': `${confirmation} h2.c0-title`
@@ -310,6 +358,8 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus': '.c0-searchField:has(input.c0-search:focus-visible)'
   },
   'workspace-pick-flow': {
+    ...menu('.c0-surface.c1-list[role="menu"]', 'c1'),
+    'label.secondary': '.c1-item:disabled > .c1-check',
     'panel.border': '.c1-footer',
     'label.primary': `${confirmation} h2.c2-title`,
     'field.error': `${confirmation} .c4-modalError[role="alert"]`,
@@ -359,7 +409,10 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'field.text': '.c0-card > input.c0-search',
     'field.copy.placeholder': '.c0-card > input.c0-search::placeholder',
     'field.focus': '.c0-card > input.c0-search:focus',
-    'label.secondary': '.c0-card > .c0-status',
+    'label.secondary': '.c0-card > .c0-status, .c0-row :is(.c0-detail,.c0-badge)',
+    'menu.group.heading': '.c2-heading[data-menu-group-heading]',
+    'menu.group.stuck': '.c2-heading[data-menu-group-heading][data-stuck]',
+    'menu.item.selected.check': '.c0-row .c0-check',
     'field.error': '.c0-card .c0-error[role="alert"] > .c0-errorText',
     'control.edge': '.c0-card :is(input.c0-search,button.c0-retry)',
     'control.focus': '.c0-card :is(input.c0-search,button.c0-retry):focus-visible',
@@ -377,14 +430,15 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'panel.artifact': '.c0-panel .c0-task',
     'settings.card.surface': '.c0-panel button.c0-member',
     'label.primary': '.c0-panel h3, button.c0-member, .c0-memberNameText, .c0-taskTitle',
-    'label.secondary': '.c0-memberText small, .c0-memberModel, .c0-count, .c0-meta',
+    'label.secondary': '.c0-memberText small, .c0-memberModel, .c0-count, .c0-meta, .c0-panel :is(.c0-taskState,.c0-inactiveIcon,.c0-emptyNotice)',
     'label.tag.warning': '.c0-warning',
     'status.dot': '.c1-dot',
     'status.done': '.c1-dot[data-state="done"]',
     'status.warning': '.c1-dot[data-state="warning"]',
     'status.error': '.c1-dot[data-state="error"]',
     'status.idle': '.c1-dot[data-state="idle"]',
-    'status.spinner': '.c0-memberDot > svg.c1-spinner'
+    'status.spinner': '.c0-panel :is(.c0-memberDot,.c0-taskState,.c0-notice) > svg.c1-spinner',
+    'status.spinner.track': '.c0-panel svg.c1-spinner .c1-spinnerTrack'
   },
   'tool-row': {
     'panel.border': 'button.c4-inspectButton',
@@ -394,6 +448,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'disclosure.trigger.hover': '[data-tool] [data-disclosure-row][role="button"]:is(:hover,.forceHover)',
     'control.focus': '[data-tool] [data-disclosure-row]:focus-visible, [data-read] button.c0-action:focus-visible, button.c4-inspectButton:focus-visible',
     'label.primary': '[data-tool] .c4-title',
+    'label.tag.warning': '[data-tool][data-state="stopped"] .c4-stoppedSummary',
     'label.tag.danger': '[data-tool][data-state="error"] :is(.c4-errorSummary,.c4-ioText[data-error])',
     'chat.output-surface': '[data-tool] :is(.c4-ioCard,[data-read])',
     'chat.output-banner': '[data-read] [data-code-block-banner]',
@@ -420,9 +475,10 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'chat.process-tree.branch': `${nested}::after`,
     'chat.process-tree.junction': '.c3-subCalls[data-subcalls]'
   },
-  'text-shimmer': { 'shimmer.tokens': ':scope' },
-  menu: menu('.c1-surface[data-menu-material], .c0-submenu[data-menu-material]', 'c0'),
-  'menu-item-button': menu('.c1-surface[data-menu-material]', 'c0'),
+  input: { 'icon.ink': '[data-dss-whale-input-field] > .icon' },
+  'text-shimmer': { 'shimmer.tokens': ':scope', 'shimmer.separator': '.root[data-shimmer] > .content > .separatorDot[data-shimmer-decoration]' },
+  menu: { ...menu('.c1-surface[data-menu-material], .c0-submenu[data-menu-material]', 'c0'), ...menuListShadow('c0') },
+  'menu-item-button': { ...menu('.c1-surface[data-menu-material]', 'c0'), ...menuListShadow('c0') },
   'zoom-controls': {
     ...menu('.c0-zoomMenu[role="menu"]', 'c2'),
     'popover.plate': '.c0-panel:has(button.c0-percent)',
@@ -431,9 +487,10 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'panel.edge': '.c0-panel:has(button.c0-percent)',
     'panel.border': '.c0-panel:has(button.c0-percent)'
   },
-  'menu-surface': menu('.c0-surface[data-menu-material]', 'c1'),
+  'menu-surface': { ...menu('.c0-surface[data-menu-material]', 'c1'), ...menuListShadow('c1') },
   'menu-group': {
     ...menu('.c1-surface[data-menu-material]', 'c2'),
+    ...menuListShadow('c2'),
     'menu.group.heading': '.c0-heading[data-menu-group-heading]',
     'menu.group.stuck': '.c0-heading[data-menu-group-heading][data-stuck]'
   },
@@ -484,9 +541,11 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   'conversation-content': {
     ...send('[data-composer-card] button.c2-primary[aria-label="发送消息"]'),
     'chat.frame-surface': '.c0-root[data-phase]:has(> [data-conversation-content][data-content-phase])',
+    'shell.corner-marks': '.c0-root[data-phase]:has(> [data-conversation-content][data-content-phase])::after',
     'label.primary': '[data-conversation-content] :is(.c1-headline,button.c1-workspace)',
     'icon.ink': '[data-conversation-content] :is(.c1-fish,.c1-folder)',
-    'label.secondary': '[data-conversation-content] .c1-chevron',
+    'label.secondary': '[data-conversation-content] :is(.c1-chevron,[data-composer-placeholder])',
+    'chat.composer-controls': '[data-composer-card] button.c2-add',
     'label.tag': '[data-conversation-content] .c1-previewBadge',
     'label.tag.info': '[data-conversation-content] .c1-previewBadge',
     'chat.composer': '[data-composer-card]',
@@ -497,19 +556,40 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   'hover-card': {
     'popover.tokens': '.card.media',
     'popover.plate': '.card:is(.preview,.copyable)',
-    'material.elevation': '.card:is(.media,.preview,.copyable)',
+    'material.elevation': '.card',
+    'popover.elevation.compact': '.card:not(.media,.preview)',
+    'popover.elevation.panel': '.card:is(.media,.preview)',
     'panel.edge': '.card:is(.media,.preview,.copyable)',
     'control.focus': '.card.copyable:focus-visible',
     'label.tag.success': '.card.feedback .copied'
   },
-  'picker-popover': { 'popover.tokens': '.c0-panel:is(.c1-calendar,.c2-clock)[role="dialog"]', 'material.elevation': '.c0-panel' },
+  'voice-input': { 'label.secondary': '.c0-waveform, .c0-activityMessage[role="status"]' },
+  'picker-popover': {
+    'popover.tokens': '.c0-panel:is(.c1-calendar,.c2-clock)[role="dialog"]',
+    'material.elevation': '.c0-panel',
+    'label.secondary': '.c1-weekday[role="columnheader"]',
+    'control.icon-action': 'button.c1-nav',
+    'control.icon-action.hover': 'button.c1-nav:enabled:hover',
+    'choice.option.hover': ':is(.c1-cell[role="gridcell"],.c2-option[role="option"])[aria-selected="false"]:hover',
+    'choice.option.current': '.c1-cell[aria-current="date"]',
+    'choice.option.selected': ':is(.c1-cell,.c2-option)[aria-selected="true"]',
+    'control.focus.inset': ':is(button.c1-nav,.c1-cell[aria-selected],.c2-option[aria-selected]):focus-visible'
+  },
   'tab-menu': {
     'menu.tokens': '.c1-surface.c0-menu[data-dockkit-tab-menu][data-menu-material]',
-    'panel.border': '.c0-menu[data-dockkit-tab-menu]'
+    'panel.border': '.c0-menu[data-dockkit-tab-menu]',
+    'choice.option': 'button.c0-menuItem[role="menuitem"]',
+    'choice.option.hover': 'button.c0-menuItem:enabled:is(:hover,:focus-visible), .c0-menuItem[data-dockkit-menu-close] + button.c0-menuItem:enabled'
   },
   'menu-view': {
     'popover.tokens': '.c0-menu[data-trigger-menu][data-overflow-below]::after',
     'panel.border': 'nav.c0-crumbs',
+    'menu.group.heading': '.c0-sectionTitle, .c0-groupTitle',
+    'label.secondary': '.c0-itemAlias, .c0-itemDescription, .c0-drillHintText, kbd.c0-drillHint, .c0-crumbSeparator',
+    'shortcut.key': 'kbd.c0-drillHint',
+    'control.icon-action': '.c0-drill, button.c0-crumb:not(.c0-crumbCurrent)',
+    'control.icon-action.hover': '.c0-drill:is(:hover,:focus-visible), button.c0-crumb:enabled:is(:hover,:focus-visible)',
+    'label.primary': 'button.c0-crumb.c0-crumbCurrent',
     'preview.skeleton': '[role="status"] .c0-skeletonBar',
     'feedback.motion': '.c0-skeletonBar',
     'chat.suggestions': '.c1-surface.c0-menu[data-trigger-menu] > .c1-material',
@@ -529,10 +609,6 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.icon-action.hover': 'button:is([data-dockkit-float-dock],[data-dockkit-float-close]):enabled:is(:hover,:focus-visible)',
     'control.focus': 'button:is([data-dockkit-float-dock],[data-dockkit-float-close]):focus-visible'
   },
-  'tab-strip': {
-    'dock.tab': '.tab[data-dockkit-tab][role="tab"]:not(.tabQuiet)',
-    'dock.tab-active': '.tab[data-dockkit-tab][role="tab"][aria-selected="true"]:not(.tabQuiet)'
-  },
   'segmented-control': {
     'preview.viewport': '.control[role="tablist"]',
     'parameter.choice': '.control[role="tablist"] > button.tab[role="tab"]',
@@ -547,34 +623,50 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus': '.c1-tabs > button.c1-tab[role="tab"]:focus-visible',
     'navigation.indicator.native': '.c1-tabs > .c1-indicator'
   },
-  'code-block': { 'chat.code-block': '.c1-block', 'chat.code-text': '.c1-content' },
+  'code-block': { ...fence, 'chat.code-text': '.c1-content' },
   'terminal-block': {
     'chat.code-block': '.c3-block',
     'chat.code-text': '.c3-output',
+    'chat.prose': '[data-terminal] .c3-command',
+    'chat.output-muted': '[data-terminal] :is(.c3-cwd,.c3-empty)',
+    'chat.output-action': terminalAction,
+    'chat.output-action-hover': `${terminalAction}:enabled:hover`,
+    'chat.output-sticky-action': '[data-terminal] button.c3-copyButton',
+    'control.focus': `${terminalAction}:focus-visible`,
     'panel.border': '.c3-block[data-body] .c3-header'
   },
   'markdown-text': {
     ...markdownTable('.c2-tableScroll'),
+    ...fence,
     'typography.prose': '.c2-markdown',
     'chat.inline-code': '.c2-markdown code:not(pre *)',
-    'chat.code-block': '.c1-block',
     'chat.output-link': '.c2-markdown a[href]',
     'chat.output-link-underline': '.c2-markdown a[href]',
-    'control.focus': '.c2-markdown a[href]:focus-visible'
+    'control.focus': `${fence['control.focus']}, .c2-markdown a[href]:focus-visible`
   },
-  'assistant-markdown': { 'chat.prose': '.c0-body', 'typography.prose': '.c1-markdown', 'chat.inline-code': '.c1-markdown code:not(pre *)' },
-  'assistant-node-view': { 'chat.prose': '.c0-body', 'typography.prose': '.c1-markdown', 'chat.inline-code': '.c1-markdown code:not(pre *)' },
-  'translation-body': { 'chat.inline-code': '.c1-markdown code:not(pre *)' },
-  'user-message-node-view': { 'chat.user-bubble': '.c0-bubble' },
+  'assistant-markdown': assistantMessage,
+  'assistant-node-view': assistantMessage,
+  'translation-body': { 'chat.inline-code': '.c1-markdown code:not(pre *)', 'field.error': '.c0-toolbar .c0-failure[role="status"]' },
+  'user-message-node-view': {
+    'chat.user-bubble': '.c0-bubble',
+    'chat.message-bubble-face': '.c0-bubble',
+    'label.secondary': '.c0-referenceSummary',
+    'chat.output-action': '.c1-actions button.c1-action',
+    'chat.output-action-hover': '.c1-actions button.c1-action:not([data-unavailable]):hover'
+  },
   'composer-content-editable': {
+    ...inputScroll,
     'chat.composer': '.card',
     'chat.composer-plate': '.card::before',
     'chat.composer-focus': '.card:focus-within',
-    'chat.draft': '.input'
+    'chat.draft': '.input',
+    'label.secondary': '.card [data-composer-placeholder]'
   },
   'ask-question-card': { ...questionAnswer(''), 'panel.border': 'dl.card, div.card' },
   'question-tool-row': {
     ...questionAnswer('c3-'),
+    'shimmer.separator': toolSeparator,
+    'shell.icon-button-float': 'button.c4-panelButton:not(:hover)',
     'panel.border': 'dl.c3-card, button.c0-inspectButton',
     'shimmer.tokens': ':scope',
     'control.edge': 'button:is(.c0-inspectButton,.c4-panelButton)',
@@ -611,7 +703,10 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'chat.editor': 'textarea.c1-fieldInput',
     'chat.editor-focus': 'textarea.c1-fieldInput:focus',
     'label.primary': '.c1-card :is(.c1-title,.c1-optionLabel)',
-    'label.secondary': '.c1-card :is(.c1-description,.c1-progress,.c1-reviewNote)',
+    'label.secondary': '.c1-card :is(.c1-eyebrow,.c1-description,.c1-progress,.c1-reviewNote)',
+    'choice.indicator': '.c1-checkbox:not(.c1-checkboxChecked)::before',
+    'choice.indicator.checked': '.c1-checkbox.c1-checkboxChecked::before',
+    'choice.indicator.checkmark': '.c1-checkboxChecked > svg',
     'label.tag': '.c1-card :is(.c1-badge,.c1-waitStatus)'
   },
   'reasoning-row': {
@@ -621,11 +716,17 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'shimmer.tokens': ':scope'
   },
   'input-bar': {
+    ...inputScroll,
     ...send('button.c4-primary[aria-label="Send message"]'),
     'chat.composer': '.c4-card[data-composer-card]',
     'chat.composer-plate': '.c4-card[data-composer-card]::before',
     'chat.composer-focus': '.c4-card[data-composer-card]:focus-within',
-    'chat.draft': '.c4-input'
+    'chat.draft': '.c4-input',
+    'composer.chip': 'button.c0-chip',
+    'chat.composer-controls': 'button:is(.c0-chip,.c1-trigger,.c2-trigger,.c4-add), .c4-cardWorkspaceTrigger::after',
+    'label.secondary': '.c4-card :is([data-composer-placeholder],.c1-chevron,.c2-chevron)',
+    'chat.message-attachment': 'button.c3-thumbnail',
+    'attachment.remove': 'button.c3-remove'
   },
   'settings-root': {
     'label.primary': '.c0-panel :is(.c0-navTitle,.c2-title,.c3-title,button.c0-navCell,button.c2-themeCube,button.c3-selector), button.c0-trigger',
@@ -635,7 +736,9 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus': 'button.c0-trigger:focus-visible, .c0-panel button:is(.c0-navCell,.c0-close,.c3-selector):focus-visible',
     'panel.border': '.c2-group, .c3-row',
     'settings.panel': '.c0-panel',
+    'settings.plane': '.c0-panel::after',
     'settings.header': '.c0-header',
+    'disclosure.trigger.hover': 'button.c0-trigger:enabled:hover',
     'settings.nav': '.c0-navCell',
     'settings.nav-label': '.c0-navLabel',
     'settings.cube': 'button.c2-themeCube[aria-pressed]',
@@ -669,7 +772,11 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.primary': '.c1-searchResultRow',
     'label.secondary': '.c1-searchResultRow :is(.c1-searchResultWorkspace,.c1-searchResultSnippet,.c1-slot)'
   },
-  'project-row-item': { 'shell.workspace': '.projectRow' },
+  'project-row-item': {
+    'shell.workspace': '.projectRow',
+    'shell.row-hover': '.projectRow:is(:hover,.hoverRow,.menuOpen)',
+    'disclosure.trigger.hover': '.projectRow:is(:hover,.hoverRow,.menuOpen)'
+  },
   'question-reply-view': questionReply,
   'question-reply-bubble': questionReply,
   'sidebar-root': {
@@ -692,9 +799,8 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   }
 }
 
-const outputToolbar = (prefix: string): SurfaceBindings => {
+function outputToolbar(prefix: string, action = `[data-code-block-banner] .${prefix}actions > button.${prefix}action`): SurfaceBindings {
   const banner = '[data-code-block-banner]'
-  const action = `${banner} .${prefix}actions > button.${prefix}action`
   return {
     'chat.output-banner': banner,
     'chat.output-metadata': `${banner} :is(.${prefix}language,.${prefix}title,.${prefix}status)`,
@@ -777,14 +883,7 @@ const outputBindings: Readonly<Record<string, SurfaceBindings>> = {
 }
 
 const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
-  const scroll = (seat: string): SurfaceBindings => ({
-    'scrollbar.standard': seat,
-    'scrollbar.rail': `${seat}::-webkit-scrollbar`,
-    'scrollbar.track': `${seat}::-webkit-scrollbar-track`,
-    'scrollbar.thumb': `${seat}::-webkit-scrollbar-thumb`,
-    'scrollbar.thumb.hover': `${seat}::-webkit-scrollbar-thumb:hover`,
-    'scrollbar.thumb.active': `${seat}::-webkit-scrollbar-thumb:active`
-  })
+  const scroll = whaleScrollbarBindings
   const clock = '.c1-panel.c0-clock[role="dialog"]'
   const calendar = '.c1-panel.c0-calendar[role="dialog"]'
   const clockOption = '.c0-column[role="listbox"] > .c0-option[role="option"]'
@@ -1041,7 +1140,7 @@ const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.tag': '.c1-tag[data-tone]',
     ...Object.fromEntries(tagTones.map((tone) => [`label.tag.${tone}`, `.c1-tag[data-tone="${tone}"]`]))
   },
-  checkbox: { 'choice.checkbox': 'label.checkbox > input[type="checkbox"]', 'control.focus': 'label.checkbox > input:focus-visible' },
+  checkbox: { 'choice.checkbox': 'label.checkbox > input[type="checkbox"]', 'control.focus': 'label.checkbox > input:is(:focus-visible,.forceFocus)' },
   tag: {
     'label.tag': '.tag[data-tone]',
     ...Object.fromEntries(tagTones.map((tone) => [`label.tag.${tone}`, `.tag[data-tone="${tone}"]`]))
@@ -1127,8 +1226,6 @@ const shellIcon = (action: string): SurfaceBindings => ({
   'shell.icon-button-hover': `${action}:enabled:is(:hover,.forceHover)`,
   'control.focus': `${action}:focus-visible`
 })
-const nativeShellScroll = (target: string): SurfaceBindings =>
-  Object.fromEntries(Object.entries(whaleScrollbarBindings(target)).filter(([part]) => part !== 'scrollbar.rail'))
 const rightbarTab = '.c0-tab[data-dockkit-tab][role="tab"]'
 const rightbarTabActive = `${rightbarTab}[aria-selected="true"]`
 const fileTreeRow = '.c2-body li.c2-item > button.c2-row'
@@ -1149,6 +1246,8 @@ const shellSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = {
   'app-frame': {
     'shell.frame': '.frame',
     'shell.left': '.frame:not([data-sidebar-collapsed]) > .sidebarCol',
+    'shell.left-rim': '.frame:not([data-sidebar-collapsed],[data-sidebar-drawer]) > .sidebarCol::before',
+    'shell.right-inset-rim': '.frame:not([data-rightbar-collapsed],[data-rightbar-fullscreen]) > .rightbarCol::after',
     'panel.border': '.frame > .sidebarCol',
     'shell.center': '.frame > .centerCol',
     'shell.corner-marks': '.frame > .centerCol::before',
@@ -1358,6 +1457,8 @@ const sessionActionBindings: Readonly<Record<string, SurfaceBindings>> = {
 const dockBatchBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
   const tab = '[data-dockkit-tab][role="tab"]:not(.tabQuiet,.c1-tabQuiet,[data-dockkit-tab-quiet])'
   const activeTab = `${tab}[aria-selected="true"]`
+  const frozenHoverTab = '.tab[data-dockkit-tab="tab-review"]:last-child'
+  const stripAction = 'button:is([data-dockkit-tab-close],[data-dockkit-add-tab])'
   const floatTitle = '[data-dockkit-float-title]'
   const chrome =
     'button:is([data-dockkit-tab-close],[data-dockkit-add-tab],[data-dockkit-split-button],[data-dockkit-float-dock],[data-dockkit-float-close],[data-dockkit-strip-chrome] > .iconButton,[data-sidebar-right-mode],[data-sidebar-right-toggle])'
@@ -1379,6 +1480,7 @@ const dockBatchBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
   const panes = {
     ...tabChrome,
     ...nativeShellScroll(`${pane} > :is(.paneBody,.tabHostBody,.c1-tabHostBody)`),
+    'shell.sidebar-paint': pane,
     'shell.dock-panel': pane,
     'panel.edge': pane,
     'panel.border': '[data-dockkit-host="dock"][data-dockkit-column="0"] > section:is(.tabHost,.c1-tabHost)',
@@ -1434,16 +1536,27 @@ const dockBatchBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
     },
     'pane-drop-hints': { ...panes, ...drop },
     'tab-panel': { ...panes, ...drop },
+    'tab-strip': {
+      'dock.tab': tab,
+      'dock.tab-active': activeTab,
+      'dock.tab-hover': `${tabChrome['dock.tab-hover']}, ${frozenHoverTab}`,
+      'dock.tab-line': `${tabChrome['dock.tab-line']}, ${frozenHoverTab}::after`,
+      'control.icon-action': stripAction,
+      'control.icon-action.hover': `${stripAction}:enabled:is(:hover,:focus-visible)`,
+      'control.focus': `${stripAction}:focus-visible, ${tab}:focus-visible`,
+      'progress.fill': '[data-dockkit-caret]::before'
+    },
     'tab-title': tabChrome,
     'rightbar-root': {
       ...panes,
       ...guide('c2-', 'c3-'),
+      'shell.sidebar-paint': `${pane}, ${rightbar}`,
       'shell.dock-panel': `${pane}, ${rightbar}`,
       'panel.edge': `${pane}, ${rightbar}`,
       'panel.border': `${panes['panel.border']}, [data-sidebar-right-guide] button[data-sidebar-right-guide-entry]`,
       'control.focus': `${tabChrome['control.focus']}, [data-sidebar-right-guide] button[data-sidebar-right-guide-entry]:focus-visible`
     },
-    'guide-body': guide('c0-', 'c1-'),
+    'guide-body': { ...guide('c0-', 'c1-'), 'dock.guide-placeholder': 'svg.c0-placeholderInk' },
     'terminal-guide': {
       ...menu('.c3-surface[role="menu"]', 'c2'),
       'panel.border': 'div.c0-entry[data-sidebar-right-guide-entry]',
@@ -1481,14 +1594,16 @@ const providerSeat: SurfaceBindings = {
   'shell.frame': '[data-slot="root"] > .frame',
   'shell.left': '[data-slot="root"] > .frame > .sidebarCol',
   'shell.center': '[data-slot="root"] > .frame > .centerCol',
-  'shell.dock-panel': '[data-slot="root"] > .frame > .rightbarCol',
-  'shell.bottom-band': '[data-slot="root"] > .frame > .bottomRow'
+  'shell.dock-panel': '[data-slot="root"] > .frame > .rightbarCol'
 }
+const rootProviderSeat = { ...providerSeat, 'shell.bottom-band': '[data-slot="root"] > .frame > .bottomRow' }
+const scopeProviderSeat = { ...providerSeat, 'shell.sidebar-paint': '[data-slot="root"] > .frame > :is(.sidebarCol,.rightbarCol)' }
 const toolDetails = (prefix: string): SurfaceBindings => {
   const row = `[data-tool] [data-disclosure-header] > .${prefix}row[data-disclosure-row]`
   const action = `[data-tool] button.${prefix}inspectButton`
   return {
     'shimmer.tokens': ':scope',
+    'shimmer.separator': toolSeparator,
     'chat.tool-running': '[data-tool][data-state="running"]',
     'control.edge': `${row}, ${action}`,
     'panel.border': action,
@@ -1501,7 +1616,7 @@ const toolDetails = (prefix: string): SurfaceBindings => {
   }
 }
 const additionalDockBindings: Readonly<Record<string, SurfaceBindings>> = {
-  'compass-glyph': { 'icon.ink': '.titleIcon, .entryIcon', 'dock.guide-watermark': '.hero' },
+  'compass-glyph': { 'icon.ink': '.titleIcon, .entryIcon', 'dock.guide-watermark': '.hero, :scope([data-ds-dark-theme]) .hero' },
   'cube-glyph': {
     'panel.border': 'button.entry[data-sidebar-right-guide-entry]',
     'dock.guide-entry': 'button.entry[data-sidebar-right-guide-entry]',
@@ -1509,6 +1624,7 @@ const additionalDockBindings: Readonly<Record<string, SurfaceBindings>> = {
     'dock.guide-hover': 'button.entry[data-sidebar-right-guide-entry]:is(:hover,:focus-visible)',
     'control.focus': 'button.entry[data-sidebar-right-guide-entry]:focus-visible',
     'icon.ink': '.entryIcon',
+    'dock.guide-placeholder': 'svg.placeholderInk',
     'label.primary': '.entryTitle',
     'label.secondary': '.entryDescription'
   },
@@ -1577,10 +1693,10 @@ const additionalDockBindings: Readonly<Record<string, SurfaceBindings>> = {
     'chat.output-metadata': '[data-web] :is(.c0-published,.c0-truncated)',
     'control.focus': `${toolDetails('c3-')['control.focus']}, [data-web] :is(a.c0-sourceLink,a.c0-fetchUrl):focus-visible, [data-tool] a.c3-fileLink:focus-visible`
   },
-  'host-context': providerSeat,
-  'root-standard-provider': providerSeat,
-  'scope-provider': providerSeat,
-  'scope-binding-provider': providerSeat,
+  'host-context': rootProviderSeat,
+  'root-standard-provider': rootProviderSeat,
+  'scope-provider': scopeProviderSeat,
+  'scope-binding-provider': scopeProviderSeat,
   'folder-reference': { 'chat.prose': '.plainRun', 'chat.output-reference': 'span.refChip[data-ref-chip="folder"]' }
 }
 const conversationCombosBatch: Readonly<Record<string, SurfaceBindings>> = (() => {
@@ -1602,7 +1718,7 @@ const conversationCombosBatch: Readonly<Record<string, SurfaceBindings>> = (() =
       'popover.tokens': panel,
       'panel.edge': panel,
       'label.primary': `${button} > .${prefix}title`,
-      'label.secondary': `${button} > .${prefix}progress, ${panel} li.${prefix}item[data-status]`,
+      'label.secondary': `${button} > :is(.${prefix}progress,.${prefix}lead,.${prefix}chevron), ${panel} li.${prefix}item[data-status]`,
       'disclosure.trigger.hover': `${button}:hover`,
       'control.focus': `${button}:focus-visible`,
       'status.dot': dot,
@@ -1628,6 +1744,7 @@ const conversationCombosBatch: Readonly<Record<string, SurfaceBindings>> = (() =
   const content = '[data-conversation-content]'
   const composerPlaceholder = `${content} [data-composer-seat] > .composerStack`
   const sessionParts = {
+    ...conversationScroll,
     'chat.frame-surface': `${content}[data-content-phase]`,
     'chat.prose': `${content} .viewArea, ${composerPlaceholder}`
   }
@@ -1652,6 +1769,10 @@ const conversationCombosBatch: Readonly<Record<string, SurfaceBindings>> = (() =
     },
     'turn-navigator': {
       'chat.navigation-accent': navCurrent(''),
+      'chat.navigation-mark': 'nav.frame button.mark',
+      'material.elevation': '.preview[role="tooltip"]',
+      'popover.elevation.panel': '.preview[role="tooltip"]',
+      'label.primary': '.preview[role="tooltip"] > .previewPrompt',
       'shell.dock-panel': '.preview[role="tooltip"]',
       'panel.edge': '.preview[role="tooltip"]',
       'label.secondary': '.preview[role="tooltip"] > .previewResponse'
@@ -1662,6 +1783,8 @@ const conversationCombosBatch: Readonly<Record<string, SurfaceBindings>> = (() =
       'panel.edge': contextPanel,
       'label.primary': `${contextPanel} :is(.percent,.figures,.row dd)`,
       'label.secondary': `${contextPanel} :is(.headline,.row dt)`,
+      'progress.grid': `${contextPanel} > .bar`,
+      'progress.breakdown': `${contextPanel} > .bar`,
       'progress.track': `${contextPanel} > .bar`,
       'progress.ring.track': 'button.trigger svg > circle.track',
       'progress.ring.fill': 'button.trigger svg > circle.fill',
@@ -1688,6 +1811,7 @@ const conversationCombosBatch: Readonly<Record<string, SurfaceBindings>> = (() =
       'control.focus': `${queueAction}:focus-visible, ${queueHeader}:focus-visible`
     },
     'chat-view': {
+      ...nativeShellScroll('.c0-scroll'),
       'chat.user-bubble': '[data-chat-flow-kind="user"] .c2-bubble',
       'chat.message-bubble-face': '[data-chat-flow-kind="user"] .c2-bubble',
       'chat.prose': '[data-chat-flow-kind="assistant-step"] .c4-markdown',
@@ -1700,6 +1824,7 @@ const conversationCombosBatch: Readonly<Record<string, SurfaceBindings>> = (() =
       'control.focus': 'button.c0-toBottom:focus-visible'
     },
     'draft-editor': {
+      ...inputScroll,
       'chat.composer': draftCard,
       'chat.composer-plate': `${draftCard}::before`,
       'chat.composer-focus': `${draftCard}:focus-within:has([data-composer-input]:not([aria-disabled="true"]))`,
@@ -1712,14 +1837,15 @@ const conversationCombosBatch: Readonly<Record<string, SurfaceBindings>> = (() =
     'conversation-root': { ...headerParts, ...sessionParts },
     'conversation-session-header': headerParts,
     'conversation-session': sessionParts,
-    'conversation-width-controls': { 'chat.width-handle': `${content} .widthHandle[data-width-handle]` },
+    'conversation-width-controls': { ...conversationScroll, 'chat.width-handle': `${content} .widthHandle[data-width-handle]` },
     'default-conversation-views': { 'chat.frame-surface': '.viewArea:has(> [data-slot="conversation.view"])' },
     'workspace-chip': {
       ...pill('button.c0-workspace[aria-haspopup="menu"]'),
-      'label.primary': 'button.c0-workspace[aria-expanded="false"] > .c0-workspaceLabel'
+      'label.primary': 'button.c0-workspace[aria-expanded="false"] > .c0-workspaceLabel, button.c0-workspace .c0-folder',
+      'label.secondary': 'button.c0-workspace .c0-chevron'
     },
     'hero-shell': {
-      'label.primary': '.headline > .titleGroup > span:not(.previewBadge)',
+      'label.primary': '.headline > .titleGroup > span:not(.previewBadge), .headline .fish',
       'label.tag': '.headline > .titleGroup > .previewBadge',
       'label.tag.info': '.headline > .titleGroup > .previewBadge'
     }
@@ -1998,13 +2124,17 @@ const embeddedChips: SurfaceBindings = {
   'chat.draft': '[data-composer-input][role="textbox"]',
   'composer.chip': '[data-composer-input] .c2-chip',
   'composer.chip.invalid': '[data-composer-input] .c2-chip.c2-invalid',
-  ...nativeShellScroll('[data-input-scroll]')
+  ...inputScroll
 }
 const continuedConversationBindings: Readonly<Record<string, SurfaceBindings>> = {
   'running-whale-tail': { 'chat.running-status': '.running' },
   'microphone-picker': voiceDevice(''),
   'preparation-card': {
     ...selectField('section.c0-preparation select[aria-label]'),
+    'status.step': '.c0-preparation .c3-step[data-state]',
+    'status.done': '.c0-preparation .c3-step[data-state="done"]',
+    'status.idle': '.c0-preparation .c3-step[data-state="idle"]',
+    'status.error': '.c0-preparation .c3-step[data-state="error"]',
     'panel.edge': 'section.c0-preparation',
     'panel.border': 'section.c0-preparation',
     'preview.viewport': 'section.c0-preparation .c0-setupEstimate',
@@ -2013,6 +2143,7 @@ const continuedConversationBindings: Readonly<Record<string, SurfaceBindings>> =
     'field.error': '.c0-preparationError, .c0-downloadFailure',
     'status.spinner': 'svg.c3-spinner[data-state="ongoing"]',
     'status.spinner.track': 'svg.c3-spinner .c3-spinnerTrack',
+    'progress.grid': 'progress.c0-progress[value]',
     'progress.native': 'progress.c0-progress[value]',
     'progress.native.track': 'progress.c0-progress[value]::-webkit-progress-bar',
     'progress.native.fill.webkit': 'progress.c0-progress[value]::-webkit-progress-value',
@@ -2020,6 +2151,8 @@ const continuedConversationBindings: Readonly<Record<string, SurfaceBindings>> =
   },
   'voice-preparation': {
     ...voiceDevice('c0-'),
+    'status.step': '.c0-preparation .c3-step[data-state="done"]',
+    'status.done': '.c0-preparation .c3-step[data-state="done"]',
     'label.primary': `${voiceDevice('c0-')['label.primary']}, .c0-summaryTitle`,
     'label.secondary': '.c0-metric',
     'panel.edge': '.c0-preparation',
@@ -2052,7 +2185,7 @@ const continuedConversationBindings: Readonly<Record<string, SurfaceBindings>> =
     'disclosure.trigger.hover': 'button.c0-header:is(:hover,.forceHover)',
     'control.focus': 'button.c0-header:focus-visible',
     'label.primary': '.c0-header .c0-title',
-    'label.secondary': '.c0-header .c0-time, .c0-body .c0-explanation',
+    'label.secondary': '.c0-header .c0-time, .c0-body .c0-explanation, .c0-content pre.c1-text',
     'chat.output-surface': '.c0-body .c0-content'
   },
   'link-opening-row': preferenceChoice,
@@ -2203,7 +2336,7 @@ const remainingSettingsBindings: Readonly<Record<string, SurfaceBindings>> = (()
   const lineageRow = '.c0-row[role="treeitem"]'
   const lineage = {
     ...utility(lineageButtons),
-    ...nativeShellScroll('.c0-menuBody[role="tree"], .c0-menuBody:has([role="treeitem"])'),
+    ...nativeShellScroll('.c0-menuBody:is([role="tree"],:has([role="treeitem"]))'),
     'menu.surface': '.c0-menu',
     'panel.edge': '.c0-menu',
     'panel.border': '.c0-children::before, .c0-children > .c0-node::before, .c0-children > .c0-node > .c0-row::before',
@@ -2465,12 +2598,13 @@ const remainingConversationBindings: Readonly<Record<string, SurfaceBindings>> =
       ...disclosure(card ? `${enabled}, ${card} ${disclosureRow}` : enabled, enabled),
       ...(card && pendingCommand(card)),
       'chat.inline-code': `${body} code:not(pre *)`,
-      'chat.output-muted': body
+      'chat.output-muted': `${body}, ${body} > :is(.c1-markdown,.c2-markdown)`
     }
   }
   const contextBody = '[data-context-injection-body]'
   const contextText = 'pre[data-context-text]'
   const context = (muted: string, metadata?: string, title?: string): SurfaceBindings => ({
+    ...nativeShellScroll(contextBody),
     'chat.output-surface': contextBody,
     'chat.output-muted': `${contextBody} ${muted}`,
     ...(metadata && { 'chat.output-metadata': `${contextBody} ${metadata}` }),
@@ -2499,7 +2633,8 @@ const remainingConversationBindings: Readonly<Record<string, SurfaceBindings>> =
       'chat.output-surface': details,
       'chat.output-muted': `${details} :is(.subtitle,.previous,.unchanged)`,
       'chat.output-metadata': `${details} :is(.caption,.statusText,.description,.field dt)`,
-      'panel.border': `${details} :is(.item + .item,details.group,details.unchanged)`,
+      'panel.border': `${details} :is(.item + .item,details.group,details.unchanged,.status > .pending)`,
+      'control.edge': `${details} .status > .pending`,
       'label.primary': `${details} .heading > .text`,
       'label.tag.info': `${details} .badge[data-tone="info"]`,
       'label.tag.success': `${details} [data-change="added"] .status`,
@@ -2598,6 +2733,7 @@ const remainingPanelBindings: Readonly<Record<string, SurfaceBindings>> = (() =>
   const trajectory = '.root[role="toolbar"]'
   const trajectoryButton = `:is(${trajectory} .actions > button:is(.toggle,.action))`
   const trajectorySearch = `${trajectory} .search:has(> input.searchInput[type="search"])`
+  const trajectorySwitch = `${trajectory} button.control[role="switch"]`
   const commandInput = '[data-command-input] .c0-bubble'
   const review = '[data-changes-review]'
   const reviewButton = `:is(${review} .c1-header button:is(.c0-selectorButton,.c0-tool))`
@@ -2711,10 +2847,13 @@ const remainingPanelBindings: Readonly<Record<string, SurfaceBindings>> = (() =>
       'field.copy': `${trajectorySearch} > input.searchInput`,
       'field.copy.placeholder': `${trajectorySearch} > input.searchInput::placeholder`,
       'field.focus': `${trajectorySearch}:focus-within`,
-      'control.focus': `${trajectoryButton}:focus-visible, ${trajectorySearch}:has(> input:focus-visible)`
+      'switch.compact.paint': `${trajectorySwitch} > .controlTrack`,
+      'switch.compact.thumb.checked': `${trajectorySwitch}[aria-checked="true"] .controlThumb`,
+      'control.focus': `${trajectoryButton}:focus-visible, ${trajectorySwitch}:focus-visible, ${trajectorySearch}:has(> input:focus-visible)`
     },
     'session-schedule-hover': {
       'popover.plate': scheduleHover,
+      'material.elevation': scheduleHover,
       'popover.elevation.panel': scheduleHover,
       'panel.edge': scheduleHover,
       'control.focus': `${scheduleHover}:focus-visible`,
@@ -2820,12 +2959,14 @@ const remainingPanelBindings: Readonly<Record<string, SurfaceBindings>> = (() =>
       'menu.tokens': modelMenu,
       'panel.edge': modelMenu,
       'popover.plate': `${modelMenu} > .c1-material`,
+      'material.elevation': `${modelMenu} > .c1-material`,
       'popover.elevation.panel': `${modelMenu} > .c1-material`,
       'panel.border': `${modelMenu} > .c1-material`,
       'choice.option': modelOption,
       'choice.option.hover': `${modelRow}:enabled:is(.c0-optionActive,:focus-visible), ${modelCell}:enabled:is(:hover,:focus-visible)`,
       'choice.option.selected': `${modelRow}[aria-checked="true"]`,
       'label.secondary': `${modelMenu} :is([data-menu-group-heading],.c0-cellValue), ${model} .c0-triggerEffort`,
+      'icon.ink': `${model} > .c0-chevron, ${modelCell} > .c0-cellChevron`,
       'chat.output-reference': `${modelRow}[aria-checked="true"] > .c0-check`,
       'control.focus': `${model}:focus-visible, ${modelOption}:focus-visible`,
       'control.disabled': `${model}:disabled, ${modelOption}:disabled`
@@ -2869,6 +3010,7 @@ const onboardingStateBindings: Readonly<Record<string, SurfaceBindings>> = (() =
   const purposeSelected = `${purposeCard}:has(${checkbox}:checked)`
   const check = `${purposeCard} ${checkbox}`
   const cardChoice = (card: string, hover: string, selected: string) => ({
+    'material.elevation': card,
     'choice.card.surface': card,
     'choice.card.native-decoration': `${card}::before, ${card}::after`,
     'choice.option.hover': hover,
@@ -2918,8 +3060,15 @@ const onboardingStateBindings: Readonly<Record<string, SurfaceBindings>> = (() =
   const welcome = step('c1-', `${page}[data-desktop-onboarding="welcome"] button.c1-start.c2-primary`, '.c1-heroDescription')
   const retry = `${page} .c0-status[role="alert"] > button.c2-ghost`
   return {
+    'onboarding-confirmation': { 'dialog.scrim': `${modalMask}::after` },
     'onboarding-credit-step': {
+      'label.primary': `${page} .c0-copy > h1`,
+      'label.secondary': `${page} .c0-heroDescription`,
       'onboarding.secondary.paint': '.c0-creditActions button.c0-laterAction'
+    },
+    'onboarding-welcome-step': {
+      'label.primary': `${page} .c0-copy > h1`,
+      'label.secondary': `${page} .c0-heroDescription`
     },
     'onboarding-process-step': {
       ...step('c0-', `${page} button.c0-action.c1-primary`, ':is(.c0-subtitle,.c0-cardDescription)'),
@@ -2941,6 +3090,7 @@ const onboardingStateBindings: Readonly<Record<string, SurfaceBindings>> = (() =
     'platform-overlay': platformParts,
     'account-platform-host': platformParts,
     'sign-in-dialog': {
+      ...panelClose,
       'dialog.scrim': `${modalMask}::after`,
       'label.primary': `${confirmation} :is(h2.c1-title,p.c1-description)`
     },
@@ -2966,6 +3116,7 @@ const onboardingStateBindings: Readonly<Record<string, SurfaceBindings>> = (() =
     'desktop-onboarding': {
       ...desktop,
       ...purpose,
+      'material.elevation': `${purposeCard}, ${processCard}`,
       'choice.card.surface': `${purposeCard}, ${processCard}`,
       'choice.card.native-decoration': `${purpose['choice.card.native-decoration']}, ${process['choice.card.native-decoration']}`,
       'choice.option.hover': `${purpose['choice.option.hover']}, ${process['choice.option.hover']}`,
@@ -3023,6 +3174,7 @@ const uncoveredStateBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'task-detail': {
     ...modalBindings,
+    'dialog.scrim': `${modalMask}::after`,
     ...navigationTabs('.c0-detailTabs[role="tablist"] > button.c0-detailTab[role="tab"]'),
     'field.select': '.c0-ruleIntervalStepper',
     'field.copy': 'input.c0-ruleIntervalInput',
@@ -3053,7 +3205,7 @@ const uncoveredStateBindings: Readonly<Record<string, SurfaceBindings>> = {
     'field.select': '.c0-addressBox',
     'control.edge': '.c0-addressBox, button.c0-tool',
     'field.copy': 'input.c0-address',
-    'field.focus': '.c0-addressBox:is(:focus-within,.forceFocus)',
+    'control.focus.inset': 'input.c0-address:is(:focus,.forceFocus)',
     'field.copy.placeholder': 'input.c0-address::placeholder',
     'preview.viewport': '.c0-viewport, iframe.c0-frame, .c0-addressChanged',
     'label.primary': '.c0-toolbar button.c0-tool:enabled:is(:hover,.forceHover,:focus-visible)',
@@ -3071,6 +3223,7 @@ const uncoveredStateBindings: Readonly<Record<string, SurfaceBindings>> = {
     'chat.output-surface': '.c1-card',
     'panel.border': '.c1-card[data-tool="schedule_create"] .c1-leading',
     'preview.viewport': '.c1-card[data-tool="schedule_create"] .c1-leading',
+    'control.focus.paint': '.c1-card > button.c1-cardOpen:focus-visible',
     'icon.ink': '.c1-card[data-tool="schedule_create"] .c1-leading',
     'label.primary': '.c1-title',
     'label.secondary': '.c1-frequency, .c1-fallback'
@@ -3079,6 +3232,7 @@ const uncoveredStateBindings: Readonly<Record<string, SurfaceBindings>> = {
     'chat.output-surface': '.c1-card[data-tool="schedule_create"]',
     'panel.border': '.c1-card[data-tool="schedule_create"], .c1-card[data-tool="schedule_create"] .c1-leading',
     'preview.viewport': '.c1-card[data-tool="schedule_create"] .c1-leading',
+    'control.focus.paint': '.c1-card > button.c1-cardOpen:focus-visible',
     'icon.ink': '.c1-card[data-tool="schedule_create"] .c1-leading',
     'label.secondary': '.c1-card[data-tool="schedule_create"] .c1-frequency'
   },
@@ -3103,7 +3257,9 @@ const uncoveredStateBindings: Readonly<Record<string, SurfaceBindings>> = {
     'panel.border': '.c0-column + .c0-column',
     'chat.output-surface': '.c0-body',
     'chat.output-banner': '.c0-hunkHeader',
-    'chat.output-metadata': '.c0-number',
+    'chat.output-metadata': '.c0-number:not(.c0-add *, .c0-del *)',
+    'panel.diff.add': ':is(.c0-line,.c0-sideLine).c0-add',
+    'panel.diff.delete': ':is(.c0-line,.c0-sideLine).c0-del',
     'chat.output-diff-add': ':is(.c0-line,.c0-sideLine).c0-add',
     'chat.output-diff-delete': ':is(.c0-line,.c0-sideLine).c0-del',
     ...nativeShellScroll(':is(.c0-body,.c0-column)')

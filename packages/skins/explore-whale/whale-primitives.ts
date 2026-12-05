@@ -12,17 +12,20 @@
  * IN THE SOFTWARE.
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
+import { exploreWhaleColors, whaleInsetPlane, whalePlaneRim, whaleProjection } from './explore-whale.ts'
 
 const tint = (percent: number, other = 'transparent') => `color-mix(in srgb, var(--dss-whale-accent) ${percent}%, ${other})`
 // 分开内影和外影，适配端可在消费元素处插入它局部重绑的发丝线，而非继承 body 上已经求值的阴影。
 
 /** 滚动条伪元素和所属滚动口共用一个绑定，避免把滚动态接到外壳。 */
-export function whaleScrollbarBindings(scroller: string) {
+export function whaleScrollbarBindings(scroller: string, sizeRail = true) {
   const thumb = `${scroller}::-webkit-scrollbar-thumb`
   return {
     'scrollbar.standard': scroller,
     'scrollbar.viewport': scroller,
     'scrollbar.rail': `${scroller}::-webkit-scrollbar`,
+    ...(sizeRail && { 'scrollbar.size': `${scroller}::-webkit-scrollbar` }),
+    'scrollbar.corner': `${scroller}::-webkit-scrollbar-corner`,
     'scrollbar.track': `${scroller}::-webkit-scrollbar-track`,
     'scrollbar.thumb': thumb,
     'scrollbar.thumb.x': `${thumb}:horizontal`,
@@ -34,6 +37,7 @@ export function whaleScrollbarBindings(scroller: string) {
 
 // C6–148：亮／暗为两份独立设计值。公开主题、用户强调色与背景效果各有自己的所有者。
 const palette = {
+  'layer-2': [exploreWhaleColors.layer2.light, exploreWhaleColors.layer2.dark],
   'layer-3': ['rgb(234 236 239 / 48%)', 'rgb(44 46 52 / 42%)'],
   'edge-3': ['rgb(20 22 26 / 24%)', 'rgb(255 255 255 / 18%)'],
   'edge-4': ['rgb(20 22 26 / 32%)', 'rgb(255 255 255 / 24%)'],
@@ -114,6 +118,8 @@ export const whaleStuds = studCorners.map((p) => `${stud} ${p} / 3px 3px no-repe
 
 /** 旧操作终端的基础材质与通用控件终态；部位名称可单独绑定，CSS 仅含声明。 */
 export const whalePrimitiveRules: readonly SurfaceRule[] = [
+  { part: 'progress.grid', css: 'block-size:4px;border-radius:0;mask-image:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px);' },
+  { part: 'progress.breakdown', css: 'gap:0;& > * {min-inline-size:0;border-radius:0;}' },
   {
     part: 'material.palette',
     css: `--dss-whale-focus:var(--dss-whale-focus-ink); --dss-whale-button-dim:${tint(35)};
@@ -165,13 +171,14 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   // 不给标准路径套透明空闲态：浏览器的浮动轨道没有可测的 DOM 命中区。
   {
     part: 'scrollbar.standard',
-    css: `@supports not selector(::-webkit-scrollbar) {
-    scrollbar-color:var(--dss-whale-scroll-thumb) transparent;
-  }`
+    css: `@supports selector(::-webkit-scrollbar) { scrollbar-width:auto; scrollbar-color:auto; }
+    @supports not selector(::-webkit-scrollbar) { scrollbar-color:var(--dss-whale-scroll-thumb) transparent; }`
   },
   { part: 'scrollbar.viewport', css: `--dss-whale-scroll-x:var(--dss-whale-scroll-idle,100%); --dss-whale-scroll-y:var(--dss-whale-scroll-idle,100%);` },
-  { part: 'scrollbar.rail', css: 'width:var(--dss-whale-rail-size); height:var(--dss-whale-rail-size);' },
-  { part: 'scrollbar.track', css: 'background-color:transparent;' },
+  { part: 'scrollbar.size', css: 'width:var(--dss-whale-rail-size); height:var(--dss-whale-rail-size);' },
+  { part: 'scrollbar.rail', css: 'background:transparent;' },
+  { part: 'scrollbar.track', css: 'background:transparent;' },
+  { part: 'scrollbar.corner', css: 'background:transparent;' },
   { part: 'scrollbar.thumb', css: 'border-radius:0;background-color:var(--dss-whale-scroll-thumb);' },
   ...(['x', 'y'] as const).map((axis) => ({
     part: `scrollbar.thumb.${axis}`,
@@ -183,6 +190,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
 
   // C3334–3338、C3382–3398：标准确认板与非输入栏主按钮。保留可用性、焦点和禁用弱化。
   { part: 'modal.panel', css: 'background:var(--dss-whale-menu); backdrop-filter:blur(14px);' },
+  { part: 'modal.plane', css: `${whalePlaneRim}${whaleInsetPlane(whaleProjection.panel)}` },
   { part: 'modal.panel', when: 'lite', css: 'background:var(--dss-whale-menu-lite);backdrop-filter:none;' },
   {
     part: 'button.primary.outline',

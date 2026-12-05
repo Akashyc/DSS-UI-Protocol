@@ -13,6 +13,7 @@
  * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 import { type SurfaceRule } from '../../ui/component-surfaces.ts'
+import { whaleInsetPlane, whalePlaneRim, whaleProjection } from './explore-whale.ts'
 import { whaleStuds } from './whale-primitives.ts'
 
 const ink = 'var(--dsw-alias-label-primary)'
@@ -36,8 +37,12 @@ const rowHover = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 25
 const rowActive = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 255 / .10);color:${ink};box-shadow:none;`
 const rowMotion = 'transition:background-size 200ms cubic-bezier(.22,.88,.24,1),background-color 150ms ease,color 150ms ease,scale 150ms ease;'
 const shellShape = `border:0;border-radius:4px;box-shadow:${popShadow};`
-const leftHinge = 'transform:perspective(1000px) rotateY(var(--dss-whale-tilt-l,7deg));transform-origin:var(--dss-whale-face-axis,100% 50%);'
-const rightHinge = 'transform:perspective(1000px) rotateY(calc(-1 * var(--dss-whale-tilt-r,7deg)));transform-origin:var(--dss-whale-face-axis,0% 50%);'
+const sideHinge = (left: boolean) => `@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
+  transform:perspective(${whaleProjection.depth}px) rotateY(calc(${left ? 1 : -1} * var(--dss-whale-tilt-${left ? 'l' : 'r'},${whaleProjection.side}deg)));
+  transform-origin:${left ? '100%' : '0%'} 50%;
+}`
+const leftHinge = sideHinge(true)
+const rightHinge = sideHinge(false)
 const dockBounds = 'left:auto;right:0;width:var(--dss-whale-dock-span,100%);'
 const noBlur = 'backdrop-filter:none;-webkit-backdrop-filter:none;'
 const rule = (part: string, css: string, when?: SurfaceRule['when']): SurfaceRule => (when ? { part, css, when } : { part, css })
@@ -67,12 +72,8 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.right-handle', 'grid-column:3 / 4;left:calc(100% - var(--dss-whale-dock-span,100%)) !important;'),
   rule('shell.sidebar-paint', '--dsw-specific-sidebar-fill:var(--dss-whale-tile);'),
   rule('shell.left', `position:relative;${shellShape}background:${plate};`),
-  rule('shell.left-tilt', leftHinge),
-  // 只为稳定展开的外列和品牌行保留绘制余量，内部滚动口仍用原裁切。
-  rule('shell.left-projection-clip', '@supports (overflow:clip) and (overflow-clip-margin:24px) {overflow:clip;overflow-clip-margin:24px;}'),
-  // 品牌按钮不动，只让内部图文能画出投影；长字标仍在文字盒内裁切。
-  rule('shell.left-brand-clip', 'overflow:visible;'),
-  rule('shell.left-brand-name-clip', 'overflow:hidden;'),
+  rule('shell.left-rim', `${whalePlaneRim}background:${ticks},${nodes};${whaleInsetPlane(whaleProjection.side, true)}`),
+  rule('shell.right-inset-rim', `${whalePlaneRim}background:${ticks},${nodes};${whaleInsetPlane(whaleProjection.side)}`),
   // 第一格的独立背板先于同格的宿主列绘制；原列继续裁剪滚动内容，但不会裁掉外侧角。
   rule(
     'shell.left-sheet',
@@ -82,7 +83,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.left-inner', 'background:transparent;'),
   rule('shell.left-toggle', 'position:static;flex:none;'),
   rule('shell.center', `position:relative;${shellShape}background:var(--dss-whale-main-sheet);${noBlur}`),
-  rule('shell.corner-marks', `content:"";position:absolute;inset:0;pointer-events:none;background:${ticks},${nodes};`),
+  rule('shell.corner-marks', `${whalePlaneRim}background:${ticks},${nodes};${whaleInsetPlane(whaleProjection.chat)}`),
   // 右框的后板与前沿分绘，实心内容不会埋掉刻线；不让任一装饰成为 fixed 浮窗的祖先。
   rule('shell.right', 'background:transparent;'),
   rule(
@@ -93,9 +94,6 @@ export const whaleShellRules: readonly SurfaceRule[] = [
     'shell.right-rim',
     `content:"";position:absolute;inset:0;${dockBounds}pointer-events:none;z-index:11;border-radius:4px;background:${ticks};${rightHinge}`
   ),
-  // 图文使用和背板相同的投影；铰链坐标已换算到各自的布局盒，不额外缩放正文。
-  rule('shell.right-face', rightHinge),
-  rule('shell.right-label', rightHinge),
   rule('shell.dock-clear', 'background:transparent;border-color:transparent;'),
   rule('shell.dock-panel', `background:${plate};border-color:transparent;box-shadow:inset 0 0 0 .5px ${edge},${popShadow};`),
   rule('shell.bottom-band', `background:var(--dss-whale-layer-2);box-shadow:inset 0 .5px ${edge};`),
@@ -112,6 +110,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('dock.drop-card', 'color:var(--dss-whale-host-secondary);border-color:var(--dss-whale-edge-3);border-radius:var(--dss-whale-radius-panel);'),
   rule('dock.drop-active', `color:var(--dss-whale-accent-text);background-color:var(--dss-whale-nav-active);border-color:${line};`),
   rule('dock.guide-watermark', 'color:var(--dss-whale-edge-3);'),
+  rule('dock.guide-placeholder', 'color:color-mix(in srgb,var(--dss-whale-host-secondary) 78%,transparent);'),
   rule('dock.inline-field', 'border-color:var(--dss-whale-edge-3);'),
   rule('panel.artifact', `background:${whaleStuds},var(--dss-whale-layer-2);border-color:var(--dss-whale-edge-3);color:var(--dss-whale-host-ink);`),
   rule('panel.artifact.hover', 'background-color:var(--dss-whale-hover);border-color:var(--dss-whale-line);'),
@@ -150,11 +149,6 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.navigation', `${row(2, true)}min-height:30px;`),
   rule('shell.new-session', `${row(2, true)}border-radius:0;color:${ink};box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .06);`),
   rule('shell.account', row(2, true)),
-  // 原生按钮保留 hover、焦点和命中；只有装饰继承状态变量并进入透视面。
-  rule('shell.footer-more', 'position:relative;isolation:isolate;background:none;'),
-  rule('shell.footer-more-plate', `content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;${rowSurface(true)}${leftHinge}`),
-  rule('shell.footer-more-plate', rowMotion, 'motion'),
-  rule('shell.footer-more-copy', `pointer-events:none;transform-box:border-box;${leftHinge}`),
   rule('shell.account-anchor', 'anchor-name:--dss-whale-account-column;'),
   rule(
     'overlay.account-menu',
@@ -175,7 +169,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('settings.mask', `background:rgb(4 5 7 / .22);${noBlur}`),
   rule(
     'settings.panel',
-    `background:linear-gradient(180deg,rgb(255 255 255 / .035),transparent 42%),rgb(12 14 20 / .90);backdrop-filter:blur(12px) saturate(110%);transform:perspective(1000px) rotateY(-6.5deg) rotateX(1.6deg);transform-origin:50% 45%;box-shadow:inset 1px 0 rgb(255 255 255 / .10),inset -1px 0 rgb(0 0 0 / .35),inset 0 1px rgb(255 255 255 / .14),0 0 0 1px rgb(255 255 255 / .14),0 10px 26px rgb(0 0 0 / .34),0 34px 72px rgb(0 0 0 / .30);`
+    `background:linear-gradient(180deg,rgb(255 255 255 / .035),transparent 42%),rgb(12 14 20 / .90);backdrop-filter:blur(12px) saturate(110%);box-shadow:inset 1px 0 rgb(255 255 255 / .10),inset -1px 0 rgb(0 0 0 / .35),inset 0 1px rgb(255 255 255 / .14),0 0 0 1px rgb(255 255 255 / .14),0 10px 26px rgb(0 0 0 / .34),0 34px 72px rgb(0 0 0 / .30);`
   ),
   rule(
     'settings.panel',
@@ -190,8 +184,8 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   // 无法采样后景时只把底漆做实，保留上层高光、棱边和投影，避免正文穿字。
   rule('settings.panel', 'background-color:var(--dss-whale-settings-solid);backdrop-filter:none;-webkit-backdrop-filter:none;', 'lite'),
   rule('settings.solid', 'background-color:var(--dss-whale-settings-solid);'),
-  rule('settings.panel', 'transform:none;', 'compact'),
-  rule('settings.drawer-panel', 'transform:none;'),
+  rule('settings.plane', `${whalePlaneRim}${whaleInsetPlane(whaleProjection.panel)}`),
+  rule('settings.drawer-plane', 'display:none;'),
   rule('settings.clear', `background:transparent;${noBlur}`),
   rule('settings.title', 'letter-spacing:.14em;text-transform:uppercase;'),
   rule('settings.header', `box-shadow:inset 3px 0 ${line};padding-inline-start:10px;`),

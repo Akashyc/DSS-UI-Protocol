@@ -79,7 +79,8 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
         if (!variant) return match
         const danger =
           (variant === 'primary' && (id === 'risk-confirmation' || id === 'sign-out-dialog')) ||
-          (variant === 'outline' && id === 'session-archive-confirm-dialog' && classes.includes('c2-deleteAction'))
+          (variant === 'outline' && id === 'session-archive-confirm-dialog' && classes.includes('c2-deleteAction')) ||
+          (variant === 'ghost' && id === 'task-detail' && classes.includes('c0-deleteButton'))
         const icons = body.replace(/<span\b[^>]*?\sclass=(["'])([^"']+)\1[^>]*>/gu, (span, _iconQuote: string, names: string) =>
           names.split(/\s+/u).includes(`${prefix}icon`) ? `${span.slice(0, -1)} data-dss-whale-button-icon>` : span
         )
@@ -98,7 +99,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
   const galleryDark = ':root:has(body[data-ds-dark-theme])'
   const galleryScopes = { base: ':root', light: ':root', dark: galleryDark, lite: ':root[data-dss-hud-lite]' }
   const specimenScroll: Readonly<Record<string, string>> = {
-    'task-manager-page': ':is(.c2-pageScroll, .c2-detailTabs, .c2-detailScroll, .c2-confirmContent)',
+    'task-manager-page': ':is(.c2-pageScroll, .c2-detailScroll, .c2-confirmContent)',
     'conversation-content': ':is(.c0-scrollBody, .c2-scroll)',
     'sidebar-root': ':is(.c0-list, .c3-navList, .c3-options)',
     'code-body': ':is(.c0-renderer .c0-code > [data-code-block-content], .c1-block pre, .c2-body)'
@@ -109,9 +110,6 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     'markdown-text': '.c2-tableScroll',
     'markdown-body': '.c1-tableScroll',
     'command-text': '.text[data-command-text]',
-    'chat-view': '.c0-scroll',
-    'opaque-body': '.c1-body',
-    'context-message-node-view': '.c0-body',
     'team-action': '.c0-body',
     'question-composer': '.c1-body',
     'review-tab': '.c1-column',
@@ -128,8 +126,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     'pdf-body': '.c1-scrollport'
   }
   function renderNestedScroll(selector: string): string {
-    const { 'scrollbar.rail': _rail, ...bindings } = whaleScrollbarBindings(selector)
-    return renderWhaleSurfaces({ 'material.palette': ':scope', ...bindings }, scopes)
+    return renderWhaleSurfaces({ 'material.palette': ':scope', ...whaleScrollbarBindings(selector, false) }, scopes)
   }
   const galleryScroll = [
     `:root {${whalePaint(material, 'light')}} ${galleryDark} {${whalePaint(material, 'dark')}}`,
@@ -199,6 +196,25 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
           }
         )
         if (row.samples) coverage.push(row)
+        if (id === 'trajectory-toolbar') {
+          return rendered.replace(/<figure class="spec">[\s\S]*?<\/figure>/u, (figure) => {
+            const button = figure.match(/<button\b[^>]*class="control"[^>]*role="switch"[^>]* hidden>[\s\S]*?<\/button>/u)?.[0]
+            if (!button) return figure
+            const off = button.replace(' hidden>', '>')
+            const on = off.replace('aria-checked="false"', 'aria-checked="true"').replace('class="controlTrack"', 'class="controlTrack" data-on="true"')
+            const supplement = figure
+              .replace('<figure class="spec">', '<figure class="spec" data-skin-supplement="trajectory-switch">')
+              .replace(
+                /<figcaption>[\s\S]*?<\/figcaption>/u,
+                '<figcaption>皮肤补充标本：紧凑开关（关／开）<span class="spec-note">静态对照；原生工具栏中此控件隐藏。不计入冻结样本。</span></figcaption>'
+              )
+              .replace(
+                /<\/style>[\s\S]*?<\/template>/u,
+                () => `</style><div class="root" role="toolbar" aria-label="紧凑开关静态对照"><div class="actions">${off}${on}</div></div></template>`
+              )
+            return figure + supplement
+          })
+        }
         return rendered
       })
     if (name === 'tokens.html') {

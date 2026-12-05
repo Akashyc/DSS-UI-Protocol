@@ -12,7 +12,7 @@
  * IN THE SOFTWARE.
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
-import { exploreWhaleColors as colors, staticSurfaces } from './explore-whale.ts'
+import { exploreWhaleColors as colors, staticSurfaces, whaleInsetPlane, whalePlaneRim, whaleProjection } from './explore-whale.ts'
 
 const tint = (percent: number) => `color-mix(in srgb, var(--dss-whale-accent) ${percent}%, transparent)`
 const ease = 'cubic-bezier(.22,.88,.24,1)'
@@ -26,7 +26,6 @@ const tick = 'linear-gradient(var(--dss-chat-tick-ink) 0 0)'
 const square = 'linear-gradient(currentColor 0 0)'
 const selected = 'color:var(--dss-chat-ink); background-color:var(--dss-whale-active);'
 const litTicks = `--dss-chat-tick-ink:${line}; --dss-chat-tick:12px;`
-const composerTilt = 'transform:perspective(1200px) rotateY(-3.5deg) rotateX(.8deg); transform-origin:center;'
 const plate = `background-color:var(--dss-chat-rest); border-radius:2px;`
 const bubble = `box-shadow:inset -1.5px 0 ${tint(45)};`
 const palette = (mode: 'light' | 'dark') => `
@@ -48,6 +47,10 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.header-utilities', css: 'gap:10px; color:var(--dss-chat-muted); font-size:11px; letter-spacing:.06em; text-transform:uppercase;' },
   { part: 'chat.tab-active', css: 'color:var(--dss-whale-accent-text);' },
   { part: 'chat.navigation-accent', css: `background-color:${line};` },
+  {
+    part: 'chat.navigation-mark',
+    css: '--dsw-alias-border-l4:var(--dss-whale-edge-4); --dsw-alias-label-tertiary:var(--dss-chat-muted); --dsw-focus-ring-color:var(--dss-whale-focus-ink);'
+  },
   { part: 'chat.frame-surface', css: 'background-color:var(--dss-chat-frame); --dsw-alias-bg-base:var(--dss-chat-frame); color:var(--dss-chat-ink);' },
   { part: 'chat.width-handle', css: `--dsw-alias-scrollbar-bg-l1:${line};` },
   { part: 'chat.tab-line', css: `${topLine} height:2px; border-radius:0;` },
@@ -103,6 +106,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
     part: 'chat.code-block',
     css: `background:var(--dss-chat-code-fill); padding:12px 14px; border:.5px solid ${edge}; border-top:1.5px solid ${tint(45)}; border-radius:2px;`
   },
+  { part: 'chat.code-body', css: 'background-color:var(--dss-chat-code-fill); color:var(--dss-chat-ink);' },
   { part: 'chat.code-text', css: 'font-size:12.5px; line-height:1.55;' },
   { part: 'chat.inline-code', css: 'padding:.1em .35em; border-color:var(--dss-whale-edge-3); border-radius:2px; background:var(--dss-whale-inline-code);' },
   { part: 'chat.monospace', css: 'text-shadow:none;' },
@@ -125,6 +129,11 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.output-metadata', css: 'color:color-mix(in srgb, var(--dss-chat-muted) 92%, transparent);' },
   { part: 'chat.output-action', css: 'color:var(--dss-chat-muted); border-radius:var(--dss-whale-radius-xs);' },
   { part: 'chat.output-action-hover', css: 'color:var(--dss-chat-ink); background-color:var(--dss-chat-raised);' },
+  {
+    part: 'chat.output-sticky-action',
+    css: `background-color:var(--dss-whale-menu-lite);
+    &:enabled:hover {background-color:color-mix(in srgb,var(--dss-chat-ink) 12%,var(--dss-whale-menu-lite));}`
+  },
   { part: 'chat.output-action-pressed', css: `color:var(--dss-whale-accent-text); box-shadow:inset 0 -1px ${line};` },
   { part: 'chat.output-focus-inset', css: 'outline:2px solid var(--dss-whale-focus-ink); outline-offset:-2px;' },
   { part: 'chat.output-link', css: 'color:var(--dss-chat-link);' },
@@ -134,10 +143,17 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.output-diff-add', css: 'color:var(--dss-whale-host-success); background-color:color-mix(in srgb, currentColor 12%, transparent);' },
   { part: 'chat.output-diff-delete', css: 'color:var(--dss-whale-host-danger); background-color:color-mix(in srgb, currentColor 12%, transparent);' },
 
-  // The Hero card carries its own fill and both edge marks through one projection.
-  // Docked cards stay flat; the embedded frame keeps its existing projection.
+  // The same painted face leaves the editor and inline menu in their native coordinate system.
   { part: 'chat.composer-seat', css: `border-top:.5px solid ${edge}; padding-bottom:14px;` },
   { part: 'chat.composer-aligned', css: '--dss-chat-dock-inset:0px;' },
+  {
+    part: 'chat.composer-controls',
+    css: `--dsw-specific-selector:var(--dss-chat-rest); --dsw-alias-label-primary:var(--dss-chat-ink); --dsw-alias-label-secondary:var(--dss-chat-muted);
+    --dsw-alias-label-dimmed:color-mix(in srgb,var(--dss-chat-muted) 65%,transparent);
+    --dsw-alias-state-business-tertiary:var(--dss-whale-nav-active); --dsw-alias-state-business-primary:var(--dss-whale-accent-text);
+    --dsw-alias-border-l4:var(--dss-whale-edge-4); --dsw-focus-ring-color:var(--dss-whale-focus-ink);
+    --dsw-alias-interactive-bg-hover:var(--dss-whale-hover); --dsw-alias-interactive-bg-hover-solid:var(--dss-chat-raised);`
+  },
   {
     part: 'chat.composer',
     css: `position:relative; --dss-chat-tick-ink:var(--dss-whale-edge-3); --dss-chat-tick:18px;
@@ -145,18 +161,12 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   },
   {
     part: 'chat.composer-plate',
-    css: `content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    css: `${whalePlaneRim}
     background:${tick} 0 0 / var(--dss-chat-tick) 1px no-repeat, ${tick} 0 0 / 1px var(--dss-chat-tick) no-repeat,
-      ${tick} 100% 100% / var(--dss-chat-tick) 1px no-repeat, ${tick} 100% 100% / 1px var(--dss-chat-tick) no-repeat;`
+      ${tick} 100% 100% / var(--dss-chat-tick) 1px no-repeat, ${tick} 100% 100% / 1px var(--dss-chat-tick) no-repeat;
+    ${whaleInsetPlane(whaleProjection.chat)}`
   },
-  { part: 'chat.composer-hero', css: composerTilt },
-  { part: 'chat.composer-hero', when: 'lite', css: 'transform:none;' },
-  {
-    part: 'chat.composer-tilted',
-    css: `${composerTilt}
-    box-shadow:inset 0 0 0 .5px var(--dss-whale-edge-3),var(--dss-chat-shadow);`
-  },
-  { part: 'chat.composer-tilted', when: 'lite', css: 'transform:none; box-shadow:none;' },
+  { part: 'chat.composer-plate', when: 'lite', css: 'transform:none;box-shadow:none;' },
   {
     part: 'chat.composer-focus',
     css: `${litTicks} box-shadow:var(--dss-whale-panel-inner),0 0 0 .5px ${tint(55)},0 0 22px ${tint(18)},var(--dss-chat-shadow);`

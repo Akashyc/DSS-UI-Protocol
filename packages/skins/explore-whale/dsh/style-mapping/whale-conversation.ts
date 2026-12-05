@@ -35,9 +35,6 @@ const content = '[data-conversation-content]'
 const main = `${content}:not(${local('embeddedBody')})[data-content-phase="active"]`
 const seat = '[data-composer-seat]'
 const card = '[data-composer-card]'
-const heroCard = `${content}[data-content-phase="hero"] [data-conversation-scroll] > ${seat} ${local('composerHero')} ${card}:not(${local('embeddedBody')} *)`
-// Keep the card flat while an inline slash/command menu measures its viewport height.
-const inlineMenu = '> [data-composer-overlay] [data-menu-material="translucent"]'
 const editor = ':is([data-goal-bar] textarea, [data-slot="conversation.input.dock"] li textarea, [data-question-scroll] textarea)'
 const primary = `${card} button${local('primary')}`
 // A stop square can occupy the primary seat while a request is interruptible, even when there is no
@@ -98,8 +95,6 @@ export const whaleConversationBindings = {
   'chat.composer-seat': `${main} ${seat}:has(${card}):not(:has([data-conversation-composer-overlay]))`,
   'chat.composer': card,
   'chat.composer-plate': `${card}::before`,
-  'chat.composer-hero': `${heroCard}:not(:has(${inlineMenu}))`,
-  'chat.composer-tilted': `${content}${local('embeddedBody')} ${card}::before`,
   'chat.composer-focus': `${card}:focus-within`,
   'chat.composer-active': `${actualActivity} ${card}, ${card}:has([data-sending])`,
   'chat.composer-aligned': `${main} ${seat} :is([data-testid="todo-panel"], [data-goal-bar])`,
@@ -131,7 +126,6 @@ export const whaleConversationBindings = {
   'dock.guide-line': guideParts(activeGuideCards, '::after'),
   'dock.guide-column': `${guideCell}, ${moreAnchor}`,
   'dock.guide-box': `${nativeGuideButton}[data-sidebar-right-guide-entry], ${nativeTerminalGuide}, ${moreGuide}`,
-  'dock.guide-flat-box': `${nativeGuideButton}[data-sidebar-right-guide-entry="files"][data-dss-whale-face], ${moreGuide}[data-dss-whale-face]`,
   'dock.guide-terminal-launch': `${terminalGuide} > button${local('main')}`,
   'dock.file': file,
   'dock.file-hover': `${file}:is(:hover, :focus-within)`,
@@ -167,8 +161,6 @@ export const whaleConversationProjection: readonly SurfaceRule[] = [
   { part: 'chat.code-block', css: '--dsl-code-block-background:var(--dss-chat-code-fill);' },
   { part: 'dock.guide-column', css: 'box-sizing:border-box; width:100%; max-width:380px;' },
   { part: 'dock.guide-box', css: 'box-sizing:border-box; width:100%; max-width:100%;' },
-  // The shell hinges only Files and More. Flatten those cards without changing the surrounding projection.
-  { part: 'dock.guide-flat-box', css: '--dss-whale-tilt-r:0deg;' },
   // Only the full-card launch overlay yields its hover fill to the shell. Press and focus stay native.
   { part: 'dock.guide-terminal-launch', css: '--dsw-alias-interactive-bg-hover:transparent;' }
 ]

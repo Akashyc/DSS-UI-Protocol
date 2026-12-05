@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
-import { exploreWhaleColors as colors } from './explore-whale.ts'
+import { exploreWhaleColors as colors, whaleInsetPlane, whalePlaneRim, whaleProjection } from './explore-whale.ts'
 import { whaleStuds } from './whale-primitives.ts'
 
 const studdedControl = `--dss-whale-control-decoration: ${whaleStuds}; background: var(--dss-whale-control-decoration);`
@@ -89,7 +89,7 @@ export const whaleControlRules = [
   {
     part: 'settings.panel.marks',
     css: `
-    position: absolute; inset: 6px; content: ''; pointer-events: none;
+    ${whalePlaneRim} inset:6px; ${whaleInsetPlane(whaleProjection.panel)}
     background: var(--dss-whale-mark) 0 6px / 13px 1px no-repeat, var(--dss-whale-mark) 6px 0 / 1px 13px no-repeat,
       var(--dss-whale-mark) 100% 6px / 13px 1px no-repeat, var(--dss-whale-mark) calc(100% - 6px) 0 / 1px 13px no-repeat,
       var(--dss-whale-mark) 0 calc(100% - 6px) / 13px 1px no-repeat, var(--dss-whale-mark) 6px 100% / 1px 13px no-repeat,
@@ -115,6 +115,7 @@ export const whaleControlRules = [
   },
   { part: 'choice.card.native-decoration', css: 'content: none;' },
   { part: 'choice.indicator', css: 'border-color: var(--dss-whale-edge-3); background-color: var(--dss-whale-input-major);' },
+  { part: 'choice.indicator.checkmark', css: 'color: var(--dss-whale-on-accent);' },
   {
     part: 'choice.indicator.checked',
     css: 'border-color: var(--dss-whale-accent); background-color: var(--dss-whale-accent); color: var(--dss-whale-on-accent);'
@@ -247,6 +248,11 @@ export const whaleControlRules = [
   },
   { part: 'switch.face.studs', css: `--dss-whale-control-decoration: ${whaleStuds};` },
   { part: 'switch.thumb', css: 'display: none;' },
+  {
+    part: 'switch.compact.paint',
+    css: '--dsw-alias-border-l2:var(--dss-whale-edge-3);--dsw-alias-bg-layer-1:var(--dss-whale-label);--dsw-alias-state-business-primary:var(--dss-whale-accent);'
+  },
+  { part: 'switch.compact.thumb.checked', css: 'background-color:var(--dss-whale-on-accent);' },
   { part: 'switch.caption', css: `content: var(--dss-whale-switch-caption); content: var(--dss-whale-switch-caption) / ''; pointer-events: none;` },
   // 按字体度量裁去行盒余量；旧浏览器仍按原行盒居中，不用像素位移补偿。
   { part: 'switch.caption.centered', css: 'text-shadow: none; text-box: trim-both cap alphabetic;' },
@@ -288,6 +294,8 @@ export const whaleControlRules = [
     css: `
     gap: .625rem; padding: clamp(.875rem, 3%, 1.25rem); border: 1px solid var(--dss-whale-bracket); border-block-start: 2px solid var(--dss-whale-line);
     border-radius: 2px; background: var(--dss-whale-dialog); color: var(--dss-whale-label); box-shadow: var(--dss-whale-depth); text-shadow: none;
+    &:not(:modal) {position:relative;}
+    &::after {${whalePlaneRim}${whaleInsetPlane(whaleProjection.panel)}}
   `
   },
   { part: 'dialog.surface', when: 'lite', css: 'background: var(--dss-terminal-base, Canvas); box-shadow: none;' },
@@ -296,6 +304,7 @@ export const whaleControlRules = [
   { part: 'popover.plate', when: 'lite', css: 'background:var(--dss-whale-menu-lite);backdrop-filter:none;' },
   { part: 'popover.elevation', css: 'box-shadow: var(--dss-whale-elevation-prominent);' },
   { part: 'popover.elevation.panel', css: 'box-shadow: var(--dss-whale-elevation-panel);' },
+  { part: 'popover.elevation.compact', css: 'box-shadow: var(--dss-whale-shadow-3);' },
   { part: 'panel.border', css: 'border-color: var(--dss-whale-edge-3);' },
   { part: 'panel.border.active', css: 'border-color: var(--dss-whale-line);' },
   { part: 'panel.separator', css: 'background-color: var(--dss-whale-rule);' },
@@ -330,6 +339,7 @@ export const whaleControlRules = [
   },
   { part: 'control.focus', css: 'outline: 2px solid var(--dss-whale-focus-ink); outline-offset: 2px;' },
   { part: 'control.focus.inset', css: 'outline: 2px solid var(--dss-whale-focus-ink); outline-offset: -2px;' },
+  { part: 'control.focus.paint', css: '--dsw-focus-ring-color: var(--dss-whale-focus-ink);' },
   {
     part: 'control.disabled',
     css: '--dss-whale-stud-ink: GrayText; border-color: var(--dss-whale-rule); background: var(--dss-whale-control-decoration, transparent); color: GrayText; box-shadow: none; cursor: not-allowed;'

@@ -21,12 +21,13 @@ function seats(card: string, entries: Record<string, string>, witness?: string):
   )
 }
 const menu = '.fnd-menu-item:not(:disabled,[aria-disabled="true"])'
-const scrolling = '.dsh-conv-flow, .gallery-nav'
+const scrolling = ':is(.dsh-conv-flow, .gallery-nav)'
 const row = '.dsh-settings-developer'
 const action = '.dsh-settings-choice:not(:disabled)'
 const available = ':not(:disabled,[aria-disabled="true"],[data-dsh-state="disabled"])'
 const primary = `.dsh-button-primary${available}`
 const bindings: Record<string, Seat> = {
+  ...seats('fnd-progress', { 'progress.grid': ':has(> .dsh-progress-fill)' }, 'dsh-progress-fill'),
   ...seats('fnd-menu', { 'material.palette': ':scope', 'material.elevation': ':scope' }, 'fnd-menu'),
   ...seats('fnd-markdown', { 'typography.prose': '.shared-markdown', 'typography.monospace': '.shared-markdown :is(pre,code,kbd)' }),
   ...seats('fnd-menu', {
@@ -42,7 +43,10 @@ const bindings: Record<string, Seat> = {
   }),
   ...seats('set-plugins', { 'button.danger.label': '.dsh-plugin-danger' }),
   ...seats('conv-message-flow', whaleScrollbarBindings(scrolling)),
-  ...seats('fnd-modal', { 'modal.panel': '.dsh-modal:has(> .dsh-modal-content > .dsh-modal-header)' }),
+  ...seats('fnd-modal', {
+    'modal.panel': '.dsh-modal:has(> .dsh-modal-content > .dsh-modal-header)',
+    'modal.plane': '.dsh-modal:has(> .dsh-modal-content > .dsh-modal-header)::after'
+  }),
   ...seats('fnd-button', {
     'button.primary.outline': '.dsh-button-primary',
     'button.primary.outline.hover': `${primary}:is(:hover,[data-dsh-state="hover"])`,
@@ -71,7 +75,7 @@ const shellSeats: Record<string, Seat> = {
     'shell.frame-wide': '.fnd-shell:has(> .fnd-columns > .fnd-side)',
     'shell.caption-band': '.fnd-caption-band',
     'shell.left': '.fnd-columns > .fnd-side',
-    'shell.left-tilt': '.fnd-columns > .fnd-side',
+    'shell.left-rim': '.fnd-columns > .fnd-side::before',
     'shell.center': '.fnd-columns > .fnd-center',
     'shell.corner-marks': '.fnd-columns > .fnd-center::before',
     'shell.moving-edge': '.fnd-columns > .fnd-side::after',
@@ -100,6 +104,7 @@ const shellSeats: Record<string, Seat> = {
   ...seats('set-general', {
     'settings.mask': '.dsh-settings-scrim',
     'settings.panel': '.dsh-settings-panel',
+    'settings.plane': '.dsh-settings-panel::after',
     'settings.title': '.dsh-settings-title',
     'settings.header': '.dsh-settings-header',
     'settings.clear': '.dsh-settings-content,.dsh-settings-nav',
@@ -148,7 +153,6 @@ const chatSeats: Record<string, Seat> = {
     'chat.send-pressed': '.dsh-composer-primary:not(:disabled):active',
     'chat.send-ripple': '.dsh-composer-primary:not(:disabled):active::after'
   }),
-  ...seats('fnd-home', { 'chat.composer-tilted': '.fnd-hero > .dsh-composer-frame::before' }, 'fnd-hero&dsh-composer-frame'),
   ...seats('conv-input-suggestion', {
     'chat.suggestions': '.dsh-input-suggestion .fnd-menu:has([role="listbox"])',
     'chat.suggestion-scroll': '.dsh-conv-suggestion-listbox',
