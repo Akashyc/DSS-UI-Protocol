@@ -6,11 +6,22 @@ import { whaleMotion } from './whale-motion.ts'
 import { whalePrimitiveRules } from './whale-primitives.ts'
 import { whaleShellRules } from './whale-shell.ts'
 
-const rules: readonly SurfaceRule[] = [
+const touchTarget =
+  'min-block-size:44px;&:is(button,input,select,[role="button"],[role="switch"],a[href]) {min-inline-size:max(44px,var(--dss-whale-context-min-inline,0px));}'
+
+export const whaleSurfaceRules: readonly SurfaceRule[] = [
   ...whalePrimitiveRules,
   ...whaleConversationRules,
   ...whaleShellRules,
   ...whaleControlRules,
+  { part: 'size.compact', css: '--dss-whale-context-height:28px;' },
+  { part: 'size.form', css: '--dss-whale-context-height:36px;' },
+  { part: 'size.touch', css: `@media (pointer:coarse) {${touchTarget}}` },
+  {
+    part: 'size.control',
+    css: `box-sizing:border-box;block-size:var(--dss-whale-context-height);min-block-size:var(--dss-whale-context-height);
+    @media (pointer:coarse) {${touchTarget}}`
+  },
   {
     part: 'shape.tokens',
     css: ['xs', 'sm', 'md', 'lg', 'xl', 'panel'].map((size) => `--dsw-radius-${size}:var(--dss-whale-radius-${size});`).join('')
@@ -142,9 +153,62 @@ const rules: readonly SurfaceRule[] = [
   { part: 'progress.segment.messages', css: 'border-radius:0;background-color:var(--dss-whale-host-success);' }
 ]
 
-export function renderWhaleSurfaces(bindings: SurfaceBindings, scopes: SurfaceScopes) {
+/** 模型菜单可独立挂载；宿主和标本分别提供精确的部件类名。 */
+export function whaleModelSelectBindings(trigger: string, menu: string, prefix: string, material: string, check: string): SurfaceBindings {
+  const cell = `${menu}[role="menu"] > button.${prefix}cell[role="menuitem"]`
+  const radio = `${menu} button.${prefix}option[role="menuitemradio"]`
+  const option = `:is(${radio},${cell})`
+  const plate = `${menu} > div.${material}[aria-hidden="true"]`
+  const heading = `${menu} [data-menu-group] > [data-menu-group-heading]`
+  const searchRow = `${menu} > .${prefix}searchRow`
+  const search = `${searchRow} > span.${prefix}search`
+  const input = `${search} > input[type="text"][role="searchbox"]`
+  const clear = `${searchRow} > button.${prefix}searchClear`
+  return {
+    'control.palette': `${trigger}, ${menu}`,
+    'control.edge': `${trigger}, ${option}`,
+    'button.studs': trigger,
+    'shell.icon-button': trigger,
+    'shell.icon-button-hover': `${trigger}:enabled:hover`,
+    'shell.icon-button-pressed': `${trigger}[aria-expanded="true"]`,
+    'menu.tokens': menu,
+    'panel.edge': menu,
+    'popover.plate': plate,
+    'material.elevation': menu,
+    'popover.elevation.panel': menu,
+    'search.field': search,
+    'field.text': search,
+    'field.copy': input,
+    'field.copy.placeholder': `${input}::placeholder`,
+    'field.focus': `${search}:focus-within`,
+    'control.icon-action': clear,
+    'control.icon-action.hover': `${clear}:enabled:hover`,
+    'menu.group.heading': heading,
+    'menu.group.stuck': `${heading}[data-stuck]`,
+    'choice.option': option,
+    'choice.option.hover': `${radio}:enabled:is([data-highlighted],.${prefix}optionActive,:focus-visible), ${cell}:enabled:is(:hover,:focus-visible), ${radio}:enabled:not(.${prefix}modelOption):hover`,
+    'choice.option.selected': `${radio}[aria-checked="true"]`,
+    'menu.item.selected.check': `${radio}[aria-checked="true"] > .${prefix}check > ${check}`,
+    'label.secondary': `${cell} > .${prefix}cellValue, ${trigger} > .${prefix}triggerEffort`,
+    'icon.ink': `${trigger} > .${prefix}chevron, ${cell} > .${prefix}cellChevron`,
+    'control.focus.inset': `${trigger}:focus-visible:not([data-selection-focus]), ${option}:focus-visible, ${clear}:focus-visible`,
+    'control.disabled': `${trigger}:disabled, ${option}:disabled, ${clear}:disabled`
+  }
+}
+
+export function renderWhaleSurfaceBindings(bindings: SurfaceBindings, scopes: SurfaceScopes) {
   const picker = bindings['field.picker']
-  return `${whaleMotion}\n${renderSurfaceRules(rules, bindings, scopes)}${picker ? renderSelectionPickerCss(`${scopes.base} ${picker}`) : ''}`
+  const focus = bindings['field.system-focus']
+  const systemFocus = focus ? `@media (forced-colors: active) { ${scopes.base} :is(${focus}) { outline: 2px solid Highlight; outline-offset: -2px; } }` : ''
+  const touch = [bindings['size.control'], bindings['size.touch']].filter(Boolean).join(',')
+  const systemTouch = touch ? `@media (forced-colors:active) and (pointer:coarse) {${scopes.base} :is(${touch}) {box-sizing:border-box;${touchTarget}}}` : ''
+  return (
+    renderSurfaceRules(whaleSurfaceRules, bindings, scopes) + (picker ? renderSelectionPickerCss(`${scopes.base} ${picker}`) : '') + systemFocus + systemTouch
+  )
+}
+
+export function renderWhaleSurfaces(bindings: SurfaceBindings, scopes: SurfaceScopes) {
+  return `${whaleMotion}\n${renderWhaleSurfaceBindings(bindings, scopes)}`
 }
 
 export { whalePrimitiveRules, whaleScrollbarBindings } from './whale-primitives.ts'

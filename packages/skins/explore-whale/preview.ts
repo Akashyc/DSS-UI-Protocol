@@ -200,6 +200,68 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
           }
         )
         if (row.samples) coverage.push(row)
+        if (id === 'sidebar-root') {
+          const figure = rendered.match(/<figure class="spec">[\s\S]*?<\/figure>/u)?.[0]
+          if (!figure) throw new Error('侧边栏缺少展开标本')
+          const dots =
+            '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="13" cy="8" r="1.25"/></svg>'
+          const menu = 'type="button" aria-haspopup="menu" aria-expanded="false"'
+          const supplement = figure
+            .replace('<figure class="spec">', '<figure class="spec" data-skin-supplement="sidebar-more">')
+            .replace(
+              /<figcaption>[\s\S]*?<\/figcaption>/u,
+              '<figcaption>皮肤补充标本：导航与未登录账户的「更多」<span class="spec-note">对照两个不同菜单锚和普通行的边界，不计入冻结样本。</span></figcaption>'
+            )
+            .replace(
+              '</style>',
+              '.c4-panelEntryWide,.c4-moreAnchor,.accountAnchor{display:flex}.accountRoot{flex:1;min-width:0}.accountAnchor{width:100%}</style>'
+            )
+            .replace(/<button type="button" class="c4-panelRow[^>]*>[\s\S]*?<\/button>/gu, (button) => `<div class="c4-panelEntryWide">${button}</div>`)
+            .replace(
+              '</nav>',
+              `<span class="c4-moreAnchor"><button ${menu} class="c4-panelRow" aria-label="更多面板"><span class="c4-panelGlyph">${dots}</span><span class="c4-panelTitle">更多</span></button></span></nav>`
+            )
+            .replace(
+              /<button type="button" class="c3-trigger" aria-haspopup="dialog">[\s\S]*?<\/button>/u,
+              `<div class="accountRoot"><span class="accountAnchor"><button ${menu} class="c3-trigger" data-signed-out="true" data-collapsed="false" aria-label="账户菜单">${dots}<span>更多</span></button></span></div>`
+            )
+          const end = rendered.lastIndexOf('</figure>') + '</figure>'.length
+          return rendered.slice(0, end) + supplement + rendered.slice(end)
+        }
+        if (id === 'model-select') {
+          return rendered.replace(/<figure class="spec">[\s\S]*?<\/figure>/u, (figure) => {
+            const trigger = figure.match(/<button\b[^>]*class="c0-trigger"[^>]*>[\s\S]*?<\/button>/u)?.[0]
+            const check = figure.match(/<span class="c0-check">(<svg\b[\s\S]*?<\/svg>)<\/span>/u)?.[1]
+            if (!trigger || !check) throw new Error('模型选择冻结标本缺少触发器或选中勾')
+            const models = ['sample-chat', 'sample-code', 'sample-text', 'sample-vision', 'sample-reason']
+            const label = (name: string) => `<span data-provider-id="sample" data-model-id="${name}">${name}</span>`
+            const anchor = trigger
+              .replace("title='deepseek-chat'", `aria-label="选择模型：${models[0]}" aria-controls="sample-menu" aria-busy="false" title="${models[0]}"`)
+              .replace('>deepseek-chat</span>', `>${label(models[0])}</span>`)
+            const options = models
+              .map((name, i) => {
+                const state = i === 0 ? ' c0-selected' : i === 1 ? ' c0-optionActive' : ''
+                return `<button type="button" role="menuitemradio" aria-checked="${i === 0}" id="sample-model-${i}" tabindex="-1"${i === 1 ? ' data-highlighted=""' : ''}
+                  class="c0-option c0-modelOption${state}" title="${name}"><span class="c0-optionCopy"><span class="c0-modelName">${label(name)}</span></span><span class="c0-check">${i === 0 ? check : ''}</span></button>`
+              })
+              .join('')
+            const supplement = figure
+              .replace('<figure class="spec">', '<figure class="spec" data-skin-supplement="model-select-search">')
+              .replace(
+                /<figcaption>[\s\S]*?<\/figcaption>/u,
+                '<figcaption>皮肤补充标本：五个模型时显示搜索框<span class="spec-note">合成数据，静态对照。sample-chat 的勾表示已选；sample-code 仅为键盘高亮。此例不计入冻结样本。</span></figcaption>'
+              )
+              .replace(
+                /<\/style>[\s\S]*?<\/template>/u,
+                () => `</style><div><div class="c0-root">${anchor}</div>
+                <div id="sample-menu" class="c1-surface c0-menu snapshotStatic" role="group" aria-label="选择模型" aria-busy="false"><div aria-hidden="true" class="c1-material"></div>
+                <div class="c0-searchRow"><span class="c3-wrap c0-search"><input class="c3-input" type="text" role="searchbox" aria-label="搜索模型" placeholder="搜索模型" aria-controls="sample-models" aria-activedescendant="sample-model-1"></span></div>
+                <div id="sample-models" class="c0-groups scrollable" role="menu" aria-label="模型"><section class="c2-group" role="group" data-menu-group=""><span aria-hidden="true" class="c2-start" data-menu-group-start=""></span><div class="c2-heading" data-menu-group-heading="">示例供应商</div>${options}</section></div>
+                </div></div></template>`
+              )
+            return figure + supplement
+          })
+        }
         if (id === 'trajectory-toolbar') {
           return rendered.replace(/<figure class="spec">[\s\S]*?<\/figure>/u, (figure) => {
             const button = figure.match(/<button\b[^>]*class="control"[^>]*role="switch"[^>]* hidden>[\s\S]*?<\/button>/u)?.[0]

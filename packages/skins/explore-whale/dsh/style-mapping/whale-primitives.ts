@@ -1,6 +1,7 @@
 import type { SurfaceBindings, SurfaceRule } from '../../../../ui/component-surfaces.ts'
 // DSS-Operation-UI/src/material.css · MIT · Copyright (c) 2026 Paper Skin contributors; 2026 Yuu (Akashyc) (DSS-Operation-UI changes).
 import { whaleScrollbarBindings } from '../../whale-primitives.ts'
+import { whaleModelSelectBindings } from '../../whale-surfaces.ts'
 
 // rc.5 Win 3f85d888：私有变量取自随包 design-platform/base/gradient-shadow-text/scrollbar.css；公开的 14 色只读、不在这里重写。
 const privateTokens: Readonly<Record<string, string>> = {
@@ -142,23 +143,33 @@ const feedbackButtonStuds = `:is(${modal} ._body_1ytzq_99 > ${feedbackCategories
   ${modal}:has(._body_1ytzq_99 > ${feedbackCategories}) ._footer_1ytzq_141 > ${primaryButton}[class*="_submit_"])${ordinary}`
 
 // Menu / MenuSurface (70kcw, 1w4el)：独立打开的 portal 也在 body 作用域内；不推测其触发者，不挪 Darwin 的独立背板。
-const menu = `._surface_1w4el_1[data-menu-material]${outsideLocal}`
+const menu = `._surface_1w4el_1[data-menu-material]:not(._9r0rkG_menu)${outsideLocal}`
+// rc.5 ModelSelect portals directly to body, separately from MenuSurface's Darwin backing.
+const modelPane = 'div._surface_1w4el_1._9r0rkG_menu[data-menu-material="translucent"]:is(body > div):is([role="group"],[role="menu"])'
+export const whaleHostModelSelect = whaleModelSelectBindings(
+  '[data-composer-card] ._9r0rkG_root > button._9r0rkG_trigger[aria-haspopup="menu"]',
+  modelPane,
+  '_9r0rkG_',
+  '_material_1w4el_21',
+  'svg[data-icon="dsw-icon-check-outline-regular"]'
+)
 const item = `button._item_70kcw_173[role="menuitem"]${outsideLocal}`
 const hotItem = `${item}:hover${enabled}`
 const viewport = `:is(._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19)${outsideLocal}`
 const scroller = `:where(*)${outsideLocal}`
 // ChatView 的内滚动口只在独立挂载时持有 overflow；嵌入时由 conversation-scroll 接管。
 export const whaleHostScrollbars = `:is([data-conversation-scroll], :is([class$="_scroll"],[class*="_scroll_"]):has(> [data-chat-flow]):not([data-conversation-scroll] *),
-  [data-context-injection-body], [data-input-scroll], [data-question-scroll], [data-approval-scroll],
+  ${modelPane} > ._9r0rkG_groups.scrollable, [data-context-injection-body], [data-input-scroll], [data-question-scroll], [data-approval-scroll],
   [data-document-zoom-scrollport], [data-textpreview-body], [data-trajectory-scroll], ${settingsBody},
+  [data-sidebar-list-area], [data-files-body], ._4EiRdG_rules, [data-plugin-body], [data-install-registry],
+  .V7pFBG_installContent, .V7pFBG_wizardScroll, pre.V7pFBG_updateOutput,
   .olCj9W_pageScroll, .olCj9W_detailScroll, .olCj9W_confirmContent, .LyoXsq_sourcePanel[role="tabpanel"])${outsideLocal}`
 
 // 设置正文，不跨到设置导航、外观分段、共享 Modal 按钮或系统弹出的 <option>。
 const keyFrame = `${settingsBody} div[class*="_keyInput"]:has(> input[autocomplete="new-password"])`
 const toggleRow = `${settingsBody} [class*="_toggleRow"]:has(> button[role="switch"])${outsideLocal}`
 const fieldButton = `:is(${settingsBody} ._field_181ew_3 button:is(._helpButton_181ew_41,._reset_181ew_94),
-  ${settingsBody} [class*="_editorActions"] > button, ${settingsBody} [class*="_rowActions"] > button,
-  ${settingsBody} select[class*="_selectInput"])${ordinary}`
+  ${settingsBody} [class*="_editorActions"] > button, ${settingsBody} [class*="_rowActions"] > button)${ordinary}`
 const installOptions = `${modal} [class*="_optionsRow"]:has(> button[aria-haspopup="dialog"][aria-expanded])`
 const action = `:is(${fieldButton},${toggleRow},${pluginRow})`
 const mainButton =
@@ -253,8 +264,7 @@ export function mountWhaleScrollbars(root: HTMLElement, selector: string) {
     const color = style.getPropertyValue('scrollbar-color')
     if ((width && width !== 'auto') || (color && color !== 'auto')) return
     const pixel = (value: string) => Math.round(Number.parseFloat(value)) || 0
-    const left = pixel(style.borderLeftWidth),
-      top = pixel(style.borderTopWidth)
+    const left = pixel(style.borderLeftWidth)
     const right = offsetWidth - pixel(style.borderRightWidth),
       bottom = offsetHeight - pixel(style.borderBottomWidth)
     const clientRight = clientLeft + clientWidth,

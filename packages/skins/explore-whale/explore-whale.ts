@@ -2,13 +2,7 @@ import { accentText, contrast, fromOklch, toOklch } from '../../ui/color.ts'
 import { defineSkin, type SkinDefinition } from '../../ui/index.ts'
 
 // 铰链放在近端，让宽面向内退，而不是将远角投出裁切边界。
-export const whaleProjection = { depth: 1000, side: 7, panel: 6.5, chat: 3.5 } as const
-export const whaleInsetPlane = (angle: number, left = false) =>
-  `@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
-    inset-block-start:7px;
-    transform:perspective(max(${whaleProjection.depth}px,400vw,400vh)) rotateY(${left ? angle : -angle}deg) rotateX(${angle / 4}deg) skewY(atan2(${left ? -5 : 5}px,100vw));
-    transform-origin:${left ? 0 : 100}% 100%;
-  }`
+export const whaleProjection = { depth: 1000, side: 3.5, sideRake: 1.25, sideRise: 5, panel: 6.5, chat: 3.5 } as const
 export const whaleModalPlane = (offset = '') => `@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
   &:not(:has([aria-modal="true"]:not(dialog))) {
     transform:${offset} perspective(${whaleProjection.depth}px) rotateY(-${whaleProjection.panel}deg) rotateX(1.6deg);

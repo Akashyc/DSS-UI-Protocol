@@ -13,7 +13,7 @@
  * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 import { type SurfaceRule } from '../../ui/component-surfaces.ts'
-import { whaleInsetPlane, whaleModalPlane, whalePlaneRim, whaleProjection } from './explore-whale.ts'
+import { whaleModalPlane, whaleProjection } from './explore-whale.ts'
 import { whaleStuds } from './whale-primitives.ts'
 
 const ink = 'var(--dsw-alias-label-primary)'
@@ -37,12 +37,14 @@ const rowHover = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 25
 const rowActive = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 255 / .10);color:${ink};box-shadow:none;`
 const rowMotion = 'transition:background-size 200ms cubic-bezier(.22,.88,.24,1),background-color 150ms ease,color 150ms ease,scale 150ms ease;'
 const shellShape = `border:0;border-radius:4px;box-shadow:${popShadow};`
-const sideHinge = (left: boolean) => `@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference) {
-  transform:perspective(${whaleProjection.depth}px) rotateY(calc(${left ? 1 : -1} * var(--dss-whale-tilt-${left ? 'l' : 'r'},${whaleProjection.side}deg))) skewY(calc(${left ? 1 : -1} * var(--dss-whale-rake-${left ? 'l' : 'r'},2.5deg)));
-  transform-origin:${left ? '100%' : '0%'} 50%;
+const sideHinge = (transform: string, origin: string) => `@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference) {
+  transform:${transform};transform-origin:${origin} 50%;
 }`
-const leftHinge = sideHinge(true)
-const rightHinge = sideHinge(false)
+const leftHinge = sideHinge(`skewY(var(--dss-whale-rake-l,${whaleProjection.sideRake}deg))`, '100%')
+const rightHinge = sideHinge(
+  `perspective(${whaleProjection.depth}px) rotateY(calc(-1 * var(--dss-whale-tilt-r,${whaleProjection.side}deg))) skewY(calc(-1 * var(--dss-whale-rake-r,${whaleProjection.sideRake}deg)))`,
+  '0%'
+)
 const sidePaint = `${shellShape}background:${ticks},${nodes},${plate};`
 const noBlur = 'backdrop-filter:none;-webkit-backdrop-filter:none;'
 const rule = (part: string, css: string, when?: SurfaceRule['when']): SurfaceRule => (when ? { part, css, when } : { part, css })
@@ -77,6 +79,17 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.left-plane', leftHinge),
   rule('shell.right-plane', rightHinge),
   rule('shell.left-inner', 'background:transparent;'),
+  rule('shell.row-track', 'width:auto;margin-inline:var(--dsh-sidebar-paint-inset,3px);'),
+  rule('shell.row-span', 'box-sizing:border-box;width:100%;min-width:0;margin-inline:0;border-inline:0;'),
+  rule('shell.row-slot', 'flex:1 1 auto;min-width:0;'),
+  rule('shell.brand-track', 'padding-inline:0;'),
+  rule(
+    'shell.tree-scroll-track',
+    'padding-inline:calc(4px + var(--dsh-sidebar-paint-inset,3px)) 0;margin-inline-end:calc(var(--dsh-sidebar-paint-inset,3px) - var(--dss-whale-rail-size,9px));'
+  ),
+  rule('shell.tree-row-edge', 'border-inline:0;'),
+  rule('shell.sample-tree-gutter', '--dsh-session-list-scrollbar-width:var(--dss-whale-rail-size,9px);'),
+  rule('shell.row-leading', 'padding-inline-start:var(--dsh-sidebar-row-padding,12px);'),
   rule('shell.rail', 'align-items:center;padding-inline:10px;'),
   rule('shell.rail-group', 'align-self:center;align-items:center;margin-inline:0;'),
   rule('shell.rail-toggle', 'display:grid;place-items:center;position:static;flex:none;width:36px;height:36px;padding:0;'),
@@ -86,7 +99,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.rail-mark-hide', 'display:none;'),
   rule('shell.left-toggle', 'position:static;flex:none;'),
   rule('shell.center', `position:relative;${shellShape}background:var(--dss-whale-main-sheet);${noBlur}`),
-  rule('shell.corner-marks', `${whalePlaneRim}background:${ticks},${nodes};${whaleInsetPlane(whaleProjection.chat)}`),
+  rule('shell.corner-marks', `content:"";position:absolute;inset:0;z-index:8;pointer-events:none;background:${ticks},${nodes};`),
   rule('shell.right', sidePaint),
   rule('shell.right-track', 'background:transparent;'),
   rule('shell.dock-clear', 'background:transparent;border-color:transparent;box-shadow:none;'),

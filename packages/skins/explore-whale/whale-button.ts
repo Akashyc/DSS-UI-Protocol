@@ -11,25 +11,30 @@ export function whaleButtonProps(variant: WhaleButtonVariant, size: WhaleButtonS
 const button = 'button[data-dss-whale-button]'
 const variant = (name: WhaleButtonVariant) => `button[data-dss-whale-button="${name}"]`
 const disabled = ':is(:disabled,[aria-disabled="true"])'
-const enabled = `${button}:not(${disabled})`
-const hover = `${enabled}:hover`
-const pressed = `${enabled}:is(:active,[aria-pressed="true"])`
+function buttonBindings(button: string) {
+  const enabled = `${button}:not(${disabled})`
+  const hover = `${enabled}:hover`
+  const pressed = `${enabled}:is(:active,[aria-pressed="true"])`
+  return {
+    'button.hover': hover,
+    'button.pressed': pressed,
+    'button.disabled': `${button}${disabled}`,
+    'button.frame': button,
+    'button.studs': `${button}, ${hover}, ${pressed}`,
+    'button.studs.focus': `${button}:focus-visible`
+  }
+}
 const parts = {
+  ...buttonBindings(button),
   'material.palette': ':scope',
-  'button.frame': button,
   'button.outline': variant('outline'),
   'button.toolbar': variant('toolbar'),
-  'button.hover': hover,
-  'button.pressed': pressed,
-  'button.disabled': `${button}${disabled}`,
   'button.icon': `${button} > :is(svg,[data-dss-whale-button-icon])`,
   'button.primary.outline': `${variant('primary')}, ${variant('danger')}`,
-  'button.danger.label': variant('danger'),
-  'button.studs': `${button}, ${hover}, ${pressed}`,
-  'button.studs.focus': `${button}:focus-visible`
+  'button.danger.label': variant('danger')
 }
 
-export function renderWhaleButtonStyles(scopes: SurfaceScopes) {
+export function renderWhaleButtonStyles(scopes: SurfaceScopes, outlineButton?: string) {
   return renderSurfaceRules(
     [
       {
@@ -47,7 +52,7 @@ export function renderWhaleButtonStyles(scopes: SurfaceScopes) {
       { part: 'button.icon', css: 'color:inherit;' },
       ...whalePrimitiveRules
     ],
-    parts,
+    outlineButton ? { ...buttonBindings(outlineButton), 'button.outline': outlineButton } : parts,
     scopes
   )
 }

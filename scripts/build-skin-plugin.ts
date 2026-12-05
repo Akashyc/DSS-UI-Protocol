@@ -27,6 +27,7 @@ const client = await build({
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 const metadata = (description: string) => json({ meta: { title: manifest.name, description } })
 const files = {
+  LICENSE: await readFile(new URL('../LICENSE', import.meta.url), 'utf8'),
   'index.js': 'export function apply() {}\n',
   'client.js': client.outputFiles[0].text,
   'cordis.patch.yml': `- insert:\n    - id: ${name}\n      name: ${JSON.stringify(name)}\n      config: {}\n`,

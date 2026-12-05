@@ -38,5 +38,6 @@ if (
 )
   await cp(assets, new URL('assets/', target), { recursive: true })
 await mkdir(out, { recursive: true })
+await cp(new URL('LICENSE', root), new URL('LICENSE', out))
 await writeFile(new URL('package.json', out), '{\n  "type": "module"\n}\n')
 console.log(`已构建 ${id}：dist/protocol/skins/${id}/index.js`)

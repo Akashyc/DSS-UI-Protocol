@@ -13,6 +13,7 @@
  */
 import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
 import { whaleProjection } from '../../explore-whale.ts'
+import { syncSettingsSelectionMenus } from './settings-menu-anchor.ts'
 
 // Desktop 0.2.2-rc.5, build 3f85d888. AppFrame.tsx:289–338：不匹配相邻产品的同名 class。
 const local = (key: string) => `:is([class*="_${key}_"],[class$="_${key}"],[class*="_${key} "])`
@@ -61,6 +62,10 @@ const panelNav = `[data-sidebar-scrollport] > nav${local('panelList')}`
 const nav = `${side} ${panelNav} button${local('panelRow')}`
 const newSession = `${left} ${local('newSessionRow')} button${local('newSession')}`
 const account = `${side} button[data-signed-out][data-collapsed][aria-haspopup="menu"]`
+const expandedNav = `${left} ${panelNav}`
+const brandRow = `${left} ${local('logoRow')}[data-window-drag]`
+const signedOut = 'button[data-signed-out="true"][data-collapsed="false"][aria-haspopup="menu"]'
+const launcherRow = `${left} ${local('settingsArea')} ${local('triggerRow')}:has(${signedOut})`
 // rc.5 仅已退出账户的 portal 获得可明确归属的 signedOutMenu；已登录时保留宿主锚定。
 const accountMenu =
   ':scope[data-dss-whale-account-room]:has(button[data-signed-out="true"][data-collapsed="false"][aria-expanded="true"]) > [role="menu"][class*="_signedOutMenu_"][data-menu-phase]'
@@ -85,6 +90,13 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.left': leftFace,
   'shell.left-plane': `${leftFace}${safePlane}`,
   'shell.left-inner': `${leftFace} ${inner}`,
+  'shell.row-track': `${brandRow},${left} ${local('newSessionRow')},${expandedNav},${launcherRow}`,
+  'shell.row-span': `${expandedNav} ${local('panelEntryWide')},${expandedNav} ${local('moreAnchor')},${expandedNav} ${local('moreAnchor')} > :first-child,${expandedNav} button${local('panelRow')},${launcherRow} ${signedOut}`,
+  'shell.row-slot': `${left} ${local('newSessionRow')} > [data-slot="sidebar.session.action"],${launcherRow} > [data-slot="settings.launcher"]`,
+  'shell.brand-track': brandRow,
+  'shell.tree-scroll-track': `${left} ${local('regionArea')} ${local('listArea')}:has([role="treeitem"])`,
+  'shell.tree-row-edge': `${left} ${local('regionArea')} [role="treeitem"][data-row-key]`,
+  'shell.row-leading': `${brandRow} ${local('brand')},${expandedNav} button${local('panelRow')},${launcherRow} ${signedOut}`,
   'shell.rail': rail,
   'shell.rail-group': `${rail} > :is(${local('logoRow')},${local('scrollRegion')},${local('footArea')},${local('newSessionRow')})`,
   'shell.rail-toggle': railToggle,
@@ -119,7 +131,6 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.row-current': `${session}[aria-selected="true"],${nav}:is([aria-current="page"],[aria-expanded="true"]),${account}[aria-expanded="true"]`,
   'shell.session-flash': `${session}[aria-selected="true"]`,
   'shell.row-motion': rows.join(','),
-  'shell.hover-lift': `${nav}:hover:not(:focus-within),${newSession}:hover:not(:focus-within) ${local('newSessionContent')}`,
   'shell.row-glyph': `${nav}:hover > span[aria-hidden="true"] > svg,${account}:hover > svg`,
   'shell.dock-content-in': `${bodyFace}:is(${dock}[data-sidebar-right-opening] *)`,
   'overlay.dock-float': '[data-sidebar-right-panel] [data-dockkit-float]',
@@ -147,14 +158,14 @@ type Dispose = () => void
 /** 侧板向前不超过 32px；高窗还要让远角留在上下 24px 的边距内。 */
 function projection(width: number, height: number) {
   // 远端下角不能伸入共用底栏；窄轨以实际可用的斜升量限制前伸。
-  const rise = Math.min(9.5, Math.max(0, width * Math.tan((2.5 * Math.PI) / 180) - 0.5))
+  const rise = Math.max(0, Math.min(whaleProjection.sideRise, width * Math.tan((whaleProjection.sideRake * Math.PI) / 180)) - 0.5)
   const reach = Math.min(32, (rise * whaleProjection.depth) / (height / 2 + 10))
   const radians = width ? Math.min((whaleProjection.side * Math.PI) / 180, Math.asin(Math.min(1, reach / width))) : 0
   const depth = (width * Math.sin(radians)) / whaleProjection.depth
   const projected = (width * Math.cos(radians)) / (1 - depth)
   return {
     angle: `${((radians * 180) / Math.PI).toFixed(2)}deg`,
-    rake: `${Math.min(2.5, (Math.atan2(10 * (1 - depth), width) * 180) / Math.PI).toFixed(2)}deg`,
+    rake: `${Math.min(whaleProjection.sideRake, (Math.atan2(whaleProjection.sideRise * (1 - depth), width) * 180) / Math.PI).toFixed(2)}deg`,
     room: `${Math.max(8, Math.ceil(projected - width) + 4)}px`
   }
 }
@@ -219,15 +230,7 @@ export function installWhaleShellGeometry(): Dispose {
     )
   }
   let measuredPanel: HTMLElement | undefined
-  const vars = [
-    '--dss-whale-tilt-l',
-    '--dss-whale-tilt-r',
-    '--dss-whale-room-l',
-    '--dss-whale-room-r',
-    '--dss-whale-dock-span',
-    '--dss-whale-rake-l',
-    '--dss-whale-rake-r'
-  ] as const
+  const vars = ['--dss-whale-tilt-r', '--dss-whale-room-r', '--dss-whale-dock-span', '--dss-whale-rake-l', '--dss-whale-rake-r'] as const
   const priorGeometry = new Map<string, { value: string; priority: string }>()
   function measure() {
     if (!holder || !leftNode || !rightNode) return
@@ -249,18 +252,18 @@ export function installWhaleShellGeometry(): Dispose {
     rw = r
     const dl = l - (wasL ?? l),
       dr = r - (wasR ?? r)
-    const lp = projection(fixed ? 0 : l, leftNode.offsetHeight)
+    const leftRake = `${Math.min(whaleProjection.sideRake, (Math.atan2(whaleProjection.sideRise, l) * 180) / Math.PI).toFixed(2)}deg`
     const rp = projection(fixed ? 0 : r, rightNode.offsetHeight)
     // signedOutMenu 随包 max-width 280px，放不下完整菜单时继续使用宿主的碰撞避让。
     const accountRoom = anchored && !fixed && !holder.hasAttribute('data-sidebar-collapsed') && holder.clientWidth - leftNode.offsetLeft - l >= 300
     body.toggleAttribute('data-dss-whale-account-room', accountRoom)
     const style = holder.style
-    const values = [lp.angle, rp.angle, lp.room, rp.room, `${r}px`, lp.rake, rp.rake]
+    const values = [rp.angle, rp.room, `${r}px`, leftRake, rp.rake]
     vars.forEach((key, i) => {
       const next = values[i]!
       const prev = style.getPropertyValue(key)
       // 收敛到 1px 容差，避免网格宽和外侧留白在取整边界来回改变。
-      if ((i === 2 || i === 3) && Math.abs(Number.parseFloat(next) - (Number.parseFloat(prev) || 8)) <= 1) return
+      if (key === '--dss-whale-room-r' && Math.abs(Number.parseFloat(next) - (Number.parseFloat(prev) || 8)) <= 1) return
       if (prev !== next) {
         if (!priorGeometry.has(key)) priorGeometry.set(key, { value: prev, priority: style.getPropertyPriority(key) })
         style.setProperty(key, next)
@@ -324,6 +327,7 @@ export function installWhaleShellGeometry(): Dispose {
     }
   }
   function bind() {
+    syncSettingsSelectionMenus(body)
     const next = document.querySelector<HTMLElement>(frame)
     const l = next?.querySelector<HTMLElement>(`:scope > ${leftCol}`) ?? null
     const r = next?.querySelector<HTMLElement>(`:scope > ${rightCol}`) ?? null
@@ -352,6 +356,7 @@ export function installWhaleShellGeometry(): Dispose {
   }
   bind()
   return () => {
+    syncSettingsSelectionMenus(body, true)
     mounts.disconnect()
     flags.disconnect()
     panels.disconnect()

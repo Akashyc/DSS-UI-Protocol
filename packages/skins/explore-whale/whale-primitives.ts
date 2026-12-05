@@ -209,6 +209,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
 
   // C2211–2218、C3399–3417：真搜索用点与模型设置密钥输入；不改值、显隐或键盘事件。
   { part: 'search.field', css: 'background:rgb(255 255 255 / 5%); border:.5px solid rgb(255 255 255 / 12%); border-radius:2px; box-shadow:none;' },
+  { part: 'search.native-clear', css: 'padding-right:8px;' },
   { part: 'credential.frame', css: 'position:relative;' },
   { part: 'credential.field', css: 'max-width:none; padding-right:40px;' },
   {

@@ -22,7 +22,9 @@ const edge = 'var(--dss-chat-edge)'
 const line = 'var(--dss-whale-line)'
 const treeInk = 'color-mix(in srgb, var(--dss-whale-focus-ink) 42%, transparent)'
 const treeMark = `content:''; position:absolute; pointer-events:none;`
+const composerCorner = 'linear-gradient(var(--dss-chat-corner-ink) 0 0)'
 const composerStroke = 'inset 0 0 0 var(--dss-chat-stroke-width,1px) var(--dss-chat-stroke-ink)'
+const composerButtonShape = 'border-radius:var(--dss-whale-radius-sm,3px); corner-shape:round;'
 const square = 'linear-gradient(currentColor 0 0)'
 const selected = 'color:var(--dss-chat-ink); background-color:var(--dss-whale-active);'
 const plate = `background-color:var(--dss-chat-rest); border-radius:2px;`
@@ -142,7 +144,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.output-diff-add', css: 'color:var(--dss-whale-host-success); background-color:color-mix(in srgb, currentColor 12%, transparent);' },
   { part: 'chat.output-diff-delete', css: 'color:var(--dss-whale-host-danger); background-color:color-mix(in srgb, currentColor 12%, transparent);' },
 
-  { part: 'chat.composer-seat', css: `border-top:.5px solid ${edge}; padding-bottom:14px;` },
+  { part: 'chat.composer-seat', css: 'border-top:0; padding-bottom:14px;' },
   { part: 'chat.composer-aligned', css: '--dss-chat-dock-inset:0px;' },
   {
     part: 'chat.composer-controls',
@@ -155,13 +157,18 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   {
     part: 'chat.composer',
     css: `position:relative; --dss-chat-stroke-ink:color-mix(in srgb,var(--dss-chat-ink) 38%,transparent);
-    background:var(--dss-chat-overlay); box-shadow:${composerStroke},var(--dss-chat-shadow);`
+    --dss-chat-corner-ink:var(--dss-chat-ink);
+    border-top-left-radius:0; border-bottom-right-radius:0;
+    background:${composerCorner} left top / 12px 1px no-repeat, ${composerCorner} left top / 1px 12px no-repeat,
+      ${composerCorner} right bottom / 12px 1px no-repeat, ${composerCorner} right bottom / 1px 12px no-repeat,var(--dss-chat-overlay);
+    background-origin:border-box;
+    box-shadow:${composerStroke},var(--dss-chat-shadow);`
   },
   {
     part: 'chat.composer',
     when: 'motion',
     css: `transition:box-shadow 160ms ease, background-color 160ms ease;
-    @media (min-width:761px) {transform:perspective(max(${whaleProjection.depth}px,400vw,400vh)) rotateX(${whaleProjection.chat}deg) skewY(atan2(5px,100vw));}`
+    @media (min-width:761px) and (pointer:fine) {transform:perspective(max(${whaleProjection.depth}px,400vw,400vh)) rotateX(${whaleProjection.chat}deg) skewY(atan2(5px,100vw));}`
   },
   { part: 'chat.composer', when: 'lite', css: 'transform:none;' },
   // An open menu must measure in the unprojected viewport, including inline fixed descendants.
@@ -169,9 +176,9 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.composer-picker', css: '--dss-chat-stroke-width:0px; &:focus-within::after {color:var(--dss-whale-focus-ink);}' },
   {
     part: 'chat.composer-focus',
-    css: `--dss-chat-stroke-ink:var(--dss-whale-focus-ink); box-shadow:${composerStroke},0 0 22px ${tint(18)},var(--dss-chat-shadow);`
+    css: `--dss-chat-corner-ink:var(--dss-whale-focus-ink); --dss-chat-stroke-ink:${tint(55)}; box-shadow:${composerStroke},0 0 22px ${tint(18)},var(--dss-chat-shadow);`
   },
-  { part: 'chat.composer-active', css: `--dss-chat-stroke-ink:${line};` },
+  { part: 'chat.composer-active', css: `--dss-chat-corner-ink:${line}; --dss-chat-stroke-ink:${tint(55)};` },
   { part: 'chat.draft', css: `caret-color:${line};` },
   // Inline editing is the existing queue/goal editor or the editable question answer, not a new
   // "edit sent message" action. Don't change textarea sizing, composition, disabled or scroll rules.
@@ -182,9 +189,10 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
     css: `background-color:var(--dss-chat-overlay); box-shadow:var(--dss-whale-panel-inner),0 0 0 .5px ${edge},var(--dss-chat-shadow);`
   },
   { part: 'chat.question-choice', css: `box-shadow:inset 0 2px ${line};` },
+  { part: 'chat.composer-add', css: composerButtonShape },
   {
     part: 'chat.send',
-    css: `position:relative; border-radius:var(--dss-whale-radius-sm,3px); corner-shape:round; --dss-chat-send-fill:var(--dss-whale-accent); --dss-chat-send-ink:var(--dss-whale-on-accent); --dss-chat-send-hover:var(--dss-whale-button-tint-hover);`
+    css: `position:relative; ${composerButtonShape} --dss-chat-send-fill:var(--dss-whale-accent); --dss-chat-send-ink:var(--dss-whale-on-accent); --dss-chat-send-hover:var(--dss-whale-button-tint-hover);`
   },
   { part: 'chat.send', when: 'motion', css: 'transition:background-color 100ms ease, translate 90ms ease, scale 90ms ease;' },
   { part: 'chat.send-pressed', when: 'motion', css: 'translate:0 1px; scale:.985;' },

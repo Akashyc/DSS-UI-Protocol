@@ -1,6 +1,6 @@
 import type { SurfaceBindings } from '../../../ui/component-surfaces.ts'
 import { whaleScrollbarBindings } from '../whale-primitives.ts'
-import type { renderWhaleSurfaces } from '../whale-surfaces.ts'
+import { whaleModelSelectBindings, type renderWhaleSurfaces } from '../whale-surfaces.ts'
 
 const scopes = {
   base: ':host',
@@ -9,6 +9,10 @@ const scopes = {
   lite: ':host([data-dss-hud-lite="true"])'
 }
 
+const formSize = (owner: string, control: string): SurfaceBindings => ({ 'size.form': owner, 'size.control': `${owner} :is(${control})` })
+const valueFieldSize = (prefix: string) => formSize(`.${prefix}field`, `input.${prefix}input, button.${prefix}helpButton, button.${prefix}reset`)
+const generalSwitchSize = formSize('.c0-row', 'button.c1-switch[role="switch"]')
+const compact = (owner: string, control = owner): SurfaceBindings => ({ 'size.compact': owner, 'size.control': control })
 const nativeShellScroll = (target: string): SurfaceBindings => whaleScrollbarBindings(target, false)
 const inputScroll = nativeShellScroll('[data-input-scroll]')
 const composerCard = {
@@ -143,6 +147,7 @@ const assistantMessage: SurfaceBindings = {
   'label.tag': '.c0-stopped'
 }
 const send = (button: string): SurfaceBindings => ({
+  'size.touch': button,
   'chat.send': button,
   'chat.send.visual': button,
   'chat.send.hover': `${button}:enabled:hover`,
@@ -259,6 +264,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'workspace-browser': {
     ...workspaceRows,
+    ...nativeShellScroll('.c2-list'),
     'shell.left-plane': '.c2-root',
     'shell.sidebar-paint': '.c2-fade',
     'shell.search': 'input.c2-searchInput',
@@ -285,6 +291,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'field.focus': 'input.c2-renameInput:focus-visible'
   },
   'config-field': {
+    ...formSize('.field', 'select:not([multiple],[size]), input[type="password"], .head > button'),
     'label.primary': '.field > .head > label, .field > :is(select, textarea, input[type="password"]):enabled',
     'panel.border': '.field + .field',
     'field.surface': '.field > :is(select, textarea, input[type="password"])',
@@ -298,6 +305,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'field.error': '.field > [role="status"]'
   },
   'settings-value-field': {
+    ...valueFieldSize('c0-'),
     'panel.border': '.c0-field + .c0-field',
     'label.primary': '.c0-field .c0-label',
     'label.secondary': '.c0-field :is(.c0-help,.c0-hint)',
@@ -548,7 +556,9 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'icon.ink': '[data-disclosure-row] .c0-leading'
   },
   'conversation-content': {
+    ...compact('[data-composer-card] .c2-row', '[data-composer-card] button.c2-add'),
     ...send('[data-composer-card] button.c2-primary'),
+    'chat.composer-add': '[data-composer-card] button.c2-add',
     'chat.frame-surface': '.c0-root[data-phase]:has(> [data-conversation-content][data-content-phase])',
     'shell.corner-marks': '.c0-root[data-phase]:has(> [data-conversation-content][data-content-phase])::after',
     'label.primary': '[data-conversation-content] :is(.c1-headline,button.c1-workspace)',
@@ -685,6 +695,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus': 'button:is(.c0-inspectButton,.c4-panelButton):focus-visible'
   },
   'permission-select': {
+    ...compact('button.c0-trigger'),
     ...menu('.c2-surface.c1-list[role="menu"]', 'c1'),
     'panel.edge': '.c2-surface.c1-list[role="menu"], .c2-surface > .c2-material',
     'field.select': 'button.c0-trigger[aria-haspopup="menu"]',
@@ -723,7 +734,9 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'input-bar': {
     ...inputScroll,
+    ...compact('.c4-row', '.c4-row button:is(.c0-chip,.c1-trigger,.c2-trigger,.c4-add)'),
     ...send('[data-composer-card] button.c4-primary'),
+    'chat.composer-add': '[data-composer-card] button.c4-add',
     ...composerCard,
     'chat.composer-picker': '[data-composer-card].c4-cardWorkspaceTrigger',
     'chat.draft': '.c4-input',
@@ -734,6 +747,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'attachment.remove': 'button.c3-remove'
   },
   'settings-root': {
+    ...formSize('.c0-options .c3-row', 'button.c3-selector'),
     'label.primary': '.c0-panel :is(.c0-navTitle,.c2-title,.c3-title,button.c0-navCell,button.c2-themeCube,button.c3-selector), button.c0-trigger',
     'field.select': '.c0-panel button.c3-selector',
     'control.icon-action': '.c0-panel button.c0-close',
@@ -751,6 +765,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'settings.choice-active': '.c0-navCell.c0-active, button.c2-themeCube[aria-pressed="true"]'
   },
   'general-section': {
+    ...formSize('.c2-row', 'button.c2-selector, .c3-stepper, button.c3-expander'),
     'panel.border': '.c2-row, .c1-group',
     'label.primary': ':is(.c1-title,.c2-title,.c3-title,.c3-value,.c4-row), button:is(.c1-themeCube,.c2-selector)',
     'label.secondary': '.c3-desc, .c3-unit',
@@ -793,6 +808,13 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'shell.left': '.c4-root',
     'shell.left-plane': '.c4-root, :scope > div > .c0-list',
     'shell.sample-width': '.c4-root',
+    'shell.row-track': '.c4-root:not(.c4-collapsed) :is(.c4-logoRow,.c4-newSession,.c4-panelList,.c3-triggerRow,.c0-groupSection)',
+    'shell.sample-tree-gutter': '.c4-root:not(.c4-collapsed) .c0-root',
+    'shell.tree-row-edge': '.c4-root:not(.c4-collapsed) [role="treeitem"][data-row-key]',
+    'shell.row-span': '.c4-root:not(.c4-collapsed) :is(.c4-panelEntryWide,.c4-moreAnchor,.c4-panelRow,button[data-signed-out="true"])',
+    'shell.brand-track': '.c4-root:not(.c4-collapsed) .c4-logoRow',
+    'shell.row-leading': '.c4-root:not(.c4-collapsed) :is(.c4-brand,.c4-panelRow,button[data-signed-out="true"])',
+    'shell.account': '.c4-footArea button[data-signed-out="true"]',
     'shell.rail': '.c4-root.c4-collapsed',
     'shell.rail-group': '.c4-collapsed > :is(.c4-logoRow,.c4-newSession,.c4-panelList,.c4-regionArea,.c4-footArea)',
     'shell.rail-toggle': railToggle,
@@ -805,7 +827,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'shell.new-session': '.c4-newSession',
     'panel.border': 'button.c4-newSession',
     'shell.navigation': '.c4-panelRow',
-    'shell.row-hover': `${workspaceRows['shell.row-hover']}, .c4-panelRow:hover, .c4-newSession:hover`,
+    'shell.row-hover': `${workspaceRows['shell.row-hover']}, .c4-panelRow:hover, .c4-newSession:hover, .c4-footArea button[data-signed-out]:hover`,
     'shell.row-current': `${workspaceRows['shell.row-current']}, .c4-panelRow.c4-panelActive`,
     'shell.row-motion': `${workspaceRows['shell.row-motion']}, .c4-panelRow, .c4-newSession`,
     'shell.search': '.c0-searchInput',
@@ -1011,6 +1033,7 @@ const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = (() => 
       ...scroll(`${taskMenu} .viewport`)
     },
     'schedule-catalog-action': {
+      ...compact(reminderTrigger),
       'material.elevation': reminders,
       'popover.elevation': reminders,
       'popover.plate': reminders,
@@ -1144,6 +1167,7 @@ const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus': 'button.expand:focus-visible'
   },
   'settings-secret-field': {
+    ...valueFieldSize('c0-'),
     'field.surface': 'input.c0-input[type="password"]',
     'field.text': 'input.c0-input[type="password"]',
     'field.focus': 'input.c0-input[type="password"]:focus-visible',
@@ -1187,10 +1211,12 @@ const fontFieldBindings = (prefix: string): SurfaceBindings => ({
   'field.text': `span.${prefix}wrap`,
   'field.copy': `input.${prefix}input`,
   'field.copy.placeholder': `input.${prefix}input::placeholder`,
-  'field.focus': `span.${prefix}wrap:is(:focus-within,.forceFocus)`
+  'field.focus': `span.${prefix}wrap:is(:focus-within,.forceFocus)`,
+  'field.system-focus': `span.${prefix}wrap:is(:focus-within,.forceFocus)`
 })
 const settingSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = {
   'language-row': {
+    ...formSize('.row', 'button.selector'),
     'panel.border': '.row',
     'label.primary': '.row .title',
     'field.select': 'button.selector',
@@ -1198,15 +1224,16 @@ const settingSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = {
     'disclosure.trigger.hover': 'button.selector:is(:hover,.forceHover)',
     'control.focus': 'button.selector:focus-visible'
   },
-  'font-size-row': { ...fontStepBindings(''), 'panel.border': '.row' },
-  'font-family-row': { ...fontFieldBindings('c2-'), 'panel.border': '.c1-row' },
+  'font-size-row': { ...formSize('.row', '.stepper, button.expander'), ...fontStepBindings(''), 'panel.border': '.row' },
+  'font-family-row': { ...formSize('.c1-row', 'span.c2-wrap, input.c2-input'), ...fontFieldBindings('c2-'), 'panel.border': '.c1-row' },
   'font-settings-group': {
+    ...formSize('.c1-row', '.c1-stepper, button.c1-expander, span.c3-wrap, input.c3-input'),
     ...fontStepBindings('c1-'),
     ...fontFieldBindings('c3-'),
     'label.primary': `${fontStepBindings('c1-')['label.primary']}, input.c3-input:enabled`,
     'panel.border': '.c1-row'
   },
-  'developer-tools-row': { 'panel.border': '.c0-row' },
+  'developer-tools-row': { ...generalSwitchSize, 'panel.border': '.c0-row' },
   'api-key-input': {
     'field.surface': 'input.input',
     'field.text': 'input.input',
@@ -1228,6 +1255,7 @@ const settingSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus': 'label.c1-checkbox > input:focus-visible'
   },
   'shortcuts-row': {
+    ...formSize('.c0-setting', 'button.c0-button'),
     'panel.border': '.c0-setting',
     'control.edge': 'button.c0-button',
     'label.primary': 'button.c0-button',
@@ -1273,7 +1301,8 @@ const shellSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = {
     'shell.corner-marks': '.frame > .centerCol::before',
     'shell.bottom-band': '.frame > .bottomRow'
   },
-  'header-leading-controls': shellIcon('.controls > button.iconButton'),
+  'header-leading-controls': { ...compact('.controls', '.controls > button.iconButton'), ...shellIcon('.controls > button.iconButton') },
+  'expand-button': compact('button[data-sidebar-right-expand]'),
   'rightbar-seat': {
     ...shellIcon('button:is(.c0-tabClose,.c0-addTab,.c1-iconButton)'),
     'shell.right': '.c1-panel[data-sidebar-right-panel="push"]',
@@ -1990,6 +2019,10 @@ const settingsControlsBatch: Readonly<Record<string, SurfaceBindings>> = (() => 
     return {
       ...field(input),
       ...action(button),
+      ...formSize(
+        `:is(.${prefix}field,.${prefix}modelRow,.${prefix}modelField,.${prefix}modelReasoningRow,.${prefix}modelReasoningHead,.${prefix}editorActions,.${prefix}rowActions)`,
+        `input.${prefix}input[type="text"]:not([autocomplete="new-password"]),${select}:not([multiple],[size]),.${prefix}editorActions > button,.${prefix}rowActions > button${reasoningSwitch ? `,${toggle}` : ''}`
+      ),
       'field.text': `input.${prefix}input`,
       'field.select': select,
       'field.select.native-chevron': select,
@@ -2026,6 +2059,10 @@ const settingsControlsBatch: Readonly<Record<string, SurfaceBindings>> = (() => 
     return {
       ...field(input),
       ...action(save),
+      ...formSize(
+        `:is(.${fieldPrefix}field,.${formPrefix}footer${switchPrefix ? `,div:has(> ${toggle})` : ''})`,
+        `${input},${save},${utility}${switchPrefix ? `,${toggle}` : ''}`
+      ),
       'field.text': input,
       'field.error': `.${fieldPrefix}invalid, .${formPrefix}failed[role="status"]`,
       'panel.border': `.${fieldPrefix}field + .${fieldPrefix}field`,
@@ -2057,6 +2094,7 @@ const settingsControlsBatch: Readonly<Record<string, SurfaceBindings>> = (() => 
     'custom-provider-card': provider('c0-', true),
     'deepseek-models-editor': provider('c0-', true),
     'editor-footer': {
+      ...formSize('.editorActions', 'button.secondaryButton, button.primaryButton'),
       ...action('.editorActions > button:is(.secondaryButton,.primaryButton)'),
       'action.button.primary': '.editorActions > button.primaryButton'
     },
@@ -2079,6 +2117,7 @@ const settingsControlsBatch: Readonly<Record<string, SurfaceBindings>> = (() => 
       'label.tag.info': '.c1-tag[data-tone="info"]'
     },
     'upload-row': {
+      ...generalSwitchSize,
       'panel.border': '.c0-row',
       'label.primary': '.c0-row .c0-title',
       'label.secondary': '.c0-row .c0-description',
@@ -2110,6 +2149,7 @@ const settingsControlsBatch: Readonly<Record<string, SurfaceBindings>> = (() => 
   }
 })()
 const preferenceChoice: SurfaceBindings = {
+  ...formSize('.c0-row', 'button.c0-selector'),
   ...menu('.c2-surface.c1-list[role="menu"]', 'c1'),
   'panel.border': '.c0-row',
   'label.primary': '.c0-row .c0-title',
@@ -2134,6 +2174,7 @@ const voiceDevice = (prefix: string): SurfaceBindings => {
   const meter = `.${prefix}inputLevel[role="img"]`
   return {
     ...selectField(select),
+    ...formSize(':is([data-voice-input-device],.c0-preferences)', `${select}:not([multiple],[size])`),
     'label.primary': `[data-voice-input-device] label[for="voice-input-device"], ${select}:enabled`,
     'field.error': `.${prefix}deviceError, .${prefix}preparationError`,
     'audio.meter.active': `${meter} > span[data-active="true"]`,
@@ -2152,6 +2193,7 @@ const continuedConversationBindings: Readonly<Record<string, SurfaceBindings>> =
   'microphone-picker': voiceDevice(''),
   'preparation-card': {
     ...selectField('section.c0-preparation select[aria-label]'),
+    ...formSize('.c0-sourceChoice', 'label > select:not([multiple],[size])'),
     'status.step': '.c0-preparation .c3-step[data-state]',
     'status.done': '.c0-preparation .c3-step[data-state="done"]',
     'status.idle': '.c0-preparation .c3-step[data-state="idle"]',
@@ -2350,12 +2392,14 @@ const remainingSettingsBindings: Readonly<Record<string, SurfaceBindings>> = (()
     'control.focus': focus(target)
   })
   const catalog = '.c0-catalog'
+  const catalogSearch = `${catalog} > label.c0-search > input[type="search"]`
   const catalogButton = `button:is(.c0-groupToggle,.c0-switcher,.c0-jumpLink,.c0-cardContent)`
   const pluginTab = '.c0-tabs[role="tablist"] > button.c0-tab[role="tab"]'
   const pluginSwitch = 'button.c2-switch[role="switch"]'
   const lineageButtons = 'button:is(.c0-trigger,.c0-switcherTrigger,.c0-disclosure,.c0-sidebarButton,.c0-refresh)'
   const lineageRow = '.c0-row[role="treeitem"]'
   const lineage = {
+    ...compact('button.c0-trigger'),
     ...utility(lineageButtons),
     ...nativeShellScroll('.c0-menuBody:is([role="tree"],:has([role="treeitem"]))'),
     'menu.surface': '.c0-menu',
@@ -2398,8 +2442,12 @@ const remainingSettingsBindings: Readonly<Record<string, SurfaceBindings>> = (()
       'control.focus': focus(pluginTab, pluginSwitch)
     },
     'plugin-inventory-settings-tab': {
+      ...formSize('label.c0-search', 'input[type="search"]'),
       ...utility(catalogButton),
-      'search.field': `${catalog} label.c0-search`,
+      'search.field': catalogSearch,
+      'search.native-clear': catalogSearch,
+      'field.focus': `${catalogSearch}:focus-visible`,
+      'field.system-focus': `${catalogSearch}:focus-visible`,
       'label.primary':
         '.c0-section, .c0-cardTitle, .c0-groupTitle, .c0-switcherLabel, .c0-cardDetails > .c0-entryValue, label.c0-search input[type="search"]:enabled',
       'label.secondary':
@@ -2421,7 +2469,7 @@ const remainingSettingsBindings: Readonly<Record<string, SurfaceBindings>> = (()
       'status.error.surface': '.c0-brokenNote[data-package-meta-error]',
       'status.spinner': ':is(.c0-catalog,.c0-statusWithDot[role="status"]) svg.c2-spinner[data-state="ongoing"]',
       'status.spinner.track': ':is(.c0-catalog,.c0-statusWithDot[role="status"]) .c2-spinnerTrack',
-      'control.focus': focus(catalogButton, `${catalog} label.c0-search input[type="search"]`)
+      'control.focus': focus(catalogButton)
     },
     'account-menu': {
       ...utility('button.c0-trigger[aria-haspopup="menu"]'),
@@ -2506,6 +2554,7 @@ const remainingSettingsBindings: Readonly<Record<string, SurfaceBindings>> = (()
       'control.focus': focus(workflowHeader, workflowMember)
     },
     'job-list-action': {
+      ...compact('button.c0-trigger'),
       ...utility(jobAction),
       'panel.border': `${jobAction} .c0-chevronBox, button.c0-stop[data-kill-state="idle"]:not(:focus-visible,:hover)`,
       'field.invalid': 'button.c0-stop:is([data-kill-state="armed"],:focus-visible,:hover)',
@@ -2801,10 +2850,7 @@ const remainingPanelBindings: Readonly<Record<string, SurfaceBindings>> = (() =>
   const presentTrigger = `${present} [data-disclosure-header] > [data-disclosure-row]`
   const presentRow = toolRow(present, presentTrigger)
   const model = '.c0-root > button.c0-trigger[aria-haspopup="menu"]'
-  const modelMenu = '.c0-root > .c1-surface.c0-menu'
-  const modelRow = `${modelMenu} button.c0-modelOption[role="menuitemradio"]`
-  const modelCell = `${modelMenu}[role="menu"] > button.c0-cell[role="menuitem"]`
-  const modelOption = `:is(${modelRow},${modelCell})`
+  const modelMenu = '.c1-surface.c0-menu:is([role="group"],[role="menu"])'
   return {
     deliverables: { ...file, 'label.secondary': `${file['label.secondary']}, .root > .hostStatus` },
     'presented-file-card': {
@@ -2830,6 +2876,7 @@ const remainingPanelBindings: Readonly<Record<string, SurfaceBindings>> = (() =>
       'chat.output-link': `${changes} .previewHint`
     },
     'plan-chip': {
+      ...compact(chip),
       ...shellIcon(chip),
       'shell.icon-button-pressed': chip,
       'choice.option.hover': `${chip}:enabled:is(:hover,:focus-visible,.forceHover)`,
@@ -2974,23 +3021,9 @@ const remainingPanelBindings: Readonly<Record<string, SurfaceBindings>> = (() =>
     },
     'cordis-preparing-row': preparing(cordisAction),
     'model-select': {
-      ...shellIcon(model),
-      'control.edge': `${model}, ${modelOption}`,
-      'shell.icon-button-pressed': `${model}[aria-expanded="true"]`,
-      'menu.tokens': modelMenu,
-      'panel.edge': modelMenu,
-      'popover.plate': `${modelMenu} > .c1-material`,
-      'material.elevation': `${modelMenu} > .c1-material`,
-      'popover.elevation.panel': `${modelMenu} > .c1-material`,
-      'panel.border': `${modelMenu} > .c1-material`,
-      'choice.option': modelOption,
-      'choice.option.hover': `${modelRow}:enabled:is(.c0-optionActive,:focus-visible), ${modelCell}:enabled:is(:hover,:focus-visible)`,
-      'choice.option.selected': `${modelRow}[aria-checked="true"]`,
-      'label.secondary': `${modelMenu} :is([data-menu-group-heading],.c0-cellValue), ${model} .c0-triggerEffort`,
-      'icon.ink': `${model} > .c0-chevron, ${modelCell} > .c0-cellChevron`,
-      'chat.output-reference': `${modelRow}[aria-checked="true"] > .c0-check`,
-      'control.focus': `${model}:focus-visible, ${modelOption}:focus-visible`,
-      'control.disabled': `${model}:disabled, ${modelOption}:disabled`
+      ...compact('.c0-root', model),
+      ...whaleModelSelectBindings(model, modelMenu, 'c0-', 'c1-material', 'svg:not([data-state])'),
+      ...whaleScrollbarBindings(`${modelMenu} > .c0-groups.scrollable`)
     }
   }
 })()
@@ -3162,6 +3195,7 @@ const uncoveredStateBindings: Readonly<Record<string, SurfaceBindings>> = {
   'account-avatar': { 'icon.ink': 'svg[aria-hidden="true"]' },
   'logout-icon': { 'icon.ink': 'span[aria-hidden="true"]' },
   'settings-form': {
+    ...formSize('.footer', 'button.save'),
     'label.secondary': 'p:is(.readOnly,.unavailable)[role="status"]',
     'field.error': 'p.failed[role="status"]',
     'action.button': 'button.save',
@@ -3317,6 +3351,7 @@ const uncoveredStateBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus': 'button.c0-cardPreview:focus-visible, button.c0-toggle:focus-visible'
   },
   'plugin-manager-page': {
+    ...nativeShellScroll('section.c0-page[data-plugin-panel]'),
     'panel.artifact': ':is(.c0-installedPanel .c0-card,.c0-card.c0-cardLink)',
     'panel.edge': ':is(.c0-installedPanel .c0-card,.c0-card.c0-cardLink), .c0-cardLink button.c0-cardOpen::after',
     'preview.skeleton': '.c0-installedPanel .c0-skeletonFill',
@@ -3380,6 +3415,7 @@ const uncoveredStateBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'translation-settings': {
     ...selectField('select#cot-provider'),
+    ...formSize(':is(.c0-field,.c2-field,.c1-footer)', 'select#cot-provider, .c0-toolbar > button, input.c2-input, button.c2-reset, button.c1-save'),
     'field.surface': 'input.c2-input, select#cot-provider',
     'field.text': 'input.c2-input',
     'field.focus': 'input.c2-input:focus, select#cot-provider:focus',
@@ -3459,8 +3495,7 @@ const compositeFields: Readonly<Record<string, string>> = {
   'deepseek-onboarding-dialog': 'input.c1-input[type="password"]',
   'model-list-editor': 'input.c0-input',
   'model-reasoning-efforts': 'input.c0-modelReasoningValueInput',
-  'onboarding-modal': 'input.c3-input[type="password"]',
-  'plugin-inventory-settings-tab': 'input[type="search"]'
+  'onboarding-modal': 'input.c3-input[type="password"]'
 }
 const palettes = { 'material.palette': ':scope', 'chat.palette': ':scope', 'shell.palette': ':scope', 'control.palette': ':scope', 'shape.tokens': ':scope' }
 export function whaleShadowOverlay(id: string, render: typeof renderWhaleSurfaces): string {

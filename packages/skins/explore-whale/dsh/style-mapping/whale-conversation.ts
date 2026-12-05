@@ -37,6 +37,22 @@ const seat = '[data-composer-seat]'
 const card = '[data-composer-card]'
 const editor = ':is([data-goal-bar] textarea, [data-slot="conversation.input.dock"] li textarea, [data-question-scroll] textarea)'
 const primary = `${card} button${local('primary')}`
+const toolRow = `${card} ${local('row')}`
+const leading = `${local('controls')}:has(button[data-sidebar-opener])`
+export const whaleCompactToolbarBindings: SurfaceBindings = {
+  'size.touch': primary,
+  'size.compact': `${toolRow}, ${header}, ${leading}`,
+  'size.control': [
+    `${toolRow} ${local('tools')} button${local('add')}`,
+    `${toolRow} ${local('modes')} button${local('trigger')}:has(> ${local('triggerIcon')})`,
+    `${toolRow} ${local('modes')} button${local('chip')}`,
+    `${toolRow} ._9r0rkG_root > button._9r0rkG_trigger`,
+    `${leading} button${local('iconButton')}`,
+    `${header} button${local('headerMenuButton')}`,
+    `${header} button:is([data-sidebar-right-expand],[data-schedule-reminder-entry])`,
+    `${header} ${local('headerActions')} button${local('trigger')}:has(> :is([data-job-count],[data-subagent-count]))`
+  ].join(', ')
+}
 // A stop square can occupy the primary seat while a request is interruptible, even when there is no
 // send in flight. Shape alone does not establish a running call. Use the Host's affirmative signals.
 const actualActivity = `${content}:has([data-chat-flow] :is(div[data-streaming], [data-tool][data-state="running"], [data-variant="think"][data-state="running"]))`
@@ -104,6 +120,7 @@ export const whaleConversationBindings = {
   'chat.editor-focus': `${editor}:focus:not(:disabled)`,
   'chat.question-card': '[data-question-key] > section',
   'chat.question-choice': '[data-question-scroll] [data-option-row] > button[aria-checked="true"]',
+  'chat.composer-add': `${card} button${local('add')}`,
   'chat.send': primary,
   'chat.send-pressed': `${primary}:not(:disabled):active`,
   'chat.send-ripple': `${primary}:not(:disabled):active::after`,

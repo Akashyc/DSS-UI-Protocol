@@ -24,6 +24,7 @@ import type { SurfaceRule } from '../../ui/component-surfaces.ts'
 import { exploreWhaleColors as colors, whaleModalPlane, whalePlaneRim } from './explore-whale.ts'
 import { whaleStuds } from './whale-primitives.ts'
 
+const fieldChrome = 'border: 1px solid var(--dss-whale-edge-3); border-radius: 2px; color: var(--dss-whale-label);'
 const studdedControl = `--dss-whale-control-decoration: ${whaleStuds}; background: var(--dss-whale-control-decoration);`
 
 /** C1488–1624、1704–1904、3382–3397。只声明各部位如何绘制，不规定消费者必须使用哪种元素。 */
@@ -154,12 +155,13 @@ export const whaleControlRules = [
     css: 'max-inline-size: var(--dss-whale-hint-max-inline-size, 65ch); color: var(--dss-whale-muted); font-size: .8125rem; line-height: 1.5;'
   },
 
+  { part: 'field.chrome', css: fieldChrome },
   {
     part: 'field.surface',
     css: `
     box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--dss-whale-control-height);
-    padding: .25rem .5rem; border: 1px solid var(--dss-whale-edge-3); border-radius: 2px;
-    color: var(--dss-whale-label); font: inherit; font-size: var(--dss-whale-control-size); line-height: 1.45;
+    padding: .25rem .5rem; ${fieldChrome}
+    font: inherit; font-size: var(--dss-whale-control-size); line-height: 1.45;
   `
   },
   { part: 'field.text', css: 'background: var(--dss-whale-input-major); caret-color: var(--dss-whale-accent-text);' },
@@ -241,7 +243,8 @@ export const whaleControlRules = [
     css: `
     --dss-whale-switch-caption: '关 · Off';
     display: grid; place-items: center; box-sizing: border-box; inline-size: auto; block-size: auto;
-    min-inline-size: 4.875rem; min-block-size: var(--dss-whale-control-height); padding: .25rem .625rem;
+    --dss-whale-context-min-inline: 4.875rem;
+    min-inline-size: var(--dss-whale-context-min-inline); min-block-size: var(--dss-whale-control-height); padding: .25rem .625rem;
     border: 1px solid var(--dss-whale-edge-3); border-radius: 2px; background: var(--dss-whale-control-decoration, transparent); color: var(--dss-whale-label);
     font-family: inherit; font-size: var(--dss-whale-control-size); line-height: 1.45; white-space: nowrap;
   `
