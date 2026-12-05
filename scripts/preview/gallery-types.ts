@@ -1,5 +1,14 @@
 import type { SkinRule, StylePart } from '../../packages/ui/index.ts'
 
+export interface SkinPreview {
+  renderPage(name: string, html: string): string | Promise<string>
+  finish?(output: URL): void | Promise<void>
+}
+
+export interface SkinPreviewModule {
+  createPreview(context: { compiledSkinDirectory: URL }): SkinPreview | Promise<SkinPreview>
+}
+
 export type GalleryLibraryRef = Readonly<{ part: StylePart } | { export: string }>
 
 export type GalleryMigration = Readonly<

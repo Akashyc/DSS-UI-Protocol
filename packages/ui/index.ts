@@ -1,5 +1,3 @@
-export { publishSoulIdentity, followSoulIdentity } from './soul-identity.ts'
-export type { SoulIdentityCard, SoulIdentitySnapshot, SoulIdentitySeat, SoulIdentityLookup } from './soul-identity.ts'
 export { renderSurfaceRules } from './component-surfaces.ts'
 export type { SurfaceRule, SurfaceBindings, SurfaceScopes } from './component-surfaces.ts'
 export { defineSkin } from './style-contract.ts'

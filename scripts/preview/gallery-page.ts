@@ -19,7 +19,7 @@ export function renderGallery(
   cards: readonly GalleryCard[],
   styles: string,
   skinCss = '',
-  skinName = '探索鲸影 · 深海蓝',
+  skinName = '原生',
   scrollbarClient = '',
   mappedCardIds?: ReadonlySet<string>,
   sourceDate = ''

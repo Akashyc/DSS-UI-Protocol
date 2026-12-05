@@ -1,22 +1,39 @@
-import { execFileSync } from 'node:child_process'
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, rm, stat, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
-const root = fileURLToPath(new URL('../', import.meta.url))
-const distDir = fileURLToPath(new URL('../dist/protocol/', import.meta.url))
-const mainVendorDir = fileURLToPath(new URL('../../DSS-Soul-System/vendor/dss-ui-protocol/', import.meta.url))
+import ts from 'typescript'
 
-const tscBin = fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url))
+import { resolveSkin } from './skin-target.ts'
 
-await rm(distDir, { recursive: true, force: true })
-execFileSync(process.execPath, [tscBin, '-p', 'tsconfig.build.json'], { cwd: root, stdio: 'inherit' })
-await writeFile(new URL('../dist/protocol/package.json', import.meta.url), '{\n  "type": "module"\n}\n', 'utf8')
-
-if (process.argv.includes('--sync')) {
-  await rm(mainVendorDir, { recursive: true, force: true })
-  await mkdir(mainVendorDir, { recursive: true })
-  await cp(distDir, mainVendorDir, { recursive: true })
-  console.log(`已同步 DSS·UI协议 构建产物至：${mainVendorDir}`)
-} else {
-  console.log(`已构建 DSS·UI协议 产物至：${distDir}`)
+const root = new URL('../', import.meta.url)
+const { id, directory } = await resolveSkin()
+const out = new URL('dist/protocol/', root)
+const target = new URL(`skins/${id}/`, out)
+const config = ts.readConfigFile(fileURLToPath(new URL('tsconfig.build.json', root)), ts.sys.readFile)
+if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, '\n'))
+const options = ts.convertCompilerOptionsFromJson(config.config.compilerOptions, fileURLToPath(root))
+const program = ts.createProgram([fileURLToPath(new URL('index.ts', directory)), fileURLToPath(new URL('packages/ui/index.ts', root))], options.options)
+const errors = [...options.errors, ...ts.getPreEmitDiagnostics(program)]
+if (errors.length) throw new Error(ts.formatDiagnosticsWithColorAndContext(errors, ts.createCompilerHost(options.options)))
+const skinRoot = fileURLToPath(new URL('packages/skins/', root)).replaceAll('\\', '/')
+const ownRoot = fileURLToPath(directory).replaceAll('\\', '/')
+for (const file of program.getSourceFiles()) {
+  const path = file.fileName.replaceAll('\\', '/')
+  if (path.startsWith(skinRoot) && !path.startsWith(ownRoot)) throw new Error(`皮肤 ${id} 不应导入另一款皮肤：${path}`)
 }
+await rm(target, { recursive: true, force: true })
+const emitted = program.emit()
+if (emitted.emitSkipped || emitted.diagnostics.length)
+  throw new Error(ts.formatDiagnosticsWithColorAndContext(emitted.diagnostics, ts.createCompilerHost(options.options)))
+const assets = new URL('assets/', directory)
+if (
+  (
+    await stat(assets).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error
+    })
+  )?.isDirectory()
+)
+  await cp(assets, new URL('assets/', target), { recursive: true })
+await mkdir(out, { recursive: true })
+await writeFile(new URL('package.json', out), '{\n  "type": "module"\n}\n')
+console.log(`已构建 ${id}：dist/protocol/skins/${id}/index.js`)

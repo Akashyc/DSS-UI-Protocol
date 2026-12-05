@@ -1,19 +1,8 @@
-import type { exploreWhalePalette } from '../../packages/appearance/explore-whale.ts'
-import type { renderWhaleSurfaces } from '../../packages/appearance/whale-surfaces.ts'
-import type { whaleSwitchProps } from '../../packages/appearance/whale-switch.ts'
-
-const scopes = {
-  base: ':host',
-  light: ':host(:not([data-ds-dark-theme]))',
-  dark: ':host([data-ds-dark-theme])',
-  lite: ':host([data-dss-hud-lite="true"])'
-}
-const material = { 'material.palette': ':scope', 'control.palette': ':scope', 'terminal.surface': ':scope' }
 const select = 'select.dss-appearance-select'
 const choices = '.dss-choice-strip'
 const row = `:is(.dss-terminal-appearance-toggle, ${choices}, .dss-select-row)`
 
-const controlStyles = (render: typeof renderWhaleSurfaces, selectionPickerCss: string) => `
+const controlLayout = `
 .dss-terminal-demo { inline-size: min(100%, 34rem); text-align: start; }
 ${row} { position: relative; }
 ${row}:not(:last-child) { border-block-end: 1px solid var(--dss-rule, GrayText); }
@@ -42,31 +31,30 @@ input:focus-visible + .dss-choice-face { outline: 2px solid Highlight; outline-o
   input:checked + .dss-choice-face { border-color: Highlight; border-block-start-width: 3px; }
 }
 ${select} { min-inline-size: 0; inline-size: 100%; font: inherit; }
-${selectionPickerCss}
-${render(
-  {
-    ...material,
-    'form.action': row,
-    'form.row.idle': `${row}:not(:hover)`,
-    'form.row.corners': `${row}::before`,
-    'settings.row.hover': `${row}:hover`,
-    'settings.row.label': ':is(.dss-terminal-switch-copy, .dss-choice-title, .dss-select-row)',
-    'settings.hint': '.dss-terminal-switch-hint',
-    'field.surface': select,
-    'field.select': select,
-    'field.focus': `${select}:focus`,
-    'parameter.options': '.dss-choice-options',
-    'parameter.choice': '.dss-choice-face',
-    'parameter.choice.hover': 'label:hover input:enabled:not(:checked) + .dss-choice-face',
-    'parameter.choice.selected': 'input:checked + .dss-choice-face',
-    'control.focus': `input:focus-visible + .dss-choice-face, ${select}:focus-visible`,
-    'control.disabled': `input:disabled + .dss-choice-face, ${select}:disabled`
-  },
-  scopes
-)}
 `
 
-const paletteStyles = (render: typeof renderWhaleSurfaces) => `
+const nativeFields = `
+  :is(${select}, .dss-terminal-color-fields input) {
+    box-sizing: border-box; padding: 6px 12px; border: .5px solid var(--dsw-alias-border-l4);
+    border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-3); color: var(--dsw-alias-label-primary);
+  }
+`
+
+const nativeControls = `
+  .dss-terminal-switch-hint { color: var(--dsw-alias-label-secondary); }
+  .dss-terminal-switch { inline-size: 1.25rem; block-size: 1.25rem; accent-color: var(--dsw-alias-brand-primary); }
+  .dss-choice-options { padding: 4px; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-interactive-bg-hover); }
+  .dss-choice-face { padding-inline: .5rem; border-color: transparent; border-radius: var(--dsw-radius-sm); color: var(--dsw-alias-label-secondary); }
+  input:checked + .dss-choice-face {
+    background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); box-shadow: var(--dsw-elevation-soft);
+  }
+  @media (forced-colors: active) {
+    input:checked + .dss-choice-face { border-color: Highlight; }
+  }
+  ${nativeFields}
+`
+
+const paletteLayout = `
 .dss-terminal-demo { inline-size: min(100%, 34rem); text-align: start; }
 .dss-whale-swatches { display: flex; flex-wrap: wrap; gap: .625rem; margin-block: .375rem; padding: 0; }
 .dss-whale-swatch { display: grid; justify-items: center; gap: 5px; min-inline-size: 2.75rem; font-size: .75rem; }
@@ -85,31 +73,23 @@ const paletteStyles = (render: typeof renderWhaleSurfaces) => `
 .dss-terminal-color-rgb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
 .dss-terminal-color-fields input { min-inline-size: 0; font: inherit; }
 .dss-terminal-appearance-swatch { display: block; inline-size: 34px; block-size: 34px; border: 1px solid GrayText; }
-${render(
-  {
-    ...material,
-    'palette.swatch': '.dss-terminal-appearance-swatch',
-    'palette.editor': '.dss-terminal-color-editor',
-    'palette.picker': '.dss-terminal-color-picker',
-    'palette.plane': '.dss-terminal-color-plane',
-    'palette.hue': '.dss-terminal-color-hue',
-    'palette.hue.thumb': '.dss-terminal-color-hue > span',
-    'palette.fields': '.dss-terminal-color-fields',
-    'palette.value': '.dss-terminal-color-fields input',
-    'palette.channels': '.dss-terminal-color-rgb',
-    'field.surface': '.dss-terminal-color-fields input',
-    'field.text': '.dss-terminal-color-fields input'
-  },
-  scopes
-)}
-.dss-terminal-color-hue { cursor: default; }
 `
 
-const hudStyles = (render: typeof renderWhaleSurfaces, sidebarSessionCardStyles: string) => `
-${sidebarSessionCardStyles}
-${render(material, scopes)}
+const hudLayout = `
 .dss-sidebar-session-cards { inline-size: min(100% - 12px, 260px); }
 .dss-sidebar-session-cards dd > span { grid-column: 1 / -1; }
+`
+
+const nativeHudStyles = `
+  .dss-sidebar-session-cards .dss-sc-card { position: relative; padding: .625rem; border: 1px solid var(--dsw-alias-border-l3); background: var(--dsw-alias-bg-layer-1); }
+  .dss-sidebar-session-cards .dss-sc-controls, .dss-sidebar-session-cards dl { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .dss-sidebar-session-cards dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .dss-sidebar-session-cards .dss-sc-sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dss-sidebar-session-cards .dss-sc-bar { display: flex; block-size: 4px; background: var(--dsw-alias-bg-layer-3); }
+  .dss-sidebar-session-cards .dss-sc-bar > span { background: var(--dsw-alias-brand-primary); }
+.dss-sidebar-session-cards .dss-sc-card { border-radius: var(--dsw-radius-md); }
+.dss-sidebar-session-cards .dss-sc-card::before, .dss-sidebar-session-cards .dss-sc-card::after { content: none; }
+.dss-sidebar-session-cards .dss-sc-bar { border-radius: var(--dsw-radius-sm); mask-image: none; }
 `
 
 const hud = `<div class="dss-sidebar-session-cards">
@@ -138,37 +118,35 @@ const hud = `<div class="dss-sidebar-session-cards">
   </section>
 </div>`
 
-const controls = (parts: typeof whaleSwitchProps) => `<div class="dss-terminal-demo">
-  <label class="dss-terminal-appearance-toggle">
-    <span class="dss-terminal-switch-copy"><span id="dss-lite-label">轻量模式</span><span id="dss-lite-hint" class="dss-terminal-switch-hint">减弱模糊与持续动效，保留清晰层次。</span></span>
-    <span ${parts.frame}>
-      <input ${parts.control} type="checkbox" role="switch" aria-labelledby="dss-lite-label" aria-describedby="dss-lite-hint" checked>
-      <span ${parts.face} aria-hidden="true"></span>
-    </span>
-  </label>
-  <fieldset class="dss-choice-strip">
-    <legend>显示筛选</legend>
-    <div class="dss-choice-layout">
-      <span class="dss-choice-title" aria-hidden="true">显示筛选</span>
-      <div class="dss-choice-options">
-        <label><input type="radio" name="dss-filter" value="all" checked><span class="dss-choice-face">全部</span></label>
-        <label><input type="radio" name="dss-filter" value="visible"><span class="dss-choice-face">显示</span></label>
-        <label><input type="radio" name="dss-filter" value="hidden"><span class="dss-choice-face">隐藏</span></label>
-      </div>
-    </div>
-  </fieldset>
-  <label class="dss-select-row">
-    <span>演示材质</span>
-    <select class="dss-appearance-select" name="dss-demo-material">
-      <option value="blue" selected>深海蓝</option>
-      <option value="violet">星云紫</option>
-      <option value="green">极光绿</option>
-      <option value="unavailable" disabled>不可用示例</option>
-    </select>
-  </label>
-</div>`
+const settingsSwitch = (parts?: TerminalPreview['switchParts']) => `<label class="dss-terminal-appearance-toggle">
+  <span class="dss-terminal-switch-copy"><span id="dss-lite-label">轻量模式</span><span id="dss-lite-hint" class="dss-terminal-switch-hint">减少 HUD 动效。</span></span>
+  <span class="dss-terminal-switch-control"${parts ? ` ${parts.frame}` : ''}>
+    <input class="dss-terminal-switch"${parts ? ` ${parts.control}` : ''} type="checkbox" role="switch" aria-labelledby="dss-lite-label" aria-describedby="dss-lite-hint" checked>
+    <span class="dss-terminal-switch-face"${parts ? ` ${parts.face}` : ''} aria-hidden="true"></span>
+  </span>
+</label>`
 
-const palette = (swatches: typeof exploreWhalePalette) => `<div class="dss-terminal-demo">
+const frameRate = `<fieldset class="dss-choice-strip">
+  <legend>动画帧率</legend>
+  <div class="dss-choice-layout">
+    <span class="dss-choice-title" aria-hidden="true">动画帧率</span>
+    <div class="dss-choice-options">
+      <label><input type="radio" name="dss-demo-fps" value="30"><span class="dss-choice-face">省电 · 30</span></label>
+      <label><input type="radio" name="dss-demo-fps" value="60" checked><span class="dss-choice-face">标准 · 60</span></label>
+      <label><input type="radio" name="dss-demo-fps" value="120"><span class="dss-choice-face">跟随显示器</span></label>
+    </div>
+  </div>
+</fieldset>`
+
+const backgroundChoice = `<label class="dss-select-row" for="dss-demo-background">
+  <span>选择背景</span>
+  <select class="dss-appearance-select" id="dss-demo-background" name="dss-demo-background">
+    <option value="default">静态底色</option>
+    <option value="sample">示例背景</option>
+  </select>
+</label>`
+
+const palette = (swatches: TerminalPreview['swatches']) => `<div class="dss-terminal-demo">
   <ul class="dss-whale-swatches" aria-label="预设强调色">
     ${swatches.map((item) => `<li class="dss-whale-swatch"><span aria-hidden="true" class="dss-terminal-appearance-swatch" style="background-color:${item.accent}"></span>${item.name}</li>`).join('')}
   </ul>
@@ -188,35 +166,76 @@ const palette = (swatches: typeof exploreWhalePalette) => `<div class="dss-termi
   </div>
 </div>`
 
-function card(id: string, title: string, name: string, caption: string, paint: string, css: string, markup: string) {
-  return `<article class="card" id="${id}" data-search="${title} ${name} ${caption}">
-  <header class="card-head"><div class="card-title"><h3>${title}</h3><code class="var">${name}</code></div></header>
-  <div class="specs"><figure class="spec">
+function specimen(caption: string, css: string, markup: string, id?: string) {
+  return `<figure class="spec"${id ? ` id="${id}"` : ''}>
     <figcaption>${caption}</figcaption>
     <div class="stage" data-bg="layer1" data-pad="md">
       <template shadowrootmode="open"><style>
         :host { color-scheme: light; }
         :host([data-ds-dark-theme]) { color-scheme: dark; }
-        ${paint}
         ${css.trim()}
       </style>${markup}</template>
     </div>
-  </figure></div>
+  </figure>`
+}
+
+function card(id: string, title: string, name: string, caption: string, css: string, markup: string) {
+  return `<article class="card" id="${id}" data-search="${title} ${name} ${caption}">
+  <header class="card-head"><div class="card-title"><h3>${title}</h3><code class="var">${name}</code></div></header>
+  <div class="specs">${specimen(caption, css, markup)}</div>
 </article>`
 }
 
-export function renderDssTerminalSection(
-  paint: string,
-  switchCss: string,
-  switchParts: typeof whaleSwitchProps,
-  render: typeof renderWhaleSurfaces,
-  selectionPickerCss: string,
-  swatches: typeof exploreWhalePalette,
+type TerminalPreview = {
+  swatches: readonly { name: string; accent: string }[]
+  paint: string
+  switchCss: string
+  switchParts: { frame: string; control: string; face: string }
+  controlCss: string
+  paletteCss: string
+  hudCss: string
+  selectionPickerCss: string
   sidebarSessionCardStyles: string
-): string {
-  return `<section class="section" id="dss-terminal"><h2>DSS 终端组件</h2>
-${card('dss-sidebar-session-cards', '左栏会话数据卡', 'SidebarSessionCards', '静态合成摘要：费用、速度、缓存命中与上下文', paint, hudStyles(render, sidebarSessionCardStyles), hud)}
-${card('dss-terminal-controls', '终端开关、分段与下拉', 'TerminalSwitch / ChoiceStrip / AppearanceSelect', '可试用：勾选、方向键单选和真实下拉，仅改变样例状态', paint, `${controlStyles(render, selectionPickerCss)}\n${switchCss}`, controls(switchParts))}
-${card('dss-whale-palette', '探索鲸影主题色板', 'ExploreWhalePalette', '静态选色样例：预设强调色、色域、色相与通道值', paint, paletteStyles(render), palette(swatches))}
+}
+
+const nativeSwatches = [
+  { name: '深海蓝', accent: '#4c6afc' },
+  { name: '封锁橙', accent: '#ff7a1a' },
+  { name: '信号青', accent: '#2ec4b6' },
+  { name: '星云紫', accent: '#8b5cf6' },
+  { name: '樱粉', accent: '#f05a8c' },
+  { name: '皇冠金', accent: '#e3b341' },
+  { name: '极光绿', accent: '#3dba7e' }
+]
+
+export function augmentDssTerminalGallery(page: string, html: string, theme?: TerminalPreview): string {
+  const withNavigation = html.replace('</nav>', '  <a class="home" href="index.html#dss-terminal">DSS 自有组件</a>\n  </nav>')
+  const paint = theme?.paint ?? ''
+  if (page === 'index.html') {
+    const hudCss = theme ? `${theme.sidebarSessionCardStyles}\n${theme.hudCss}` : nativeHudStyles
+    const paletteCss = theme?.paletteCss ?? nativeFields
+    const section = `<section class="section" id="dss-terminal"><h2>DSS 自有组件</h2>
+${card('dss-sidebar-session-cards', '左栏会话数据卡', 'SidebarSessionCards', '静态合成摘要：费用、速度、缓存命中与上下文', `${paint}\n${hudLayout}\n${hudCss}`, hud)}
+${card('dss-whale-palette', '探索鲸影主题色板', 'ExploreWhalePalette', '静态选色样例：预设强调色、色域、色相与通道值', `${paint}\n${paletteLayout}\n${paletteCss}`, palette(theme?.swatches ?? nativeSwatches))}
 </section>`
+    return withNavigation.replace('</main>', () => `${section}\n</main>`)
+  }
+  if (page !== 'primitives.html') return withNavigation
+
+  const controlCss = `${paint}\n${controlLayout}\n${theme?.controlCss ?? nativeControls}`
+  const useCases = {
+    switch: ['dss-terminal-switch', 'DSS 终端：轻量模式', 'TerminalSwitch', theme?.switchCss ?? '', settingsSwitch(theme?.switchParts)],
+    'segmented-control': ['dss-terminal-frame-rate', 'DSS 终端：动画帧率', 'ChoiceStrip', '', frameRate],
+    'config-field': ['dss-terminal-background', 'DSS 终端：选择背景', 'AppearanceSelect', theme?.selectionPickerCss ?? '', backgroundChoice]
+  } as const
+  return withNavigation.replace(
+    /<article class="card" id="(switch|segmented-control|config-field)"[\s\S]*?<\/article>/gu,
+    (article, key: keyof typeof useCases) => {
+      const [id, caption, name, css, markup] = useCases[key]
+      const figure = specimen(`${caption}（可试用，仅改变样例状态）`, `${controlCss}\n${css}`, `<div class="dss-terminal-demo">${markup}</div>`, id)
+      return article
+        .replace(/(<article[^>]*data-search="[^"]*)"/u, `$1 ${caption} ${name}"`)
+        .replace(/<\/figure>(?![\s\S]*<\/figure>)/u, () => `</figure>\n${figure}`)
+    }
+  )
 }

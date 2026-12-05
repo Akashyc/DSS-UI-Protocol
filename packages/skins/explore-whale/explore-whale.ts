@@ -1,0 +1,124 @@
+import { defineSkin, type SkinDefinition } from '../../ui/index.ts'
+import { accentText, contrast, fromOklch, toOklch } from '../../ui/color.ts'
+
+/** 旧终端静态背景的浅色与深色表面。 */
+export const staticSurfaces = { light: '#F2F3F6', dark: '#1B1C20' } as const
+
+/** 旧色板只保留名称和设计色值；首项为皮肤默认色。 */
+export const exploreWhalePalette = [
+  { name: '深海蓝', accent: '#4c6afc' },
+  { name: '封锁橙', accent: '#ff7a1a' },
+  { name: '信号青', accent: '#2ec4b6' },
+  { name: '星云紫', accent: '#8b5cf6' },
+  { name: '樱粉', accent: '#f05a8c' },
+  { name: '皇冠金', accent: '#e3b341' },
+  { name: '极光绿', accent: '#3dba7e' }
+] as const
+
+/** 旧公开层的明暗设计值；宿主键名与样式落点由 DSH 适配层维护。 */
+export const exploreWhaleColors = {
+  base: { light: 'rgba(223, 225, 229, 0)', dark: 'rgba(13, 14, 16, 0)' },
+  layer1: { light: 'rgba(255, 255, 255, 0.58)', dark: 'rgba(27, 28, 32, 0.52)' },
+  layer2: { light: 'rgba(242, 243, 246, 0.52)', dark: 'rgba(35, 37, 42, 0.46)' },
+  overlay: { light: 'rgba(255, 255, 255, 0.93)', dark: 'rgba(22, 23, 27, 0.90)' },
+  edge1: { light: 'rgba(20, 22, 26, 0.10)', dark: 'rgba(255, 255, 255, 0.07)' },
+  edge2: { light: 'rgba(20, 22, 26, 0.17)', dark: 'rgba(255, 255, 255, 0.13)' },
+  label: { light: '#14181b', dark: '#f2f4f7' },
+  secondary: { light: '#565c66', dark: '#b9bfc7' },
+  error: { light: '#c42a00', dark: '#ff3000' },
+  success: { light: '#4e7a1e', dark: '#7dbb42' },
+  warning: { light: '#a4690f', dark: '#e0a23a' },
+  idle: { light: '#868b94', dark: '#7d838c' },
+  sidebar: { light: 'rgba(240, 241, 244, 0.50)', dark: 'rgba(17, 18, 21, 0.45)' }
+} as const
+
+type ColorPair = Readonly<{ light: string; dark: string }>
+export type ExploreWhaleMaterial = typeof exploreWhaleColors & {
+  readonly brand: ColorPair
+  readonly accent: string
+  readonly text: ColorPair
+  readonly line: ColorPair
+  readonly onAccent: string
+}
+
+/** 旧基准：浅色上的线条只调到 3:1，深色上的线和色块保留种子本色。文字单独计算。 */
+function lightAccentLine(accent: string) {
+  let [l, c, h] = toOklch(accent)
+  if (c > 0.03) c = Math.max(0.12, c)
+  let line = accent
+  while (l > 0 && contrast(line, staticSurfaces.light) < 3) {
+    l = Math.max(0, l - 0.01)
+    line = fromOklch(l, c, h)
+  }
+  return line
+}
+
+/** 仅插入解析器生成的固定十六进制值，不将用户输入直接写入 CSS。 */
+export function whalePaint(material: ExploreWhaleMaterial, mode: 'light' | 'dark') {
+  const focus = contrast(material.line[mode], staticSurfaces[mode]) >= 3 ? material.line[mode] : material.text[mode]
+  return `--dss-whale-focus-ink:${focus};--dss-whale-accent:${material.accent};--dss-whale-line:${material.line[mode]};--dss-whale-accent-text:${material.text[mode]};--dss-whale-on-accent:${material.onAccent};`
+}
+
+type AccentResult = { ok: true; options: { accent: string } } | { ok: false; error: string }
+
+function toHex(channels: readonly number[]): string {
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`
+}
+
+/** 仅省略颜色时使用默认值；成功时只返回可存储的小写六位 HEX，非法输入显式失败。 */
+export function parseExploreWhaleAccent(input?: unknown): AccentResult {
+  if (input === undefined) return { ok: true, options: { accent: exploreWhalePalette[0].accent } }
+  if (typeof input === 'string') {
+    const value = input.trim().toLowerCase()
+    if (/^#[0-9a-f]{6}$/u.test(value)) return { ok: true, options: { accent: value } }
+    if (/^#[0-9a-f]{3}$/u.test(value)) {
+      return { ok: true, options: { accent: value.replace(/[0-9a-f]/gu, (digit) => digit.repeat(2)) } }
+    }
+    const triplet = /^rgb\(([\s\S]*)\)$/u.exec(value)?.[1] ?? value
+    if (/^\s*[0-9]{1,3}\s*,\s*[0-9]{1,3}\s*,\s*[0-9]{1,3}\s*$/u.test(triplet)) {
+      const channels = triplet.split(',').map(Number)
+      if (channels.every((channel) => channel <= 255)) return { ok: true, options: { accent: toHex(channels) } }
+    }
+  }
+  return { ok: false, error: '强调色须为 #RGB、#RRGGBB 或 0–255 的逗号分隔 RGB 整数三元组' }
+}
+
+/** 旧的一字段 DSS 偏好只有在生效色不是预设时，才有可保留的自定义值。 */
+export function readExploreWhaleCustomAccent(options?: Readonly<Record<string, unknown>>): string | undefined {
+  const { accent, customAccent } = options ?? {}
+  if (typeof customAccent === 'string') return customAccent
+  if (typeof accent === 'string' && !exploreWhalePalette.some((color) => color.accent === accent)) return accent
+}
+
+/** 离线生成稳定组件声明；不读取设置或挂载宿主，颜色非法时不生成皮肤。 */
+export function createExploreWhaleSkin(input?: unknown):
+  | Extract<AccentResult, { ok: false }>
+  | (Extract<AccentResult, { ok: true }> & {
+      skin: SkinDefinition
+      material: ExploreWhaleMaterial
+    }) {
+  const parsed = parseExploreWhaleAccent(input)
+  if (!parsed.ok) return parsed
+
+  const { accent } = parsed.options
+  // 旧 material.css:3382–3397 的最终覆盖：普通主按钮镂空，发送键是独立部位。
+  const text = { light: accentText(accent, 'light', staticSurfaces), dark: accentText(accent, 'dark', staticSurfaces) }
+  const pair = (mode: 'light' | 'dark', background: string) => ({ foreground: text[mode], background })
+  const skin = defineSkin({
+    rules: [
+      { part: 'input.surface', property: 'borderColor', state: 'focus', value: accent },
+      { part: 'switch.track', property: 'backgroundColor', state: 'checked', value: accent },
+      { part: 'button.surface', variant: 'primary', light: pair('light', '#0000'), dark: pair('dark', '#0000') },
+      { part: 'button.surface', variant: 'primary', state: 'hover', light: pair('light', '#14161a0d'), dark: pair('dark', '#ffffff0f') }
+    ]
+  })
+  const material = {
+    ...exploreWhaleColors,
+    brand: { light: text.light, dark: accent },
+    accent,
+    text,
+    line: { light: lightAccentLine(accent), dark: accent },
+    onAccent: contrast(accent, '#ffffff') >= contrast(accent, '#14161a') ? '#ffffff' : '#14161a'
+  }
+  return { ...parsed, skin, material }
+}
