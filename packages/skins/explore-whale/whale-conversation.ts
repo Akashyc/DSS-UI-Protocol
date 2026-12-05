@@ -12,7 +12,7 @@
  * IN THE SOFTWARE.
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
-import { exploreWhaleColors as colors, staticSurfaces, whaleInsetPlane, whalePlaneRim, whaleProjection } from './explore-whale.ts'
+import { exploreWhaleColors as colors, staticSurfaces, whaleProjection } from './explore-whale.ts'
 
 const tint = (percent: number) => `color-mix(in srgb, var(--dss-whale-accent) ${percent}%, transparent)`
 const ease = 'cubic-bezier(.22,.88,.24,1)'
@@ -22,10 +22,9 @@ const edge = 'var(--dss-chat-edge)'
 const line = 'var(--dss-whale-line)'
 const treeInk = 'color-mix(in srgb, var(--dss-whale-focus-ink) 42%, transparent)'
 const treeMark = `content:''; position:absolute; pointer-events:none;`
-const tick = 'linear-gradient(var(--dss-chat-tick-ink) 0 0)'
+const composerStroke = 'inset 0 0 0 var(--dss-chat-stroke-width,1px) var(--dss-chat-stroke-ink)'
 const square = 'linear-gradient(currentColor 0 0)'
 const selected = 'color:var(--dss-chat-ink); background-color:var(--dss-whale-active);'
-const litTicks = `--dss-chat-tick-ink:${line}; --dss-chat-tick:12px;`
 const plate = `background-color:var(--dss-chat-rest); border-radius:2px;`
 const bubble = `box-shadow:inset -1.5px 0 ${tint(45)};`
 const palette = (mode: 'light' | 'dark') => `
@@ -143,7 +142,6 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.output-diff-add', css: 'color:var(--dss-whale-host-success); background-color:color-mix(in srgb, currentColor 12%, transparent);' },
   { part: 'chat.output-diff-delete', css: 'color:var(--dss-whale-host-danger); background-color:color-mix(in srgb, currentColor 12%, transparent);' },
 
-  // The same painted face leaves the editor and inline menu in their native coordinate system.
   { part: 'chat.composer-seat', css: `border-top:.5px solid ${edge}; padding-bottom:14px;` },
   { part: 'chat.composer-aligned', css: '--dss-chat-dock-inset:0px;' },
   {
@@ -156,23 +154,24 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   },
   {
     part: 'chat.composer',
-    css: `position:relative; --dss-chat-tick-ink:var(--dss-whale-edge-3); --dss-chat-tick:18px;
-    background-color:var(--dss-chat-overlay); box-shadow:var(--dss-whale-panel-inner),0 0 0 .5px ${edge},var(--dss-chat-shadow);`
+    css: `position:relative; --dss-chat-stroke-ink:color-mix(in srgb,var(--dss-chat-ink) 38%,transparent);
+    background:var(--dss-chat-overlay); box-shadow:${composerStroke},var(--dss-chat-shadow);`
   },
   {
-    part: 'chat.composer-plate',
-    css: `${whalePlaneRim}
-    background:${tick} 0 0 / var(--dss-chat-tick) 1px no-repeat, ${tick} 0 0 / 1px var(--dss-chat-tick) no-repeat,
-      ${tick} 100% 100% / var(--dss-chat-tick) 1px no-repeat, ${tick} 100% 100% / 1px var(--dss-chat-tick) no-repeat;
-    ${whaleInsetPlane(whaleProjection.chat)}`
+    part: 'chat.composer',
+    when: 'motion',
+    css: `transition:box-shadow 160ms ease, background-color 160ms ease;
+    @media (min-width:761px) {transform:perspective(max(${whaleProjection.depth}px,400vw,400vh)) rotateX(${whaleProjection.chat}deg) skewY(atan2(5px,100vw));}`
   },
-  { part: 'chat.composer-plate', when: 'lite', css: 'transform:none;box-shadow:none;' },
+  { part: 'chat.composer', when: 'lite', css: 'transform:none;' },
+  // An open menu must measure in the unprojected viewport, including inline fixed descendants.
+  { part: 'chat.composer-open', css: 'transform:none;' },
+  { part: 'chat.composer-picker', css: '--dss-chat-stroke-width:0px; &:focus-within::after {color:var(--dss-whale-focus-ink);}' },
   {
     part: 'chat.composer-focus',
-    css: `${litTicks} box-shadow:var(--dss-whale-panel-inner),0 0 0 .5px ${tint(55)},0 0 22px ${tint(18)},var(--dss-chat-shadow);`
+    css: `--dss-chat-stroke-ink:var(--dss-whale-focus-ink); box-shadow:${composerStroke},0 0 22px ${tint(18)},var(--dss-chat-shadow);`
   },
-  { part: 'chat.composer-active', css: litTicks },
-  { part: 'chat.composer', when: 'motion', css: 'transition:box-shadow 160ms ease, background-color 160ms ease;' },
+  { part: 'chat.composer-active', css: `--dss-chat-stroke-ink:${line};` },
   { part: 'chat.draft', css: `caret-color:${line};` },
   // Inline editing is the existing queue/goal editor or the editable question answer, not a new
   // "edit sent message" action. Don't change textarea sizing, composition, disabled or scroll rules.
@@ -185,7 +184,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.question-choice', css: `box-shadow:inset 0 2px ${line};` },
   {
     part: 'chat.send',
-    css: `position:relative; --dss-chat-send-fill:var(--dss-whale-accent); --dss-chat-send-ink:var(--dss-whale-on-accent); --dss-chat-send-hover:var(--dss-whale-button-tint-hover);`
+    css: `position:relative; border-radius:var(--dss-whale-radius-sm,3px); corner-shape:round; --dss-chat-send-fill:var(--dss-whale-accent); --dss-chat-send-ink:var(--dss-whale-on-accent); --dss-chat-send-hover:var(--dss-whale-button-tint-hover);`
   },
   { part: 'chat.send', when: 'motion', css: 'transition:background-color 100ms ease, translate 90ms ease, scale 90ms ease;' },
   { part: 'chat.send-pressed', when: 'motion', css: 'translate:0 1px; scale:.985;' },

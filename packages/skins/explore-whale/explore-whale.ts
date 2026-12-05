@@ -9,6 +9,12 @@ export const whaleInsetPlane = (angle: number, left = false) =>
     transform:perspective(max(${whaleProjection.depth}px,400vw,400vh)) rotateY(${left ? angle : -angle}deg) rotateX(${angle / 4}deg) skewY(atan2(${left ? -5 : 5}px,100vw));
     transform-origin:${left ? 0 : 100}% 100%;
   }`
+export const whaleModalPlane = (offset = '') => `@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
+  &:not(:has([aria-modal="true"]:not(dialog))) {
+    transform:${offset} perspective(${whaleProjection.depth}px) rotateY(-${whaleProjection.panel}deg) rotateX(1.6deg);
+    transform-origin:50% 45%;
+  }
+}`
 export const whalePlaneRim = `content:"";position:absolute;inset:2px;pointer-events:none;border-radius:inherit;
   box-shadow:inset 1px 1px rgb(255 255 255 / .14),inset -1px -1px rgb(12 14 20 / .14),inset 0 0 0 1px var(--dss-whale-edge-3);`
 

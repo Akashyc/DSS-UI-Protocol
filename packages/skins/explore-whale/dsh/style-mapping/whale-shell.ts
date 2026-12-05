@@ -29,7 +29,13 @@ const left = `${openLeft} > ${leftCol}`
 const center = `${wide} > ${centerCol}`
 const conversation = `${local('root')}[data-phase]:has(> [data-conversation-content][data-content-phase])`
 const right = `${openRight} > ${rightCol}`
-const inner = `div${local('root')}:has(> [data-window-drag]):has(> ${local('scrollRegion')} > [data-sidebar-scrollport])`
+const leftFace = `${wide} > ${leftCol}:not(html[data-windows-titlebar] [data-sidebar-collapsed] > *)`
+const rail = `${leftFace} ${local('root')}${local('collapsed')}`
+const railToggle = `${rail} button[data-sidebar-toggle]`
+// 非 portal 的浮层和拖放必须保留视口坐标；这些状态不投影其祖先。
+const safePlane =
+  ':not(:has([role="menu"],[role="dialog"],[role="tooltip"],[data-dockkit-float]:not([hidden]),[data-dockkit-dock-scrim],[style*="position: fixed"],[style*="position:fixed"]))'
+const inner = `div${local('root')}:has(> [data-window-drag]):has(> ${local('scrollRegion')} > ${local('scrollArea')})`
 const win = ':scope:is(html[data-windows-titlebar] body)'
 const dock = pushPanel
 const surface = `[data-sidebar-right-session] > ${local('panelBody')} > [data-dockkit-surface] > ${local('tabLayout')}`
@@ -76,17 +82,23 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.instant-tracks': `${wide}[data-animating],${wide}[data-animating] > [data-side],${wide}[data-animating] > ${leftCol} ${inner}`,
   'shell.left-handle': `${openLeft} > [data-side="sidebar"]`,
   'shell.right-handle': `${openRight} > [data-side="rightbar"]`,
-  'shell.left': `${wide}[data-sidebar-collapsed] > ${leftCol}`,
-  'shell.left-sheet': `${openLeft}::after`,
-  'shell.left-track': left,
-  'shell.left-inner': `${left} ${inner}`,
-  // 仅宽窗展开时让原切换钮回到未倾斜的品牌行；窄轨沿用宿主 fixed，不改 no-drag 或点击动作。
+  'shell.left': leftFace,
+  'shell.left-plane': `${leftFace}${safePlane}`,
+  'shell.left-inner': `${leftFace} ${inner}`,
+  'shell.rail': rail,
+  'shell.rail-group': `${rail} > :is(${local('logoRow')},${local('scrollRegion')},${local('footArea')},${local('newSessionRow')})`,
+  'shell.rail-toggle': railToggle,
+  'shell.rail-mark': `${railToggle} > ${local('railMark')}`,
+  'shell.rail-icon': `${railToggle} > svg`,
+  'shell.rail-icon-show': `${railToggle}:is(:hover,:focus-visible) > svg`,
+  'shell.rail-mark-hide': `${railToggle}:is(:hover,:focus-visible) > ${local('railMark')}`,
+  // Windows 零宽收起态的标题栏按钮仍使用原生 fixed。
   'shell.left-toggle': `${win} ${left} ${local('logoRow')}[data-window-drag] button[data-sidebar-toggle]`,
   'shell.center': center,
   'shell.corner-marks': `${center}:not(:has([data-conversation-content][data-content-phase]))::before,${center} ${conversation}:not([data-sidebar-right-panel] *)::after`,
-  'shell.right': right,
-  'shell.right-sheet': `${right}::before`,
-  'shell.right-rim': `${right}::after`,
+  'shell.right': `${right} ${dock}`,
+  'shell.right-plane': `${right}:not([data-dragging] *) ${dock}${safePlane}`,
+  'shell.right-track': right,
   'shell.dock-clear': `${dockPane},${dockGrid} > [data-dockkit-empty],${dockGrid} > [data-dockkit-empty] > ${pane}`,
   'shell.fullscreen-sheet': full,
   'shell.moving-edge': `${left}::after,${right} ${dock}::before`,
@@ -125,9 +137,8 @@ export const whaleShellBindings: SurfaceBindings = {
   'settings.choice-highlight': `${states(choices, ':hover')},${currentChoice}`,
   'settings.choice-motion': choices.join(','),
   'shell.unblurred': `${win} ${settings},${win} ${full},:scope[data-dss-whale-no-glass] ${settings},:scope[data-dss-whale-no-glass] ${full}`,
-  'shell.unshadowed': `${win} ${wide}[data-sidebar-collapsed] > ${leftCol},${win} ${openLeft}::after,${win} ${center},${win} ${right}::before`,
-  'settings.plane': `${settings}::after`,
-  'settings.drawer-plane': `:scope:has([data-sidebar-drawer]) ${settings}::after`,
+  'shell.unshadowed': `${win} ${leftFace},${win} ${center},${win} ${right} ${dock}`,
+  'settings.plane': `:scope:not(:has([data-sidebar-drawer])) ${settings}`,
   'settings.solid': `${win} ${settings},:scope[data-dss-whale-no-glass] ${settings}`
 }
 
@@ -135,12 +146,15 @@ type Dispose = () => void
 
 /** 侧板向前不超过 32px；高窗还要让远角留在上下 24px 的边距内。 */
 function projection(width: number, height: number) {
-  const reach = Math.min(32, (20 * whaleProjection.depth) / (height / 2 + 20))
+  // 远端下角不能伸入共用底栏；窄轨以实际可用的斜升量限制前伸。
+  const rise = Math.min(9.5, Math.max(0, width * Math.tan((2.5 * Math.PI) / 180) - 0.5))
+  const reach = Math.min(32, (rise * whaleProjection.depth) / (height / 2 + 10))
   const radians = width ? Math.min((whaleProjection.side * Math.PI) / 180, Math.asin(Math.min(1, reach / width))) : 0
   const depth = (width * Math.sin(radians)) / whaleProjection.depth
   const projected = (width * Math.cos(radians)) / (1 - depth)
   return {
     angle: `${((radians * 180) / Math.PI).toFixed(2)}deg`,
+    rake: `${Math.min(2.5, (Math.atan2(10 * (1 - depth), width) * 180) / Math.PI).toFixed(2)}deg`,
     room: `${Math.max(8, Math.ceil(projected - width) + 4)}px`
   }
 }
@@ -205,7 +219,15 @@ export function installWhaleShellGeometry(): Dispose {
     )
   }
   let measuredPanel: HTMLElement | undefined
-  const vars = ['--dss-whale-tilt-l', '--dss-whale-tilt-r', '--dss-whale-room-l', '--dss-whale-room-r', '--dss-whale-dock-span'] as const
+  const vars = [
+    '--dss-whale-tilt-l',
+    '--dss-whale-tilt-r',
+    '--dss-whale-room-l',
+    '--dss-whale-room-r',
+    '--dss-whale-dock-span',
+    '--dss-whale-rake-l',
+    '--dss-whale-rake-r'
+  ] as const
   const priorGeometry = new Map<string, { value: string; priority: string }>()
   function measure() {
     if (!holder || !leftNode || !rightNode) return
@@ -227,14 +249,13 @@ export function installWhaleShellGeometry(): Dispose {
     rw = r
     const dl = l - (wasL ?? l),
       dr = r - (wasR ?? r)
-    const leftOpen = !fixed && !holder.hasAttribute('data-sidebar-collapsed')
-    const lp = projection(leftOpen ? l : 0, leftNode.offsetHeight)
+    const lp = projection(fixed ? 0 : l, leftNode.offsetHeight)
     const rp = projection(fixed ? 0 : r, rightNode.offsetHeight)
     // signedOutMenu 随包 max-width 280px，放不下完整菜单时继续使用宿主的碰撞避让。
     const accountRoom = anchored && !fixed && !holder.hasAttribute('data-sidebar-collapsed') && holder.clientWidth - leftNode.offsetLeft - l >= 300
     body.toggleAttribute('data-dss-whale-account-room', accountRoom)
     const style = holder.style
-    const values = [lp.angle, rp.angle, lp.room, rp.room, `${r}px`]
+    const values = [lp.angle, rp.angle, lp.room, rp.room, `${r}px`, lp.rake, rp.rake]
     vars.forEach((key, i) => {
       const next = values[i]!
       const prev = style.getPropertyValue(key)

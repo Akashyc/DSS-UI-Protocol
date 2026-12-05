@@ -45,7 +45,7 @@ const bindings: Record<string, Seat> = {
   ...seats('conv-message-flow', whaleScrollbarBindings(scrolling)),
   ...seats('fnd-modal', {
     'modal.panel': '.dsh-modal:has(> .dsh-modal-content > .dsh-modal-header)',
-    'modal.plane': '.dsh-modal:has(> .dsh-modal-content > .dsh-modal-header)::after'
+    'modal.plane': '.dsh-modal'
   }),
   ...seats('fnd-button', {
     'button.primary.outline': '.dsh-button-primary',
@@ -75,7 +75,7 @@ const shellSeats: Record<string, Seat> = {
     'shell.frame-wide': '.fnd-shell:has(> .fnd-columns > .fnd-side)',
     'shell.caption-band': '.fnd-caption-band',
     'shell.left': '.fnd-columns > .fnd-side',
-    'shell.left-rim': '.fnd-columns > .fnd-side::before',
+    'shell.left-plane': '.fnd-columns > .fnd-side',
     'shell.center': '.fnd-columns > .fnd-center',
     'shell.corner-marks': '.fnd-columns > .fnd-center::before',
     'shell.moving-edge': '.fnd-columns > .fnd-side::after',
@@ -85,7 +85,7 @@ const shellSeats: Record<string, Seat> = {
   ...seats('fnd-shell-frame', { 'shell.palette': ':scope' }, 'fnd-columns'),
   ...seats('fnd-right-sidebar', {
     'shell.right': '.dsh-app-right-frame-panel .dsh-app-right-pane',
-    'shell.right-sheet': '.dsh-app-right-frame-panel .dsh-app-right-pane::before',
+    'shell.right-plane': '.dsh-app-right-frame-panel .dsh-app-right-pane',
     'shell.fullscreen-sheet': '.dsh-app-right-frame-fullscreen .dsh-app-right-pane'
   }),
   ...seats('fnd-home', { 'shell.brand-mark': '.dsh-app-home-brand', 'shell.brand-name': '.dsh-app-home-title > span:first-child' }),
@@ -104,7 +104,7 @@ const shellSeats: Record<string, Seat> = {
   ...seats('set-general', {
     'settings.mask': '.dsh-settings-scrim',
     'settings.panel': '.dsh-settings-panel',
-    'settings.plane': '.dsh-settings-panel::after',
+    'settings.plane': '.dsh-settings-panel',
     'settings.title': '.dsh-settings-title',
     'settings.header': '.dsh-settings-header',
     'settings.clear': '.dsh-settings-content,.dsh-settings-nav',
@@ -146,7 +146,7 @@ const chatSeats: Record<string, Seat> = {
   ...seats('conv-composer', {
     'chat.draft': '.dsh-composer-editor:not(:read-only,:disabled)',
     'chat.composer': '.dsh-composer-frame',
-    'chat.composer-plate': '.dsh-composer-frame::before',
+    'chat.composer-open': '.dsh-composer-frame:has([aria-expanded="true"])',
     'chat.composer-focus': '.dsh-composer-frame:focus-within',
     'chat.composer-active': '.gallery-conv-send-example:has([data-panel="sending"]:not([hidden]),[data-panel="streaming"]:not([hidden]))',
     'chat.send': '.dsh-composer-primary',
@@ -350,8 +350,7 @@ export function buildWhaleGallerySurfaces(material: ExploreWhaleMaterial, packs:
 
 function whyMissing(family: string, part: string): string {
   if (part === 'dock.file-hover-label') return '文件行按钮直接含图标和文本，没有独立名称节点；不缩放整颗按钮。'
-  if (['shell.left-sheet', 'shell.left-track', 'shell.left-inner', 'shell.right-rim', 'shell.right-face', 'shell.right-label'].includes(part))
-    return '缩尺标本没有主窗口实测列宽、停靠面和独立图文层；不对整列或浮窗套宿主透视。'
+  if (['shell.left-inner', 'shell.right-track'].includes(part)) return '缩尺标本直接绘制列平面，没有独立的宿主滚动壳或停靠轨。'
   if (part === 'shell.search') return '左栏标本没有侧栏搜索输入；右侧文件导航器的搜索框不是同一部位。'
   if (part === 'overlay.dock-float-active') return '浮窗标本支持展示、停靠和关闭，没有独立的置顶／激活标记。'
   if (part.startsWith('menu.item.content')) return '标准菜单行是直接文本、勾标或键帽，没有独立包裹整行文字的可缩放内容节点。'

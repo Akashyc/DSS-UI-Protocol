@@ -11,6 +11,12 @@ const scopes = {
 
 const nativeShellScroll = (target: string): SurfaceBindings => whaleScrollbarBindings(target, false)
 const inputScroll = nativeShellScroll('[data-input-scroll]')
+const composerCard = {
+  'chat.composer': '[data-composer-card]',
+  'chat.composer-open':
+    '[data-composer-card]:has([aria-expanded="true"], [data-composer-overlay] > :not([data-slot],[hidden]), [data-composer-overlay] [data-slot] > :not([hidden]))',
+  'chat.composer-focus': '[data-composer-card]:focus-within'
+}
 const conversationScroll = nativeShellScroll('[data-conversation-scroll]')
 
 const menu = (surface: string, prefix: string): SurfaceBindings => {
@@ -98,7 +104,8 @@ const panelClose = {
 }
 const modalBindings = {
   'modal.panel': confirmation,
-  'modal.plane': `${modalElevation}::after`,
+  'modal.plane': `${modalElevation}:not([data-shortcut-modal="shortcuts"])`,
+  'modal.shortcut-plane': `${confirmation}[data-shortcut-modal="shortcuts"]`,
   'panel.edge': confirmation,
   'dialog.scrim': modalMask,
   'material.elevation': modalElevation,
@@ -146,6 +153,7 @@ const send = (button: string): SurfaceBindings => ({
 const workspace = '.c1-projectRow[role="treeitem"]'
 const session = '.c1-sessionRow[role="treeitem"]'
 const searchResult = '.c1-searchResultRow[role="treeitem"]'
+const railToggle = '.c4-collapsed .c4-logoRow > button.c4-toggle'
 const workspaceRows = {
   'shell.workspace': workspace,
   'shell.session': `${session}, ${searchResult}`,
@@ -251,6 +259,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'workspace-browser': {
     ...workspaceRows,
+    'shell.left-plane': '.c2-root',
     'shell.sidebar-paint': '.c2-fade',
     'shell.search': 'input.c2-searchInput',
     'panel.border': '.c2-searchExpanded',
@@ -539,7 +548,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'icon.ink': '[data-disclosure-row] .c0-leading'
   },
   'conversation-content': {
-    ...send('[data-composer-card] button.c2-primary[aria-label="发送消息"]'),
+    ...send('[data-composer-card] button.c2-primary'),
     'chat.frame-surface': '.c0-root[data-phase]:has(> [data-conversation-content][data-content-phase])',
     'shell.corner-marks': '.c0-root[data-phase]:has(> [data-conversation-content][data-content-phase])::after',
     'label.primary': '[data-conversation-content] :is(.c1-headline,button.c1-workspace)',
@@ -548,9 +557,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'chat.composer-controls': '[data-composer-card] button.c2-add',
     'label.tag': '[data-conversation-content] .c1-previewBadge',
     'label.tag.info': '[data-conversation-content] .c1-previewBadge',
-    'chat.composer': '[data-composer-card]',
-    'chat.composer-plate': '[data-composer-card]::before',
-    'chat.composer-focus': '[data-composer-card]:focus-within',
+    ...composerCard,
     'chat.draft': '[data-composer-card] [contenteditable="true"][role="textbox"]'
   },
   'hover-card': {
@@ -656,9 +663,8 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'composer-content-editable': {
     ...inputScroll,
-    'chat.composer': '.card',
-    'chat.composer-plate': '.card::before',
-    'chat.composer-focus': '.card:focus-within',
+    ...composerCard,
+    'chat.composer-picker': '[data-composer-card].cardWorkspaceTrigger',
     'chat.draft': '.input',
     'label.secondary': '.card [data-composer-placeholder]'
   },
@@ -717,10 +723,9 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'input-bar': {
     ...inputScroll,
-    ...send('button.c4-primary[aria-label="Send message"]'),
-    'chat.composer': '.c4-card[data-composer-card]',
-    'chat.composer-plate': '.c4-card[data-composer-card]::before',
-    'chat.composer-focus': '.c4-card[data-composer-card]:focus-within',
+    ...send('[data-composer-card] button.c4-primary'),
+    ...composerCard,
+    'chat.composer-picker': '[data-composer-card].c4-cardWorkspaceTrigger',
     'chat.draft': '.c4-input',
     'composer.chip': 'button.c0-chip',
     'chat.composer-controls': 'button:is(.c0-chip,.c1-trigger,.c2-trigger,.c4-add), .c4-cardWorkspaceTrigger::after',
@@ -736,7 +741,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus': 'button.c0-trigger:focus-visible, .c0-panel button:is(.c0-navCell,.c0-close,.c3-selector):focus-visible',
     'panel.border': '.c2-group, .c3-row',
     'settings.panel': '.c0-panel',
-    'settings.plane': '.c0-panel::after',
+    'settings.plane': '.c0-panel',
     'settings.header': '.c0-header',
     'disclosure.trigger.hover': 'button.c0-trigger:enabled:hover',
     'settings.nav': '.c0-navCell',
@@ -756,6 +761,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'settings.choice-active': '.c1-themeCube.c1-selected'
   },
   'session-node-item': {
+    'shell.left-plane': ':scope > div:has(> .c1-sessionRow)',
     'shell.session': '.c1-sessionRow',
     'shell.row-hover': '.c1-sessionRow:is(:hover,.hoverRow)',
     'shell.row-current': '.c1-sessionRow.c1-selected',
@@ -765,6 +771,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'icon.ink': '.c1-sessionRow .c1-pinIndicator'
   },
   'search-result-item': {
+    'shell.left-plane': ':scope > div:has(> .c1-searchResultRow)',
     'shell.session': '.c1-searchResultRow',
     'shell.row-hover': '.c1-searchResultRow:hover',
     'shell.row-current': '.c1-searchResultRow.c1-selected',
@@ -773,6 +780,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.secondary': '.c1-searchResultRow :is(.c1-searchResultWorkspace,.c1-searchResultSnippet,.c1-slot)'
   },
   'project-row-item': {
+    'shell.left-plane': ':scope > div:has(> .projectRow)',
     'shell.workspace': '.projectRow',
     'shell.row-hover': '.projectRow:is(:hover,.hoverRow,.menuOpen)',
     'disclosure.trigger.hover': '.projectRow:is(:hover,.hoverRow,.menuOpen)'
@@ -783,6 +791,15 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     ...workspaceRows,
     'shell.sidebar-paint': '.c4-root',
     'shell.left': '.c4-root',
+    'shell.left-plane': '.c4-root, :scope > div > .c0-list',
+    'shell.sample-width': '.c4-root',
+    'shell.rail': '.c4-root.c4-collapsed',
+    'shell.rail-group': '.c4-collapsed > :is(.c4-logoRow,.c4-newSession,.c4-panelList,.c4-regionArea,.c4-footArea)',
+    'shell.rail-toggle': railToggle,
+    'shell.rail-mark': `${railToggle} > .c4-railMark`,
+    'shell.rail-icon': `${railToggle} > svg`,
+    'shell.rail-icon-show': `${railToggle}:is(:hover,:focus-visible) > svg`,
+    'shell.rail-mark-hide': `${railToggle}:is(:hover,:focus-visible) > .c4-railMark`,
     'shell.brand-mark': '.c4-brandMark',
     'shell.brand-name': '.c4-brandName',
     'shell.new-session': '.c4-newSession',
@@ -1112,6 +1129,7 @@ const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'image-lightbox': {
     'image.scrim': '.backdrop .mask',
+    'modal.plane': '.backdrop > .stage > img.image',
     'material.elevation': '.backdrop img.image',
     'image.lightbox-picture': '.backdrop img.image',
     'panel.edge': '.backdrop .image',
@@ -1245,21 +1263,22 @@ const imageLoadingBindings = {
 const shellSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = {
   'app-frame': {
     'shell.frame': '.frame',
-    'shell.left': '.frame:not([data-sidebar-collapsed]) > .sidebarCol',
-    'shell.left-rim': '.frame:not([data-sidebar-collapsed],[data-sidebar-drawer]) > .sidebarCol::before',
-    'shell.right-inset-rim': '.frame:not([data-rightbar-collapsed],[data-rightbar-fullscreen]) > .rightbarCol::after',
-    'panel.border': '.frame > .sidebarCol',
+    'shell.frame-wide': '.frame:not([data-sidebar-drawer],[data-rightbar-fullscreen])',
+    'shell.left': '.frame:not([data-sidebar-drawer]) > .sidebarCol',
+    'shell.left-plane': '.frame:not([data-sidebar-drawer]) > .sidebarCol',
+    'shell.right': '.frame:not([data-rightbar-collapsed],[data-rightbar-fullscreen]) > .rightbarCol, .frame[data-rightbar-collapsed] > .rightbarCol > div',
+    'shell.right-plane':
+      '.frame:not([data-rightbar-collapsed],[data-rightbar-fullscreen]) > .rightbarCol, .frame[data-rightbar-collapsed] > .rightbarCol > div',
     'shell.center': '.frame > .centerCol',
     'shell.corner-marks': '.frame > .centerCol::before',
-    'shell.dock-panel': '.frame:not([data-rightbar-collapsed]) > .rightbarCol, .frame[data-rightbar-collapsed] > .rightbarCol > div',
-    'panel.edge': '.frame:not([data-rightbar-collapsed]) > .rightbarCol, .frame[data-rightbar-collapsed] > .rightbarCol > div',
     'shell.bottom-band': '.frame > .bottomRow'
   },
   'header-leading-controls': shellIcon('.controls > button.iconButton'),
   'rightbar-seat': {
     ...shellIcon('button:is(.c0-tabClose,.c0-addTab,.c1-iconButton)'),
-    'shell.dock-panel': '.c1-panel[data-sidebar-right-open] [data-dockkit-host="dock"] > section[data-dockkit-pane]',
-    'panel.edge': '.c1-panel[data-sidebar-right-open] [data-dockkit-host="dock"] > section[data-dockkit-pane]',
+    'shell.right': '.c1-panel[data-sidebar-right-panel="push"]',
+    'shell.right-plane': '.c1-panel[data-sidebar-right-panel="push"]',
+    'shell.dock-clear': '.c1-panel[data-sidebar-right-panel="push"] [data-dockkit-host="dock"] > section[data-dockkit-pane]',
     'dock.tab': rightbarTab,
     'dock.tab-hover': `${rightbarTab}:is(:hover,:focus-visible)`,
     'dock.tab-active': rightbarTabActive,
@@ -1480,10 +1499,11 @@ const dockBatchBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
   const panes = {
     ...tabChrome,
     ...nativeShellScroll(`${pane} > :is(.paneBody,.tabHostBody,.c1-tabHostBody)`),
-    'shell.sidebar-paint': pane,
-    'shell.dock-panel': pane,
-    'panel.edge': pane,
-    'panel.border': '[data-dockkit-host="dock"][data-dockkit-column="0"] > section:is(.tabHost,.c1-tabHost)',
+    'shell.sidebar-paint': ':scope > div',
+    'shell.dock-sample-bounds': ':scope > div',
+    'shell.right': ':scope > div',
+    'shell.right-plane': ':scope > div:not(:has([data-dockkit-float],[data-dockkit-dock-scrim]))',
+    'shell.dock-clear': pane,
     'shell.separator': `${pane} [data-dockkit-strip][role="tablist"]`,
     'label.secondary': `${pane} :is(.paneBody,.tabHostBody) > .empty`
   }
@@ -1511,7 +1531,7 @@ const dockBatchBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
       'shortcut.key': `kbd.${keys}key`
     }
   }
-  const rightbar = '.c0-panel[data-sidebar-right-open] > .c0-panelBody:not(:has([data-dockkit-pane]))'
+  const rightbar = '.c0-panel[data-sidebar-right-open]:not([data-sidebar-right-panel="fullscreen"])'
   const retry = '.notice[role="alert"] > button[type="button"]'
   const rename = 'input.name[type="text"]'
   return {
@@ -1550,10 +1570,9 @@ const dockBatchBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
     'rightbar-root': {
       ...panes,
       ...guide('c2-', 'c3-'),
-      'shell.sidebar-paint': `${pane}, ${rightbar}`,
-      'shell.dock-panel': `${pane}, ${rightbar}`,
-      'panel.edge': `${pane}, ${rightbar}`,
-      'panel.border': `${panes['panel.border']}, [data-sidebar-right-guide] button[data-sidebar-right-guide-entry]`,
+      'shell.sidebar-paint': rightbar,
+      'shell.right': rightbar,
+      'shell.right-plane': rightbar,
       'control.focus': `${tabChrome['control.focus']}, [data-sidebar-right-guide] button[data-sidebar-right-guide-entry]:focus-visible`
     },
     'guide-body': { ...guide('c0-', 'c1-'), 'dock.guide-placeholder': 'svg.c0-placeholderInk' },
@@ -1592,9 +1611,12 @@ const dockBatchBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
 })()
 const providerSeat: SurfaceBindings = {
   'shell.frame': '[data-slot="root"] > .frame',
+  'shell.frame-wide': '[data-slot="root"] > .frame:not([data-sidebar-drawer],[data-rightbar-fullscreen])',
   'shell.left': '[data-slot="root"] > .frame > .sidebarCol',
+  'shell.left-plane': '[data-slot="root"] > .frame:not([data-sidebar-drawer]) > .sidebarCol',
   'shell.center': '[data-slot="root"] > .frame > .centerCol',
-  'shell.dock-panel': '[data-slot="root"] > .frame > .rightbarCol'
+  'shell.right': '[data-slot="root"] > .frame > .rightbarCol',
+  'shell.right-plane': '[data-slot="root"] > .frame:not([data-rightbar-fullscreen],[data-rightbar-collapsed]) > .rightbarCol'
 }
 const rootProviderSeat = { ...providerSeat, 'shell.bottom-band': '[data-slot="root"] > .frame > .bottomRow' }
 const scopeProviderSeat = { ...providerSeat, 'shell.sidebar-paint': '[data-slot="root"] > .frame > :is(.sidebarCol,.rightbarCol)' }
@@ -1745,6 +1767,8 @@ const conversationCombosBatch: Readonly<Record<string, SurfaceBindings>> = (() =
   const composerPlaceholder = `${content} [data-composer-seat] > .composerStack`
   const sessionParts = {
     ...conversationScroll,
+    ...composerCard,
+    'chat.composer': `[data-composer-card], ${composerPlaceholder}:not(:has([data-composer-card])) > div:last-child`,
     'chat.frame-surface': `${content}[data-content-phase]`,
     'chat.prose': `${content} .viewArea, ${composerPlaceholder}`
   }
@@ -1825,8 +1849,7 @@ const conversationCombosBatch: Readonly<Record<string, SurfaceBindings>> = (() =
     },
     'draft-editor': {
       ...inputScroll,
-      'chat.composer': draftCard,
-      'chat.composer-plate': `${draftCard}::before`,
+      ...composerCard,
       'chat.composer-focus': `${draftCard}:focus-within:has([data-composer-input]:not([aria-disabled="true"]))`,
       'chat.draft': `${draft}:not([aria-disabled="true"])`,
       'chat.output-reference': `${draft} [data-composer-chip="file"] > .c1-reference`,
@@ -2118,9 +2141,7 @@ const voiceDevice = (prefix: string): SurfaceBindings => {
   }
 }
 const embeddedChips: SurfaceBindings = {
-  'chat.composer': '[data-composer-card]',
-  'chat.composer-plate': '[data-composer-card]::before',
-  'chat.composer-focus': '[data-composer-card]:focus-within',
+  ...composerCard,
   'chat.draft': '[data-composer-input][role="textbox"]',
   'composer.chip': '[data-composer-input] .c2-chip',
   'composer.chip.invalid': '[data-composer-input] .c2-chip.c2-invalid',
@@ -3043,6 +3064,7 @@ const onboardingStateBindings: Readonly<Record<string, SurfaceBindings>> = (() =
   const platformRetry = `${platform} .c0-status[role="status"] > button.c0-retry.c1-outline`
   const platformParts = {
     ...action(platformRetry),
+    'modal.plane': platform,
     'settings.overlay.surface': platform,
     'shell.separator': `${platform} > header.c0-header`,
     'preview.viewport': `${platform} > .c0-viewport`,
@@ -3319,6 +3341,8 @@ const uncoveredStateBindings: Readonly<Record<string, SurfaceBindings>> = {
   'workspace-picker': {
     ...menu('.c0-surface[data-menu-material]', 'c1'),
     ...modalBindings,
+    'modal.panel': '.c2-dialog:has(> .c2-content)',
+    'modal.plane': '.c2-dialog:has(> .c2-content)',
     'menu.surface': '.c0-surface > .c0-material',
     'panel.edge': '.c0-surface, .c0-surface > .c0-material, [role="dialog"][aria-modal="true"]',
     'panel.border': '.c1-footer',

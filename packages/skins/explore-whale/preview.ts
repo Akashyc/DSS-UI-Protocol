@@ -129,6 +129,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     return renderWhaleSurfaces({ 'material.palette': ':scope', ...whaleScrollbarBindings(selector, false) }, scopes)
   }
   const galleryScroll = [
+    '@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference){:is(#sidebar-root,#rightbar-seat,#rightbar-root) .stage{padding-block:36px; padding-inline:32px;}}',
     `:root {${whalePaint(material, 'light')}} ${galleryDark} {${whalePaint(material, 'dark')}}`,
     renderWhaleSurfaces({ 'material.palette': ':scope', ...whaleScrollbarBindings(':scope') }, galleryScopes),
     renderWhaleSurfaces(whaleScrollbarBindings('.rail'), galleryScopes)
@@ -177,7 +178,10 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
               return specimen
             }
             const overlay = whaleShadowOverlay(id, renderWhaleSurfaces)
-            const withButtons = replaceButtons(id, body, css)
+            // 冻结窄轨的第二枚 SVG 漏了宿主的 panelIcon 类；强制色回到原生样式时也应只显示一枚。
+            const shellBody =
+              id === 'sidebar-root' ? body.replace(/(class="c4-railMark"[^>]*><svg[^]*?<\/svg><\/span>)<svg /u, '$1<svg class="c4-panelIcon" ') : body
+            const withButtons = replaceButtons(id, shellBody, css)
             const withInputs = replaceInputs(id, withButtons)
             const renderedBody = replaceSwitches(withInputs)
             const sheets = [
@@ -186,7 +190,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
                 ? renderWhaleSurfaces({ 'material.palette': ':scope', ...whaleScrollbarBindings(specimenScroll[id]) }, scopes)
                 : '',
               Object.hasOwn(nestedScroll, id) ? renderNestedScroll(nestedScroll[id]) : '',
-              withButtons !== body ? buttonCss : '',
+              withButtons !== shellBody ? buttonCss : '',
               withInputs !== withButtons ? inputCss : '',
               renderedBody !== withInputs ? switchCss : ''
             ].filter(Boolean)

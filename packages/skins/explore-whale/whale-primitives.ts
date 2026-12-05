@@ -12,7 +12,7 @@
  * IN THE SOFTWARE.
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
-import { exploreWhaleColors, whaleInsetPlane, whalePlaneRim, whaleProjection } from './explore-whale.ts'
+import { exploreWhaleColors, whaleModalPlane } from './explore-whale.ts'
 
 const tint = (percent: number, other = 'transparent') => `color-mix(in srgb, var(--dss-whale-accent) ${percent}%, ${other})`
 // 分开内影和外影，适配端可在消费元素处插入它局部重绑的发丝线，而非继承 body 上已经求值的阴影。
@@ -190,7 +190,8 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
 
   // C3334–3338、C3382–3398：标准确认板与非输入栏主按钮。保留可用性、焦点和禁用弱化。
   { part: 'modal.panel', css: 'background:var(--dss-whale-menu); backdrop-filter:blur(14px);' },
-  { part: 'modal.plane', css: `${whalePlaneRim}${whaleInsetPlane(whaleProjection.panel)}` },
+  { part: 'modal.plane', css: whaleModalPlane() },
+  { part: 'modal.shortcut-plane', css: whaleModalPlane('translateY(30px)') },
   { part: 'modal.panel', when: 'lite', css: 'background:var(--dss-whale-menu-lite);backdrop-filter:none;' },
   {
     part: 'button.primary.outline',

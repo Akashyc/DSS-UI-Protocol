@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
-import { exploreWhaleColors as colors, whaleInsetPlane, whalePlaneRim, whaleProjection } from './explore-whale.ts'
+import { exploreWhaleColors as colors, whaleModalPlane, whalePlaneRim } from './explore-whale.ts'
 import { whaleStuds } from './whale-primitives.ts'
 
 const studdedControl = `--dss-whale-control-decoration: ${whaleStuds}; background: var(--dss-whale-control-decoration);`
@@ -89,7 +89,7 @@ export const whaleControlRules = [
   {
     part: 'settings.panel.marks',
     css: `
-    ${whalePlaneRim} inset:6px; ${whaleInsetPlane(whaleProjection.panel)}
+    ${whalePlaneRim} inset:6px;
     background: var(--dss-whale-mark) 0 6px / 13px 1px no-repeat, var(--dss-whale-mark) 6px 0 / 1px 13px no-repeat,
       var(--dss-whale-mark) 100% 6px / 13px 1px no-repeat, var(--dss-whale-mark) calc(100% - 6px) 0 / 1px 13px no-repeat,
       var(--dss-whale-mark) 0 calc(100% - 6px) / 13px 1px no-repeat, var(--dss-whale-mark) 6px 100% / 1px 13px no-repeat,
@@ -294,8 +294,7 @@ export const whaleControlRules = [
     css: `
     gap: .625rem; padding: clamp(.875rem, 3%, 1.25rem); border: 1px solid var(--dss-whale-bracket); border-block-start: 2px solid var(--dss-whale-line);
     border-radius: 2px; background: var(--dss-whale-dialog); color: var(--dss-whale-label); box-shadow: var(--dss-whale-depth); text-shadow: none;
-    &:not(:modal) {position:relative;}
-    &::after {${whalePlaneRim}${whaleInsetPlane(whaleProjection.panel)}}
+    ${whaleModalPlane()}
   `
   },
   { part: 'dialog.surface', when: 'lite', css: 'background: var(--dss-terminal-base, Canvas); box-shadow: none;' },

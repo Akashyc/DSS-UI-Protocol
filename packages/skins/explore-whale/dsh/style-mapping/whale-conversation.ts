@@ -94,7 +94,8 @@ export const whaleConversationBindings = {
 
   'chat.composer-seat': `${main} ${seat}:has(${card}):not(:has([data-conversation-composer-overlay]))`,
   'chat.composer': card,
-  'chat.composer-plate': `${card}::before`,
+  'chat.composer-open': `${card}:has([aria-expanded="true"], [data-composer-overlay] > :not([data-slot],[hidden]), [data-composer-overlay] [data-slot] > :not([hidden]))`,
+  'chat.composer-picker': `${card}${local('cardWorkspaceTrigger')}`,
   'chat.composer-focus': `${card}:focus-within`,
   'chat.composer-active': `${actualActivity} ${card}, ${card}:has([data-sending])`,
   'chat.composer-aligned': `${main} ${seat} :is([data-testid="todo-panel"], [data-goal-bar])`,

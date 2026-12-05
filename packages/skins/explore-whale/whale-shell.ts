@@ -13,7 +13,7 @@
  * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 import { type SurfaceRule } from '../../ui/component-surfaces.ts'
-import { whaleInsetPlane, whalePlaneRim, whaleProjection } from './explore-whale.ts'
+import { whaleInsetPlane, whaleModalPlane, whalePlaneRim, whaleProjection } from './explore-whale.ts'
 import { whaleStuds } from './whale-primitives.ts'
 
 const ink = 'var(--dsw-alias-label-primary)'
@@ -37,13 +37,13 @@ const rowHover = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 25
 const rowActive = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 255 / .10);color:${ink};box-shadow:none;`
 const rowMotion = 'transition:background-size 200ms cubic-bezier(.22,.88,.24,1),background-color 150ms ease,color 150ms ease,scale 150ms ease;'
 const shellShape = `border:0;border-radius:4px;box-shadow:${popShadow};`
-const sideHinge = (left: boolean) => `@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
-  transform:perspective(${whaleProjection.depth}px) rotateY(calc(${left ? 1 : -1} * var(--dss-whale-tilt-${left ? 'l' : 'r'},${whaleProjection.side}deg)));
+const sideHinge = (left: boolean) => `@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference) {
+  transform:perspective(${whaleProjection.depth}px) rotateY(calc(${left ? 1 : -1} * var(--dss-whale-tilt-${left ? 'l' : 'r'},${whaleProjection.side}deg))) skewY(calc(${left ? 1 : -1} * var(--dss-whale-rake-${left ? 'l' : 'r'},2.5deg)));
   transform-origin:${left ? '100%' : '0%'} 50%;
 }`
 const leftHinge = sideHinge(true)
 const rightHinge = sideHinge(false)
-const dockBounds = 'left:auto;right:0;width:var(--dss-whale-dock-span,100%);'
+const sidePaint = `${shellShape}background:${ticks},${nodes},${plate};`
 const noBlur = 'backdrop-filter:none;-webkit-backdrop-filter:none;'
 const rule = (part: string, css: string, when?: SurfaceRule['when']): SurfaceRule => (when ? { part, css, when } : { part, css })
 
@@ -71,30 +71,25 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.left-handle', 'grid-column:1 / 2;left:100% !important;'),
   rule('shell.right-handle', 'grid-column:3 / 4;left:calc(100% - var(--dss-whale-dock-span,100%)) !important;'),
   rule('shell.sidebar-paint', '--dsw-specific-sidebar-fill:var(--dss-whale-tile);'),
-  rule('shell.left', `position:relative;${shellShape}background:${plate};`),
-  rule('shell.left-rim', `${whalePlaneRim}background:${ticks},${nodes};${whaleInsetPlane(whaleProjection.side, true)}`),
-  rule('shell.right-inset-rim', `${whalePlaneRim}background:${ticks},${nodes};${whaleInsetPlane(whaleProjection.side)}`),
-  // 第一格的独立背板先于同格的宿主列绘制；原列继续裁剪滚动内容，但不会裁掉外侧角。
-  rule(
-    'shell.left-sheet',
-    `content:"";grid-area:1 / 1;order:-1;pointer-events:none;min-width:0;min-height:0;${shellShape}${leftHinge}background:${ticks},${nodes},${plate};`
-  ),
-  rule('shell.left-track', 'position:relative;background:transparent;border-right:0;'),
+  rule('shell.left', `position:relative;${sidePaint}`),
+  rule('shell.sample-width', 'width:100%;min-width:0;'),
+  rule('shell.dock-sample-bounds', '--dss-whale-tilt-r:2deg;--dss-whale-rake-r:1deg;'),
+  rule('shell.left-plane', leftHinge),
+  rule('shell.right-plane', rightHinge),
   rule('shell.left-inner', 'background:transparent;'),
+  rule('shell.rail', 'align-items:center;padding-inline:10px;'),
+  rule('shell.rail-group', 'align-self:center;align-items:center;margin-inline:0;'),
+  rule('shell.rail-toggle', 'display:grid;place-items:center;position:static;flex:none;width:36px;height:36px;padding:0;'),
+  rule('shell.rail-mark', 'display:grid;place-items:center;grid-area:1/1;'),
+  rule('shell.rail-icon', 'display:none;grid-area:1/1;'),
+  rule('shell.rail-icon-show', 'display:block;'),
+  rule('shell.rail-mark-hide', 'display:none;'),
   rule('shell.left-toggle', 'position:static;flex:none;'),
   rule('shell.center', `position:relative;${shellShape}background:var(--dss-whale-main-sheet);${noBlur}`),
   rule('shell.corner-marks', `${whalePlaneRim}background:${ticks},${nodes};${whaleInsetPlane(whaleProjection.chat)}`),
-  // 右框的后板与前沿分绘，实心内容不会埋掉刻线；不让任一装饰成为 fixed 浮窗的祖先。
-  rule('shell.right', 'background:transparent;'),
-  rule(
-    'shell.right-sheet',
-    `content:"";position:absolute;inset:0;${dockBounds}pointer-events:none;border-radius:4px;background:${plate};box-shadow:inset 0 1px rgb(255 255 255 / .06),0 6px 16px rgb(0 0 0 / .32);${rightHinge}`
-  ),
-  rule(
-    'shell.right-rim',
-    `content:"";position:absolute;inset:0;${dockBounds}pointer-events:none;z-index:11;border-radius:4px;background:${ticks};${rightHinge}`
-  ),
-  rule('shell.dock-clear', 'background:transparent;border-color:transparent;'),
+  rule('shell.right', sidePaint),
+  rule('shell.right-track', 'background:transparent;'),
+  rule('shell.dock-clear', 'background:transparent;border-color:transparent;box-shadow:none;'),
   rule('shell.dock-panel', `background:${plate};border-color:transparent;box-shadow:inset 0 0 0 .5px ${edge},${popShadow};`),
   rule('shell.bottom-band', `background:var(--dss-whale-layer-2);box-shadow:inset 0 .5px ${edge};`),
   rule('shell.separator', `box-shadow:inset 0 -.5px ${edge};border-color:transparent;`),
@@ -184,8 +179,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   // 无法采样后景时只把底漆做实，保留上层高光、棱边和投影，避免正文穿字。
   rule('settings.panel', 'background-color:var(--dss-whale-settings-solid);backdrop-filter:none;-webkit-backdrop-filter:none;', 'lite'),
   rule('settings.solid', 'background-color:var(--dss-whale-settings-solid);'),
-  rule('settings.plane', `${whalePlaneRim}${whaleInsetPlane(whaleProjection.panel)}`),
-  rule('settings.drawer-plane', 'display:none;'),
+  rule('settings.plane', whaleModalPlane()),
   rule('settings.clear', `background:transparent;${noBlur}`),
   rule('settings.title', 'letter-spacing:.14em;text-transform:uppercase;'),
   rule('settings.header', `box-shadow:inset 3px 0 ${line};padding-inline-start:10px;`),
