@@ -52,14 +52,6 @@ export const whaleControlRules = [
   `
   },
   { part: 'control.palette', when: 'compact', css: '--dss-whale-control-height: 2.5rem; --dss-whale-control-size: .875rem;' },
-  {
-    part: 'terminal.surface',
-    css: `
-    --dss-rule: var(--dss-whale-rule); --dss-paper: var(--dss-whale-layer); --dss-ink-muted: var(--dss-whale-muted);
-    --dss-route-color: var(--dss-whale-line); --dss-whale-host-secondary: var(--dss-whale-muted); --dss-whale-stud-ink: var(--dss-whale-muted);
-    color: var(--dss-whale-label);
-  `
-  },
 
   // 切页用页签底部自中心展开的标记（C358–389）；参数才用描边、淡底与顶线。
   { part: 'settings.viewport', css: 'padding: clamp(.75rem, 2.5%, 2rem);' },
@@ -267,33 +259,6 @@ export const whaleControlRules = [
   `
   },
   { part: 'switch.face.checked.centered', css: 'box-shadow: none;' },
-
-  { part: 'palette.options', css: 'gap: .625rem; margin-block: .375rem;' },
-  {
-    part: 'palette.option',
-    css: `
-    display: grid; align-content: start; justify-items: center; gap: 5px; min-inline-size: 2.75rem;
-    min-block-size: 0; padding: .125rem; border: 0; border-radius: 0; background: transparent; color: var(--dss-whale-muted); font-size: .75rem;
-  `
-  },
-  { part: 'palette.option.active', css: 'color: var(--dss-whale-label);' },
-  {
-    part: 'palette.swatch',
-    css: `
-    display: grid; place-items: center; box-sizing: border-box; inline-size: 34px; block-size: 34px; margin: 0; padding: 3px;
-    border: 1px solid var(--dss-whale-edge-3); border-radius: 0; background-clip: content-box; font-size: 1.125rem;
-  `
-  },
-  { part: 'palette.swatch.empty', css: 'border-style: dashed;' },
-  { part: 'palette.swatch.selected', css: 'border-color: currentColor; box-shadow: 0 4px 0 -2px currentColor;' },
-  { part: 'palette.editor', css: 'row-gap: .5rem; column-gap: 1.125rem; margin-block: .25rem .625rem;' },
-  { part: 'palette.picker', css: 'gap: .625rem;' },
-  { part: 'palette.plane', css: 'box-shadow: inset 0 0 0 1px var(--dss-whale-bracket);' },
-  { part: 'palette.hue', css: 'block-size: 1.5rem; background-position: center; background-repeat: no-repeat; background-size: 100% 10px; cursor: pointer;' },
-  { part: 'palette.hue.thumb', css: 'inset-block: calc(50% - 8px);' },
-  { part: 'palette.fields', css: 'gap: .5rem;' },
-  { part: 'palette.value', css: 'font-variant-numeric: tabular-nums; text-shadow: none;' },
-  { part: 'palette.channels', css: 'column-gap: .375rem;' },
 
   { part: 'action.group', css: 'gap: .375rem;' },
   {

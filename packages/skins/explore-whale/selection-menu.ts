@@ -42,5 +42,3 @@ export const renderSelectionPickerCss = (select: string) => `
     }
   }
 }`
-
-export const selectionPickerCss = renderSelectionPickerCss('select.dss-appearance-select')

@@ -1,16 +1,13 @@
 import { writeFile } from 'node:fs/promises'
 
-import { augmentDssTerminalGallery } from '../../../scripts/preview/gallery-dss-terminal.ts'
 import type { SkinPreviewModule } from '../../../scripts/preview/gallery-types.ts'
 import type * as ExploreWhale from './index.ts'
 import type { WhaleButtonVariant } from './index.ts'
-import { whaleTerminalStyles } from './preview/gallery-dss-terminal.ts'
 import { whaleShadowOverlay } from './preview/gallery-native-specimens.ts'
 
 export const createPreview: SkinPreviewModule['createPreview'] = async ({ compiledSkinDirectory }) => {
   const {
     createExploreWhaleSkin,
-    exploreWhalePalette,
     whalePaint,
     whaleButtonProps,
     renderWhaleButtonStyles,
@@ -20,13 +17,10 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     renderWhaleSwitchStyles,
     renderWhaleSurfaces,
     whalePrimitiveRules,
-    whaleScrollbarBindings,
-    selectionPickerCss,
-    sidebarSessionCardStyles
+    whaleScrollbarBindings
   } = (await import(new URL('index.js', compiledSkinDirectory).href)) as typeof ExploreWhale
   const preview = createExploreWhaleSkin()
   if (!preview.ok) throw new Error(preview.error)
-  const terminalStyles = whaleTerminalStyles(renderWhaleSurfaces)
   const scopes = {
     base: ':host',
     light: ':host(:not([data-ds-dark-theme]))',
@@ -170,7 +164,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
   }
 
   function renderPage(name: string, original: string) {
-    const renderedPage = original
+    const html = original
       .replace('</head>', `<style>${galleryScroll}</style>\n</head>`)
       .replace(/<title>([^<]+)<\/title>/u, '<title>$1 · 探索鲸影</title>')
       .replace(/<h1>([^<]+)<\/h1>/u, '<h1>$1 · 探索鲸影</h1>')
@@ -207,15 +201,6 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
         if (row.samples) coverage.push(row)
         return rendered
       })
-    const html = augmentDssTerminalGallery(name, renderedPage, {
-      ...terminalStyles,
-      swatches: exploreWhalePalette,
-      paint,
-      switchCss,
-      switchParts: whaleSwitchProps,
-      selectionPickerCss,
-      sidebarSessionCardStyles
-    })
     if (name === 'tokens.html') {
       return html
         .replace('</head>', `<style>${tokenPalette}</style>\n</head>`)

@@ -1,6 +1,4 @@
-import { access, copyFile, cp, readFile, readdir, writeFile } from 'node:fs/promises'
-
-import { augmentDssTerminalGallery } from './preview/gallery-dss-terminal.ts'
+import { access, copyFile, cp, readFile } from 'node:fs/promises'
 
 const native = new URL('../native/', import.meta.url)
 const gallery = new URL('gallery/', native)
@@ -16,9 +14,4 @@ if (!/^[a-f0-9]{40}$/u.test(source.commit) || !/^\d{4}-\d{2}-\d{2}$/u.test(sourc
 await Promise.all([new URL('index.html', gallery), new URL('data/tokens.json', native), new URL('specimens.json', native)].map((file) => access(file)))
 await cp(gallery, output, { recursive: true })
 await Promise.all([copyFile(sourceFile, new URL('source.json', output)), copyFile(new URL('DSH-UIUX-LICENSE', native), new URL('DSH-UIUX-LICENSE', output))])
-const pages = (await readdir(gallery, { withFileTypes: true })).filter((entry) => entry.isFile() && /^[a-z-]+\.html$/u.test(entry.name))
-for (const { name } of pages) {
-  const original = await readFile(new URL(name, gallery), 'utf8')
-  await writeFile(new URL(name, output), augmentDssTerminalGallery(name, original), 'utf8')
-}
 console.log(`已生成原生图鉴：dist/preview/native/index.html（${source.dshSourceDate}，${source.commit.slice(0, 7)}）`)

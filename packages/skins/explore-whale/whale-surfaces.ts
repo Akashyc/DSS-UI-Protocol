@@ -146,5 +146,3 @@ export function renderWhaleSurfaces(bindings: SurfaceBindings, scopes: SurfaceSc
 }
 
 export { whalePrimitiveRules, whaleScrollbarBindings } from './whale-primitives.ts'
-export { selectionPickerCss } from './selection-menu.ts'
-export { sidebarSessionCardStyles } from './sidebar-session-card-styles.ts'
