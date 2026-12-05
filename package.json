@@ -1,6 +1,6 @@
 {
   "name": "dss-ui-protocol",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "DSS·UI协议：组件契约、通用样式词元、皮肤材质规则与离线对照预览",
   "license": "MIT",
