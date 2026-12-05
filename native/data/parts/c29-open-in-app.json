@@ -9,7 +9,10 @@
       "group": "shell",
       "summary": "交付物卡片与变更审阅里的文件打开动作（非可视适配层）：自身不产生 DOM，校验带会话事件坐标的授权路由后，把文件关联交给共享的 24px 分体按钮——左半是 13px 应用图标，右半是 10px 下拉箭头。路由查询失败时降级为「显示文件位置」并保留下拉，菜单里追加一条禁用的「无法获取应用列表」；<code>available</code> 为 false（非桌面环境）时整条动作返回 <code>null</code>。打开失败由该控件自己发出一条顶部居中的警告 Toast，按钮在 <code>pending</code> 期间禁用。",
       "source": "packages/client/ui-open-in-app/src/client/FileRouteAction.tsx#L26",
-      "css": ["packages/client/ui-open-in-app/src/client/OpenTargetButton.module.css", "packages/client/ui-primitives/src/Menu.module.css"],
+      "css": [
+        "packages/client/ui-open-in-app/src/client/OpenTargetButton.module.css",
+        "packages/client/ui-primitives/src/Menu.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l4",
         "--dsw-radius-sm",
@@ -66,7 +69,13 @@
         }
       ],
       "notes": "非可视组件：分体按钮与下拉菜单都由共享控件提供，自身没有独立外观。只有原生桌面渲染；路由请求失败只影响菜单内容，主按钮仍保留「显示文件位置」作为兜底。",
-      "keywords": ["打开方式", "文件打开", "交付文件", "reveal", "open in app"]
+      "keywords": [
+        "打开方式",
+        "文件打开",
+        "交付文件",
+        "reveal",
+        "open in app"
+      ]
     },
     {
       "id": "open-in-app-action",
@@ -76,7 +85,10 @@
       "group": "shell",
       "summary": "工作区目录的「在本地打开」动作（非可视适配层）：把已安装应用目录（<code>openInAppApps</code>）与用户选择（<code>openInAppChoice</code>）映射成共享分体按钮，24px 紧凑态只有 13px 应用图标与 10px 箭头，主按钮 tooltip 是「用 Cursor 打开」。没有可启动应用时返回 <code>null</code>；<code>launch</code> 期间（<code>phase === 'busy'</code>）两个按钮禁用，<code>data-state</code> 变为 busy。目录变体不提供「显示文件位置」，菜单里只有应用行。",
       "source": "packages/client/ui-open-in-app/src/client/OpenInAppAction.tsx#L33",
-      "css": ["packages/client/ui-open-in-app/src/client/OpenTargetButton.module.css", "packages/client/ui-primitives/src/Menu.module.css"],
+      "css": [
+        "packages/client/ui-open-in-app/src/client/OpenTargetButton.module.css",
+        "packages/client/ui-primitives/src/Menu.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l4",
         "--dsw-radius-sm",
@@ -157,7 +169,13 @@
         }
       ],
       "notes": "非可视适配层：自身没有样式与 DOM。没有可启动应用时整条动作返回 null，因此卡片上可能「不出现」；菜单只有应用行，文件才有的「显示文件位置」页脚在这里不存在。",
-      "keywords": ["工作区", "在本地打开", "编辑器", "open in app", "directory"]
+      "keywords": [
+        "工作区",
+        "在本地打开",
+        "编辑器",
+        "open in app",
+        "directory"
+      ]
     },
     {
       "id": "file-open-target",
@@ -167,7 +185,10 @@
       "group": "shell",
       "summary": "文档预览的打开目标解析层（非可视）：查询桌面能力与文件关联后渲染共享的 24px 分体按钮；桌面能力不是 <code>true</code>（浏览器或查询未完成）时返回 <code>null</code>，因此用户只会在原生桌面里看到它。关联查询中且还没有首选应用时（<code>loading</code>）主按钮换成 13px 骨架块，两个按钮禁用；<code>empty</code> 为 true 时改用 36px 带字的大号变体。",
       "source": "packages/client/ui-open-in-app/src/client/OpenPathAction.tsx#L39",
-      "css": ["packages/client/ui-open-in-app/src/client/OpenTargetButton.module.css", "packages/client/ui-primitives/src/Menu.module.css"],
+      "css": [
+        "packages/client/ui-open-in-app/src/client/OpenTargetButton.module.css",
+        "packages/client/ui-primitives/src/Menu.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l4",
         "--dsw-radius-sm",
@@ -236,7 +257,13 @@
         }
       ],
       "notes": "非可视解析层：没有自己的 DOM；<code>desktop === null</code> 时挂载即查询，并在这段时间不渲染。它同时服务文档头（紧凑）与不可预览空态（<code>empty</code> → 36px 大号变体）。",
-      "keywords": ["文件关联", "默认应用", "open path", "reveal", "desktop"]
+      "keywords": [
+        "文件关联",
+        "默认应用",
+        "open path",
+        "reveal",
+        "desktop"
+      ]
     },
     {
       "id": "open-path-action",
@@ -246,7 +273,10 @@
       "group": "shell",
       "summary": "文档头工具条里的文件打开入口（非可视适配层）：自身只把 <code>absolutePath</code> 与注入的桌面/原生操作原样转交给 <code>FileOpenTarget</code>，所以外观就是共享的 24px 分体按钮——13px 应用图标加 10px 下拉箭头，菜单末尾固定「显示文件位置」。它出现在预览工具栏的路径标签右侧，与刷新等圆形图标按钮同一行；非桌面环境不渲染。",
       "source": "packages/client/ui-open-in-app/src/client/OpenPathAction.tsx#L64",
-      "css": ["packages/client/ui-open-in-app/src/client/OpenTargetButton.module.css", "packages/client/ui-primitives/src/Menu.module.css"],
+      "css": [
+        "packages/client/ui-open-in-app/src/client/OpenTargetButton.module.css",
+        "packages/client/ui-primitives/src/Menu.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l4",
         "--dsw-radius-sm",
@@ -304,7 +334,13 @@
         }
       ],
       "notes": "非可视组件：没有自己的样式和 DOM，等价于 <code>&lt;FileOpenTarget {...props} /&gt;</code>。注册在 <code>sidebar.right.tab.document.actions</code>，桌面能力未确认为 true 时整段不出现。",
-      "keywords": ["文档头", "打开方式", "文件", "document actions", "open path"]
+      "keywords": [
+        "文档头",
+        "打开方式",
+        "文件",
+        "document actions",
+        "open path"
+      ]
     },
     {
       "id": "open-path-empty-action",
@@ -314,7 +350,10 @@
       "group": "shell",
       "summary": "不可预览文件的空态里的大号打开动作（非可视适配层）：用 <code>prominent</code> 渲染共享分体按钮的 36px 变体，主按钮带文字（有应用时是「打开」，无应用时退化成「显示文件位置」），有应用时右侧还有 14px 箭头，菜单列出各应用并在末尾给「显示文件位置」；没有注册应用时只剩主按钮一个动作。",
       "source": "packages/client/ui-open-in-app/src/client/OpenPathEmptyAction.tsx#L19",
-      "css": ["packages/client/ui-open-in-app/src/client/OpenTargetButton.module.css", "packages/client/ui-primitives/src/Menu.module.css"],
+      "css": [
+        "packages/client/ui-open-in-app/src/client/OpenTargetButton.module.css",
+        "packages/client/ui-primitives/src/Menu.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l4",
         "--dsw-radius-sm",
@@ -377,7 +416,13 @@
         }
       ],
       "notes": "非可视组件：等价于 <code>&lt;FileOpenTarget {...props} empty /&gt;</code>，注册在 <code>sidebar.right.tab.document.unpreviewable</code>。它替代的是空态里原本「重试」的位置，所以用带文字的大号按钮而不是文档头的图标按钮。",
-      "keywords": ["空态", "不可预览", "打开方式", "unpreviewable", "open path"]
+      "keywords": [
+        "空态",
+        "不可预览",
+        "打开方式",
+        "unpreviewable",
+        "open path"
+      ]
     },
     {
       "id": "open-target-button",
@@ -510,7 +555,13 @@
         }
       ],
       "notes": "紧凑态主按钮只有图标，因此 <code>aria-label</code> 承载「用 Cursor 打开 / 显示文件位置」，并挂 <code>Tooltip</code>；36px 变体把文案写进按钮，去掉 <code>aria-label</code>。文件类型始终有「显示文件位置」页脚，且它是唯一没有可用应用时的默认动作；<code>defaultId</code> 命中不到时文件回退到关联列表第一个应用。打开失败时控件在按钮旁渲染 Toast；静态快照里 Tooltip 与 toast 都不出现。",
-      "keywords": ["分体按钮", "打开方式", "应用菜单", "split button", "reveal"]
+      "keywords": [
+        "分体按钮",
+        "打开方式",
+        "应用菜单",
+        "split button",
+        "reveal"
+      ]
     },
     {
       "id": "message-feedback-actions",
@@ -520,8 +571,15 @@
       "group": "shell",
       "summary": "助手消息操作行里的点赞/点踩对（位于复制与分支之间）：两个 28px 方形按钮（随 <code>--dsh-content-font-delta</code> 一起长）、15px 描边字形，默认 <code>--dsw-alias-label-tertiary</code>，悬停填充 <code>--dsw-alias-interactive-bg-hover</code> 并转 <code>--dsw-alias-label-secondary</code>。已记录的评分改用填充字形并带 <code>data-active</code>，指针离开这行后仍能看出结论；点击已记录的评分是撤销，未记录的点击会打开反馈弹窗。保存中两个按钮禁用（0.4 透明），失败时右侧追加 13px 的 <code>role=\"status\"</code> 提示。",
       "source": "packages/client/ui-message-feedback/src/client/MessageFeedbackActions.tsx#L25",
-      "css": ["packages/client/ui-message-feedback/src/client/MessageFeedbackActions.module.css"],
-      "tokens": ["--dsw-radius-sm", "--dsw-alias-label-tertiary", "--dsw-alias-interactive-bg-hover", "--dsw-alias-label-secondary"],
+      "css": [
+        "packages/client/ui-message-feedback/src/client/MessageFeedbackActions.module.css"
+      ],
+      "tokens": [
+        "--dsw-radius-sm",
+        "--dsw-alias-label-tertiary",
+        "--dsw-alias-interactive-bg-hover",
+        "--dsw-alias-label-secondary"
+      ],
       "specimens": [
         {
           "label": "默认态：两个描边图标按钮",
@@ -589,7 +647,14 @@
         }
       ],
       "notes": "两个按钮的 <code>aria-label</code> 在已记录时变成「取消标记」，<code>aria-pressed</code> 与 <code>data-active</code> 同步；首次 hover/focus 才拉取会话级反馈，避免逐条消息挂载时请求。加载失败与撤销失败都复用同一行 <code>role=\"status\"</code> 文案（13px），悬停填充与字号缩放分别走 <code>--dsw-alias-interactive-bg-hover</code> 与 <code>--dsh-content-font-delta</code>。",
-      "keywords": ["反馈", "点赞", "点踩", "like", "dislike", "rating"]
+      "keywords": [
+        "反馈",
+        "点赞",
+        "点踩",
+        "like",
+        "dislike",
+        "rating"
+      ]
     }
   ]
 }

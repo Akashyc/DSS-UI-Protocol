@@ -118,7 +118,14 @@
         }
       ],
       "notes": "卡片状态由 <code>subagentCardShell</code> 从两个分区合成：<code>available</code> 取并集、<code>writable</code> 取交集，<code>dirty</code> / <code>invalid</code> / <code>saving</code> / <code>failed</code> 任一为真即整体为真。部署把设置存成只读时，<code>SettingsForm</code> 会在控件上方加一条 12px 三级灰的 <code>.readOnly</code> 提示，保存按钮保持灰；某分区不可用则那一段 <code>.section</code> 整体消失（包括标题）。<code>view: 'summary'</code> 分支不看任何状态，永远回同一行描述。",
-      "keywords": ["子智能体", "子代理设置", "运行限制", "模型选择", "subagent settings", "plugins.item"]
+      "keywords": [
+        "子智能体",
+        "子代理设置",
+        "运行限制",
+        "模型选择",
+        "subagent settings",
+        "plugins.item"
+      ]
     },
     {
       "id": "subagent-limits-fields",
@@ -188,7 +195,14 @@
         }
       ],
       "notes": "两个字段的合法性判据来自控制器的字段规格：深度是不小于 0 的整数，并行上限是不小于 1 的整数，且都要求安全整数、拒绝 <code>-0</code>；草稿不合法时只是把保存挡住（连同「已覆盖」标记一起不显示），组件不会改写用户输入。<code>disabled</code> 取 <code>!writable || saving</code>，只读部署或保存进行中两个文本框一起变灰。",
-      "keywords": ["运行限制", "递归深度", "并行上限", "subagent limits", "maxDepth", "maxActiveSubagents"]
+      "keywords": [
+        "运行限制",
+        "递归深度",
+        "并行上限",
+        "subagent limits",
+        "maxDepth",
+        "maxActiveSubagents"
+      ]
     },
     {
       "id": "subagent-model-selection-fields",
@@ -198,7 +212,10 @@
       "group": "settings",
       "summary": "子智能体卡下半部分：一行 <code>.toggleRow</code>（13px 说明文字 + 36×20 的 <code>Switch</code>）决定是否允许 Agent 为子智能体挑模型，下面一行 12px 三级灰的 <code>.hint</code> 跟着开关换文案。开关打开后才渲染 <code>.selection</code>：候选清单是 280px 封顶、带 0.5px <code>--dsw-alias-border-l4</code> 描边和 <code>--dsw-radius-lg</code> 圆角的 <code>fieldset.models</code>，按提供方分组，组间一条 0.5px 分隔线；每行是 <code>auto minmax(0,1fr) auto</code> 的三列网格（复选框 / 13px 模型名 + 11px 路由 / 11px 状态），悬停整行染 <code>--dsw-alias-bg-layer-4</code>。",
       "source": "packages/client/ui-settings-subagent/src/client/SubagentModelSelectionFields.tsx#L22",
-      "css": ["packages/client/ui-settings-subagent/src/client/SubagentModelSelectionFields.module.css", "packages/client/ui-primitives/src/Switch.module.css"],
+      "css": [
+        "packages/client/ui-settings-subagent/src/client/SubagentModelSelectionFields.module.css",
+        "packages/client/ui-primitives/src/Switch.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-layer-4",
         "--dsw-alias-border-l3",
@@ -266,7 +283,13 @@
         }
       ],
       "notes": "候选来自 <code>subagentModelCandidates</code>：目录里公布的路由按提供方分组、<code>available: true</code>；存过但目录不再公布的路由落到「已保存但当前不可用」组（<code>providerName</code> 回落到 provider id、<code>modelName</code> 回落到 model id），勾选状态照旧保留，方便用户取消。<code>enabled</code> 打开且一条都没勾时底部给 <code>.invalid</code> 红字「保存前请至少选择一个模型。」；宿主修订变化时给 <code>.conflict</code> 红字提示（它在 <code>.selection</code> 之外，关掉开关也照样显示）；部分提供方失败时给 <code>.notice</code>。整行是 <code>label</code>，所以点模型名也能切换勾选。",
-      "keywords": ["模型授权", "模型选择", "允许子智能体选模型", "subagent model selection", "allowedModels"]
+      "keywords": [
+        "模型授权",
+        "模型选择",
+        "允许子智能体选模型",
+        "subagent model selection",
+        "allowedModels"
+      ]
     },
     {
       "id": "shortcut-editor",
@@ -276,7 +299,10 @@
       "group": "settings",
       "summary": "快捷键速查里某一行展开后的行内编辑器：<code>.inlineEditor</code> 竖排、右对齐，里面一行 <code>.inlineControls</code> 放「恢复默认」「移除」两个 12px 纯文字按钮和一个 <code>.recorder</code> 录键按钮（最小 96px 宽、26px 高、0.5px <code>--dsw-alias-border-l4</code> 描边、10px 圆角）。按钮默认写着「按下快捷键」；录到组合后按钮里换成真实键帽（<code>.recorded</code> 去掉底色与内边距，只留 <code>.keys</code> 的排布）。录键进行中会抢走文档级 keydown/keyup，Esc 退出、松开即保存，保存失败保留草稿并多出一个「重试保存」。",
       "source": "packages/client/ui-shortcuts/src/client/Editor.tsx#L25",
-      "css": ["packages/client/ui-shortcuts/src/client/Reference.module.css", "packages/client/ui-primitives/src/ShortcutKeys.module.css"],
+      "css": [
+        "packages/client/ui-shortcuts/src/client/Reference.module.css",
+        "packages/client/ui-primitives/src/ShortcutKeys.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-module-platform",
         "--dsw-alias-border-l2",
@@ -381,7 +407,14 @@
         }
       ],
       "notes": "只读条件 <code>readonly = busy || stale || config.status !== 'ready'</code>，所以加载中、读取失败、有未核对的修订时三个控件一起禁用。录键期间组件在 <code>document</code> 捕获阶段监听 keydown/keyup：Esc 退出、修饰键单独按下不算、桌面端最多两个非修饰键、按 <code>event.code</code> 记录所以不受输入法影响；macOS 松开 Command 时字符 keyup 可能缺失，代码里为此保留了兜底。录到的组合先本地判定（<code>issue</code> / <code>conflicts</code> / <code>stale</code> / <code>config.status</code>），全部通过才提交 <code>{type:'set'}</code>，否则把原因写进 <code>.srOnly</code> 并给按钮 <code>.recorder.invalid</code>。",
-      "keywords": ["快捷键编辑", "录键", "重设快捷键", "shortcut editor", "recorder", "按键录制"]
+      "keywords": [
+        "快捷键编辑",
+        "录键",
+        "重设快捷键",
+        "shortcut editor",
+        "recorder",
+        "按键录制"
+      ]
     },
     {
       "id": "shortcut-icon",
@@ -391,7 +424,9 @@
       "group": "settings",
       "summary": "快捷键功能自带的三枚装饰字形，颜色一律走 <code>currentColor</code>、不持有样式表：<code>edit</code>（12×12，viewBox <code>0 0 12 12</code>）用在速查行右侧悬停才浮现的 <code>.rowActions</code> 里，颜色是 <code>--dsw-alias-label-tertiary</code>；<code>error</code> 与 <code>success</code>（各 16×16）只出现在反馈 Toast 的图标位上，分别染 <code>--dsw-alias-state-warn-secondary</code> 与 <code>--dsw-alias-state-success-secondary</code>。三枚都是 <code>aria-hidden=\"true\"</code> 的纯装饰，语义由外层文字负责。",
       "source": "packages/client/ui-shortcuts/src/client/Icons.tsx#L13",
-      "css": ["packages/client/ui-shortcuts/src/client/Reference.module.css"],
+      "css": [
+        "packages/client/ui-shortcuts/src/client/Reference.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-module-platform",
         "--dsw-alias-interactive-bg-hover",
@@ -432,7 +467,14 @@
         }
       ],
       "notes": "三枚字形都画在一个 <code>fill=\"currentColor\"</code> 的 svg 里，所以颜色完全由调用方的类决定——这也是它没有样式表的原因：条目里列的 <code>Reference.module.css</code> 只是它真实落点（<code>.rowActions</code> / <code>.toastSuccess</code> / <code>.toastError</code>）的宿主样式。它与 ui-primitives 的图标族不是一套：这里只服务快捷键速查的「编辑」入口与成功／失败反馈，图标本身不带 <code>stroke-width</code>（字形是填充几何）。",
-      "keywords": ["快捷键图标", "编辑图标", "成功图标", "错误图标", "shortcut icon", "glyph"]
+      "keywords": [
+        "快捷键图标",
+        "编辑图标",
+        "成功图标",
+        "错误图标",
+        "shortcut icon",
+        "glyph"
+      ]
     },
     {
       "id": "shortcuts-row",
@@ -500,7 +542,13 @@
         }
       ],
       "notes": "按钮的提示是 <code>Tooltip disabled={!shortcut?.keys.length}</code>：命令被解绑或还没读到目录时不弹气泡，按钮本体照样渲染（<code>disabled</code> 不会重挂锚点，所以过渡不会被切断）。行的底边分隔线来自 <code>.setting</code> 自己，不依赖父级列表——所以它既能落在设置页里，也能单独复用。",
-      "keywords": ["快捷键设置行", "快捷键入口", "通用设置", "shortcuts row", "settings.general.item"]
+      "keywords": [
+        "快捷键设置行",
+        "快捷键入口",
+        "通用设置",
+        "shortcuts row",
+        "settings.general.item"
+      ]
     },
     {
       "id": "shortcut-reference",
@@ -609,7 +657,14 @@
         }
       ],
       "notes": "排序是三层：固定组合排最后（<code>response.stop</code> 之前先让位），其余先按 <code>coreActionOrder</code> 里 20 个核心命令的产品顺序，再按 id 字典序；一旦有搜索词，相关度排名（<code>rankByName</code>：忽略大小写的有序子序列、前缀命中优先）压过上面两层。搜索会同时匹配命令名、别名、键帽字符串与 <code>aria</code>（含把 Meta 写成 Cmd 的变体）。对话框整体是 <code>headless</code> 的 <code>Modal</code>：遮罩、Esc、<code>aria-modal</code> 与「点击遮罩关闭」由 Modal 提供，标题栏、搜索行、列表与页脚由本组件自绘。恢复全部默认要过一道确认弹窗（本条目未截）；行内编辑期间点击行外空白会先关掉编辑器而不是关对话框。成功／失败反馈走 <code>Toast</code>，成功时用 <code>ShortcutIcon kind='success'</code>（绿色），失败时用 <code>error</code> 字形（警告色）。",
-      "keywords": ["快捷键速查", "快捷键面板", "恢复全部默认", "keyboard shortcuts", "shell.overlay", "键位"]
+      "keywords": [
+        "快捷键速查",
+        "快捷键面板",
+        "恢复全部默认",
+        "keyboard shortcuts",
+        "shell.overlay",
+        "键位"
+      ]
     },
     {
       "id": "skill-reference",
@@ -619,8 +674,15 @@
       "group": "settings",
       "summary": "已发送用户文本里的 <code>/技能名</code> 引用节点：渲染成 ui-primitives 的 <code>ReferenceChip appearance=\"skill\"</code>——只显示 <code>/</code> 加名字（技能引用不带字形），<code>title</code> 保留用户原始拼写。芯片是 <code>.refChip.slashChip</code>：<code>display:inline</code> 与宿主行盒共用基线、左右各 2px 外边距、500 字重，颜色是 <code>--dsw-alias-state-business-primary</code>，等宽只由 <code>.slashChip</code> 加上（<code>--dsw-font-markdown-code-font-family</code>）。交互模式下额外叠一层 <code>.fileMention</code>：颜色切到 <code>--dsw-alias-link</code>、悬停或聚焦才画虚线下划线，单击请会话把该技能的 SKILL.md 在右侧栏打开。",
       "source": "packages/client/ui-skill/src/client/SkillReference.tsx#L21",
-      "css": ["packages/client/ui-primitives/src/user-text.module.css", "packages/client/ui-primitives/src/markdown/MarkdownText.module.css"],
-      "tokens": ["--dsw-alias-link", "--dsw-alias-state-business-primary", "--dsw-font-markdown-code-font-family"],
+      "css": [
+        "packages/client/ui-primitives/src/user-text.module.css",
+        "packages/client/ui-primitives/src/markdown/MarkdownText.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-link",
+        "--dsw-alias-state-business-primary",
+        "--dsw-font-markdown-code-font-family"
+      ],
       "specimens": [
         {
           "label": "可交互芯片：button + .fileMention",
@@ -660,7 +722,14 @@
         }
       ],
       "notes": "匹配规则在 <code>user-text-rules.ts</code>：只认「非空白 + <code>/名字</code> + 非空白」这种独立 token，而且名字必须出现在本会话技能目录的已确认清单里（<code>context.read('skillNames')</code>），所以随手打的斜杠单词不会变芯片。点击后走 <code>openReference</code>：先在已落定的目录里找 <code>path</code>，再用 <code>sidebarRight.openResource</code> 打开该 SKILL.md；这不是「执行技能」——真正的加载由模型调用 <code>skill</code> 工具完成。子会话里这个引用源直接返回 false，技能引用不会在子智能体会话里打开预览。",
-      "keywords": ["技能引用", "斜杠技能", "skill chip", "/skill", "skill reference", "reference chip"]
+      "keywords": [
+        "技能引用",
+        "斜杠技能",
+        "skill chip",
+        "/skill",
+        "skill reference",
+        "reference chip"
+      ]
     },
     {
       "id": "skill-row",
@@ -670,7 +739,10 @@
       "group": "settings",
       "summary": "<code>skill</code> 工具调用的专用行视图：一行 24px 高（随字号设置浮动的 <code>--dsh-content-font-delta</code>）的强调摘要——16px 的字形位 + 13px「加载技能」+ 一个 2×2 的 <code>--dsw-alias-label-caption</code> 圆点 + 13px 技能名（超出省略号），运行时整行套一层 <code>TextShimmer</code> 扫光、静止时是三级灰、悬停升到二级灰。展开体是 <code>.instructionsCard</code>：11px 大写的「说明」头条、<code>--dsw-alias-markdown-code-block</code> 底、<code>--dsw-radius-lg</code> 圆角、最高 260px 的 <code>pre</code>（用 <code>--dsw-font-markdown-code-block-small</code>），下面一枚悬停才现形的「查看」药丸。",
       "source": "packages/client/ui-skill/src/client/SkillRow.tsx#L102",
-      "css": ["packages/client/ui-skill/src/client/SkillRow.module.css", "packages/client/ui-primitives/src/TextShimmer.module.css"],
+      "css": [
+        "packages/client/ui-skill/src/client/SkillRow.module.css",
+        "packages/client/ui-primitives/src/TextShimmer.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l1",
@@ -759,7 +831,13 @@
         }
       ],
       "notes": "状态完全从日志切片推导（<code>skillRowModel</code>）：未结算 = running、<code>error.code === 'interrupted'</code> = stopped、<code>isError</code> = error，其余 ok，不查实时技能目录——所以回放旧会话时行内容不会变。摘要取 <code>args</code> 里 <code>name</code> 的第一行（JSON 被截断时退回参数原文第一行、再退回 <code>callId</code>）；能展开的唯一条件是结果里有文本输出。运行中的状态语义只写在 <code>.visuallyHidden</code> 里（「正在加载 skill」/「skill 加载失败」），颜色本身不承载信息。整行是 <code>role='button'</code> + <code>tabIndex=0</code>，Enter 与空格都能开合，<code>aria-expanded</code> 跟着展开态走。<code>phase: 'preparing'</code> 时是另一套 DOM：只有字形位 + 屏幕外文案 + 扫光标题，没有圆点与摘要。",
-      "keywords": ["技能工具行", "加载技能", "skill toolview", "skill row", "说明披露"]
+      "keywords": [
+        "技能工具行",
+        "加载技能",
+        "skill toolview",
+        "skill row",
+        "说明披露"
+      ]
     }
   ]
 }

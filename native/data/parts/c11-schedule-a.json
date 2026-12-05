@@ -70,7 +70,14 @@
         }
       ],
       "notes": "状态矩阵：loading + 未填充 → 居中转圈；error + 未填充 → 居中失败块；error + 已填充 → 紧凑横条；loading + 已填充 或 ready → 返回空 fragment。组件自身没有外壳、没有最小高度，尺寸完全由父级决定（任务页列表栏、任务详情、标签页的 <code>.tabBody</code>）。这条与 <code>DeliveryHistory</code> 的内部状态是同一套写法，区别是投递记录把「空」也画成自己的空态，而任务目录把「空」交给列表页。",
-      "keywords": ["目录状态", "加载失败", "空态", "catalog loading", "retry", "任务目录"]
+      "keywords": [
+        "目录状态",
+        "加载失败",
+        "空态",
+        "catalog loading",
+        "retry",
+        "任务目录"
+      ]
     },
     {
       "id": "date-picker",
@@ -80,7 +87,10 @@
       "group": "panels",
       "summary": "一次性日期的月历面板，由共享 <code>PickerPopover</code> 门户渲染：面板 <code>position:fixed</code>、16px 圆角、菜单材质，内容 <code>.calendar</code> 宽 232px、8px 内边距、4px 行距。标题行是 26×26 的两个翻月按钮夹一个 13px 居中的月份名；下面是 7 列网格（行内 <code>gap:2px</code>），星期表头 22px 高、11px tertiary，日期格 28px 高、8px 圆角、13px 等宽数字。今天用 0.5px 内发丝环标记（<code>[aria-current='date']</code>），已暂存的那天用 <code>--dsw-alias-button-ghost-active-fill</code> 填充 + 1px 内描边，悬停换 <code>--dsw-alias-interactive-bg-hover</code>，<code>:focus-visible</code> 是 2px 品牌色内描边。",
       "source": "packages/client/ui-schedule/src/client/DatePicker.tsx#L118",
-      "css": ["packages/client/ui-schedule/src/client/DatePicker.module.css", "packages/client/ui-schedule/src/client/PickerPopover.module.css"],
+      "css": [
+        "packages/client/ui-schedule/src/client/DatePicker.module.css",
+        "packages/client/ui-schedule/src/client/PickerPopover.module.css"
+      ],
       "tokens": [
         "--dsw-alias-label-primary",
         "--dsw-alias-label-secondary",
@@ -155,7 +165,14 @@
         }
       ],
       "notes": "面板只画月历：行的只读触发器显示 <code>YYYY/MM/DD</code>，暂存草稿存 ISO 文本。打开时视图回到暂存日，并把键盘焦点放到那天（唯一 <code>tabIndex=0</code> 的格子）；方向键在月内走位（左右 ±1 天、上下 ±7 天，越界夹到本月边界），Enter / 空格拾取，翻月时同日夹到月末。月名用 <code>Intl.DateTimeFormat</code> 的 UTC 时区生成，所以面板不会随浏览器时区漂移；网格补白格是 <code>aria-hidden</code> 的 <code>.blank</code>，只有 28px 高、没有圆角与指针。",
-      "keywords": ["月历", "日期选择", "calendar", "month grid", "date picker", "翻月"]
+      "keywords": [
+        "月历",
+        "日期选择",
+        "calendar",
+        "month grid",
+        "date picker",
+        "翻月"
+      ]
     },
     {
       "id": "schedule-delete-toast",
@@ -165,7 +182,9 @@
       "group": "panels",
       "summary": "删除任务的全局结果横幅，注册在 <code>shell.overlay</code>：成功走 <code>Toast tone=\"success\"</code>（自带 16px 绿色对勾），失败传 <code>IconWarningOutlineRegular</code> 走默认的警告色图标槽。横幅是 12px 16px 内边距、<code>--dsw-radius-lg</code> 圆角、浅深色主题都一样的深色 <code>--dsw-alias-toast-bg</code> 表面，14px/22px 文字，<code>top:40px</code> 居中、<code>z-index:1100</code>，且不吃指针事件。默认满透明度保持 3 秒后淡出 1 秒，淡出结束由 <code>onDone</code> 调 <code>dismiss</code> 卸载。",
       "source": "packages/client/ui-schedule/src/client/DeleteToast.tsx#L77",
-      "css": ["packages/client/ui-primitives/src/Toast.module.css"],
+      "css": [
+        "packages/client/ui-primitives/src/Toast.module.css"
+      ],
       "tokens": [
         "--dsw-radius-lg",
         "--dsw-alias-toast-bg",
@@ -209,7 +228,13 @@
         }
       ],
       "notes": "这个文件导出三样东西：状态类型、<code>createDeleteToastSource()</code>（一个 observable store，带 <code>report</code> / <code>dismiss</code>），以及注册在 <code>shell.overlay</code> 的渲染组件。三个删除入口（任务页、会话任务标签页、会话头部提醒浮层）都往同一个 store 里 <code>report</code>，所以结果不会随请求它的面板或标签页卸载而消失；<code>outcome === 'pending'</code> 不播报（在途的那次删除会报自己的结果）。每次显示都把 <code>seq</code> 递增并作为 <code>key</code>，重放同一条文案也会重新计时。<code>tone=\"success\"</code> 时传进来的 <code>icon</code> 会被忽略。",
-      "keywords": ["删除结果", "toast", "横幅", "shell overlay", "删除提示"]
+      "keywords": [
+        "删除结果",
+        "toast",
+        "横幅",
+        "shell overlay",
+        "删除提示"
+      ]
     },
     {
       "id": "delivery-history",
@@ -300,7 +325,14 @@
         }
       ],
       "notes": "每页固定 20 条，用 <code>before</code> 游标往后翻，结果按 <code>messageId</code> 去重后再追加；一次只允许一个在途请求，刷新会把更早的页作废（<code>epoch</code> 序号），卸载时两个迟到结果都被忽略。失败且有记录 → 12px 紧凑横条，失败且没有记录 → 居中的 24px 警告 + 「重试」（那一段是 <code>CatalogFeedback</code> 的同款写法，本条目只演示前一种）。「展开 / 收起」只在文本真的被两行截断时才渲染，用 <code>ResizeObserver</code> 量 <code>scrollHeight &gt; clientHeight</code>，展开后不再量，折叠回去才恢复。页脚的信息按钮本身由 <code>Tooltip</code> 门户渲染气泡，静态快照里展示的是点开后的规则文本。",
-      "keywords": ["投递记录", "运行历史", "delivery history", "分页", "保留规则", "加载更多"]
+      "keywords": [
+        "投递记录",
+        "运行历史",
+        "delivery history",
+        "分页",
+        "保留规则",
+        "加载更多"
+      ]
     },
     {
       "id": "picker-popover",
@@ -389,7 +421,13 @@
         }
       ],
       "notes": "面板是 <code>role=\"dialog\"</code>，打开它的行声明 <code>aria-haspopup=\"dialog\"</code>；<code>useDismissOnOutsidePointer</code> 把触发器和面板都算作内侧，所以点触发器不会被当成外部点击，而面板内部的点击还会 <code>stopPropagation</code>，避免事件冒泡回那一行（门户里的 React 事件仍沿 React 树冒泡）。定位参数是 <code>gap:4</code>、<code>margin:12</code>，由 <code>useAnchoredPosition</code> 计算；测量前用 <code>visibility:hidden;left:0;top:0</code> 先布局一次，避免闪一帧。面板自身不滚动——滚动条由内部列自己承担，比如时/分/秒列各 216px 高、自带滚动。",
-      "keywords": ["浮层", "popover", "portal", "锚定面板", "picker shell"]
+      "keywords": [
+        "浮层",
+        "popover",
+        "portal",
+        "锚定面板",
+        "picker shell"
+      ]
     },
     {
       "id": "schedule-catalog-action",
@@ -399,7 +437,9 @@
       "group": "panels",
       "summary": "会话头部的提醒入口与它的提醒目录浮层：收起时只有一个 28×28、28px 圆角的图标按钮，图标 16px 取 tertiary 色；<code>:hover</code> / <code>:focus-visible</code> 时转 secondary 并加一层 <code>--dsw-alias-interactive-bg-hover</code>，展开态（<code>[aria-expanded='true']</code>）只加同款底色、颜色仍是 tertiary。点开后是门户到 body 的 <code>&lt;ul&gt;</code> 菜单：宽 336px、<code>max-height:min(420px, calc(100vh - 140px))</code>、3px 内边距配 1px 行距、16px 圆角；一行至少 48px 高、<code>10px 12px</code> 内边距、10px 圆角，整行是一颗打开按钮（<code>.openButton::after</code> 铺满整行），右侧 20×20 的删除按钮单独收回指针事件。逾期行整行铺 <code>--dsw-alias-state-warn-tertiary</code>，并把频率行与「下次运行」都换成 warn 文字色。",
       "source": "packages/client/ui-schedule/src/client/ScheduleCatalogAction.tsx#L35",
-      "css": ["packages/client/ui-schedule/src/client/ScheduleCatalogAction.module.css"],
+      "css": [
+        "packages/client/ui-schedule/src/client/ScheduleCatalogAction.module.css"
+      ],
       "tokens": [
         "--dsw-alias-label-primary",
         "--dsw-alias-label-secondary",
@@ -479,7 +519,14 @@
         }
       ],
       "notes": "入口只在会话打开、且（目录已有记录 或 读取失败）时出现；首读为空时返回 null，避免在头部闪一个随后又被撤掉的 chip。图标按钮没有可见文字，提醒数量只落在 <code>aria-label</code> 上（1 条用 <code>trigger.one</code>、其余 <code>trigger.other</code>；数量为 0 时才退回 <code>trigger.label</code>）。正好只有 1 条且读取成功时 <code>aria-expanded</code> 不写，点击直接打开那张任务的详情。菜单里的「正在加载」行只在刷新时叠加在保留的行之上，行内的时间每秒重算一次，所以旁边的相对距离会走。删除进行中只把删除按钮的指针换成 wait（<code>:disabled</code> 只写 <code>cursor: wait</code>，不改墨色），整行仍可打开。",
-      "keywords": ["提醒入口", "日程目录", "reminder", "session header", "删除任务", "逾期"]
+      "keywords": [
+        "提醒入口",
+        "日程目录",
+        "reminder",
+        "session header",
+        "删除任务",
+        "逾期"
+      ]
     },
     {
       "id": "schedule-task-tab",
@@ -562,7 +609,13 @@
         }
       ],
       "notes": "「已答复」不等于「目录 ready」，而是「本次导航基线之后发出的那次读已经成功」——基线是导航 revision 变化时记下的 <code>readRequest</code>，判据是 <code>readSettled &gt; baseline.request</code>，所以刚创建、目录还没读到的任务不会被误判成已删除。读成功而绑定仍对不上时，effect 会 <code>forget</code> 掉绑定，让恢复的标签页回到同一屏反馈；带编辑草稿的详情在目录行消失后仍留在屏幕上。它注册在 <code>sidebar.right.pane.tab</code>，样式表与 <code>TaskDetail</code>、任务页共用同一张 <code>TaskManagerPage.module.css</code>（有任务时的详情外观见 task-detail 条目）。",
-      "keywords": ["任务标签页", "sidebar tab", "任务详情", "missing task", "目录基线"]
+      "keywords": [
+        "任务标签页",
+        "sidebar tab",
+        "任务详情",
+        "missing task",
+        "目录基线"
+      ]
     },
     {
       "id": "schedule-task-tab-title",
@@ -572,7 +625,10 @@
       "group": "panels",
       "summary": "任务标签页的标签文字：一个 16px 时钟字形（<code>.tabTitleIcon</code>，secondary 色、<code>flex:none</code>）加任务标题。字形与文字之间没有自己的间距——芯片里那 5px 来自 dockkit 的 <code>.tabTitle</code>（flex 行）；芯片本身 28px 高、80–170px 宽、<code>0 10px</code> 内边距、<code>--dsw-radius-sm</code> 圆角，激活态底色是 <code>--dsw-alias-markdown-tag</code>，末端 20×20 的关闭按钮只在激活、悬停或聚焦时出现。目录里还没有这一行时，文字退到 <code>detail.label</code>（「任务详情」），字形照旧。",
       "source": "packages/client/ui-schedule/src/client/ScheduleTaskTabTitle.tsx#L28",
-      "css": ["packages/client/ui-schedule/src/client/TaskManagerPage.module.css", "packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-schedule/src/client/TaskManagerPage.module.css",
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-label-primary",
         "--dsw-alias-label-secondary",
@@ -631,7 +687,13 @@
         }
       ],
       "notes": "这个组件本身只产生「字形 + 文本」这段片段，芯片、标签轨与裁切都由 ui-dockkit 绘制（示例一并给出，尺寸才成立）。标题超宽时不打省略号，而是由 dockkit 的 <code>TabTitle</code> 给 <code>.tabTitle</code> 打上 <code>data-dockkit-tab-clipped</code>，在末端 16px 用蒙版淡出。它注册在 <code>sidebar.right.pane.tab.title</code>；没有这个注册者时，芯片只会显示打开时捕获的常量文本，叫不出具体任务。",
-      "keywords": ["标签标题", "tab title", "时钟字形", "任务名", "chip"]
+      "keywords": [
+        "标签标题",
+        "tab title",
+        "时钟字形",
+        "任务名",
+        "chip"
+      ]
     },
     {
       "id": "schedule-turn-card",
@@ -720,7 +782,13 @@
         }
       ],
       "notes": "卡座挂在 <code>conversation.chat.turnTail</code>（回合收尾的列表坐席，独立于工具组的折叠面板，所以工具组收起时卡片仍可见）。列表里每个条目都会为每个回合渲染一次，因此这个条目自己把 turn 收窄：<code>selectScheduleTasks</code> 用 <code>turn.data.get('schedule-created')</code> 配 <code>turn.end?.seq ?? seq</code> 筛出本回合创建的任务，为空就返回 null，整块不渲染。挂载时那次目录请求带着当时的读取序号，只有「在卡座出现之后发出且成功」的读才被采信，避免更早读到的旧目录把任务说成已删除；失败的读不改变卡片，仍按创建时的规则显示。",
-      "keywords": ["创建任务", "turn tail", "schedule_create", "回合卡片", "已删除"]
+      "keywords": [
+        "创建任务",
+        "turn tail",
+        "schedule_create",
+        "回合卡片",
+        "已删除"
+      ]
     }
   ]
 }

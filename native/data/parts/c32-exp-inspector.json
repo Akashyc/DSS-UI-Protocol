@@ -9,7 +9,9 @@
       "group": "agent",
       "summary": "会话检查器底部那块可以调高的原始数据面板：顶边是一条 5px 高的 <code>.detailsResize</code> 拖拽条（<code>cursor: row-resize</code>、<code>touch-action: none</code>，指针按下后接管拖动），下面 <code>padding: 6px 8px</code> 的工具栏里「原始数据」标题占满剩余宽度、右侧是「关闭」按钮，底缘 0.5px <code>--dsw-alias-border-l2</code>。主体是等宽字体的 <code>&lt;pre&gt;</code>（<code>overflow: auto</code>、<code>white-space: pre-wrap</code>、<code>overflow-wrap: anywhere</code>），或者换成一整块 <code>.objectDetails</code>（8px 内边距 + 独立滚动）来放对象树——传了 <code>children</code> 就走后者。高度由组件内联的 <code>flex-basis</code> 百分比决定（默认 40%，CSS 兜底也是 <code>flex: 0 0 40%</code>），上限 <code>max-height: 80%</code>，键盘 ↑/↓ 每次 5%、Home/End 直落 15%/80%。",
       "source": "packages/experimental/session-inspector/src/client/views/InspectorDetails.tsx#L29",
-      "css": ["packages/experimental/session-inspector/src/client/views/inspector.module.css"],
+      "css": [
+        "packages/experimental/session-inspector/src/client/views/inspector.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-label-primary",
@@ -75,7 +77,13 @@
         }
       ],
       "notes": "拖拽条是 <code>role=\"separator\"</code> + <code>tabindex=\"0\"</code> 的 5px 横条，<code>aria-valuemin/max/now</code> 报 15/80/当前百分比，<code>aria-controls</code> 指向面板自身的 <code>useId()</code>；拖动期间 <code>setPointerCapture</code> 锁定指针，<code>onLostPointerCapture</code> 兜底清状态。高度只在 15%–80% 之间取值（<code>clampPercent</code>），<code>max-height: 80%</code> 保证上方的表格不会被完全挤掉。失败态只改 <code>role</code>，颜色不变。易混：InspectorTable 的滚动区是 <code>.scroller</code>，本面板的滚动区是 <code>.details pre</code> 或 <code>.objectDetails</code>，两者互不嵌套。",
-      "keywords": ["原始数据", "详情面板", "raw data", "拖拽调整高度", "inspector details"]
+      "keywords": [
+        "原始数据",
+        "详情面板",
+        "raw data",
+        "拖拽调整高度",
+        "inspector details"
+      ]
     },
     {
       "id": "inspector-json-tree",
@@ -85,8 +93,14 @@
       "group": "agent",
       "summary": "把 <code>inspectorJson()</code> 的文本 <code>JSON.parse</code> 之后摊成的静态值树：根是 <code>&lt;ul class=\"objectTree\"&gt;</code>，每个容器（根和所有嵌套对象/数组）都是默认展开的 <code>&lt;details open&gt;</code>，键名用 <code>.objectField</code>、标量用 <code>.objectValue</code>、类型标签（<code>Object</code> / <code>Array(n)</code>）与「空」占位用 <code>.objectMuted</code>。等宽字体、每层缩进 16px、每条 2px 上下留白，超长字符串靠 <code>overflow-wrap: anywhere</code> 折行。因为没有对象导航，它没有 <code>↗</code> 跳转按钮，也不分页——数组的 50 条上限在这里是 <code>Infinity</code>，整条记录的 JSON 一次列完；<code>text</code> 为空串时根行显示 <code>undefined</code>。",
       "source": "packages/experimental/session-inspector/src/client/views/InspectorObjectTree.tsx#L103",
-      "css": ["packages/experimental/session-inspector/src/client/views/inspector.module.css"],
-      "tokens": ["--dsw-alias-label-primary", "--dsw-alias-label-secondary", "--dsw-alias-label-tertiary"],
+      "css": [
+        "packages/experimental/session-inspector/src/client/views/inspector.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-label-primary",
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-label-tertiary"
+      ],
       "specimens": [
         {
           "label": "默认：一条 assistant/message 记录的完整值树",
@@ -114,7 +128,13 @@
         }
       ],
       "notes": "与 InspectorObjectTree 的差别都在这一层：<code>navigation</code> 为空所以不渲染 <code>↗</code> 引用按钮、不订阅 publication、也不做 50 条分页（<code>limit</code> 取 <code>Infinity</code>），并且数组/类型化数组合成出来的「其他属性」伪行在 JSON 模式下被直接跳过。展开/收起是原生 <code>&lt;details&gt;</code>，键盘与读屏直接可用；根行默认展开后由用户自行折叠。解析失败没有兜底分支——调用方（InspectorTable）先看 <code>inspectorJson</code> 的 <code>failed</code>，失败时把文本交给 InspectorDetails 而不是这棵树。",
-      "keywords": ["JSON 树", "值树", "json tree", "原始数据", "对象展开"]
+      "keywords": [
+        "JSON 树",
+        "值树",
+        "json tree",
+        "原始数据",
+        "对象展开"
+      ]
     },
     {
       "id": "inspector-object-tree",
@@ -124,8 +144,15 @@
       "group": "agent",
       "summary": "运行时对象的惰性值树：根与嵌套的 Node Data 内联展开，其余已注册对象（Node / Group / Turn / Step 及其 Data）渲染成品牌蓝的 <code>↗ 类型 · identity</code> 跳转按钮，点一下会选中对应行并把元素 reveal 回主 Chat。展开一层只读一层（getter 不执行，显示 <code>[Getter / Setter，未执行]</code>），循环引用在祖先表里查路径显示 <code>↩ 路径</code>，稀疏数组的洞显示 <code>[空槽]</code>，无法展开的值显示 <code>WeakMap</code> / <code>Date(...)</code> 这类标签，空集合里放一条 <code>.objectMuted</code> 的「空」。集合先列 50 条，多了在末尾给一个 <code>.objectReference</code> 的「显示更多」，每点一次再加 50；展开结果按值身份与 publication 缓存。",
       "source": "packages/experimental/session-inspector/src/client/views/InspectorObjectTree.tsx#L115",
-      "css": ["packages/experimental/session-inspector/src/client/views/inspector.module.css"],
-      "tokens": ["--dsw-alias-label-primary", "--dsw-alias-label-secondary", "--dsw-alias-label-tertiary", "--dsw-alias-state-business-primary"],
+      "css": [
+        "packages/experimental/session-inspector/src/client/views/inspector.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-label-primary",
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-label-tertiary",
+        "--dsw-alias-state-business-primary"
+      ],
       "specimens": [
         {
           "label": "展开 data: 与 blocks: 后的状态",
@@ -170,7 +197,14 @@
         }
       ],
       "notes": "只有 kind 为 <code>nodeData</code> 的引用会内联展开，<code>node</code> / <code>group</code> / <code>turn</code> / <code>step</code> 及其 Data 一律是跳转链接——所以在对话分组视图里可以一直往下点进对象图。循环判定靠一张从根往下累积的祖先表（值 → 路径），重复出现的祖先只画 <code>↩ 路径</code> 不再递归，避免了 Location 存储那种自引用结构把树撑爆。getter/setter 只显示占位不执行；<code>Node Data</code> 的标题行既是样式标签也是链接（先 <code>preventDefault</code> + <code>stopPropagation</code>，不会顺带折叠）。展开失败时整行变成 <code>&lt;li role=\"alert\"&gt;</code>。分页每页 50 条，<code>limit</code> 只增不减，直到该值或 publication 版本变化才重算。",
-      "keywords": ["对象树", "运行时对象", "object tree", "引用跳转", "Map", "循环引用"]
+      "keywords": [
+        "对象树",
+        "运行时对象",
+        "object tree",
+        "引用跳转",
+        "Map",
+        "循环引用"
+      ]
     },
     {
       "id": "inspector-table",
@@ -180,7 +214,9 @@
       "group": "agent",
       "summary": "会话检查器的主表：工具栏一行显示「原始数据 · 128」这类计数（筛选生效时变成「命中 / 总数」）与「加载更早」「跟踪最新」两个按钮，下面是 <code>table-layout: fixed</code>、<code>min-width: 660px</code> 的表格——序号列 64px、类型列 190px（表头里嵌着 TypeFilter 漏斗按钮）、T/S 列 65px、时间列 100px（对话分组模式不显示）、数据列自适应。行高固定 30px、字体 11px 等宽、底缘 0.5px <code>--dsw-alias-border-l1</code>，表头 <code>position: sticky</code> 压 <code>--dsw-alias-bg-module-platform</code>。只渲染可视行（@tanstack/react-virtual，overscan 12），父行在自己的层级上粘顶，选中行整行铺 <code>--dsw-alias-interactive-bg-hover</code> 并在下方撑开 InspectorDetails 面板。",
       "source": "packages/experimental/session-inspector/src/client/views/InspectorTable.tsx#L112",
-      "css": ["packages/experimental/session-inspector/src/client/views/inspector.module.css"],
+      "css": [
+        "packages/experimental/session-inspector/src/client/views/inspector.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-module-platform",
         "--dsw-alias-border-l1",
@@ -303,7 +339,14 @@
         }
       ],
       "notes": "虚拟化：@tanstack/react-virtual，行高固定 30px、<code>overscan: 12</code>，顶部与底部各留一行高的 padding；<code>anchorTo</code> 在默认跟随时贴尾、手动操作后改为钉住视口，滚动到底 40px 内自动回到跟随。粘性父行按层级叠：<code>top: (level+1)×30px</code>、<code>z-index: 9-level</code>，底色转 <code>--dsw-alias-bg-module-platform</code>，被选中的粘性行类型文字转品牌蓝。交互：类型按钮与摘要按钮都选中该行并把对应 Chat 元素 reveal 到主区域；<code>▾/▸</code> 方块切换子行，手动展开会把跟随模式切到 manual 并用锚点把该行钉回原位；<code>prefers-reduced-motion: reduce</code> 时脉冲动画与首行动画都取消。无障碍：行带 <code>aria-selected</code>，展开方块带 <code>aria-expanded</code> 与「展开/收起子行」，上下文行有 <code>data-inspector-context</code> 与 title，错误用 <code>&lt;p role=\"alert\"&gt;</code>。类型列里的漏斗按钮打开的是 TypeFilter（浮层见 type-filter 条目），因此本条的样式表只列自己的 inspector.module.css。",
-      "keywords": ["检查器表格", "虚拟表格", "虚拟化", "原始日志", "对话分组", "层级行"]
+      "keywords": [
+        "检查器表格",
+        "虚拟表格",
+        "虚拟化",
+        "原始日志",
+        "对话分组",
+        "层级行"
+      ]
     },
     {
       "id": "type-filter",
@@ -313,7 +356,10 @@
       "group": "agent",
       "summary": "类型列头里那个 13px 漏斗按钮和它的浮层编辑器：按钮 <code>display: inline-flex</code>、2px 内边距、3px 圆角，未过滤时透明，过滤生效（<code>aria-pressed=\"true\"</code>）或悬停时转品牌蓝并铺 <code>--dsw-alias-interactive-bg-hover</code>。浮层是 portal 到 body 的 <code>MenuSurface compact</code>（半透明菜单材质 + 12px 圆角，宽 290px、最大高度 <code>calc(100vh - 24px)</code>），里面依次是关键词输入框（<code>role=\"combobox\"</code>，<code>padding: 5px 6px</code>）、一行说明、最高 180px 的候选列表（<code>role=\"listbox\"</code> + <code>role=\"option\"</code>，键盘高亮项与悬停同样转品牌蓝）和右对齐的「清空 / 取消 / 确认筛选」三个描边按钮。",
       "source": "packages/experimental/session-inspector/src/client/views/TypeFilter.tsx#L21",
-      "css": ["packages/experimental/session-inspector/src/client/views/inspector.module.css", "packages/client/ui-primitives/src/MenuSurface.module.css"],
+      "css": [
+        "packages/experimental/session-inspector/src/client/views/inspector.module.css",
+        "packages/client/ui-primitives/src/MenuSurface.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l2",
@@ -378,7 +424,13 @@
         }
       ],
       "notes": "编辑期间不改变表格：<code>draft</code> 只有 Enter、「确认筛选」或点候选项才提交。浮层 portal 到 body，用 <code>useAnchoredPosition</code> 定位（<code>gap: 4</code>、<code>margin: 12</code>）；位置还没算出来时先 <code>visibility: hidden</code> 挂在 (0,0)，避免闪一下。打开即聚焦并全选输入框；Esc 关闭并把焦点还给触发器；外部 <code>pointerdown</code>、窗口 <code>blur</code> 或焦点移出面板 + 触发器之外也会关闭。键盘：↑/↓ 在候选里循环（<code>aria-activedescendant</code> 跟着走并 <code>scrollIntoView</code>），Enter 有高亮项就提交那一项、否则提交草稿。IME 组字期间的 Enter（<code>isComposing</code> / <code>keyCode 229</code>）不确认。候选列表 <code>aria-busy</code> 表示是否还在取；失败走 <code>role=\"alert\"</code>，无候选与加载中各有一条 <code>role=\"status\"</code>。菜单材质是 MenuSurface 的 <code>.material</code>（半透明 + backdrop-filter），darwin 下它还会 portal 一块 <code>.backing</code> 垫在不透明底色上，快照里省略。",
-      "keywords": ["类型筛选", "漏斗按钮", "type filter", "候选列表", "combobox"]
+      "keywords": [
+        "类型筛选",
+        "漏斗按钮",
+        "type filter",
+        "候选列表",
+        "combobox"
+      ]
     },
     {
       "id": "session-inspector-view",
@@ -388,7 +440,10 @@
       "group": "agent",
       "summary": "右侧边栏「会话数据诊断」标签页的整块视图：工具栏最左是「原始数据 / 对话分组」下拉（<code>.modeSelector</code> 用 <code>--dsw-alias-bg-module-platform</code> 底色、2px×4px 内边距）和一颗 16px 十字选取按钮，同一行右侧是总计数、「加载更早」与「跟踪最新」；下面可选一条 <code>.pickNotice</code> 提示条，再下面是 30px 行高的虚拟表格，选中行时底部撑开原始数据面板。展示形式是这个视图自己的本地状态（<code>key={mode}</code> 会重建整张表），所以切换时只有当前来源被订阅；选取按钮按下后主 Chat 会进入悬停预览、点击选取的模式。",
       "source": "packages/experimental/session-inspector/src/client/views/View.tsx#L47",
-      "css": ["packages/experimental/session-inspector/src/client/views/inspector.module.css", "packages/client/ui-primitives/src/MenuSurface.module.css"],
+      "css": [
+        "packages/experimental/session-inspector/src/client/views/inspector.module.css",
+        "packages/client/ui-primitives/src/MenuSurface.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-module-platform",
         "--dsw-alias-border-l1",
@@ -499,7 +554,14 @@
         }
       ],
       "notes": "展示形式是这个视图内的本地 state，不注册成两个 Conversation View；<code>key={mode}</code> 让 InspectorTable 在切换时整体重建，因此只有当前来源的行源与记录源被订阅。选取流程：按钮 <code>aria-pressed</code> 标记按下态，进入后 <code>pickChat</code> 接管主 Chat 的悬停/点击；<code>pickRow</code> 找不到行就提示「当前表格没有匹配记录」，<code>pickChat</code> 返回 undefined 则提示「请先在主区域打开当前 Session 的 Chat」，提示条同时承担 <code>role=\"status\"</code> 的播报。视图没有自己的样式表，观感全部来自 inspector.module.css；打开类型筛选时还会用到 MenuSurface 的菜单材质，所以这两张表都列进来了。切换展示形式、重新选取、应用筛选都会清掉选取状态与导航历史。",
-      "keywords": ["会话检查器", "会话数据诊断", "session inspector", "侧边栏", "展示形式", "选取元素"]
+      "keywords": [
+        "会话检查器",
+        "会话数据诊断",
+        "session inspector",
+        "侧边栏",
+        "展示形式",
+        "选取元素"
+      ]
     },
     {
       "id": "inspector-resize-handle",
@@ -509,8 +571,15 @@
       "group": "agent",
       "summary": "NodeJS 诊断底部面板顶边那条分隔条：<code>position: absolute; inset: 0 0 auto</code> 贴在面板上缘、高 6px、<code>cursor: row-resize</code>、<code>touch-action: none</code>，自身没有可见文字，只有 <code>role=\"separator\"</code> 与 <code>aria-valuenow</code>。指针按下后按 <code>window.innerHeight</code> 把纵向位移换算成百分比，范围 20–80（面板用 <code>--inspector-height</code> 的 dvh 值撑高）；悬停或键盘聚焦时才铺一层 <code>--dsw-alias-interactive-bg-hover</code>，其余时间是透明的——看着就是面板顶边那条 0.5px 的 <code>--dsw-alias-border-l3</code>。",
       "source": "packages/experimental/inspector/src/client/bottom/resize.tsx#L14",
-      "css": ["packages/experimental/inspector/src/client/bottom/page.module.css"],
-      "tokens": ["--dsw-alias-bg-base", "--dsw-alias-border-l3", "--dsw-alias-interactive-bg-hover", "--dsw-alias-label-primary"],
+      "css": [
+        "packages/experimental/inspector/src/client/bottom/page.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-bg-base",
+        "--dsw-alias-border-l3",
+        "--dsw-alias-interactive-bg-hover",
+        "--dsw-alias-label-primary"
+      ],
       "specimens": [
         {
           "label": "面板顶边：6px 拖拽条 + 标题行",
@@ -551,7 +620,14 @@
         }
       ],
       "notes": "操作方式只有指针与键盘两种：按下后 <code>setPointerCapture</code> 锁指针，位移按视口高度换算成百分比（<code>drag.height + (start.y - event.clientY) / window.innerHeight * 100</code>），Up/Down 每次 ±5、Home/End 到 20/80；<code>onLostPointerCapture</code> 兜底结束拖动。拖拽条只有 6px 高、没有可见文字，所以 <code>aria-label</code> 与 <code>aria-valuemin/max/now</code> 是它唯一的可发现性来源。易混：会话检查器里 InspectorDetails 的拖拽条是 <code>inspector.module.css</code> 的 <code>.detailsResize</code>（5px、15%–80%、在面板上缘），这里是底部 NodeJS 诊断面板的 <code>.resize</code>（6px、20%–80%），两者不是同一个组件。",
-      "keywords": ["拖拽条", "分隔条", "resize handle", "NodeJS 诊断", "separator", "面板高度"]
+      "keywords": [
+        "拖拽条",
+        "分隔条",
+        "resize handle",
+        "NodeJS 诊断",
+        "separator",
+        "面板高度"
+      ]
     }
   ]
 }

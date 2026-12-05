@@ -14,7 +14,10 @@
         "packages/client/ui-workspace/src/client/rows/Rows.module.css",
         "packages/client/ui-primitives/src/HoverCard.module.css"
       ],
-      "tokens": ["--dsw-radius-lg", "--dsw-shadow-lv3"],
+      "tokens": [
+        "--dsw-radius-lg",
+        "--dsw-shadow-lv3"
+      ],
       "specimens": [
         {
           "label": "悬浮卡里的任务段：两条任务 + 省略行",
@@ -50,7 +53,13 @@
         }
       ],
       "notes": "它挂在 <code>sidebar.session.row.hover</code> 座位上，只在卡片打开时挂载；任务行的样式表与 <code>SessionScheduleMark</code> 共用（<code>SessionScheduleMark.module.css</code>）。示例里的卡片外壳（<code>HoverCard.module.css</code> 的 <code>.card</code>、<code>Rows.module.css</code> 的 <code>.hoverContent</code>/<code>.hoverTitle</code>/<code>.hoverTime</code>）由承载这个座位的会话行绘制，一并列进 <code>css</code>——少了它，固定的浅灰文字会落在明亮底上，看不出真实观感。时刻行里的 <code>time[datetime]</code> 带机器可读的 UTC 时刻，括号里是共享时钟算出的相对距离（未来向上取整、逾期向下取整）。",
-      "keywords": ["会话悬浮卡", "session hover card", "自动化任务", "Scheduled tasks", "sidebar seat"]
+      "keywords": [
+        "会话悬浮卡",
+        "session hover card",
+        "自动化任务",
+        "Scheduled tasks",
+        "sidebar seat"
+      ]
     },
     {
       "id": "session-schedule-mark",
@@ -65,7 +74,10 @@
         "packages/client/ui-workspace/src/client/rows/Rows.module.css",
         "packages/client/ui-primitives/src/StateDot.module.css"
       ],
-      "tokens": ["--dsw-alias-label-tertiary", "--dsw-alias-state-warn-primary"],
+      "tokens": [
+        "--dsw-alias-label-tertiary",
+        "--dsw-alias-state-warn-primary"
+      ],
       "specimens": [
         {
           "label": "会话行的前导格：16px 时钟标记",
@@ -101,7 +113,13 @@
         }
       ],
       "notes": "点击标记会被 <code>stopPropagation</code> 吃掉，不会顺带激活会话——行仍保留其余格子的点击区。它不激活、不保留、也不取消归档任务，并且从不读会话日志。示例里的行（<code>Rows.module.css</code> 的 <code>.sessionRow</code>/<code>.slot</code>/<code>.title</code>/<code>.time</code>）由会话列表绘制，一并列进 <code>css</code>；第二例前导格里的状态点来自 <code>StateDot.module.css</code> 的 <code>.dot</code>，正是本组件让位的情形。",
-      "keywords": ["时钟标记", "clock mark", "会话行", "session row leading", "自动化任务"]
+      "keywords": [
+        "时钟标记",
+        "clock mark",
+        "会话行",
+        "session row leading",
+        "自动化任务"
+      ]
     },
     {
       "id": "task-detail",
@@ -265,7 +283,14 @@
         }
       ],
       "notes": "菜单锚点都包在 <code>.menuGuard</code>（<code>display:contents</code>）里，下拉列表自身 portal 到 body，所以卡片的 Escape 处理器不会顺带关掉整个详情；行菜单的 wrapper 另外带 <code>.ruleRowMenu</code>（整宽、0.5px 分隔线），最后一行由 <code>.ruleRows &gt; :last-child &gt; .ruleRowMenu</code> 去掉分隔线。删除结果不生在这张面板里，由 shell 的全局 Toast 播报；确认删除后，目录刷新一旦报出该行消失，详情就调 <code>onDeleted</code> 离开。保存失败有两个落点：规则视图在运行时间卡的提示槽（<code>.ruleHintError</code>，<code>role=\"alert\"</code>），记录视图在保存条上方的 <code>.saveFailure</code>。间隔输入框的 <code>--interval-digits</code> 是组件自己按草稿位数写上的内部变量，用来把 36px 高的步进器胶囊撑到合适宽度。",
-      "keywords": ["任务详情", "task detail", "自动化任务", "运行时间", "删除确认", "schedule.update"]
+      "keywords": [
+        "任务详情",
+        "task detail",
+        "自动化任务",
+        "运行时间",
+        "删除确认",
+        "schedule.update"
+      ]
     },
     {
       "id": "task-manager-icon",
@@ -275,7 +300,9 @@
       "group": "panels",
       "summary": "左侧栏面板列表里「自动化任务」那一行的字形：把 <code>IconClockOutlineRegular</code> 按侧栏给的尺寸直接渲染成装饰性时钟——宽侧栏 16px、折叠轨道 18px——本身不产生任何包装元素，因为行要求它是直接图标子节点，行里的 <code>.panelGlyph</code> 内联槽才会让字形居中在标题的行盒上。它跟着 <code>.panelRow</code> 出现：整行最小 36px 高、12px 圆角、悬停与选中都用 <code>--dsw-alias-interactive-bg-hover</code> 底，折叠时那一行收成 36×36 的居中方格，只剩下这颗 18px 字形。行的可访问导航名由侧栏自己给（「自动化任务」），所以字形始终不带标签。",
       "source": "packages/client/ui-schedule/src/client/TaskManagerIcon.tsx#L14",
-      "css": ["packages/client/ui-sidebar/src/client/SidebarRoot.module.css"],
+      "css": [
+        "packages/client/ui-sidebar/src/client/SidebarRoot.module.css"
+      ],
       "tokens": [
         "--dsw-radius-md",
         "--dsw-alias-label-primary",
@@ -314,7 +341,13 @@
         }
       ],
       "notes": "它是 <code>sidebar.panellist</code> 座位：行的可访问名与 <code>aria-current</code> 都由 <code>SidebarRoot</code> 拥有，字形保持 <code>aria-hidden</code>。示例里的行与侧栏外壳（<code>SidebarRoot.module.css</code>）由 ui-sidebar 绘制，一并列进 <code>css</code>——没有载体，这颗字形只是一个没有尺寸语境的小图标。折叠态在真实产品里要等收起动画落定后才切换到轨道布局，这里直接以 <code>.root.collapsed</code> 呈现落定后的静态形状。",
-      "keywords": ["自动化任务图标", "scheduled task icon", "侧栏面板", "sidebar panel glyph", "clock"]
+      "keywords": [
+        "自动化任务图标",
+        "scheduled task icon",
+        "侧栏面板",
+        "sidebar panel glyph",
+        "clock"
+      ]
     },
     {
       "id": "goal-command-input-view",
@@ -329,7 +362,12 @@
         "packages/client/ui-conversation/src/client/user-text/UserText.module.css",
         "packages/client/ui-primitives/src/user-text.module.css"
       ],
-      "tokens": ["--dsw-radius-xl", "--dsw-specific-bubble", "--dsw-alias-label-primary", "--dsw-alias-state-business-primary"],
+      "tokens": [
+        "--dsw-radius-xl",
+        "--dsw-specific-bubble",
+        "--dsw-alias-label-primary",
+        "--dsw-alias-state-business-primary"
+      ],
       "specimens": [
         {
           "label": "一条 /goal 指令：命令芯片 + 目标文本",
@@ -363,7 +401,13 @@
         }
       ],
       "notes": "节点由 <code>goalCommandInputDefinition</code> 从 <code>command/run</code> 事件投影而来，文本是 <code>/${name}${args.trimEnd()}</code>；因为命令芯片本身不解释命令，执行始终留在原始输入处。示例里的用户文本投影（<code>UserText.module.css</code> 的 <code>.root</code> 是 <code>display:contents</code>、<code>user-text.module.css</code> 的 <code>.refChip.slashChip</code>/<code>.plainRun</code>）是气泡内容的真实来源，一并列进 <code>css</code>。",
-      "keywords": ["/goal", "指令回显", "command input", "command chip", "气泡"]
+      "keywords": [
+        "/goal",
+        "指令回显",
+        "command input",
+        "command chip",
+        "气泡"
+      ]
     },
     {
       "id": "goal-command-reference",
@@ -373,8 +417,13 @@
       "group": "panels",
       "summary": "只读的命令芯片：一个 inline 的 <code>.refChip.slashChip</code>（<code>data-ref-chip=\"command\"</code>），文字是 <code>/</code> 加命令名，<code>title</code> 保留用户原始拼写。等宽字体、品牌色 <code>--dsw-alias-state-business-primary</code>、500 字重、左右各 2px 外边距；因为不传 <code>onActivate</code>，它渲染成 <code>&lt;span&gt;</code> 而不是按钮——点击、连点与选中都不会触发命令，命令的执行留在原始输入处。它由 <code>conversation.user.text.node</code> 的 <code>command</code> 键注册，凡是把已确认命令 token 当普通文本回显的地方都用它。",
       "source": "packages/client/ui-goal/src/client/GoalCommandReference.tsx#L10",
-      "css": ["packages/client/ui-primitives/src/user-text.module.css"],
-      "tokens": ["--dsw-alias-state-business-primary", "--dsw-font-markdown-code-font-family"],
+      "css": [
+        "packages/client/ui-primitives/src/user-text.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-state-business-primary",
+        "--dsw-font-markdown-code-font-family"
+      ],
       "specimens": [
         {
           "label": "句子里的命令芯片",
@@ -408,7 +457,13 @@
         }
       ],
       "notes": "它继承消费方的字号与行高（<code>.refChip</code> 不设 font-size/line-height），所以同一颗芯片在 <code>/goal</code> 回显气泡里是 14px、在队列预览的固定行里是 13px。等宽只作用于 <code>.slashChip</code>（<code>@</code> 文件与会话引用用正文字体，因为那是标签而不是代码）。",
-      "keywords": ["命令芯片", "command chip", "reference chip", "/goal", "只读引用"]
+      "keywords": [
+        "命令芯片",
+        "command chip",
+        "reference chip",
+        "/goal",
+        "只读引用"
+      ]
     },
     {
       "id": "plan-cards",
@@ -418,7 +473,10 @@
       "group": "panels",
       "summary": "回合收尾处「已提交计划」的卡片组：<code>.cards</code> 是 10px 间距的列，按调用顺序一张卡一份计划。一张卡是整宽 60px 高的按钮（<code>8px 10px</code> 内边距、0.5px <code>--dsw-alias-border-l1</code>、<code>--dsw-radius-lg</code> 圆角，浅色底 <code>--dsw-static-neutral-50</code>、深色 <code>850</code>，悬停各换一档），左侧 40×40、10px 圆角的图标砖里放 20px 的 Markdown 文件字形，中间标题 13px/20px/500、下一行 10px/16px tertiary 的「计划 · Markdown」，右端 28px 高的「打开」小胶囊（0.5px <code>--dsw-alias-border-l3</code>、<code>--dsw-radius-sm</code>）。键盘焦点带 3px 偏移的品牌色外环；这个回合没有计划时整个组件返回 <code>null</code>。",
       "source": "packages/client/ui-plan/src/client/PlanCard.tsx#L43",
-      "css": ["packages/client/ui-plan/src/client/PlanPreview.module.css", "packages/client/ui-primitives/src/FileTypeIcon.module.css"],
+      "css": [
+        "packages/client/ui-plan/src/client/PlanPreview.module.css",
+        "packages/client/ui-primitives/src/FileTypeIcon.module.css"
+      ],
       "tokens": [
         "--dsw-static-neutral-50",
         "--dsw-static-neutral-100",
@@ -477,7 +535,13 @@
         }
       ],
       "notes": "暗色主题通过 <code>body[data-ds-dark-theme]</code> 把 <code>--plan-card-fill</code>/<code>--plan-card-hover</code> 换成 850/800 两档（在目录的 Shadow DOM 里这条选择器改写成 <code>:host([data-ds-dark-theme])</code>；构建脚本给每个示例的 <code>.stage</code> 同步打上同一个属性，所以示例跟随页面主题切换，浅深两档都能看到）。卡片里的文件字形是 <code>FileTypeIcon kind=\"markdown\"</code>，它的 <code>.icon</code>/<code>.markdown</code> 类来自 <code>FileTypeIcon.module.css</code>，一并列进 <code>css</code>，否则那条 20px 的蓝色 Markdown 字形会退成当前文字色。",
-      "keywords": ["计划卡片", "plan card", "turn tail", "Markdown 文件", "提交计划"]
+      "keywords": [
+        "计划卡片",
+        "plan card",
+        "turn tail",
+        "Markdown 文件",
+        "提交计划"
+      ]
     },
     {
       "id": "plan-review-open",
@@ -487,8 +551,15 @@
       "group": "panels",
       "summary": "计划审批卡片动作行里的「查看全文 ›」文字链接：<code>.reviewLink</code> 是 inline-flex 加 4px 间距，无边框、无内边距，文字与 14px 右箭共用 <code>--dsw-alias-label-secondary</code>，悬停转 <code>--dsw-alias-label-primary</code>，键盘焦点带 3px 偏移的品牌色外环。它自己不是那张卡片：组件在会话回到屏幕后自动打开一次待审计划（<code>opened</code> 记在 <code>createPlanReviewStore</code> 里，同一份只开一次），同时保留这枚手动入口。有日志调用时打开那份计划，否则打开请求里的临时文档。",
       "source": "packages/client/ui-plan/src/client/PlanCard.tsx#L72",
-      "css": ["packages/client/ui-plan/src/client/PlanPreview.module.css"],
-      "tokens": ["--dsw-alias-label-secondary", "--dsw-alias-label-primary", "--dsw-focus-ring-width", "--dsw-focus-ring-color"],
+      "css": [
+        "packages/client/ui-plan/src/client/PlanPreview.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-label-primary",
+        "--dsw-focus-ring-width",
+        "--dsw-focus-ring-color"
+      ],
       "specimens": [
         {
           "label": "默认态：动作行末端的「查看全文 ›」",
@@ -541,7 +612,13 @@
         }
       ],
       "notes": "自动打开是一次性的：<code>identity</code> 由 <code>call:{callId}</code> 或 <code>review:{requestKey}</code> 拼出，已经记过就不再打开，手动入口始终留在原地，而且它不给这次审批任何答复。",
-      "keywords": ["查看全文", "plan review", "审批卡片", "侧边栏打开计划", "opener"]
+      "keywords": [
+        "查看全文",
+        "plan review",
+        "审批卡片",
+        "侧边栏打开计划",
+        "opener"
+      ]
     },
     {
       "id": "plan-title",
@@ -597,7 +674,13 @@
         }
       ],
       "notes": "用 <code>kind=\"other\"</code> 而不是从路径分类：计划文档没有文件名可推断，身份完全来自资源或标签参数。临时预览（<code>isReviewPreviewAddress</code>）从 <code>params.planReview</code> 取计划，与日志计划的区别只在地址来源。示例里的标签芯片（<code>dockkit.module.css</code>）与文件字形（<code>FileTypeIcon.module.css</code>）都是本组件真实 DOM 的载体，一并列进 <code>css</code>。",
-      "keywords": ["标签标题", "tab title", "计划预览", "Markdown 字形", "sidebar-right"]
+      "keywords": [
+        "标签标题",
+        "tab title",
+        "计划预览",
+        "Markdown 字形",
+        "sidebar-right"
+      ]
     }
   ]
 }

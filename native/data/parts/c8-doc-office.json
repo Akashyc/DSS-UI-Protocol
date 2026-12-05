@@ -10,7 +10,10 @@
       "group": "preview",
       "summary": "只读表格预览的正文外壳：<code>.body</code> 是 <code>height:100%</code> 的纵向 flex（<code>overflow:hidden</code>、<code>white-space:normal</code>、字体走 <code>--dsw-font</code>），顶部可选的 <code>.notice</code> 横条用 8px 12px 内边距、13px/1.5、<code>--dsw-alias-state-warn-label</code> 文字配 <code>--dsw-alias-state-warn-tertiary</code> 底色，列出本工作簿里未展示的图表、图片、形状与条件格式；<code>.workbook</code> 占满剩余高度并强制 <code>color-scheme:light</code>，好让 FortuneSheet 的浅色控件在深色主题里仍读深色文字。含公式时它左上 <code>left:142px; top:4px</code> 处浮出 20×20 的 <code>.formulaWarning</code> 按钮（warn 色三角、<code>--dsw-radius-sm</code>、悬停与聚焦铺 warn-tertiary 底），公式栏同时让出 24px 左内边距。解析失败、超限或编码无效时换成居中的 <code>.status</code>（16px 内边距、secondary 文字、8px 间距）加一个 28px「重试」按钮；网格本身由惰性 chunk 里的 FortuneSheet 画布绘制。",
       "source": "packages/client/ui-sidebar-documentpreview/src/client/excel/excel.tsx#L21",
-      "css": ["packages/client/ui-sidebar-documentpreview/src/client/excel/ExcelBody.module.css", "packages/client/ui-primitives/src/Button.module.css"],
+      "css": [
+        "packages/client/ui-sidebar-documentpreview/src/client/excel/ExcelBody.module.css",
+        "packages/client/ui-primitives/src/Button.module.css"
+      ],
       "tokens": [
         "--dsw-font",
         "--dsw-alias-state-warn-label",
@@ -79,7 +82,15 @@
         }
       ],
       "notes": "工作簿固定只读：<code>allowEdit={false}</code>、<code>showToolbar={false}</code>、<code>forceCalculation={false}</code>，右键菜单只留 copy，也别指望重算公式——缺失的结果留空并由公式提示说明。第三方样式以 <code>@scope ([data-excel-preview])</code> 内联注入，所以 FortuneSheet 的样式只作用于预览区域；<code>.workbook</code> 上挂 ResizeObserver 转发 window resize，因为 FortuneSheet 只在窗口 resize 时重新测量画布，而分栏缩放不会触发该事件。<code>@scope</code> 不支持的浏览器由主题侧兜底，画布尺寸则靠 <code>.workbook</code> 的 <code>flex:1;min-height:0</code>。",
-      "keywords": ["表格", "工作簿", "Excel", "xlsx", "csv", "FortuneSheet", "只读表格"]
+      "keywords": [
+        "表格",
+        "工作簿",
+        "Excel",
+        "xlsx",
+        "csv",
+        "FortuneSheet",
+        "只读表格"
+      ]
     },
     {
       "id": "lazy-excel-body",
@@ -152,7 +163,12 @@
         }
       ],
       "notes": "惰性 chunk 打包 FortuneSheet、用于 XLSX 的 ExcelJS、用于 XLS 的 SheetJS CE 与用于 CSV/TSV 的 PapaParse，因此打开其它文件时这些依赖都不在启动 bundle 里；chunk 未落地前 <code>ExcelBody</code> 根本不在 DOM 中，首帧只有加载指示。每次解析会起一个可释放的 Worker 并传输所保留字节的副本，替换内容、卸载、失败或超时都会终止它。",
-      "keywords": ["表格懒加载", "Excel chunk", "Suspense", "加载指示"]
+      "keywords": [
+        "表格懒加载",
+        "Excel chunk",
+        "Suspense",
+        "加载指示"
+      ]
     },
     {
       "id": "font-notice",
@@ -212,7 +228,13 @@
         }
       ],
       "notes": "卡片是 <code>role=\"dialog\"</code> 并带 <code>aria-labelledby</code> 与 <code>aria-describedby</code>；打开后 <code>panel.focus()</code>，只有 Escape 与关闭按钮走 <code>closeDetails()</code> 收起并把焦点还给警告按钮；点击外部与卡片 <code>onBlur</code> 只 <code>setExpanded(false)</code>，不动焦点。展开时 <code>aria-expanded=\"true\"</code> 让按钮保持 warn-tertiary 底色，同时把 Tooltip 关掉，避免气泡与卡片重叠。收起状态不记忆——重新打开预览仍只是那个警告图标。",
-      "keywords": ["缺失字体", "字体提示", "Office 字体", "missing fonts", "警告浮层"]
+      "keywords": [
+        "缺失字体",
+        "字体提示",
+        "Office 字体",
+        "missing fonts",
+        "警告浮层"
+      ]
     },
     {
       "id": "office-body",
@@ -319,7 +341,14 @@
         }
       ],
       "notes": "转换请求由正文触发：<code>load(tab.id, request.revision, hostFileOf(resourceAddress), AbortSignal.any([controller.signal, tab.signal]), …)</code>，取消同时绑住这次请求与 tab 生命周期，同一 revision 一旦结算（有 file 或 failure）就不再重发。缓存以渲染 generation、Session、源绝对路径与源版本为身份，按 LRU 保留最多 8 份、64 MiB；PDF 从不持久化，刷新页面即失效。Host 渲染器缺失时注册仍然可用，只显示配置引导；正文与工具栏动作共享同一 store，后者只读当前 revision 的 <code>missingFonts</code>。",
-      "keywords": ["Office 正文", "Word 预览", "PowerPoint 预览", "docx", "pptx", "转换 PDF"]
+      "keywords": [
+        "Office 正文",
+        "Word 预览",
+        "PowerPoint 预览",
+        "docx",
+        "pptx",
+        "转换 PDF"
+      ]
     },
     {
       "id": "office-font-action",
@@ -391,7 +420,12 @@
         }
       ],
       "notes": "工具栏动作与正文共享 store，但读的是各自 revision 的字体元数据，所以重新加载后旧的详情不会残留：<code>key={content.revision}</code> 在 revision 变化时重建 FontNotice，展开态与锚点位置都不跨 revision。这个槽位在刷新按钮之前渲染，因此带缺失字体的预览里，用户先看到警告、再看到重载。",
-      "keywords": ["字体警告", "工具条动作", "Office 字体", "action slot"]
+      "keywords": [
+        "字体警告",
+        "工具条动作",
+        "Office 字体",
+        "action slot"
+      ]
     },
     {
       "id": "lazy-pdf-body",
@@ -502,7 +536,12 @@
         }
       ],
       "notes": "包内独立 chunk 才含 pdf.js、Worker 源码与内嵌支持数据，不进启动 <code>client.js</code>；chunk 加载失败由外层注册的 Suspense 边界处理，这里没有自己的错误界面。首帧的加载指示同时被正文复用，所以用户不会看到「加载—空白—加载」的抖动。",
-      "keywords": ["PDF 懒加载", "pdf.js chunk", "Suspense", "PDF 视口"]
+      "keywords": [
+        "PDF 懒加载",
+        "pdf.js chunk",
+        "Suspense",
+        "PDF 视口"
+      ]
     },
     {
       "id": "pdf-body",
@@ -615,7 +654,13 @@
         }
       ],
       "notes": "渲染按需发生：IntersectionObserver 以 <code>rootMargin:100% 0px</code> 提前一屏请求，缩放静止或适应宽度变化后按 <code>devicePixelRatio × zoom</code> 重绘，重绘期间旧位图与文字层都留着。文字层用 pdf.js 官方的 TextLayerBuilder 规则管理选区，选中色是 <code>--dsw-alias-bg-document-selection</code>，空白换行不高亮。缩放偏好与页码只活在 tab store 里，tab 关闭即忘；PDF.js 的文档对象与 canvas 始终是组件局部的。",
-      "keywords": ["PDF 正文", "PDF 阅读器", "pdf.js", "页面占位", "文字层"]
+      "keywords": [
+        "PDF 正文",
+        "PDF 阅读器",
+        "pdf.js",
+        "页面占位",
+        "文字层"
+      ]
     },
     {
       "id": "zoom-controls",
@@ -717,7 +762,12 @@
         }
       ],
       "notes": "菜单复用共享 <code>Menu</code>（portal、<code>compact</code>、<code>side=\"top\"</code>），卡片是 MenuSurface 的半透明材质，<code>.zoomMenu</code> 把最小宽度提到 112px；选中行用尾部对勾而不是填色。± 按钮在 <code>onMouseDown</code> 里 <code>preventDefault()</code>，避免按下时抢走锚点焦点。可触屏设备（<code>hover:none</code> 或 <code>pointer:coarse</code>）上面板始终可见；<code>prefers-reduced-motion</code> 时只把过渡压到 0.01ms。",
-      "keywords": ["缩放控件", "百分比菜单", "适应宽度", "zoom toolbar"]
+      "keywords": [
+        "缩放控件",
+        "百分比菜单",
+        "适应宽度",
+        "zoom toolbar"
+      ]
     },
     {
       "id": "zoom-viewport",
@@ -825,7 +875,13 @@
         }
       ],
       "notes": "缩放锚点：手势结束时用 <code>document.elementFromPoint</code> 找回指针下的 <code>[data-document-zoom-surface]</code>，按指针相对页面的位置同时修正 <code>scrollLeft</code> 与 <code>scrollTop</code>，所以捏合时手指下的内容不动。Chromium 把 macOS 触控板捏合映射成带 <code>ctrlKey</code> 的滚轮，这条路径与 Ctrl+滚轮共用；隐藏计时器在揭示区、控件活跃或手势进行期间不会启动。frame 上的 <code>data-document-zoom-mode</code> 与 <code>--document-zoom</code> 由组件自己写入，<code>--document-zoom-reveal-height</code> 是它的本地自定义属性，不是主题变量。",
-      "keywords": ["缩放视口", "适应宽度", "触控板捏合", "scrollport", "zoom viewport"]
+      "keywords": [
+        "缩放视口",
+        "适应宽度",
+        "触控板捏合",
+        "scrollport",
+        "zoom viewport"
+      ]
     }
   ]
 }

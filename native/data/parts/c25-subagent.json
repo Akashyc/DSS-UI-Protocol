@@ -9,7 +9,9 @@
       "group": "agent",
       "summary": "内嵌会话的视图适配器：自身不产生任何 DOM，只把 <code>conversation.session</code> 固定渲染成 <code>view: 'chat'</code>，因此右侧栏里的子会话永远是聊天流，不会跟着主面板切到轨迹等其它视图。外观完全由 ui-chat 的 <code>ChatView</code> 决定：<code>.frame</code> 竖排容器 → <code>.root</code> → 可滚动的 <code>.scroll</code> → 以 <code>--dsh-chat-content-width</code> 居中收窄的消息列 <code>.column</code>。它由 <code>ConversationSlotPanel</code> 作为 <code>conversation.content</code> 工厂的 <code>views</code> 座位注入，只服务右侧栏这类内嵌 occurrence。",
       "source": "packages/client/ui-subagent/src/client/sidebar-chat/index.tsx#L121",
-      "css": ["packages/client/ui-chat/src/client/chat/ChatView.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/ChatView.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l1",
         "--dsw-alias-border-l2",
@@ -42,7 +44,13 @@
         }
       ],
       "notes": "选择是写死的：调用点只把这一份 <code>Views</code> 交给内嵌 occurrence，主面板的 <code>ConversationMainPanel</code> 不传 <code>views</code>，所以主面板仍按会话自己的视图状态切换。组件没有自己的样式表，装饰全部来自 <code>ChatView.module.css</code>。",
-      "keywords": ["内嵌会话", "固定视图", "embedded chat", "sidebar chat view", "view: chat"]
+      "keywords": [
+        "内嵌会话",
+        "固定视图",
+        "embedded chat",
+        "sidebar chat view",
+        "view: chat"
+      ]
     },
     {
       "id": "sidebar-chat-tab",
@@ -101,7 +109,13 @@
         }
       ],
       "notes": "tab 标题由同文件的 <code>registerSidebarChat</code> 提供：取子会话投影里的 <code>subagent.label</code>，取不到时回落到子会话 id。资源 <code>value</code> 为 undefined 时子树不渲染，容器仍保持满尺寸，因此不会出现「加载中」的闪屏。",
-      "keywords": ["子智能体侧栏", "右侧栏聊天", "sidebar chat", "subagentchat", "SessionProvider"]
+      "keywords": [
+        "子智能体侧栏",
+        "右侧栏聊天",
+        "sidebar chat",
+        "subagentchat",
+        "SessionProvider"
+      ]
     },
     {
       "id": "subagent-catalog-action",
@@ -111,7 +125,10 @@
       "group": "agent",
       "summary": "根会话标题行末尾的「N 个子智能体」下拉入口，挂在 <code>conversation.session.header.actions</code> 列表槽、排在 Agent 预设标签之后。收起态是 28px 高、12px tertiary 文字的按钮，有子智能体在运行时左侧多一枚 14px 的 ongoing 转子，右侧 chevron 在展开时旋转 180°。展开后是 336px 宽的门户菜单（<code>position: fixed</code>，<code>--dsw-specific-menu</code> 材质 + <code>--dsw-menu-backdrop-filter</code>），内部 <code>role=\"tree\"</code>：每行 44px 起，左起 14px 展开槽、状态点、标题与「标题 · 模式 · 活动」副行，右侧是 token 用量与活跃耗时两行指标，非当前行还有一个 28px 的「在侧边栏打开」按钮。子会话本身不渲染这个入口。",
       "source": "packages/client/ui-subagent/src/client/SubagentHeaderLineage.tsx#L760",
-      "css": ["packages/client/ui-subagent/src/client/SubagentHeaderLineage.module.css", "packages/client/ui-primitives/src/StateDot.module.css"],
+      "css": [
+        "packages/client/ui-subagent/src/client/SubagentHeaderLineage.module.css",
+        "packages/client/ui-primitives/src/StateDot.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l1",
         "--dsw-alias-border-l2",
@@ -196,7 +213,13 @@
         }
       ],
       "notes": "菜单开合不只是点击：悬停 150ms 打开、移出 120ms 关闭，点击过触发器后改为 pinned 并忽略移出；键盘支持 ArrowDown/Up、Home/End 与 Escape，Escape 关闭后焦点回到触发器。只有目录里有子智能体或投影加载失败时才渲染；空 catalog 且仍在加载不算「有子智能体」，入口保持隐藏。菜单皮肤画在 <code>::before</code> 上，避免 <code>backdrop-filter</code> 把菜单变成 fixed 子元素的包含块。",
-      "keywords": ["子智能体目录", "子会话列表", "catalog", "descendant count", "subagent tree"]
+      "keywords": [
+        "子智能体目录",
+        "子会话列表",
+        "catalog",
+        "descendant count",
+        "subagent tree"
+      ]
     },
     {
       "id": "subagent-readonly-composer",
@@ -206,8 +229,16 @@
       "group": "agent",
       "summary": "子智能体会话不能接收输入时顶替 composer 的只读说明条：<code>role=\"status\"</code>，0.5px <code>--dsw-alias-border-l4</code> 描边、<code>--dsw-radius-lg</code> 圆角、<code>--dsw-alias-bg-layer-1</code> 底的横条，最小高 54px，左右各 24px、下 20px 外边距，内容居中一行：主色加粗标题（字重 510）+ 13px tertiary 说明。文案由 <code>reason</code> 决定——一次性任务显示「一次性子智能体记录」，父会话不在线显示「此子智能体暂时只读」，还没读到子会话时正文换成「读取子会话后才能确定是否可继续」。",
       "source": "packages/client/ui-subagent/src/client/SubagentReadOnlyComposer.tsx#L19",
-      "css": ["packages/client/ui-subagent/src/client/SubagentReadOnlyComposer.module.css"],
-      "tokens": ["--dsw-alias-bg-layer-1", "--dsw-alias-border-l4", "--dsw-alias-label-primary", "--dsw-alias-label-tertiary", "--dsw-radius-lg"],
+      "css": [
+        "packages/client/ui-subagent/src/client/SubagentReadOnlyComposer.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-bg-layer-1",
+        "--dsw-alias-border-l4",
+        "--dsw-alias-label-primary",
+        "--dsw-alias-label-tertiary",
+        "--dsw-radius-lg"
+      ],
       "specimens": [
         {
           "label": "一次性子智能体：查看完整执行记录",
@@ -235,7 +266,12 @@
         }
       ],
       "notes": "它出现在 <code>conversation.composer</code> 这条链上，是整块接管而不是把输入框置灰，因此不存在禁用的 textarea 焦点。三种 reason 的文案里 <code>unknown</code> 只换正文（<code>readonly.unknown.body</code>），标题仍复用 <code>readonly.title</code>；<code>one-shot</code> 才换标题。",
-      "keywords": ["只读会话", "子智能体只读", "readonly composer", "一次性任务"]
+      "keywords": [
+        "只读会话",
+        "子智能体只读",
+        "readonly composer",
+        "一次性任务"
+      ]
     },
     {
       "id": "agent-preset-label",
@@ -245,8 +281,14 @@
       "group": "agent",
       "summary": "会话标题行里的只读预设标签，用来标明这个会话在创建时选了哪个 Agent 预设：22px 高的内联 flex，4px gap，14px 描边图标（opacity 0.7）+ 12px tertiary 文字，底色 <code>--dsw-alias-fill-tsp-secondary</code>、圆角 <code>--dsw-radius-xs</code>，最大宽 180px 且单行省略。标题行的 inline-size 容器 ≤540px 时（容器查询）整块 <code>display: none</code>，把宽度让给可交互的标题动作；会话没有记录预设时直接返回 <code>null</code>。",
       "source": "packages/client/ui-agent-preset/src/client/AgentPresetLabel.tsx#L43",
-      "css": ["packages/client/ui-agent-preset/src/client/AgentPresetLabel.module.css"],
-      "tokens": ["--dsw-alias-fill-tsp-secondary", "--dsw-alias-label-tertiary", "--dsw-radius-xs"],
+      "css": [
+        "packages/client/ui-agent-preset/src/client/AgentPresetLabel.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-fill-tsp-secondary",
+        "--dsw-alias-label-tertiary",
+        "--dsw-radius-xs"
+      ],
       "specimens": [
         {
           "label": "默认：标准模式",
@@ -292,7 +334,12 @@
         }
       ],
       "notes": "只读是刻意的：会话一旦开始，工具组合就固定在那个预设上，宿主拒绝中途切换，所以这里只报名字、不提供控件，真正的选择在新建会话页（<code>AgentPresetSeat</code>）。<code>title</code> 优先用预设的 <code>description</code>，否则用 <code>headerHint</code>（「本任务的 Agent 预设，在任务开始时确定」）。外层标题行是 inline-size 容器，540px 以下隐藏标签是它最先让出的位置。",
-      "keywords": ["预设标签", "agent preset", "会话标题", "只读标签"]
+      "keywords": [
+        "预设标签",
+        "agent preset",
+        "会话标题",
+        "只读标签"
+      ]
     },
     {
       "id": "agent-preset-seat",
@@ -398,7 +445,12 @@
         }
       ],
       "notes": "选项在 <code>state.busy</code> 或候选为空时禁用（胶囊转成 <code>--dsw-alias-label-quaternary</code>）。开场动画只在 <code>state.introduce</code> 为真且候选就绪时播放：图标用 <code>seat-icon-in</code> 0.15s 入场，名字逐字用 <code>seat-char-in</code> 0.4s、按 <code>40ms</code> 与 <code>200ms/(n-1)</code> 取较小值错峰；<code>prefers-reduced-motion</code> 下整段跳过并直接确认提示。拒绝 Toast 锚定在 <code>[data-composer-card]</code> 上，避免侧栏打开时居中偏移。",
-      "keywords": ["预设选择", "hero chip", "agent preset seat", "新建会话"]
+      "keywords": [
+        "预设选择",
+        "hero chip",
+        "agent preset seat",
+        "新建会话"
+      ]
     },
     {
       "id": "agent-preset-section",
@@ -525,7 +577,12 @@
         }
       ],
       "notes": "默认卡用 <code>aria-pressed</code> + <code>disabled</code> 表达「已经是默认」；损坏卡不设 <code>disabled</code>，改用 <code>aria-disabled</code> 保留在 tab 序里，这样键盘仍能聚焦并读到原因。<code>title</code> 与 <code>aria-label</code> 取同一个动作词（<code>setDefault</code> / <code>inUse</code> / <code>brokenBadge</code>）。帮助入口只对四个内置预设出现（<code>presetGuide</code> 只认 system 信任），自定义卡只剩「查看配置」。「查看配置」弹窗关闭后焦点回到触发它的图标按钮。",
-      "keywords": ["预设设置", "agent preset settings", "预设卡片", "创造模式"]
+      "keywords": [
+        "预设设置",
+        "agent preset settings",
+        "预设卡片",
+        "创造模式"
+      ]
     },
     {
       "id": "create-plugin-menu-item",
@@ -535,7 +592,10 @@
       "group": "agent",
       "summary": "「添加插件」菜单里的一行，复用 Creator 流程创建插件：<code>MenuItemButton</code> 的标准菜单行（最小高 34px、6/8 内边距、左侧 14px 预设图标），标签列里是 13px 主文案加两行 12px secondary 说明，说明最多两行、超出省略。花名册 ready 且含 <code>cordis</code> 预设时可选；否则整行 <code>disabled</code>（<code>opacity: 0.4</code>），说明按状态换成「正在确认创造模式是否可用」「暂时不可用，请重新打开菜单重试」或「当前配置未提供创造模式」。",
       "source": "packages/client/ui-agent-preset/src/client/CreatePluginMenuItem.tsx#L27",
-      "css": ["packages/client/ui-agent-preset/src/client/CreatePluginMenuItem.module.css", "packages/client/ui-primitives/src/Menu.module.css"],
+      "css": [
+        "packages/client/ui-agent-preset/src/client/CreatePluginMenuItem.module.css",
+        "packages/client/ui-primitives/src/Menu.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l1",
         "--dsw-alias-border-l2",
@@ -594,7 +654,12 @@
         }
       ],
       "notes": "说明文案有四种：默认「进入创造模式…」；花名册 idle/loading 时「正在确认创造模式是否可用」；error/unavailable 时「暂时不可用，请重新打开菜单重试」；ready 但缺 cordis 时「当前配置未提供创造模式」。行本身不关闭菜单，关闭由 owner 的 <code>onDismiss</code> 决定，所以这个条目能被任意菜单复用。",
-      "keywords": ["创建插件", "create plugin", "创造模式", "添加插件菜单"]
+      "keywords": [
+        "创建插件",
+        "create plugin",
+        "创造模式",
+        "添加插件菜单"
+      ]
     },
     {
       "id": "preset-guide-dialog",
@@ -684,7 +749,13 @@
         }
       ],
       "notes": "帮助内容只覆盖四个内置预设（standard / ptc / minimal / cordis），<code>presetGuide(id, trust)</code> 对自定义预设返回 undefined，因此设置页不会给自定义卡渲染帮助入口。打开时焦点落在 <code>[role=tab][aria-selected=true]</code> 上，Tab 在弹窗内循环（<code>trapPresetReaderTab</code>），两个面板各自记住滚动位置。",
-      "keywords": ["预设帮助", "模式说明", "如何使用", "preset guide", "帮助弹窗"]
+      "keywords": [
+        "预设帮助",
+        "模式说明",
+        "如何使用",
+        "preset guide",
+        "帮助弹窗"
+      ]
     }
   ]
 }

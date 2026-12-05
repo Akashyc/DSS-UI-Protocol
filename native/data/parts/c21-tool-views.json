@@ -9,8 +9,16 @@
       "group": "tools",
       "summary": "ask_user_question 的只读问答记录卡，两种形态由 <code>card.kind</code> 判别。<code>answered</code> 是 <code>&lt;dl&gt;</code>：问题用三级灰的 <code>&lt;dt&gt;</code>，答案是主题色 <code>&lt;dd&gt;</code>，多选答案每条一个 <code>.answerLine</code> 独占一行，空答案显示三级灰的「未回答」；<code>unanswered</code> 是结论段加 20px 缩进的问题清单，条目同为三级灰。卡片 16px 行距分栏、内边距 16/20、0.5px <code>--dsw-alias-border-l1</code> 描边、<code>--dsw-radius-lg</code> 圆角、左侧 4px 缩进，超过 360px 高时卡片内部纵向滚动。",
       "source": "packages/client/ui-tool/src/client/tool/components/AskQuestionCard.tsx#L11",
-      "css": ["packages/client/ui-tool/src/client/tool/components/AskQuestionCard.module.css"],
-      "tokens": ["--dsw-alias-bg-base", "--dsw-alias-border-l1", "--dsw-alias-label-primary", "--dsw-alias-label-tertiary", "--dsw-radius-lg"],
+      "css": [
+        "packages/client/ui-tool/src/client/tool/components/AskQuestionCard.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-bg-base",
+        "--dsw-alias-border-l1",
+        "--dsw-alias-label-primary",
+        "--dsw-alias-label-tertiary",
+        "--dsw-radius-lg"
+      ],
       "specimens": [
         {
           "label": "answered：三问三答，含一个跳过项",
@@ -32,7 +40,13 @@
         }
       ],
       "notes": "卡片本身没有交互也没有状态色：等待、已结束、已中断这些差别都由外层行决定，卡片只负责把记录读出来。答案数组为空时渲染 <code>.skipped</code> 标签而不是空行；问题多到超过 <code>max-height: 360px</code> 时整张卡片滚动，而不是折起中间。",
-      "keywords": ["提问", "问答记录", "ask user question", "ask_user_question", "未回答"]
+      "keywords": [
+        "提问",
+        "问答记录",
+        "ask user question",
+        "ask_user_question",
+        "未回答"
+      ]
     },
     {
       "id": "question-tool-row",
@@ -147,7 +161,12 @@
         }
       ],
       "notes": "胶囊按钮自带 <code>stopPropagation</code> 与 Enter / 空格的按键拦截，所以它不会顺带展开行；<code>openPanel()</code> 返回 false（面板已被顶掉）时才回退成展开。行状态只影响颜色与扫光，不改变 24px 行高；<code>data-tool=\"ask_user_question\"</code> 是固定的，与线工具名一致。",
-      "keywords": ["提问", "答题面板", "ask_user_question", "查看回答"]
+      "keywords": [
+        "提问",
+        "答题面板",
+        "ask_user_question",
+        "查看回答"
+      ]
     },
     {
       "id": "details-row",
@@ -256,7 +275,14 @@
         }
       ],
       "notes": "图标由工具名前缀 / 后缀挑选，不是按包分组：<code>spawn_teammate</code>、<code>list_agents</code>、<code>send_message</code>、<code>interrupt_agent</code>、<code>wait_agent</code> 合成一组双人图标，<code>lsp</code> 的标题还会按 <code>operation</code> 从「查询代码符号」细分成查找定义 / 引用 / 实现 / 符号信息。详情卡只在调用成功且有可解析 JSON 结果时出现，否则退回参数与结果的 IN/OUT 兜底卡；失败的行摘要直接换成红色首行错误，展开体仍可看参数。",
-      "keywords": ["目标", "定时任务", "工作流", "详情行", "详情卡", "details row"]
+      "keywords": [
+        "目标",
+        "定时任务",
+        "工作流",
+        "详情行",
+        "详情卡",
+        "details row"
+      ]
     },
     {
       "id": "file-mutation-row",
@@ -369,7 +395,14 @@
         }
       ],
       "notes": "体积按 <code>content / old_string / new_string</code> 三个字段的解码字符数向上取整到 KB，字段还没流完时也照样给出当前值，所以准备阶段就能看到「2KB」；结算后它与 <code>+n −n</code> 统计同时出现在路径右侧。<code>DiffBlock</code> 的统计只在行悬停或 <code>aria-expanded='true'</code> 时上色，平时是继承的三级灰。差异行左右各 22px 内边距、正文用代码字体，开启换行后改为 <code>pre-wrap</code>。",
-      "keywords": ["编辑", "写入", "文件变更", "diff", "差异", "file mutation"]
+      "keywords": [
+        "编辑",
+        "写入",
+        "文件变更",
+        "diff",
+        "差异",
+        "file mutation"
+      ]
     },
     {
       "id": "generic-tool-card",
@@ -480,7 +513,13 @@
         }
       ],
       "notes": "通用卡的判定是「这个线工具名没有注册 keyed toolview」，不是「工具没有结果卡片」：同一个组件既画 <code>read</code> 的行也画 <code>bash</code>、<code>run_code</code> 的行，观感差异全部来自 <code>variant</code>、卡片模型与行状态。Auto review 拒绝会用拒绝原因替换摘要与输出；命令非零退出（<code>isError</code> 仍为 false）只把状态抬成 <code>error</code>，退出码由终端卡的胶囊承担。",
-      "keywords": ["通用工具卡", "读取", "运行命令", "generic tool card", "fallback"]
+      "keywords": [
+        "通用工具卡",
+        "读取",
+        "运行命令",
+        "generic tool card",
+        "fallback"
+      ]
     },
     {
       "id": "search-row",
@@ -569,7 +608,13 @@
         }
       ],
       "notes": "卡片只在结算成功且结果元数据合法时出现；失败与旧格式结果退回通用文本。搜索行只展开卡片本身，行内的「其余 n 行」是 <code>SearchBlock</code> 自己的折起控件（<code>maxLines</code> 固定为 8），与行的展开不是一回事。结果被工具截断时，卡片只保留截断后的行，完整结果的位置写在卡片外的 <code>.searchRecovery</code> 里。",
-      "keywords": ["搜索", "grep", "glob", "匹配", "查找文件"]
+      "keywords": [
+        "搜索",
+        "grep",
+        "glob",
+        "匹配",
+        "查找文件"
+      ]
     },
     {
       "id": "todo-row",
@@ -673,7 +718,13 @@
         }
       ],
       "notes": "并行执行是常态，所以摘要只报第一个进行中的任务名，其余数量走 <code>.summarySuffix</code> 的 <code>+n</code>——<code>flex: none</code> 让它在窄行里不被省略号吃掉。参数不是合法 JSON、或者 <code>todos</code> 不是数组时，折叠摘要退回通用文案，展开体也不出差异卡；失败的行摘要换成红色首行错误，不会把取消的调用画成完成。差异卡的 caption 有三种：<code>首次记录</code>、<code>与上次清单相比</code>、<code>旧清单不可用</code>。",
-      "keywords": ["待办", "任务清单", "todo_write", "计划", "todo"]
+      "keywords": [
+        "待办",
+        "任务清单",
+        "todo_write",
+        "计划",
+        "todo"
+      ]
     },
     {
       "id": "web-row",
@@ -760,7 +811,14 @@
         }
       ],
       "notes": "只有 http(s) URL 会变成可点的外链：<code>json</code>/<code>data</code>/<code>file</code> 协议或解析失败的 URL 一律按纯文本渲染，所以折叠摘要既可能是链接也可能是普通摘要。答案与来源都来自结果元数据而不是扁平化的结果文本；元数据缺失时这一行退回通用文本卡。来源列表最高 320px 内部滚动，编号用 <code>&lt;li value&gt;</code> 固定，滚动后仍然对得上引用序号。",
-      "keywords": ["网页搜索", "网页获取", "web_search", "web_fetch", "来源", "引用"]
+      "keywords": [
+        "网页搜索",
+        "网页获取",
+        "web_search",
+        "web_fetch",
+        "来源",
+        "引用"
+      ]
     }
   ]
 }

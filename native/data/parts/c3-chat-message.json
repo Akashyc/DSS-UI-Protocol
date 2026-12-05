@@ -143,7 +143,10 @@
       "group": "conversation",
       "summary": "自动上下文压缩的标记行，内部即 <code>CompactionItem</code>：<code>calc(24px + 字体增量)</code> 高的整宽按钮，左侧 16px 槽里上下文图标与展开箭头叠放，悬停 / 聚焦时交叉淡入；中间是 13px 标题（自动压缩固定「上下文已压缩」）、2×2 分隔点与省略号截断的摘要「已压缩 N 条历史记录（约 M tokens）」。只有 checkpoint 摘要还在当前窗口内时按钮才可展开；展开后摘要以 <code>MarkdownText</code> 的 body 变体压在 <code>.compactionBody</code> 里，按钮转成 <code>position: sticky</code> 顶栏并改用 <code>--dsw-alias-bg-base</code> 遮住滚动的正文。",
       "source": "packages/client/ui-chat/src/client/chat/MessageItem.tsx#L338",
-      "css": ["packages/client/ui-chat/src/client/chat/MessageItem.module.css", "packages/client/ui-primitives/src/markdown/MarkdownText.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/MessageItem.module.css",
+        "packages/client/ui-primitives/src/markdown/MarkdownText.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l1",
@@ -216,7 +219,10 @@
       "group": "conversation",
       "summary": "模型请求重试链的当前一节：一个原生 <code>&lt;details&gt;</code>，summary 是 13px 三级色的一行状态——「等待重试模型请求（1/5） · 3s」由标签、重试序号 / 上限与剩余秒数拼成，<code>scheduled</code> 期间秒数每 250ms 递减。折叠箭头是 6px 的 CSS 方块：收起时 <code>rotate(-45deg)</code>，<code>[open]</code> 后转成 45°；展开区缩进 14px，逐行列出重试延迟与失败原因。只有 <code>scheduled</code> 状态整行走 TextShimmer 扫光，其余状态静止。",
       "source": "packages/client/ui-chat/src/client/chat/MessageItem.tsx#L343",
-      "css": ["packages/client/ui-chat/src/client/chat/MessageItem.module.css", "packages/client/ui-primitives/src/TextShimmer.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/MessageItem.module.css",
+        "packages/client/ui-primitives/src/TextShimmer.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l2",
@@ -281,7 +287,10 @@
       "group": "conversation",
       "summary": "输出 token 触顶的常驻提示行：与失败行共用 <code>.turnErrorRow</code> 的三列网格（10px 状态点 / <code>minmax(0,1fr)</code> / auto、间距 8px、<code>padding: 2px 0</code>），但状态点取 warning 色、标题用 <code>--dsw-alias-state-warn-primary</code> 加粗。标题固定「已达到输出 token 上限」，后面跟「回答被截断，已有输出保留在对话中。发送“继续”可让模型接着输出。」——13px/20px，长文案在窄列里靠 <code>overflow-wrap: anywhere</code> 折行。",
       "source": "packages/client/ui-chat/src/client/chat/MessageItem.tsx#L354",
-      "css": ["packages/client/ui-chat/src/client/chat/MessageItem.module.css", "packages/client/ui-primitives/src/StateDot.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/MessageItem.module.css",
+        "packages/client/ui-primitives/src/StateDot.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l2",
@@ -341,7 +350,10 @@
       "group": "conversation",
       "summary": "未识别 surface 事件的兜底行：<code>.contextRow</code> 里嵌一个 <code>JsonBlock</code>，折叠时只有一枚 12px 的可点按钮「▸ 未知 surface 事件：developer/message」，展开后是 0.5px 描边、最大高 200px 内滚动的 <code>pre</code>，按两空格缩进打印事件 payload，超过 20,000 字符时在末尾追加截断说明。它保证新版本或第三方插件写入的事件在读端至少能看到原始数据，而不是被静默丢掉。",
       "source": "packages/client/ui-chat/src/client/chat/MessageItem.tsx#L359",
-      "css": ["packages/client/ui-chat/src/client/chat/MessageItem.module.css", "packages/client/ui-primitives/src/markdown/JsonBlock.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/MessageItem.module.css",
+        "packages/client/ui-primitives/src/markdown/JsonBlock.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l1",
@@ -400,7 +412,9 @@
       "group": "conversation",
       "summary": "横跨整个框架的额度提示宿主，挂在 <code>shell.overlay</code> 上，因此切走 Chat 面板也不会丢。它自身不产生任何外观：只读取一条 live notice，把 <code>shell.quota-notice</code> 链交给插件；链上没有实现时回退成一枚顶部 <code>Toast</code>——深色横幅（<code>--dsw-alias-toast-bg</code> / <code>--dsw-alias-toast-label</code>）、18px 警告图标、14px/22px 文案，3 秒保持后 1 秒淡出并自动卸载。没有 live notice 时它返回 null，什么都不渲染。",
       "source": "packages/client/ui-chat/src/client/chat/QuotaNoticeHost.tsx#L14",
-      "css": ["packages/client/ui-primitives/src/Toast.module.css"],
+      "css": [
+        "packages/client/ui-primitives/src/Toast.module.css"
+      ],
       "tokens": [
         "--dsw-alias-state-success-primary",
         "--dsw-alias-state-warn-label",
@@ -460,7 +474,9 @@
       "group": "conversation",
       "summary": "思考内容的官方 Content Factory：把模型原文交给 <code>MarkdownText</code> 的 <code>compact</code> 变体，得到一列 13px/20px、三级色的紧凑 Markdown——标题一律继承字号只加粗、块间距收到 4px、行内代码字号跟随正文且圆角收到 xs、链接沿用正文色加虚线下划线。它不包外壳（没有折叠行、没有缩进，也不需要 Session），因此第三方可以用自己的容器包一层，或直接用 <code>DefaultReasoningBody</code> 走同一 Factory。",
       "source": "packages/client/ui-chat/src/client/chat/ReasoningContent.tsx#L14",
-      "css": ["packages/client/ui-primitives/src/markdown/MarkdownText.module.css"],
+      "css": [
+        "packages/client/ui-primitives/src/markdown/MarkdownText.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l1",
@@ -586,8 +602,13 @@
       "group": "conversation",
       "summary": "运行状态行里那枚 14px 装饰图标：一个固定 <code>calc(14px + 字体增量)</code> 的正方形 <code>.runningIcon</code> 里叠两层——支持 <code>mask-mode: alpha</code>、未开启「减少动态效果」且不在强制色模式时，用 28×28 的 APNG 作 alpha 遮罩、<code>background: currentColor</code> 播放动画（60 帧）；否则显示同样笔画路径的静态 SVG 鲸鱼尾。它 <code>aria-hidden</code>、<code>contain: strict</code>、没有内联样式，颜色完全继承父级（运行行里的深蓝）。",
       "source": "packages/client/ui-chat/src/client/chat/RunningWhaleTail.tsx#L10",
-      "css": ["packages/client/ui-chat/src/client/chat/ChatView.module.css"],
-      "tokens": ["--dsw-alias-label-deep-diving", "--dsh-content-font-delta"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/ChatView.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-label-deep-diving",
+        "--dsh-content-font-delta"
+      ],
       "specimens": [
         {
           "label": "运行行里的实际尺寸：14×14，颜色继承 .running",

@@ -9,7 +9,9 @@
       "group": "settings",
       "summary": "设置页里的只写凭据字段：32px 高、0.5px <code>--dsw-alias-border-l4</code> 描边、R12（<code>--dsw-radius-md</code>）的密码框，右侧叠一枚 32px 宽、无底色的揭示按钮。草稿为空时只画输入框；一旦有值，输入框加上 <code>.keyInputFilled</code>（右侧内边距 40px）并让出位置给按钮。揭示状态由草稿值本身把关：<code>onChange</code> 会清掉已揭示的旧值，所以改一个字符就回到遮蔽，图标在睁眼／划线之间切换并用 <code>aria-pressed</code> 播报。",
       "source": "packages/client/ui-settings-models/src/client/ApiKeyInput.tsx#L24",
-      "css": ["packages/client/ui-settings-models/src/client/ModelsSection.module.css"],
+      "css": [
+        "packages/client/ui-settings-models/src/client/ModelsSection.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-layer-1",
         "--dsw-alias-border-l4",
@@ -60,7 +62,14 @@
         }
       ],
       "notes": "按钮本身不用 <code>tabIndex</code>：它在 DOM 里紧跟输入框，键盘顺序自然。输入框的 <code>:focus</code> 只换描边色（<code>--dsw-alias-state-business-primary</code>），焦点环留给按钮的 <code>:focus-visible</code>。禁用时按钮单独降为 60% 不透明，输入框的禁用样式由宿主容器决定。",
-      "keywords": ["API 密钥", "密码框", "揭示", "reveal", "secret", "credential"]
+      "keywords": [
+        "API 密钥",
+        "密码框",
+        "揭示",
+        "reveal",
+        "secret",
+        "credential"
+      ]
     },
     {
       "id": "custom-provider-card",
@@ -70,7 +79,10 @@
       "group": "settings",
       "summary": "「添加模型提供商」里自定义模式的核心表单，也是整页里最长的创建卡：R16 的 <code>--dsw-alias-bg-module-platform</code> 编辑面 <code>.editor</code>（上下 14px、左右 16px 内边距、14px 间距）里依次是 Provider ID、显示名称、API 地址、API 协议、API 密钥与模型目录，字段标签 12/18 二级色、输入框 32px/R12（<code>--dsw-radius-md</code>），问题行用 12/18 的 <code>.error</code> 红字、说明行用 <code>.advancedHint</code> 三级色。「创建提供商」是否可点由 <code>ready</code> 一次算清：route id 非空、匹配 <code>/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/</code> 且未被已有路由占用，API 地址非空且是 http/https，至少一行模型且逐行校验通过（ID 非空不重复，显示名与容量若填写需合法；声明推理等级时每档参数值非空且至少有一个非 <code>off</code> 档），密钥格式合法（空值放行，纯空白、带引号或 <code>KEY=…</code> 整行粘贴都算错）。协议有默认值（<code>protocols[0]</code>），不算门禁。<code>ready</code> 时整条提示行消失而不是印一行空文案。",
       "source": "packages/client/ui-settings-models/src/client/CustomProviderCard.tsx#L100",
-      "css": ["packages/client/ui-settings-models/src/client/ModelsSection.module.css", "packages/client/ui-primitives/src/Checkbox.module.css"],
+      "css": [
+        "packages/client/ui-settings-models/src/client/ModelsSection.module.css",
+        "packages/client/ui-primitives/src/Checkbox.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-layer-1",
         "--dsw-alias-bg-module-platform",
@@ -170,7 +182,14 @@
         }
       ],
       "notes": "提交是分两步的：先 <code>settings.mutate</code> 在 <code>providers.&lt;route&gt;</code> 写下整个 profile，再单独把密钥写进 credentials；profile 落地后 <code>committed</code> 置位，字段停用而重试只重发密钥那一步。这里刻意没有提供商级的推理档位控件——档位是每个模型各自的属性，同一个提供商下的模型并不一致，所以档位改由每条模型行自己声明。底部按钮组是共享的 <code>EditorFooter</code>，用的也是 <code>.editorActions</code> + <code>.secondaryButton/.primaryButton</code>。",
-      "keywords": ["自定义提供商", "中转站", "Provider ID", "baseURL", "API 协议", "创建提供商"]
+      "keywords": [
+        "自定义提供商",
+        "中转站",
+        "Provider ID",
+        "baseURL",
+        "API 协议",
+        "创建提供商"
+      ]
     },
     {
       "id": "deepseek-models-editor",
@@ -180,7 +199,10 @@
       "group": "settings",
       "summary": "DeepSeek 直连适配器的模型目录编辑器：顶部一行是 12/18 的「模型目录」标题与继承／已覆盖状态，右侧在覆盖时多一枚 <code>.linkButton</code>「恢复默认模型」。每个模型是一张 R16、0.5px <code>--dsw-alias-border-l4</code> 的 <code>.modelEntry</code>，第一行用四列栅格（1.4fr 的 ID、1fr 的名称、两枚 28×28 图标按钮）排开；展开后是两列 <code>.modelAdvanced</code>：上下文窗口与最大输出 token 数两个 32px 输入框，加一组跨两列的输入类型复选框。列表末尾是 28px 高、0.5px <code>--dsw-alias-border-l3</code> 实线描边的「添加模型」按钮（虚线描边只属于空态 <code>.modelEmpty</code>）。",
       "source": "packages/client/ui-settings-models/src/client/DeepSeekModelsEditor.tsx#L150",
-      "css": ["packages/client/ui-settings-models/src/client/ModelsSection.module.css", "packages/client/ui-primitives/src/Checkbox.module.css"],
+      "css": [
+        "packages/client/ui-settings-models/src/client/ModelsSection.module.css",
+        "packages/client/ui-primitives/src/Checkbox.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-layer-1",
         "--dsw-alias-border-l2",
@@ -269,7 +291,14 @@
         }
       ],
       "notes": "容量按 K/M 文本读写：<code>256K</code> 存成 256000，<code>1M</code> 是 1000K；读不懂的文本会一直留在输入框里，等保存时的校验按行号报错，而不是当场改写用户输入。编辑缓冲按 <code>&lt;行号&gt;:&lt;字段&gt;</code> 逐字段存，删行时整批重排行号。每行折叠按钮的 <code>aria-expanded</code> 与箭头方向同步，删除按钮悬停才染红（<code>.iconButtonDanger</code>）。",
-      "keywords": ["模型目录", "contextWindow", "maxTokens", "256K", "输入类型", "恢复默认模型"]
+      "keywords": [
+        "模型目录",
+        "contextWindow",
+        "maxTokens",
+        "256K",
+        "输入类型",
+        "恢复默认模型"
+      ]
     },
     {
       "id": "deepseek-onboarding-dialog",
@@ -398,7 +427,14 @@
         }
       ],
       "notes": "它自己不产生独立外观：外壳是 onboarding 插件的共享模态，正文是模型页的凭据编辑器（<code>credentialOnly</code>、<code>hideTitle</code>、<code>credentialRequired</code>，因此只画密钥字段、不带「自定义设置」折叠区）。readiness 不是 credential-missing 时（loading / adapter-absent / unavailable / 已有可用提供商）立即 <code>complete()</code> 并返回 null；挂载期间把 <code>#root</code> 置为 inert，卸载时还原，所以蒙版点击与 Esc 都不关闭它。",
-      "keywords": ["首次配置", "onboarding", "API Key", "首启", "阻塞弹窗", "保存并继续"]
+      "keywords": [
+        "首次配置",
+        "onboarding",
+        "API Key",
+        "首启",
+        "阻塞弹窗",
+        "保存并继续"
+      ]
     },
     {
       "id": "editor-footer",
@@ -408,7 +444,9 @@
       "group": "settings",
       "summary": "每张提供商编辑卡末尾都有的动作行：右对齐、间距 8px 的两个按钮，取消用 0.5px <code>--dsw-alias-border-l3</code> 描边的透明底次要按钮，提交用 <code>--dsw-alias-button-primary-fill</code> 实心主按钮，都是 36px 高、R12（<code>--dsw-radius-md</code>）、14/22、左右内边距 14px。禁用时只降为 40% 不透明并去掉指针手型；提交在途时忙文案替换提交文案。",
       "source": "packages/client/ui-settings-models/src/client/EditorFooter.tsx#L45",
-      "css": ["packages/client/ui-settings-models/src/client/ModelsSection.module.css"],
+      "css": [
+        "packages/client/ui-settings-models/src/client/ModelsSection.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l3",
         "--dsw-alias-button-primary-fill",
@@ -484,7 +522,13 @@
         }
       ],
       "notes": "行本身不知道两张卡提交的是什么——创建路由还是保存既有 profile 由卡片决定；取消只在提交在途时禁用，从不因为卡片整体 disabled 而禁用（只读部署的卡片也必须能关掉）。按钮的悬停底色是 <code>--dsw-alias-interactive-bg-hover-solid</code>（次要）与 <code>--dsw-alias-button-primary-hover</code>（主要）。",
-      "keywords": ["操作行", "取消", "提交", "创建提供商", "保存中"]
+      "keywords": [
+        "操作行",
+        "取消",
+        "提交",
+        "创建提供商",
+        "保存中"
+      ]
     },
     {
       "id": "model-input-types",
@@ -494,7 +538,10 @@
       "group": "settings",
       "summary": "模型行展开区里的输入类型选择：无边框的 <code>fieldset</code> 加 12/18 三级色 <code>legend</code>，下面是一条 <code>.modelInputChoices</code> 横排（间距 16px、最小高 32px）放「文本 / 图片」两个 16px 原生复选框，复选框用 <code>--dsw-alias-brand-primary</code> 作为 accent-color。覆盖不存在时显示继承来的类型；只剩一个已选项时该项自己被禁用，避免把最后一种类型也取消掉。",
       "source": "packages/client/ui-settings-models/src/client/ModelInputTypes.tsx#L32",
-      "css": ["packages/client/ui-settings-models/src/client/ModelsSection.module.css", "packages/client/ui-primitives/src/Checkbox.module.css"],
+      "css": [
+        "packages/client/ui-settings-models/src/client/ModelsSection.module.css",
+        "packages/client/ui-primitives/src/Checkbox.module.css"
+      ],
       "tokens": [
         "--dsw-alias-brand-primary",
         "--dsw-alias-label-primary",
@@ -565,7 +612,14 @@
         }
       ],
       "notes": "选中集合始终至少保留一项：勾选是「当前项取反，其余保持原样」，所以两个都选后取消文本会得到 <code>['image']</code>。为 DeepSeek 写回时，去掉图片会连带删除 <code>imagePixelBudget</code> 与 <code>imageMaxBytes</code>，因为适配器会拒绝纯文本模型上的图片限制。视觉上它就是 <code>Checkbox</code> 原语，样式表因此一并内联。",
-      "keywords": ["输入类型", "inputModalities", "文本", "图片", "复选框", "多模态"]
+      "keywords": [
+        "输入类型",
+        "inputModalities",
+        "文本",
+        "图片",
+        "复选框",
+        "多模态"
+      ]
     },
     {
       "id": "agent-loop-card",
@@ -656,7 +710,13 @@
         }
       ],
       "notes": "命名空间是 <code>agent-loop</code>，只暴露 <code>maxParallelToolCalls</code> 一个数字字段，数值校验与「留空即用默认」由共享的 <code>settingsNumberField</code> 决定，非法时字段下方换成红色提示且保存被按住。表单只在 <code>save</code> 时写一次，离开页面即丢弃草稿，因此没有「放弃修改」控件。",
-      "keywords": ["Agent 循环", "并行工具调用", "maxParallelToolCalls", "插件设置页", "保存"]
+      "keywords": [
+        "Agent 循环",
+        "并行工具调用",
+        "maxParallelToolCalls",
+        "插件设置页",
+        "保存"
+      ]
     },
     {
       "id": "web-search-card",
@@ -761,7 +821,14 @@
         }
       ],
       "notes": "字段随开关变形：关闭时是 <code>baseUrl</code> + <code>maxUses</code>（单次请求最多搜索次数），打开后变成 <code>searchApiBaseUrl</code> + <code>count</code>（每次搜索结果数，1–50 的整数）。密钥字段的禁用只看凭证域自己的可写性——设置文档只读时它仍可能可写，反之环境变量来的密钥则不能从这里覆盖。",
-      "keywords": ["网页搜索", "Web Search", "搜索 API", "API Key", "maxUses", "开关"]
+      "keywords": [
+        "网页搜索",
+        "Web Search",
+        "搜索 API",
+        "API Key",
+        "maxUses",
+        "开关"
+      ]
     },
     {
       "id": "shell-card",
@@ -853,7 +920,14 @@
         }
       ],
       "notes": "页面只编辑服务端 schema 的子集（<code>timeoutMs</code>、<code>maxOutputBytes</code>），其余字段仍归 <code>cordis.patch.yml</code>。同一个页面组件在 POSIX 与 Windows 部署上分别挂在 <code>bash-sandbox</code> 与 <code>pwsh-sandbox</code> 两个条目下，所以文案由注册者注入而不是写死。",
-      "keywords": ["终端", "Shell", "命令超时", "输出上限", "timeoutMs", "插件设置页"]
+      "keywords": [
+        "终端",
+        "Shell",
+        "命令超时",
+        "输出上限",
+        "timeoutMs",
+        "插件设置页"
+      ]
     }
   ]
 }

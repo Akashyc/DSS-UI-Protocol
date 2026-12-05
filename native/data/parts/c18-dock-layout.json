@@ -9,7 +9,10 @@
       "group": "dock",
       "summary": "标签 chip 的动作菜单本体：在 chip 上次级按键打开，一条 <code>.menu</code> 卡片挂在 chip 下方 4px（<code>MENU_GAP</code>），贴到视口右缘时改成与它的右缘对齐。材质来自 <code>MenuSurface</code>——<code>.surface</code> 的 R16 圆角，加 <code>inset: 0; z-index: -1</code> 的 <code>.material</code> 半透明底与背景模糊——<code>.menu</code> 只补 <code>position: fixed; z-index: 70</code>、4px 内边距、96px 最小宽度与 0.5px <code>--dsw-alias-border-l2</code> 描边，没有投影。kit 自己的「关闭」项固定在第一位，嵌入方条目跟在后面；一项都没有的菜单不渲染（<code>hasItems</code> 为假直接返回 null，CSS 里 <code>.menu:not(:has([role='menuitem']…))</code> 也会把卡片藏掉）。无修饰键的 Escape 或菜单外的 pointerdown 关掉它，焦点还给 chip。",
       "source": "packages/client/ui-dockkit/src/components/TabMenu.tsx#L55",
-      "css": ["packages/client/ui-dockkit/src/components/dockkit.module.css", "packages/client/ui-primitives/src/MenuSurface.module.css"],
+      "css": [
+        "packages/client/ui-dockkit/src/components/dockkit.module.css",
+        "packages/client/ui-primitives/src/MenuSurface.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-label-primary",
@@ -79,7 +82,14 @@
         }
       ],
       "notes": "它和 <code>MenuSurface</code> 是两层：<code>MenuSurface</code> 只给材质与圆角，<code>TabMenu</code> 用 <code>.menu</code> 补布局，所以这条菜单没有 <code>Menu.list</code> 那种 <code>--dsw-elevation-prominent</code> 投影，只靠 0.5px 描边勾边。挂 portal 的理由写在源码里：标签轨故意裁剪溢出（免得它变成抢手势的滚动容器），画在轨里的菜单会被一起裁掉。按 README，菜单项不带快捷键提示——它作用于被点的那个 tab，而快捷键可能打到另一个聚焦窗格。macOS 上 <code>MenuSurface</code> 还会挂一个由 CSS anchor 跟随卡片的 <code>.backing</code> 底片（默认 <code>display: none</code>），这里没有画。",
-      "keywords": ["标签菜单", "tab menu", "右键菜单", "context menu", "关闭标签页", "portal"]
+      "keywords": [
+        "标签菜单",
+        "tab menu",
+        "右键菜单",
+        "context menu",
+        "关闭标签页",
+        "portal"
+      ]
     },
     {
       "id": "tab-strip",
@@ -89,7 +99,9 @@
       "group": "dock",
       "summary": "一个窗格的 38px 标签轨：<code>.tabStrip</code> 是 <code>display:flex; gap:4px; height:28px</code> 加 <code>padding:10px 6px 0 var(--dsh-dockkit-strip-inline-start, 10px)</code> 的一行，28px 的内容带贴在底部 10px 上边距之下。行里依次是：唯一会缩的 <code>.stripTabs</code> chip 盒（<code>flex:0 1 auto</code>，chip 缩到 80px 地板后横向滚动，隐藏侧用 24px <code>mask-image</code> 渐隐且不画滚动条）、28px 的 <code>.addTab</code>（<code>canAddTab</code> 决定画不画）、吃满剩余空间的 <code>.stripFill</code>、28px 的 <code>.iconButton</code> 分栏控件（有 <code>splitBlock</code> 时 <code>disabled</code> + 0.4 透明并挂 <code>data-dockkit-split-blocked</code>，预算用尽时 <code>hideSplitWhenBlocked</code> 会把它整个去掉），以及只在 <code>chromePaneId</code> 那个窗格出现的 <code>.stripChrome</code>。chip 之间是 10px 的 <code>.slot</code>（中间一条 0.5px 发丝线，选中 chip 两侧的线消失），拖拽落点的 slot 改画 2×20px 强调色 caret；chip 自身 80–170px 宽、28px 高、<code>--dsw-radius-sm</code> 圆角，选中时铺 <code>--dsw-alias-markdown-tag</code>。",
       "source": "packages/client/ui-dockkit/src/components/TabPanel.tsx#L212",
-      "css": ["packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-label-secondary",
         "--dsw-alias-label-primary",
@@ -152,7 +164,14 @@
         }
       ],
       "notes": "无障碍照 WAI-ARIA tabs 手工激活模式：只有选中的 chip 在 tab 序里（<code>tabIndex=0</code>），←/→ 环绕、Home/End 只移动焦点不选中，Enter/Space 才选中；chip 内嵌的关闭控件自己吃掉按键（<code>event.target !== event.currentTarget</code> 直接返回）。README 列的已知缺口：分隔条没有 <code>separator</code> 角色，分栏、移动、浮出都没有键盘路径。",
-      "keywords": ["标签轨", "tab strip", "标签栏", "chips", "分栏按钮", "加号"]
+      "keywords": [
+        "标签轨",
+        "tab strip",
+        "标签栏",
+        "chips",
+        "分栏按钮",
+        "加号"
+      ]
     },
     {
       "id": "pane-drop-hints",
@@ -162,7 +181,9 @@
       "group": "dock",
       "summary": "拖拽时盖在窗格内容区上的落点反馈，是 <code>.paneBody</code> 的最后一个孩子：先一块 <code>.dockScrim</code>（<code>inset: 0; z-index: 10</code>、<code>color-mix(--dsw-alias-bg-base 72%)</code> 加 <code>blur(6px)</code>、140ms 淡入、<code>pointer-events: none</code>），再按 <code>dropTarget</code> 的 zone 画 <code>.dockHint</code> 区域框。区域框自己不画东西：只按 zone 定位（<code>center</code> 铺满、<code>left</code>/<code>right</code> 各 40% 宽、<code>top</code>/<code>bottom</code> 各 40% 高，<code>horizontalDrops</code> 时左右各 50%），并留 8px 内边距（横向两块相邻那侧收成 4px，使两张卡相距 8px）把卡片托住。真正看到的是 <code>.dockHintCard</code>：1.5px 虚线 <code>--dsw-alias-border-l2</code>、<code>--dsw-radius-lg</code> 圆角，居中排 20px 的 zone 字形与 <code>labels.dropZone[zone]</code> 文案；指针所在的那块挂 <code>data-dockkit-drop-active</code>，换成强调色虚线边 + 8% 强调色底 + secondary 墨色，另一块留静默轮廓。<code>dropTarget</code> 不是本窗格的 zone 时返回 null，什么都不画。",
       "source": "packages/client/ui-dockkit/src/components/TabPanel.tsx#L409",
-      "css": ["packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-label-tertiary",
@@ -209,7 +230,13 @@
         }
       ],
       "notes": "scrim 与卡片都是 <code>pointer-events: none</code>：落点判定在 surface 的手势里，这一层只负责显示，不接指针。入场 140ms：卡片 <code>scale(0.98) → 1</code> 加淡入（<code>dockHintIn</code>），scrim 只淡入（<code>dockScrimIn</code>）——整块 body 的遮罩缩小入场会露出没盖住的一圈内容。拖拽期间窗格的标签轨、加号与分栏按钮都在 body 之外，所以仍然可读可点。",
-      "keywords": ["落点提示", "drop hint", "拖拽", "dock scrim", "分栏落点"]
+      "keywords": [
+        "落点提示",
+        "drop hint",
+        "拖拽",
+        "dock scrim",
+        "分栏落点"
+      ]
     },
     {
       "id": "tab-panel",
@@ -219,7 +246,9 @@
       "group": "dock",
       "summary": "递归分栏树里的一个窗格，等于 <code>TabStrip</code> 加内容区：外层是 <code>&lt;section class=\"pane\"&gt;</code>（<code>display:flex; flex-direction:column; flex:1 1 auto; min-width/min-height:0; overflow:hidden</code>），<code>tabIndex=-1</code> 让它能被程序化聚焦，点它任意位置都会把 <code>activePaneId</code> 切过来并挂上 <code>data-dockkit-pane-active</code>。里面先画 38px 的标签轨，再画自己滚动的 <code>.paneBody</code>（<code>flex:1 1 auto; overflow:auto</code>，并把滚动条缩略色重绑到 <code>--dsw-alias-scrollbar-bg-l2</code> / <code>-hover-l2</code>）。body 里没有 tab 时是 <code>&lt;p class=\"empty\"&gt;</code> 的一句 12px 内边距、三级墨色文案（空面板），否则是 <code>renderTab(active)</code> 的内容——它自己不加内边距、贴到窗格边缘与标签轨底边；最后叠上 <code>PaneDropHints</code>，所以拖拽时被压暗的只有 body 内容。",
       "source": "packages/client/ui-dockkit/src/components/TabPanel.tsx#L425",
-      "css": ["packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-label-secondary",
         "--dsw-alias-label-primary",
@@ -279,7 +308,13 @@
         }
       ],
       "notes": "和 <code>TabLayout</code> 的 <code>.tabHost</code> 是同一件事的两种形态：<code>TabPanel</code> 是递归分栏树里的叶子（由 <code>PaneTree</code> 渲染），<code>tabHost</code> 是右栏那张 CSS Grid 里稳定的一格。它不给 body 加内边距，内容贴边，所以嵌入方的 header 行能正好接在标签轨下面。窗格能被程序化聚焦但不画焦点框（<code>.pane:focus { outline: none }</code>）；README 列的缺口：拆分、移动、浮出都没有键盘路径。示例里 <code>.stripChrome</code> 的控件在产品里是 ui-sidebar-right 自己的按钮，这里用 kit 的 28px <code>.iconButton</code> 占位以便看出轨末端的排布顺序。",
-      "keywords": ["窗格", "tab panel", "pane", "标签页容器", "内容区"]
+      "keywords": [
+        "窗格",
+        "tab panel",
+        "pane",
+        "标签页容器",
+        "内容区"
+      ]
     },
     {
       "id": "tab-title",
@@ -289,8 +324,13 @@
       "group": "dock",
       "summary": "chip（或浮窗标题行）里的一行标题：一个 <code>.tabTitle</code> span，<code>display:flex; flex:1 1 auto; gap:5px; min-width:0; overflow:hidden; line-height:1.4</code>，5px 间距是留给嵌入方前置字形的，行高比 chip 自己的 1 高一点，免得裁掉下伸部。它不换行也不打省略号：文字比盒子宽时自己写上 <code>data-dockkit-tab-clipped</code>，样式表把末 16px 用 <code>mask-image</code> 渐隐掉；chip 显示关闭控件时（选中、悬停、聚焦）改用「末 30px 起淡、末 14px 全透」的那条 mask，让文字退到关闭圆钮下面。判定按 <code>scrollWidth &gt; clientWidth + 1</code>（亚像素留 1px 余量），在每次提交后与盒子尺寸变化（ResizeObserver）时重写，标记直接写 DOM、不进 React 状态。",
       "source": "packages/client/ui-dockkit/src/components/TabTitle.tsx#L22",
-      "css": ["packages/client/ui-dockkit/src/components/dockkit.module.css"],
-      "tokens": ["--dsw-alias-label-secondary", "--dsw-alias-label-primary"],
+      "css": [
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-label-primary"
+      ],
       "specimens": [
         {
           "label": "chip 里的默认标题",
@@ -323,7 +363,13 @@
         }
       ],
       "notes": "这个 span 自己不含颜色、字号与圆角：墨色与字号来自宿主 chip 的 <code>.tab</code>（<code>--dsw-alias-label-secondary</code>，选中或 quiet 时 <code>--dsw-alias-label-primary</code>，字号 <code>--dsh-content-font-size-secondary</code>），<code>tokens</code> 列的就是这两条宿主规则引用的变量。quiet chip 里那条规则让标题永不退让给关闭控件，只保留裁切渐隐；浮窗标题行的 <code>.floatTitle</code> 没有关闭控件，也只用裁切那条 mask。它自己产出的 DOM 只有一个带 <code>data-dockkit-tab-title</code> 的 span，浮窗标题行复用的就是它。",
-      "keywords": ["标签标题", "tab title", "裁切", "渐隐", "chip 标题"]
+      "keywords": [
+        "标签标题",
+        "tab title",
+        "裁切",
+        "渐隐",
+        "chip 标题"
+      ]
     }
   ]
 }

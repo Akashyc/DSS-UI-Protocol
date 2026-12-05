@@ -15,7 +15,12 @@
         "packages/client/ui-chat/src/client/chat/ContextBody.module.css",
         "packages/client/ui-primitives/src/TextShimmer.module.css"
       ],
-      "tokens": ["--dsw-alias-label-tertiary", "--dsw-alias-label-secondary", "--dsw-alias-markdown-code-block", "--dsw-radius-md"],
+      "tokens": [
+        "--dsw-alias-label-tertiary",
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-markdown-code-block",
+        "--dsw-radius-md"
+      ],
       "specimens": [
         {
           "label": "折叠：系统提示词",
@@ -64,7 +69,13 @@
         }
       ],
       "notes": "复用 <code>ContextInjectionRow.module.css</code>：<code>.root</code> 负责 <code>data-open</code> 时的 4px 下边距，<code>.body</code> 就是那个 141px 的滚动区；行结构本身来自 primitives 的 <code>DisclosureRow</code>（24px 行高、<code>expandOnRowClick</code>，整行可点、回车与空格也能展开）。折叠态的箭头是 <code>DisclosureRow</code> 的 <code>.chevronHover</code> 叠上本组件的 <code>.chevron</code>，展开态则换成只带 <code>.chevron</code> 的上箭头。正文由 <code>OpaqueBody</code> 渲染——提示词的 source 为 null，所以只有正文、没有来源字段表。",
-      "keywords": ["系统提示词", "system prompt", "提示词更新", "disclosure", "上下文"]
+      "keywords": [
+        "系统提示词",
+        "system prompt",
+        "提示词更新",
+        "disclosure",
+        "上下文"
+      ]
     },
     {
       "id": "system-prompt-node-view",
@@ -80,7 +91,12 @@
         "packages/client/ui-chat/src/client/chat/ContextBody.module.css",
         "packages/client/ui-primitives/src/TextShimmer.module.css"
       ],
-      "tokens": ["--dsw-alias-label-tertiary", "--dsw-alias-label-secondary", "--dsw-alias-markdown-code-block", "--dsw-radius-md"],
+      "tokens": [
+        "--dsw-alias-label-tertiary",
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-markdown-code-block",
+        "--dsw-radius-md"
+      ],
       "specimens": [
         {
           "label": "它渲染的内容：一个提示词节点",
@@ -110,7 +126,12 @@
         }
       ],
       "notes": "注册在 <code>conversation.chat.node</code> 的 <code>system-prompt</code> key 上，用 <code>memo</code> 包住以免同一节点重渲染；没有自己的样式表，样式全部来自被渲染的行组件与其内部件。不产生 DOM、也不读除 <code>node</code> 与 <code>t</code> 之外的座位，是这一个 key 的唯一出口。",
-      "keywords": ["system-prompt", "节点渲染器", "chat node", "system prompt"]
+      "keywords": [
+        "system-prompt",
+        "节点渲染器",
+        "chat node",
+        "system prompt"
+      ]
     },
     {
       "id": "turn-process-node-view",
@@ -120,8 +141,15 @@
       "group": "conversation",
       "source": "packages/client/ui-chat/src/client/chat/TurnProcessNodeView.tsx#L10",
       "summary": "已结算回合顶上的「用时」折叠条：整宽按钮，高 33px（随字号偏好再加 delta）、底部 0.5px <code>--dsw-alias-border-l2</code> 发丝线，14px tertiary 文字、悬停转 secondary；时长数字用等宽 tabular 字形（<code>.durationNumber</code>）。文案随结束原因切换：正常结束是「已完成，用时 1分12秒」（不足 1 秒按 1 秒起算，满 60 秒才带「分」），被停止是「已停止」，失败是「处理失败」——后两者不再显示时长。可折叠时右侧挂 14px 箭头，<code>data-open</code> 时旋转 180°；停止或失败的回合按钮禁用且不下发 <code>aria-expanded</code>。",
-      "css": ["packages/client/ui-chat/src/client/chat/TurnProcessNodeView.module.css", "packages/client/ui-chat/src/client/chat/accessibility.module.css"],
-      "tokens": ["--dsw-alias-border-l2", "--dsw-alias-label-tertiary", "--dsw-alias-label-secondary"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/TurnProcessNodeView.module.css",
+        "packages/client/ui-chat/src/client/chat/accessibility.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-border-l2",
+        "--dsw-alias-label-tertiary",
+        "--dsw-alias-label-secondary"
+      ],
       "specimens": [
         {
           "label": "已完成（折叠）：用时 1分12秒",
@@ -163,7 +191,13 @@
         }
       ],
       "notes": "回合还没结束（<code>turn.status !== 'closed'</code>）时整个组件返回 null，不占位。按钮是否可点由 <code>canCollapse = foldable &amp;&amp; hasContent &amp;&amp; !turnProcessAlwaysOpen(node)</code> 决定：进行中、被停止或被中断、失败的回合都算「始终展开」，此时只当标题用。旁边那条 <code>role=\"status\"</code> 的 1px 视觉隐藏文本只在读屏里播报与文案一致的三种结果，视觉上不可见。",
-      "keywords": ["回合用时", "turn process", "已完成，用时", "过程折叠", "已停止"]
+      "keywords": [
+        "回合用时",
+        "turn process",
+        "已完成，用时",
+        "过程折叠",
+        "已停止"
+      ]
     },
     {
       "id": "turn-tail-node-view",
@@ -173,8 +207,16 @@
       "group": "conversation",
       "source": "packages/client/ui-chat/src/client/chat/TurnTailNodeView.tsx#L28",
       "summary": "回合收尾处的竖排容器（16px 行距），把 <code>conversation.chat.turnTail</code> 插槽里的功能卡片和消息动作行叠在一起，因此它出现在助手回答之后、与 Assistant 的位置无关。动作行来自 <code>MessageIconActions</code>：28px 高图标按钮（15px 字形，<code>data-clock=\"end\"</code> 时 17px），依次是复制、分支，末尾 <code>.endInfo</code> 放用量胶囊与 12px 时刻；再叠上容器自己的 <code>.actions</code>（左移 6px、上移 4px）。分支按钮可置灰（<code>data-unavailable</code>，透明度 0.4）但仍可聚焦，读屏经 <code>aria-describedby</code> 得到原因。",
-      "css": ["packages/client/ui-chat/src/client/chat/TurnTailNodeView.module.css", "packages/client/ui-chat/src/client/chat/MessageIconActions.module.css"],
-      "tokens": ["--dsw-alias-label-tertiary", "--dsw-alias-label-secondary", "--dsw-alias-interactive-bg-hover", "--dsw-radius-sm"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/TurnTailNodeView.module.css",
+        "packages/client/ui-chat/src/client/chat/MessageIconActions.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-label-tertiary",
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-interactive-bg-hover",
+        "--dsw-radius-sm"
+      ],
       "specimens": [
         {
           "label": "收尾动作行：复制 / 分支 / 时刻（常显）",
@@ -247,7 +289,13 @@
         }
       ],
       "notes": "<code>data-actions-reveal</code> 决定显形策略：回合之后没有新节点时是 <code>always</code>，否则为 <code>hover</code>——桌面端平时 <code>opacity:0</code>，指针悬停或行内聚焦才淡入（<code>@media (hover: hover)</code> 之外始终可见）。收尾消息还没有 <code>messageId</code>（被中断的半截回答）时不给每消息动作——插件动作槽为空，但复制 / 分支 / 时刻那一行仍在；<code>closing</code> 为 null（回合还没收尾）时整个容器只渲染插槽内容，插槽也为空则什么都不渲染。分支动作送的是真实的回合 <code>seq</code>，由 Host 在那里切分。",
-      "keywords": ["回合收尾", "turn tail", "复制分支", "消息动作", "用量胶囊"]
+      "keywords": [
+        "回合收尾",
+        "turn tail",
+        "复制分支",
+        "消息动作",
+        "用量胶囊"
+      ]
     },
     {
       "id": "turn-trigger-node-view",
@@ -257,7 +305,10 @@
       "group": "conversation",
       "source": "packages/client/ui-chat/src/client/chat/TurnTriggerNodeView.tsx#L29",
       "summary": "非人类触发的回合顶上那张可展开通知卡：整宽、0.5px <code>--dsw-alias-border-l1</code> 描边、<code>--dsw-radius-xl</code> 圆角，底色 <code>--dsw-alias-turn-trigger-bg</code>（缺省回退到 <code>--dsw-alias-markdown-code-block</code>），整卡悬停换 <code>--dsw-alias-turn-trigger-bg-hover</code>。头部 <code>12px 16px</code> 内边距、10px 间距：14px 来源图标 + 14px 标题 + 右对齐的 12px 时刻，悬停时文字转 secondary；展开后箭头转 180°，正文左缩进 40px，先一行 12px secondary 的说明「这条通知触发了本轮回复。」，再是最高 240px 可滚动的模型实际收到的通知原文（保留换行、长串可断）。",
-      "css": ["packages/client/ui-chat/src/client/chat/TurnTriggerNodeView.module.css", "packages/client/ui-chat/src/client/chat/ContextBody.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/TurnTriggerNodeView.module.css",
+        "packages/client/ui-chat/src/client/chat/ContextBody.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l1",
         "--dsw-radius-xl",
@@ -305,7 +356,13 @@
         }
       ],
       "notes": "十种 <code>source.kind</code> 各有标题与图标：goal→「继续执行目标」，agent-message / team-message / subagent-settled→任务、团队、子任务三条文案，webhook 且 <code>provider === 'github'</code> 走分支图标与「收到 GitHub 事件」，schedule→时钟、tool-jobs→队列、cordis-host-runner→插件；认不出的 kind 落到「收到执行请求」+ 请求图标，不臆测身份或成功。时刻用 <code>&lt;time datetime&gt;</code> 带出机器可读的 ISO 值，展开态用 <code>aria-expanded</code> + <code>aria-controls</code> 指向正文。正文只渲染模型可见的内容块（<code>NoticeBody</code>），不列 source 字段。",
-      "keywords": ["触发来源", "turn trigger", "收到执行请求", "webhook", "自动化任务触发"]
+      "keywords": [
+        "触发来源",
+        "turn trigger",
+        "收到执行请求",
+        "webhook",
+        "自动化任务触发"
+      ]
     },
     {
       "id": "user-content",
@@ -397,7 +454,13 @@
         }
       ],
       "notes": "附件顺序就是用户上传顺序：图片交给 <code>conversation.chat.user.images</code>（多于一张时请求紧凑排布并右对齐），文件走内置的 240px 卡片，扩展名取 <code>fileExtension(name).toUpperCase().slice(0, 8)</code>、大小走 <code>fileSizeText</code>（180KB、1.5MB 这种一位小数规则）。<code>extraBlocks</code> 每一项追加一个 <code>JsonBlock</code>，带「附加内容块」标签与截断提示。它刻意不渲染行身份、待发/回显状态、时间与消息动作——那些属于调用方 <code>UserMessageNodeView</code> 的 <code>.userRow</code>；示例里那层无 class 的右对齐容器只为静态呈现补位。",
-      "keywords": ["用户消息", "附件卡片", "引用摘要", "user content", "气泡"]
+      "keywords": [
+        "用户消息",
+        "附件卡片",
+        "引用摘要",
+        "user content",
+        "气泡"
+      ]
     },
     {
       "id": "link-opening-row",
@@ -467,7 +530,13 @@
         }
       ],
       "notes": "内置浏览器没注册时整行返回 null，所以这道设置项在某些部署里根本不出现——目录里看到它，说明当前客户端带侧栏浏览器。注册元数据由 apply 侧给出——以 <code>link-opening</code>（order 17）注册进 <code>settings.general.item</code>，组件本身不接收位置参数。选择后面板先把焦点还给选择器、再发布新值，因此键盘选完仍停在原处。",
-      "keywords": ["链接打开方式", "侧边栏打开", "默认浏览器", "设置行", "link opening"]
+      "keywords": [
+        "链接打开方式",
+        "侧边栏打开",
+        "默认浏览器",
+        "设置行",
+        "link opening"
+      ]
     },
     {
       "id": "performance-usage-row",
@@ -531,7 +600,13 @@
         }
       ],
       "notes": "以 <code>performance-usage</code>（order 30）注册进 <code>settings.general.item</code>。两个选项的 id 是稳定的 <code>compact</code> / <code>detailed</code>，标签走词典，因此选项顺序与 id 不随语言变化。写入后 Chat 的展示策略会重新计算：detailed 时回合收尾才出现用量胶囊。与「工作步骤展示」是两件独立的事——后者管工具调用细节，这一项管 token 与耗时的口径。",
-      "keywords": ["性能与用量", "compact", "detailed", "设置行", "performance usage"]
+      "keywords": [
+        "性能与用量",
+        "compact",
+        "detailed",
+        "设置行",
+        "performance usage"
+      ]
     },
     {
       "id": "preference-row",
@@ -620,7 +695,13 @@
         }
       ],
       "notes": "它自己不持有偏好：<code>value</code> / <code>selectedLabel</code> 由调用方给，<code>onSelect</code> 只回传选项 id，所以同一个骨架能接任意 Host 字段。Menu 以 <code>portal + align=\"end\"</code> 打开，卡片挂在 <code>document.body</code> 上、fixed 定位跟随锚点（示例把它拉回文档流，并按实际的 <code>min-width:144px</code> 固定宽度）。Chat 的设置项都渲染它——链接打开方式、性能与用量各一行，工作步骤展示与收起时机两行。",
-      "keywords": ["偏好行", "设置行", "PreferenceRow", "选择器", "下拉菜单"]
+      "keywords": [
+        "偏好行",
+        "设置行",
+        "PreferenceRow",
+        "选择器",
+        "下拉菜单"
+      ]
     },
     {
       "id": "transcript-view-row",
@@ -703,7 +784,13 @@
         }
       ],
       "notes": "一次注册（<code>transcript-view</code>，order 12）渲染出这两行。渲染的是一个 fragment——两个 <code>.row</code> 兄弟节点，没有自己的容器样式，所以行距完全由行本身的内边距与发丝线形成。两个偏好各写一个 Host 字段（<code>transcriptView</code> 与 <code>collapseTiming</code>）：前者决定工具调用细节与分组策略，后者只决定结果落地后多久收起；历史遗留的 <code>normal</code> / <code>expanded</code> 读作 detailed，但不再出现在选项里。",
-      "keywords": ["工作步骤展示", "收起时机", "transcript view", "collapse timing", "设置行"]
+      "keywords": [
+        "工作步骤展示",
+        "收起时机",
+        "transcript view",
+        "collapse timing",
+        "设置行"
+      ]
     }
   ]
 }

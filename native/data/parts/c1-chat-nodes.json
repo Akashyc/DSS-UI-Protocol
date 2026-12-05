@@ -9,7 +9,10 @@
       "group": "conversation",
       "summary": "助手回合的 keyed 渲染器：订阅一个 <code>assistant-step</code> 节点，把 <code>data.blocks</code> 交给 AssistantMarkdown，流式 / 落定 / 中断三种状态共用同一个 memo 实例。它自己只算两件事——回合已关闭且本条正是 tail 的 closing 节点时接上 <code>fileMentions</code>；Turn 级过程可折叠、当前 step 又是答案 step 时把 reasoning 交给过程折叠隐藏。组件本身不产生额外 DOM，观感与尺寸（14 / 24 正文、16px 块间距）全部来自 AssistantMarkdown。",
       "source": "packages/client/ui-chat/src/client/chat/AssistantNodeView.tsx#L10",
-      "css": ["packages/client/ui-chat/src/client/chat/AssistantMarkdown.module.css", "packages/client/ui-primitives/src/markdown/MarkdownText.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/AssistantMarkdown.module.css",
+        "packages/client/ui-primitives/src/markdown/MarkdownText.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l1",
@@ -124,7 +127,14 @@
         }
       ],
       "notes": "本组件是 keyed 座位（订阅 + 策略），AssistantMarkdown 才是正文外壳，两者容易混。中断态只在仍有可见内容时追加 <code>.stopped</code>；节点渲染器返回 null 时外层 ChatNodeSeat 会留下一个空 <code>.flowItem</code>，由 <code>:empty</code> 规则把高度压到 0。",
-      "keywords": ["助手节点", "assistant", "keyed 渲染器", "流式", "中断", "assistant-step"]
+      "keywords": [
+        "助手节点",
+        "assistant",
+        "keyed 渲染器",
+        "流式",
+        "中断",
+        "assistant-step"
+      ]
     },
     {
       "id": "chat-flow",
@@ -267,7 +277,13 @@
         }
       ],
       "notes": "ChatFlow 自身返回数组而非元素，因此没有类名也没有尺寸；示例里的行内间距来自真实样式表的兄弟规则（<code>--dsh-chat-flow-gap</code> 分档），把它放进 <code>[data-slot=\"conversation.chat.flow\"]</code> 锚点即可复现。RunningStatus 只在 Session <code>running</code> 时作为最后一行追加。",
-      "keywords": ["行序", "flow", "会话流", "pending 回声", "运行状态"]
+      "keywords": [
+        "行序",
+        "flow",
+        "会话流",
+        "pending 回声",
+        "运行状态"
+      ]
     },
     {
       "id": "chat-group-seat",
@@ -398,7 +414,13 @@
         }
       ],
       "notes": "实时标题有 150ms 最小驻留（<code>PROCESS_TITLE_MINIMUM_MS</code>）防止活动词抖动；<code>aria-expanded</code> 同时驱动字形与 8px 下边距。整组隐藏走 <code>hidden=\"until-found\"</code>，键盘焦点在组内时不会收起而是触发 reveal。展开的历史组依旧是 capped 体（可滚动），只有活动回合是 <code>expandedBody</code>。",
-      "keywords": ["过程组", "step process", "折叠", "扫光", "过程标题"]
+      "keywords": [
+        "过程组",
+        "step process",
+        "折叠",
+        "扫光",
+        "过程标题"
+      ]
     },
     {
       "id": "chat-node-seat",
@@ -535,7 +557,13 @@
         }
       ],
       "notes": "座位本身没有样式表，<code>.flowItem</code> 来自 ChatView 的样式表。过程成员被折叠时写 <code>hidden=\"until-found\"</code>、<code>data-turn-process-member</code> 等属性，折叠动作还会把内部展开态 <code>disclosureReset</code> 递增一次，避免下次展开时残留旧状态。未知 kind 的兜底是 <code>JsonBlock</code>。",
-      "keywords": ["座位", "seat", "flowItem", "分页锚点", "过程成员"]
+      "keywords": [
+        "座位",
+        "seat",
+        "flowItem",
+        "分页锚点",
+        "过程成员"
+      ]
     },
     {
       "id": "chat-view",
@@ -725,7 +753,13 @@
         }
       ],
       "notes": "外层存在 <code>[data-conversation-scroll]</code> 时滚动归外层：frame / root / scroll 退化为 auto 高度，回到底部槽改为 sticky 并让出 <code>--dsh-composer-height</code> 的高度。层级：回到底部 8、粘性输入卡 7，<code>@/</code> 菜单打开时座位抬到 9。示例里的 <code>--dsh-*</code> 只是容器尺寸轴（内容宽 / 输入卡净空 / 视口高），不是颜色或字体 token。",
-      "keywords": ["会话视图", "转录", "滚动", "回到底部", "加载更早"]
+      "keywords": [
+        "会话视图",
+        "转录",
+        "滚动",
+        "回到底部",
+        "加载更早"
+      ]
     },
     {
       "id": "command-node-view",
@@ -801,7 +835,13 @@
         }
       ],
       "notes": "本组件自己没有样式表：<code>.callRow</code> 来自 ChatView，行的观感来自 GenericCommandCard 与 DisclosureRow。摘要优先级是 outcome.text → 失败文案 → 完成文案，运行中显示 <code>command.running</code>（示例里由专用卡片传入的文案覆盖）。无障碍上运行 / 失败各有一枚 <code>visuallyHidden</code> 状态词。",
-      "keywords": ["命令", "command", "斜杠命令", "命令行", "commandview"]
+      "keywords": [
+        "命令",
+        "command",
+        "斜杠命令",
+        "命令行",
+        "commandview"
+      ]
     },
     {
       "id": "manual-compaction-node-view",
@@ -895,7 +935,12 @@
         }
       ],
       "notes": "本组件只做「整合 + 兜底」：真正的两种外观分别由 CompactionItem 与 GenericCommandCard 提供，<code>.callRow</code> 来自 ChatView。除了结构化 checkpoint，其它结局一律保留命令的完整结算文本，不折叠成 marker。",
-      "keywords": ["手动压缩", "compact", "compaction", "上下文压缩"]
+      "keywords": [
+        "手动压缩",
+        "compact",
+        "compaction",
+        "上下文压缩"
+      ]
     },
     {
       "id": "compaction-command-card",
@@ -989,7 +1034,12 @@
         }
       ],
       "notes": "三种去向：有 checkpoint → CompactionItem；无 checkpoint 且已结算 → GenericCommandCard 显示 outcome.text；无 checkpoint 且未结算 → GenericCommandCard 并补「正在压缩…」。本组件无自有样式表，示例里的标记与命令行类名分别来自 MessageItem 与 GenericCommandCard / DisclosureRow。",
-      "keywords": ["压缩命令", "compact", "生命周期", "选择器"]
+      "keywords": [
+        "压缩命令",
+        "compact",
+        "生命周期",
+        "选择器"
+      ]
     },
     {
       "id": "compaction-item",
@@ -999,7 +1049,10 @@
       "group": "conversation",
       "summary": "上下文压缩标记行：<code>calc(24px + 字体增量)</code> 高的整宽按钮，左侧 16px 槽里上下文图标与展开箭头叠放，悬停 / 聚焦时 100ms 交叉淡入箭头；中间是 13px 标题、2×2 分隔点与省略号截断的摘要（<code>已压缩 N 条历史记录（约 M tokens）</code>）。checkpoint 的 <code>summary</code> 不在当前窗口内时按钮禁用、摘要显示「压缩摘要不可用」。展开后摘要在 <code>.compactionBody</code> 里按 13 / 24 排版，按钮转成 sticky 顶栏并改用 <code>--dsw-alias-bg-base</code> 不透明底色遮住滚动的正文。",
       "source": "packages/client/ui-chat/src/client/chat/CompactionItem.tsx#L31",
-      "css": ["packages/client/ui-chat/src/client/chat/MessageItem.module.css", "packages/client/ui-primitives/src/markdown/MarkdownText.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/MessageItem.module.css",
+        "packages/client/ui-primitives/src/markdown/MarkdownText.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l1",
@@ -1081,7 +1134,13 @@
         }
       ],
       "notes": "只有 <code>node.summary</code> 非 null 才可展开——它对应 checkpoint 的 <code>compaction/summary</code> 事件是否在当前窗口内。展开态下按钮 <code>position: sticky; top: 0; z-index: 7</code> 且方角，压住摘要里代码块自己的 sticky banner（banner 下移到 <code>--dsh-compaction-header-height</code>）。标记不替换被压缩掉的历史行，只是插在它们的位置上。",
-      "keywords": ["压缩标记", "compaction", "checkpoint", "上下文", "摘要"]
+      "keywords": [
+        "压缩标记",
+        "compaction",
+        "checkpoint",
+        "上下文",
+        "摘要"
+      ]
     }
   ]
 }

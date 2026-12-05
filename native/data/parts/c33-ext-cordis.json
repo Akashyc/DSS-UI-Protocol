@@ -82,7 +82,14 @@
         }
       ],
       "notes": "状态色只在标题、图标与分隔符上（<code>--dsw-alias-state-business-primary</code>），摘要与输出的错误色来自 <code>--dsw-alias-state-error-primary</code>。它同时接收 <code>cwd</code>、<code>home</code>、<code>openFile</code>、<code>loadImage</code>、<code>useDisclosure</code> 等共享工具卡 props，但本组件一个都没读。易混：<code>CordisRunRow</code> 多一个右侧状态词与输出/业务视图分支，<code>CordisPreparingRow</code> 是两者的准备态。",
-      "keywords": ["Cordis", "cordis_stop", "cordis_undefine", "停止插件", "移除插件", "动态插件"]
+      "keywords": [
+        "Cordis",
+        "cordis_stop",
+        "cordis_undefine",
+        "停止插件",
+        "移除插件",
+        "动态插件"
+      ]
     },
     {
       "id": "cordis-define-row",
@@ -184,7 +191,14 @@
         }
       ],
       "notes": "卡片标题与 chevron 常驻 <code>--dsw-alias-state-business-primary</code>（可编辑源码的品牌标记），<code>data-terminal</code> 时四条文字一起降级为 <code>--dsw-alias-label-caption</code>。<code>expandable</code> 只在宿主代码、Client 代码或结果三者至少有一个时成立。页签是真正的 <code>role=\"tablist\"</code> + <code>role=\"tabpanel\"</code>，源码区 <code>max-height: 260px</code> 自己滚动。易混：<code>CordisRunRow</code> 才是可运行的那张，本卡只记录定义，运行控制在 Cordis 面板。",
-      "keywords": ["Cordis", "cordis_define", "注册插件", "插件源码", "Host", "Client"]
+      "keywords": [
+        "Cordis",
+        "cordis_define",
+        "注册插件",
+        "插件源码",
+        "Host",
+        "Client"
+      ]
     },
     {
       "id": "cordis-panel",
@@ -194,7 +208,10 @@
       "group": "panels",
       "summary": "侧边栏页脚「设置」上方的 Cordis 入口与它拉开的那张清单面板：wide 时按钮 42px 高、左边 16px 插件图标、右边 12px 的「2 running」计数，rail 时整条收成 36×36 的圆形图标按钮。面板是 420px 宽、<code>max-height: 60vh</code> 的 fixed 浮层（贴住触发器），材质是 <code>--dsw-specific-menu</code> 加 <code>--dsw-menu-backdrop-filter</code>，44px 头部下面只有 <code>.body</code> 滚动。每行是 12px 圆角描边卡：等宽 11px 的 pluginId、13px/500 插件名、右端 10px 状态点加状态词，下面一行是用途与 28px 圆形动作按钮组（批准一次 / 批准后续版本 / 拒绝、运行 / 停止 / 移除，悬停才亮）；有待批准请求的行描边转业务色，失败行底部追加错误色 <code>.rowError</code>。插件数为 0 时整个组件不渲染。",
       "source": "packages/extensions/ui-cordis/src/client/CordisPanel.tsx#L118",
-      "css": ["packages/extensions/ui-cordis/src/client/CordisPanel.module.css", "packages/client/ui-primitives/src/StateDot.module.css"],
+      "css": [
+        "packages/extensions/ui-cordis/src/client/CordisPanel.module.css",
+        "packages/client/ui-primitives/src/StateDot.module.css"
+      ],
       "tokens": [
         "--dsw-specific-menu",
         "--dsw-menu-backdrop-filter",
@@ -305,7 +322,14 @@
         }
       ],
       "notes": "状态点复用 <code>StateDot</code>：idle → idle 灰、client-pending / busy → ongoing 转圈、running → done 绿、awaiting-approval → warning 琥珀、failed → error 红。动作按钮是 28px 圆形、只有图标，文案在 500ms 延迟的 portal Tooltip 里，所以 <code>aria-label</code> 是唯一可读名字。面板 <code>position: fixed</code> 是为了躲开侧边栏的 overflow 裁剪，<code>left / bottom</code> 由 <code>useLayoutEffect</code> 量出后写成内联偏移。点击面板外部会自动收起（<code>useDismissOnOutsidePointer</code>）。易混：<code>CordisDefineRow</code> 只记录定义，这里才是运行控制台。",
-      "keywords": ["Cordis", "插件面板", "插件清单", "审批", "运行控制", "rail"]
+      "keywords": [
+        "Cordis",
+        "插件面板",
+        "插件清单",
+        "审批",
+        "运行控制",
+        "rail"
+      ]
     },
     {
       "id": "cordis-preparing-row",
@@ -315,8 +339,15 @@
       "group": "panels",
       "summary": "三个 Cordis 工具卡共用的「准备中」前缀：外层只有一个 <code>data-state=\"preparing\"</code> 的无样式 <code>div</code>，里面是把 <code>DisclosureRow</code> 的 <code>open=false</code>、<code>expandable=false</code>、<code>running=true</code> 钉死的一行——16px 图标槽（14px 字形，图标与标题由调用方给）、13px/24px 的标题，以及 <code>TextShimmer</code> 那层 1.5s 循环的扫光。没有 chevron、没有折叠体、也没有自己的样式表：行高、图标槽与标题字号都来自 <code>DisclosureRow.module.css</code>，所以它只有「正在准备」这一个态。",
       "source": "packages/extensions/ui-cordis/src/client/CordisPreparingRow.tsx#L23",
-      "css": ["packages/client/ui-primitives/src/DisclosureRow.module.css", "packages/client/ui-primitives/src/TextShimmer.module.css"],
-      "tokens": ["--dsw-alias-label-tertiary", "--dsw-alias-label-secondary", "--dsw-alias-label-shimmer"],
+      "css": [
+        "packages/client/ui-primitives/src/DisclosureRow.module.css",
+        "packages/client/ui-primitives/src/TextShimmer.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-label-tertiary",
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-label-shimmer"
+      ],
       "specimens": [
         {
           "label": "运行前缀：图标槽 + 标题 + 扫光层",
@@ -374,7 +405,14 @@
         }
       ],
       "notes": "自身不产生任何类名与样式，<code>className</code> / <code>rowClassName</code> / <code>titleClassName</code> 是它唯一的观感接口——所以单独渲染时是 tertiary 的 13px 行，接进 <code>CordisRunRow</code> / <code>CordisDefineRow</code> 后才变成 14px/500 的业务色标题。无障碍靠外层 <code>aria-label</code> 与扫光层自己的 <code>aria-hidden</code>，装饰副本对读屏不可见（真实文本保留在 <code>.content</code> 里）。<code>onToggle</code> 是 <code>DisclosureRow</code> 的必填回调，这里传 noop；<code>expandable=false</code> 所以既不显示 chevron 也不可展开。",
-      "keywords": ["Cordis", "preparing", "准备中", "扫光", "前缀行", "DisclosureRow"]
+      "keywords": [
+        "Cordis",
+        "preparing",
+        "准备中",
+        "扫光",
+        "前缀行",
+        "DisclosureRow"
+      ]
     },
     {
       "id": "cordis-run-row",
@@ -491,7 +529,14 @@
         }
       ],
       "notes": "状态词颜色由 <code>.card[data-cordis-status=…]</code> 决定：running → success、awaiting-approval / client-pending → warn-label、failed → error，其余走 caption。<code>phase === 'preparing'</code> 时同样转交 <code>CordisPreparingRow</code>，并把 <code>card / row / title</code> 三个类名带过去。业务视图座位只在 <code>reading === 'running'</code> 且 pluginId、packageId、pluginRunId、seq 都非空时出现；<code>.business .output</code> 会去掉边框与圆角，因为它已经在座位里。易混：<code>CordisDefineRow</code> 是只读的定义记录，<code>CordisActionRow</code> 管停止与移除。",
-      "keywords": ["Cordis", "cordis_run", "运行插件", "业务视图", "tool.view.cordis", "运行卡"]
+      "keywords": [
+        "Cordis",
+        "cordis_run",
+        "运行插件",
+        "业务视图",
+        "tool.view.cordis",
+        "运行卡"
+      ]
     }
   ]
 }

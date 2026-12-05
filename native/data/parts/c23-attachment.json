@@ -9,7 +9,10 @@
       "group": "preview",
       "summary": "composer 上方的横向草稿附件轨：轨道 <code>display:flex</code>、<code>gap:10px</code>、滚动条隐藏（<code>scrollbar-width:none</code> + <code>::-webkit-scrollbar{display:none}</code>），每个条目固定 64px 高。溢出不用滚动条提示，而是由两颗 24px 圆形箭头翻页（一次 <code>max(clientWidth-64,200)</code> 像素），箭头只在对应方向仍有隐藏溢出时渲染，<code>ResizeObserver</code> 让侧栏/面板改宽也能重算。竖直滚轮被非被动监听器独占并换算成横向平移，新增附件后自动滚到末端，而挂在既有草稿上的首次挂载保持起点。组件只输出轨道与箭头，条目 DOM 由 <code>renderItem</code> 提供，本包的 owner <code>ComposerAttachments</code> 用 64×64 缩略图渲染图片条目。",
       "source": "packages/client/ui-attachment/src/AttachmentRail.tsx#L56",
-      "css": ["packages/client/ui-attachment/src/AttachmentRail.module.css", "packages/client/ui-attachment/src/client/ComposerAttachments.module.css"],
+      "css": [
+        "packages/client/ui-attachment/src/AttachmentRail.module.css",
+        "packages/client/ui-attachment/src/client/ComposerAttachments.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2-darkmode-thin",
         "--dsw-alias-button-contrast-fill",
@@ -174,7 +177,9 @@
       "group": "preview",
       "summary": "<code>conversation.images.content</code> Factory 的官方实现，自身不产生 DOM：把 owner 的 <code>images</code>、<code>loadImage</code>、<code>align</code> 与 <code>compact</code> / <code>thumbnail</code> 布局开关原样透传给 <code>ImageGallery</code>，文案优先用 owner 给的 <code>labels</code>，否则回落到 <code>messageImageLabels(t)</code>（「查看原图」「图片加载中…」「原图预览」等）。它不需要 Session 绑定，注册为 root scope 的 Factory；Chat 消息、用户消息、轨迹与工具结果里的图片位置都经它渲染，低优先级的条目可以只替换自己那一处。",
       "source": "packages/client/ui-attachment/src/client/MessageImages.tsx#L15",
-      "css": ["packages/client/ui-attachment/src/MessageImage.module.css"],
+      "css": [
+        "packages/client/ui-attachment/src/MessageImage.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2-darkmode-thin",
         "--dsw-alias-interactive-bg-hover",
@@ -259,8 +264,16 @@
       "group": "preview",
       "summary": "页面级的文件拖入提示（DeepSeek Chat 的 DragMask）：<code>position:fixed; inset:0; z-index:1000</code> 的蒙层，底色 <code>--dsw-alias-bg-mask-drop</code> 再叠 <code>backdrop-filter:blur(10px)</code>，内容居中略偏上（<code>margin-top:-3%</code>）：115×84 的斜放卡片插图、<code>--dsw-font-l-20</code> 的标题，再下面是 <code>--dsw-font-s-14</code> 的三级色限制行。它只是装饰——<code>pointer-events:none</code> 让拖拽事件继续落到下面的页面，接受与否由 owner 的文档级监听器决定；<code>disabled</code> 时换成灰色禁用插图并整行去掉限制说明。蒙层经 body portal 渲染，避免被带 transform 的祖先改变定位基准。",
       "source": "packages/client/ui-attachment/src/DropOverlay.tsx#L24",
-      "css": ["packages/client/ui-attachment/src/DropOverlay.module.css"],
-      "tokens": ["--dsw-alias-bg-mask-drop", "--dsw-alias-label-primary", "--dsw-alias-label-tertiary", "--dsw-font-l-20", "--dsw-font-s-14"],
+      "css": [
+        "packages/client/ui-attachment/src/DropOverlay.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-bg-mask-drop",
+        "--dsw-alias-label-primary",
+        "--dsw-alias-label-tertiary",
+        "--dsw-font-l-20",
+        "--dsw-font-s-14"
+      ],
       "specimens": [
         {
           "label": "接受态：插图 + 标题 + 图片限制行",
@@ -302,7 +315,10 @@
       "group": "preview",
       "summary": "一个待发送文件的 240×64 卡片：左侧 28×28 座位放 28px 类型字形（上传中换成 20px 旋转环），中间两行是 14px/500 单行省略的文件名与 12px 状态行，右上角 18px 圆形移除键。三态由 <code>state</code> 决定：<code>uploading</code> 的状态行是「上传中…」并在底部画 2px 进度条（没拿到 <code>progress</code> 时是来回扫的 indeterminate 动画，拿到后 <code>[style]</code> 关掉动画、按百分比定宽）；<code>ready</code> 显示「MD 4.2KB」这类扩展名加体积；<code>error</code> 换成 0.5px 红色描边、整块正文变成重试按钮、移除键变红常显。",
       "source": "packages/client/ui-attachment/src/FileCard.tsx#L22",
-      "css": ["packages/client/ui-attachment/src/FileCard.module.css", "packages/client/ui-primitives/src/FileTypeIcon.module.css"],
+      "css": [
+        "packages/client/ui-attachment/src/FileCard.module.css",
+        "packages/client/ui-primitives/src/FileTypeIcon.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-brand-primary",
@@ -395,7 +411,9 @@
       "group": "preview",
       "summary": "历史消息里的一张图片，按变体决定尺寸：<code>single</code> 取长边 240px、渲染比例夹在 [0.25, 4] 之间（超界由 <code>object-fit:cover</code> 裁掉，锚点偏上或偏左），并且不会放大超过原图；<code>tile</code> 是固定 64×64 方格；<code>thumbnail</code> 是 48×48 不裁剪（<code>object-fit:contain</code>）的列表缩略图。加载完成前框内是「图片加载中…」（thumbnail 变体换成旋转图标并带 <code>aria-busy</code>），失败时整块变成重试控件（thumbnail 变体只留刷新图标）；点击打开 <code>ImageLightbox</code> 原图预览，<code>preview</code> 分支直接用本地 URL，不走 loader 也就没有失败面。",
       "source": "packages/client/ui-attachment/src/MessageImage.tsx#L71",
-      "css": ["packages/client/ui-attachment/src/MessageImage.module.css"],
+      "css": [
+        "packages/client/ui-attachment/src/MessageImage.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2-darkmode-thin",
         "--dsw-alias-interactive-bg-hover",
@@ -463,7 +481,9 @@
       "group": "preview",
       "summary": "用户与助手历史共用的图片组：<code>display:flex; flex-wrap:wrap; gap:10px; max-width:100%</code>，<code>data-align</code> 决定靠左还是靠右（<code>justify-content</code> 加 <code>align-self</code>，让整组贴到所属记录的对应边缘）。变体只选一次再发给每个成员：<code>thumbnail</code> 为真走 48px 不裁剪缩略图，<code>compact</code> 或图片多于一张走 64px 方格，否则单图放大到长边 240px。空数组直接渲染 <code>null</code>，不留空框。",
       "source": "packages/client/ui-attachment/src/MessageImage.tsx#L155",
-      "css": ["packages/client/ui-attachment/src/MessageImage.module.css"],
+      "css": [
+        "packages/client/ui-attachment/src/MessageImage.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2-darkmode-thin",
         "--dsw-alias-interactive-bg-hover",

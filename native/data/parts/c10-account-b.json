@@ -119,7 +119,13 @@
         }
       ],
       "notes": "标题同时作为 Modal 的 <code>aria-label</code> 与可视 <code>&lt;h2&gt;</code>；<code>headless</code> 模式不渲染 Modal 自带的标题行与关闭按钮，所以关闭键由本组件自己画。",
-      "keywords": ["引导确认", "confirm", "onboarding", "跳过设置", "充值弹窗"]
+      "keywords": [
+        "引导确认",
+        "confirm",
+        "onboarding",
+        "跳过设置",
+        "充值弹窗"
+      ]
     },
     {
       "id": "onboarding-credit-step",
@@ -129,7 +135,10 @@
       "group": "settings",
       "summary": "引导的额度页：<code>.credit</code> 是两列网格——左列插图 <code>minmax(0,594px)</code>、右列文案 <code>minmax(0,400px)</code>，列间距 <code>clamp(32px, (100vw - 994px)/3, 164px)</code>，整块在 <code>.content</code> 里 50/50 居中再上移 5px。右列是 28/48 的细体标题、16/28 三级色说明，按钮行 <code>.creditActions</code> 间距 24px、每个按钮最宽 160px、高 44px R12。未充值主按钮是「去充值」、次按钮「下一步」（<code>--dsw-alias-onboarding-secondary-fill</code> 底色）；已有余额时换成「继续 / 去充值」。",
       "source": "packages/client/ui-settings-account/src/client/OnboardingCreditStep.tsx#L13",
-      "css": ["packages/client/ui-settings-account/src/client/DesktopOnboarding.module.css", "packages/client/ui-primitives/src/Button.module.css"],
+      "css": [
+        "packages/client/ui-settings-account/src/client/DesktopOnboarding.module.css",
+        "packages/client/ui-primitives/src/Button.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-border-l3",
@@ -229,7 +238,13 @@
         }
       ],
       "notes": "插图由 <code>OnboardingIllustration</code> 叠放浅/深两张 webp，深色版只在 <code>body[data-ds-dark-theme]</code> 下显示。主按钮在 <code>busy || (!funded &amp;&amp; !canRecharge)</code> 时禁用，次按钮在 <code>busy || (funded &amp;&amp; !canRecharge)</code> 时禁用。",
-      "keywords": ["额度", "充值", "余额", "credit", "onboarding"]
+      "keywords": [
+        "额度",
+        "充值",
+        "余额",
+        "credit",
+        "onboarding"
+      ]
     },
     {
       "id": "onboarding-illustration",
@@ -239,7 +254,9 @@
       "group": "settings",
       "summary": "欢迎页与额度页共用的浅/深色插图对：外层 <code>.illustration</code> 自身不带尺寸，几何由使用方通过 <code>className</code> 注入——欢迎页传 <code>.welcomeArtwork</code>（1331px 宽、绝对定位在 <code>.welcomeIllustration</code> 里，左/上各偏移 -67px/-40px），额度页传 <code>.creditIllustration</code>（100% 宽、<code>aspect-ratio: 594/509</code>、object-fit contain）。两张 <code>&lt;img&gt;</code> 叠在一起，<code>.darkIllustration</code> 默认 <code>display: none</code>。整块 <code>aria-hidden</code>，alt 为空。",
       "source": "packages/client/ui-settings-account/src/client/OnboardingIllustration.tsx#L5",
-      "css": ["packages/client/ui-settings-account/src/client/DesktopOnboarding.module.css"],
+      "css": [
+        "packages/client/ui-settings-account/src/client/DesktopOnboarding.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-border-l4",
@@ -290,7 +307,13 @@
         }
       ],
       "notes": "切主题的规则写在 <code>:global(body[data-ds-dark-theme])</code> 上，所以目录的暗色预览（把属性加在示例框上）看不到深色版。图片只作装饰，不参与无障碍树。",
-      "keywords": ["插图", "装饰图", "illustration", "深浅色", "onboarding"]
+      "keywords": [
+        "插图",
+        "装饰图",
+        "illustration",
+        "深浅色",
+        "onboarding"
+      ]
     },
     {
       "id": "onboarding-process-step",
@@ -300,7 +323,10 @@
       "group": "settings",
       "summary": "引导的过程页：<code>.processCards</code> 三列等宽玻璃卡（<code>.processCards</code> 最小高 225px，单张 <code>.card</code> 最小高 222px、32px 圆角、内边距 48.5/32.5/64.5），依次是 40px 图标、20/28 标题与 15/21 三级色描述；选中卡加 <code>.selected</code>，用 <code>::after</code> 的 2px 锥形渐变描边并 14s 循环扫光，三档分别取蓝/紫/青三组 <code>--dsw-gradient-onboarding-*-stops</code>（紧凑档走 <code>[data-process='compact']</code>）。作为 radiogroup，方向键在三个 <code>role=\"radio\"</code> 之间循环并移动焦点；选中后底部才出现「进入应用」主按钮。",
       "source": "packages/client/ui-settings-account/src/client/OnboardingProcessStep.tsx#L18",
-      "css": ["packages/client/ui-settings-account/src/client/DesktopOnboarding.module.css", "packages/client/ui-primitives/src/Button.module.css"],
+      "css": [
+        "packages/client/ui-settings-account/src/client/DesktopOnboarding.module.css",
+        "packages/client/ui-primitives/src/Button.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-border-l3",
@@ -382,7 +408,13 @@
         }
       ],
       "notes": "键盘：左右/上下方向键循环切换并把焦点移到下一张卡，仅 <code>Arrow*</code> 被拦截。卡片用 <code>aria-checked</code> 表达选中，当前卡 tabindex 0、其余 -1；<code>busy</code> 时不响应选择。",
-      "keywords": ["过程", "工作过程", "process", "radiogroup", "onboarding"]
+      "keywords": [
+        "过程",
+        "工作过程",
+        "process",
+        "radiogroup",
+        "onboarding"
+      ]
     },
     {
       "id": "onboarding-purpose-step",
@@ -485,7 +517,14 @@
         }
       ],
       "notes": "两张卡可同时勾选（<code>purpose='both'</code>）；取消到都未选时 <code>.primaryAction</code> 里的按钮消失。图标进入动画 <code>.iconsEntering</code> 只在「未选 → 选中」的上升沿挂载，静态快照按稳态渲染。",
-      "keywords": ["用途", "场景", "purpose", "办公", "代码", "onboarding"]
+      "keywords": [
+        "用途",
+        "场景",
+        "purpose",
+        "办公",
+        "代码",
+        "onboarding"
+      ]
     },
     {
       "id": "onboarding-surface",
@@ -560,7 +599,13 @@
         }
       ],
       "notes": "层本身不处理 Esc 与焦点，焦点由各步骤标题和 Modal 自己管；<code>html[data-platform='darwin']</code> 下背景改为 transparent（用系统窗口材质），<code>.dragBand</code> 只在那时提供 8px 的拖拽带。<code>prefers-reduced-motion</code> 时退场不做动画。",
-      "keywords": ["引导", "全屏层", "portal", "surface", "onboarding"]
+      "keywords": [
+        "引导",
+        "全屏层",
+        "portal",
+        "surface",
+        "onboarding"
+      ]
     },
     {
       "id": "onboarding-welcome-step",
@@ -570,7 +615,10 @@
       "group": "settings",
       "summary": "引导第一屏：<code>.welcome .copy</code> 绝对定位（宽 520px），里面是 28/48 的 300 字重标题（品牌名 <code>.brand</code> 换品牌字体、500 字重）、16/28 三级色的介绍文案，再往下 60px 是 240×44、R12 的「开始设置」主按钮；右侧 <code>.welcomeIllustration</code> 固定 1247×822，插图再向左上偏移 67/40px，按 <code>locale</code> 取中/英、浅/深四张 webp。整页装在 <code>.page</code> 里，左右留白 <code>clamp(40px, 8.333vw, 120px)</code>。",
       "source": "packages/client/ui-settings-account/src/client/OnboardingWelcomeStep.tsx#L13",
-      "css": ["packages/client/ui-settings-account/src/client/DesktopOnboarding.module.css", "packages/client/ui-primitives/src/Button.module.css"],
+      "css": [
+        "packages/client/ui-settings-account/src/client/DesktopOnboarding.module.css",
+        "packages/client/ui-primitives/src/Button.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-border-l3",
@@ -641,7 +689,13 @@
         }
       ],
       "notes": "第一屏没有「上一步 / 跳过」——那两条由 DesktopOnboarding 的 <code>.navigation</code> 渲染，且只在 <code>step !== 'welcome'</code> 时出现。标题上的 <code>tabindex=\"-1\"</code> 只服务程序化聚焦。",
-      "keywords": ["欢迎", "首启", "welcome", "onboarding", "开始设置"]
+      "keywords": [
+        "欢迎",
+        "首启",
+        "welcome",
+        "onboarding",
+        "开始设置"
+      ]
     },
     {
       "id": "platform-overlay",
@@ -651,7 +705,10 @@
       "group": "settings",
       "summary": "桌面端原生 Platform 页的全窗口容器（<code>createPortal</code> 到 body，<code>z-index: 1001</code>）：<code>.overlay</code> 固定铺满并涂 <code>--dsw-alias-bg-base</code>，顶部是 48px 的 <code>.header</code>（0.5px 下边框、内边距 6/16），左边 28px 高的「返回 DeepSeek Harness」按钮带 16px 左箭头，macOS 还会显示 60.667×14 的红绿灯占位。下面 <code>.viewport</code> 是 <code>flex: 1</code> 的原生视图矩形，加载中显示 24px 旋转圈，失败时换成 14/22 三级色提示 + 32px 高的「重试」按钮。",
       "source": "packages/client/ui-settings-account/src/client/PlatformOverlay.tsx#L20",
-      "css": ["packages/client/ui-settings-account/src/client/PlatformOverlay.module.css", "packages/client/ui-primitives/src/Button.module.css"],
+      "css": [
+        "packages/client/ui-settings-account/src/client/PlatformOverlay.module.css",
+        "packages/client/ui-primitives/src/Button.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l1",
@@ -729,7 +786,14 @@
         }
       ],
       "notes": "<code>.viewport</code> 用 ResizeObserver 把实测矩形同步给原生子视图；挂载时把 body 除本层外的子节点设为 inert 并把焦点交给返回按钮，页面切换或重试后再交一次。Windows 上 <code>[data-windows-titlebar]</code> 命中时整层下移 <code>--dsh-windows-titlebar-height</code>，macOS 的红绿灯占位只在 <code>html[data-platform='darwin']</code> 下显示。",
-      "keywords": ["平台", "原生页", "充值页", "usage", "top-up", "WebContentsView"]
+      "keywords": [
+        "平台",
+        "原生页",
+        "充值页",
+        "usage",
+        "top-up",
+        "WebContentsView"
+      ]
     },
     {
       "id": "sign-out-dialog",
@@ -806,7 +870,13 @@
         }
       ],
       "notes": "正文三选一：<code>running === 'unknown'</code> 用「暂时无法确认任务状态」，<code>running</code> 用「当前有进程正在执行中」，否则用「退出登录不会丢失任何数据」。失败文案复用 <code>failed</code> 键，且只有 <code>signOut</code> 抛错时才出现。",
-      "keywords": ["退出登录", "登出", "sign out", "账号", "确认弹窗"]
+      "keywords": [
+        "退出登录",
+        "登出",
+        "sign out",
+        "账号",
+        "确认弹窗"
+      ]
     }
   ]
 }

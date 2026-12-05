@@ -9,7 +9,9 @@
       "group": "conversation",
       "summary": "常驻会话列的根盒子：一个 <code>data-phase</code> 取 <code>settling / hero / active</code> 的纵向 flex <code>.root</code>（<code>height:100%</code>、底色 <code>--dsw-alias-bg-base</code>），内部只有两个座位——<code>conversation.header</code> 槽（默认占用者是 76px 高的 <code>.header</code>）与 <code>conversation.content</code> 工厂槽（默认渲染 ConversationContent 的 <code>.body</code> 滚动区、输入座位与宽度手柄）。相位由会话快照推导：会话仍在回放时取 <code>settling</code>（<code>.composerSeat</code> 只是 <code>visibility: hidden</code>，不卸载），无会话或空白会话取 <code>hero</code>（输入区居中），其余取 <code>active</code>（输入座位贴底）。组件自身不定义任何外观，观感全部来自根样式表与槽内子组件。",
       "source": "packages/client/ui-conversation/src/client/skeleton/ConversationMainPanel.tsx#L13",
-      "css": ["packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"],
+      "css": [
+        "packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l3",
@@ -72,7 +74,13 @@
         }
       ],
       "notes": "<code>settling</code> 是防闪烁的第三态：会话正在回放且列表摘要还没证明它是空会话时，输入座位只隐藏不卸载，避免 hero 与贴底输入卡互相闪一下；摘要已证明 blank 的会话例外，直接落到 hero。子智能体为 <code>continuable</code> 且父会话可用性未定时也走 settling——不渲染父会话离线的接管界面。窗口拖拽由头部自己声明 <code>data-window-drag</code>，不属于这一层。",
-      "keywords": ["会话主面板", "conversation", "main panel", "常驻骨架", "相位"]
+      "keywords": [
+        "会话主面板",
+        "conversation",
+        "main panel",
+        "常驻骨架",
+        "相位"
+      ]
     },
     {
       "id": "conversation-root",
@@ -82,7 +90,9 @@
       "group": "conversation",
       "summary": "常驻会话骨架对外的注册名：<code>ConversationRootProps</code> 就是 <code>ConversationSlotProps</code>，实现只有一行 <code>return &lt;ConversationMainPanel {...props} /&gt;</code>，因此观感与 ConversationMainPanel 完全一致——一个 <code>.root</code> 加头部与正文两个槽。它存在的意义是给 <code>main.conversation</code> 槽一个稳定入口：无会话 → 空白会话 → 已打开会话的布局切换都发生在同一棵树里，输入框的 textarea 不会因为换相位而重建。",
       "source": "packages/client/ui-conversation/src/client/skeleton/ConversationRoot.tsx#L11",
-      "css": ["packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"],
+      "css": [
+        "packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l3",
@@ -140,7 +150,12 @@
         }
       ],
       "notes": "这一条与 <code>conversation-main-panel</code> 是同一个外观：前者是契约名（<code>main.conversation</code> 槽的注册入口），后者是它委托的实现。两者都列同一张根样式表，<code>props</code> 也相同（<code>ConversationRootProps = ConversationSlotProps</code>）。",
-      "keywords": ["常驻骨架", "conversation root", "根容器", "不重挂载"]
+      "keywords": [
+        "常驻骨架",
+        "conversation root",
+        "根容器",
+        "不重挂载"
+      ]
     },
     {
       "id": "conversation-session-header",
@@ -150,7 +165,9 @@
       "group": "conversation",
       "summary": "会话头部 chrome：一行最小 30px 的 <code>.titleRow</code>，左边是面包屑 <code>.crumbs</code>——每段一个 <code>.crumbSeg</code>、段间 <code>.crumbSep</code> 斜杠（14/20 caption 灰）、非当前段是可点的 <code>.crumb</code>（14/20 tertiary、圆角 <code>--dsw-radius-md</code>）、当前段 <code>.crumbCurrent</code> 加粗改主色且不导航，子智能体段 <code>.crumbSubagent</code> 降到 12/18——右边依次是 actions、utilities（左侧 20px 外边距）与角落位（右移 16px）。视图多于一个且 <code>hideChrome</code> 为假时，下面再挂一条 35px 的 <code>.tabs</code> 页签条（gap 36px、13/16、选中项 <code>.tabActive</code> 用 business 蓝画 2px 下划线）。",
       "source": "packages/client/ui-conversation/src/client/skeleton/ConversationSession.tsx#L58",
-      "css": ["packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"],
+      "css": [
+        "packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l3",
@@ -237,7 +254,14 @@
         }
       ],
       "notes": "当前段故意用 <code>&lt;span&gt;</code> 而不是 disabled 按钮：macOS 桌面上按钮会把自己从窗口拖拽行里减掉，标题就跟着失去拖拽能力。祖先链只在 <code>origin === 'subagent'</code> 时继续向上走，并用 <code>seen</code> 集合防环；链为空时直接显示 <code>sessionId</code>。子智能体段的字号差异来自 <code>.crumbSubagent</code>，与当前段的加粗可以叠加。",
-      "keywords": ["会话头部", "面包屑", "breadcrumb", "页签", "tabs", "session header"]
+      "keywords": [
+        "会话头部",
+        "面包屑",
+        "breadcrumb",
+        "页签",
+        "tabs",
+        "session header"
+      ]
     },
     {
       "id": "conversation-session",
@@ -247,7 +271,9 @@
       "group": "conversation",
       "summary": "严格会话正文的槽入口：<code>ConversationSessionProps</code> 即 <code>ConversationSessionSlotProps</code>，实现是 <code>&lt;DefaultConversationViews {...props} /&gt;</code>。它注册在 <code>conversation.session</code> 槽上，DOM 落在常驻滚动区 <code>.scrollBody</code> 里、输入座位 <code>.composerSeat</code> 之前，内容是一个 <code>flex:1</code> 的 <code>.viewArea</code>。会话仍为空白（<code>session.blank</code> 且会话快照相位为 blank）时整块返回 null——滚动区里只剩输入座位，页面不会为一条还不存在的转录预留空白。",
       "source": "packages/client/ui-conversation/src/client/skeleton/ConversationSession.tsx#L168",
-      "css": ["packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"],
+      "css": [
+        "packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l3",
@@ -340,7 +366,12 @@
         }
       ],
       "notes": "草稿持久化绑定的依赖只有 <code>inputActions</code>：会话输入框在本组件挂载前就拥有内容，所以绑定后要补一次 <code>persistDraft()</code>。空白判定与首条消息的落点是同一个：会话快照说是 blank 且 Conversation 相位也是 blank，视图区就完全不渲染。",
-      "keywords": ["会话正文", "conversation session", "视图区", "空白会话"]
+      "keywords": [
+        "会话正文",
+        "conversation session",
+        "视图区",
+        "空白会话"
+      ]
     },
     {
       "id": "conversation-width-controls",
@@ -350,7 +381,9 @@
       "group": "conversation",
       "summary": "转录列的宽度轴与两条拖拽手柄：<code>container</code> 就是 <code>.body</code>，组件用 ResizeObserver 把列宽发布成 <code>--dsh-conversation-column-width</code>，并按 <code>localStorage</code> 里的偏好写入 <code>--dsh-chat-user-width</code>（无偏好时 clamp：列宽 64%，下限 680、上限 920；有偏好时同样夹在 640 与「列宽减 176」之间）。只有 active 相位才渲染左右两条 <code>.widthHandle</code>：10px 宽的 col-resize 命中区，内缘离内容列 24px、外缘再留 24px 安全区，公式算成负数时宽度归零。拖动中 <code>data-dragging</code> 把 z-index 抬到 8，并用 <code>--dsh-width-handle-pointer-y</code> 把一条 2px、上下各 36px 渐隐的光带贴在指针高度上。",
       "source": "packages/client/ui-conversation/src/client/skeleton/ConversationWidthControls.tsx#L136",
-      "css": ["packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"],
+      "css": [
+        "packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l3",
@@ -395,7 +428,13 @@
         }
       ],
       "notes": "手柄的宽度公式是 <code>min(10px, (100% - var(--dsh-chat-content-width)) / 2 - 48px)</code>，列太窄时算出负数、宽度归零——不会留下错位的命中区。拖动时向外拖 = 变宽：位移量乘 2 再加到按下时的宽度上，位移为 0 的「只按一下」不会把更宽的偏好覆盖成当前显示值；pointercancel 放弃持久化并由 <code>onEnd</code> 还原。手柄同时接管滚轮：把纵向滚轮转成 <code>:scope &gt; [data-conversation-scroll]</code> 的滚动（支持 line/page 两种 deltaMode，Ctrl+滚轮除外）。示例里的 <code>--dsh-width-handle-pointer-y</code> 是组件在 pointermove 里自己写的本地自定义属性。",
-      "keywords": ["宽度手柄", "拖拽", "col-resize", "width handle", "转录宽度"]
+      "keywords": [
+        "宽度手柄",
+        "拖拽",
+        "col-resize",
+        "width handle",
+        "转录宽度"
+      ]
     },
     {
       "id": "default-conversation-views",
@@ -405,7 +444,9 @@
       "group": "conversation",
       "summary": "默认的会话视图容器：一个 <code>flex:1</code> 的纵向 <code>.viewArea</code>，里面只挂 <code>conversation.view</code> 键控槽的当前占用者；<code>view</code> 为空时按 store 里选中的视图 id 解析（<code>view ?? active?.id</code>）。active 相位下 <code>.viewArea</code> 变成 <code>flex:1 0 auto</code> 由内容撑高，会话仍是空白时整个组件返回 null。它还负责在挂载期间把输入草稿的持久化写到会话 store 上，所以视图切换不会丢掉草稿。",
       "source": "packages/client/ui-conversation/src/client/skeleton/DefaultConversationViews.tsx#L13",
-      "css": ["packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"],
+      "css": [
+        "packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l3",
@@ -486,7 +527,12 @@
         }
       ],
       "notes": "它和 <code>conversation-session</code> 是一对：后者是槽契约名，本组件是默认实现。空白会话下 <code>session.blank &amp;&amp; conversationPhase(...) === 'blank'</code> 直接返回 null，连 <code>.viewArea</code> 都不进 DOM；挂载时 <code>bindDraftPersistence(actions.setDraft)</code> 的清理函数在卸载时解绑，依赖只有 <code>inputActions</code>。",
-      "keywords": ["视图区", "view area", "默认视图", "conversation.view"]
+      "keywords": [
+        "视图区",
+        "view area",
+        "默认视图",
+        "conversation.view"
+      ]
     },
     {
       "id": "workspace-chip",
@@ -500,7 +546,12 @@
         "packages/client/ui-conversation/src/client/skeleton/HeroShell.module.css",
         "packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css"
       ],
-      "tokens": ["--dsw-alias-interactive-bg-hover", "--dsw-alias-label-caption", "--dsw-alias-label-primary", "--dsw-radius-sm"],
+      "tokens": [
+        "--dsw-alias-interactive-bg-hover",
+        "--dsw-alias-label-caption",
+        "--dsw-alias-label-primary",
+        "--dsw-radius-sm"
+      ],
       "specimens": [
         {
           "label": "占位态：闭合文件夹 + 「选择工作区」",
@@ -545,7 +596,12 @@
         }
       ],
       "notes": "标签由 <code>workspaceLabel(cwd)</code> 取路径 basename，纯分隔符路径回落到原始 cwd；上层 ConversationContent 还会把自动标题过一遍 <code>workspaceDisplayTitle</code>，所以自动名会跟随界面语言。芯片在 hero 行里由 <code>.heroWorkspaceRow</code>（左右 16/20px 内边距、gap 2px）承载，行里的其他座位是工作区菜单、预设与插件选项三个槽。锁定表单是 <code>:disabled</code>，只去掉 hover 反馈与指针手势，标签保持全对比度。图标颜色分别走 <code>.folder</code>（主色）与 <code>.chevron</code>（caption 灰）。",
-      "keywords": ["工作区", "workspace chip", "选择工作区", "文件夹"]
+      "keywords": [
+        "工作区",
+        "workspace chip",
+        "选择工作区",
+        "文件夹"
+      ]
     },
     {
       "id": "hero-shell",
@@ -555,8 +611,15 @@
       "group": "conversation",
       "summary": "空会话 hero 的标题块（只有标题，不含输入框与工作区行）：<code>.root</code> 把 <code>.stack</code> 在列里居中、左右各留 24px，宽度上限 <code>--dsh-composer-card-max-width</code>（与输入卡同一顶宽）；<code>.headline</code> 里是 34px 宽的鲸鱼标记（高按 23.16:17.04 换算 ≈25px）+ 26/32 主色标题 + 右上角 12/18 等宽字体的预览徽章（底色 <code>--dsw-alias-state-business-tertiary</code>、0.5px 描边、全圆角）。<code>.headline</code> 用 flex-wrap 做无断点降级：挤不下时鲸鱼整只换到标题上方一行，徽章再换到标题下方；<code>.body</code> 是留给输入卡的空位。",
       "source": "packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx#L132",
-      "css": ["packages/client/ui-conversation/src/client/skeleton/HeroShell.module.css"],
-      "tokens": ["--dsw-alias-interactive-bg-hover", "--dsw-alias-label-primary", "--dsw-alias-label-primary-bluish", "--dsw-alias-state-business-tertiary"],
+      "css": [
+        "packages/client/ui-conversation/src/client/skeleton/HeroShell.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-interactive-bg-hover",
+        "--dsw-alias-label-primary",
+        "--dsw-alias-label-primary-bluish",
+        "--dsw-alias-state-business-tertiary"
+      ],
       "specimens": [
         {
           "label": "默认：34px 鲸鱼 + 标题 + 预览版徽章（顶宽 712px）",
@@ -590,7 +653,13 @@
         }
       ],
       "notes": "鲸鱼静止就是一条填充路径；鼠标进入 <code>.fishHitbox</code> 时（<code>(hover: hover) and (prefers-reduced-motion: no-preference)</code>）挂上 1.6s 的 <code>hero-fish-swim</code> 摆动，同时（仅在允许动效时）SMIL 在静止路径与两段变形路径之间插值 <code>d</code>，造成尾鳍摆动的形变——目录里给的是静止快照。徽章是产品自加的角标（figma 源里没有），字体走 <code>--ds-font-family-code</code>，配色用 business tertiary 底 + bluish 主色字。整套 hero 里 <code>.modalInput</code> / <code>.modalAction</code> / <code>.modalError</code> 三条规则不属于本组件的 DOM（是同一张样式表里的工作区弹窗遗留），示例未使用。",
-      "keywords": ["hero", "空态", "标题块", "鲸鱼", "预览版"]
+      "keywords": [
+        "hero",
+        "空态",
+        "标题块",
+        "鲸鱼",
+        "预览版"
+      ]
     },
     {
       "id": "todo-dock",
@@ -600,7 +669,10 @@
       "group": "conversation",
       "summary": "输入卡上方的待办停靠条：读 <code>todos</code> 投影，空数组时返回 null；否则渲染一条菜单材质的卡片（底色 <code>--dsw-specific-menu</code> + <code>--dsw-elevation-panel</code> 与 <code>backdrop-filter</code>、圆角 <code>--dsw-radius-lg</code>，宽度由 <code>--dsh-composer-card-max-width</code> 与 dock inset 算成「比输入卡窄 32px」（4 × <code>--dsh-composer-dock-inset</code>，缺省 8px）后水平居中）。默认折叠成一行 13px 头部：清单字形、标题「任务」、U+2002 分隔的进度摘要（0 计数段整段省略）、右侧向上箭头；展开后 <code>.list</code> 最高 180px 内滚动，每行 16px 图标槽里放 <code>StateDot</code>（completed→done 绿点、in_progress→ongoing 转环、pending→idle 灰点），正文 13/20 单行省略。",
       "source": "packages/client/ui-conversation/src/client/skeleton/TodoPanel.tsx#L106",
-      "css": ["packages/client/ui-conversation/src/client/skeleton/TodoPanel.module.css", "packages/client/ui-primitives/src/StateDot.module.css"],
+      "css": [
+        "packages/client/ui-conversation/src/client/skeleton/TodoPanel.module.css",
+        "packages/client/ui-primitives/src/StateDot.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l1",
         "--dsw-alias-label-primary",
@@ -645,7 +717,13 @@
         }
       ],
       "notes": "这是 <code>conversation.input.dock</code> 槽里 <code>id: todo</code>、<code>order: 0</code> 的占用者，本体是 <code>TodoPanel</code>：<code>todos ?? []</code> 直接喂给它，空清单就什么都不渲染。状态映射是闭集：<code>completed → done</code>、<code>in_progress → ongoing</code>、<code>pending → idle</code>，越界用 <code>assertNever</code> 抛错。每个状态标记都是装饰性的（<code>aria-hidden</code>），语义由外层 <code>role='img'</code> 的 <code>aria-label</code> 承担；进度摘要用 U+2002 宽空格加 <code>·</code>，因为 HTML 会折叠连续半角空格。卡片的滚动条颜色被重绑到 l2（<code>--dsh-scrollbar-thumb</code> 系列在 <code>.root</code> 上声明、继承进 <code>.list</code>）。",
-      "keywords": ["待办", "任务", "todo dock", "todo panel", "进度"]
+      "keywords": [
+        "待办",
+        "任务",
+        "todo dock",
+        "todo panel",
+        "进度"
+      ]
     },
     {
       "id": "plain-user-text",
@@ -655,8 +733,13 @@
       "group": "conversation",
       "summary": "用户文本里「普通子串」的渲染器：把一个没有匹配上任何业务规则的片段原样包进 <code>.plainRun</code>（<code>font-size: inherit; line-height: inherit</code>），整段不截断、不做引用识别，因此 <code>@</code>、<code>/</code>、反引号都按字面显示。节点带 <code>data.display</code> 时显示替换文案而不是原始子串（<code>display ?? text</code>）。它自己不产生盒子，行内流完全交给宿主（气泡或队列行），所以同一段落里的其他业务节点可以继续按各自的规则渲染。",
       "source": "packages/client/ui-conversation/src/client/user-text/UserText.tsx#L53",
-      "css": ["packages/client/ui-primitives/src/user-text.module.css"],
-      "tokens": ["--dsw-alias-state-business-primary", "--dsw-font-markdown-code-font-family"],
+      "css": [
+        "packages/client/ui-primitives/src/user-text.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-state-business-primary",
+        "--dsw-font-markdown-code-font-family"
+      ],
       "specimens": [
         {
           "label": "原样回显：未匹配的子串按普通字符输出",
@@ -678,7 +761,13 @@
         }
       ],
       "notes": "它只负责「显示」，匹配与切分都在数据层的规则里：规则返回 <code>text</code> 节点且带 <code>display</code> 时（例如把多行草稿压成一行摘要），本组件就显示那句替换文案。行内样式来自 ui-primitives 的 <code>user-text.module.css</code>：<code>.plainRun</code> 只声明继承字号与行高，不做任何块级化，所以它永远跟着宿主行盒走；需要单行省略时由宿主的 <code>.ellipsis</code>（UserText 的根）或队列行样式负责，与本组件无关。",
-      "keywords": ["纯文本", "plain text", "未匹配", "user text node", "原样"]
+      "keywords": [
+        "纯文本",
+        "plain text",
+        "未匹配",
+        "user text node",
+        "原样"
+      ]
     }
   ]
 }

@@ -10,7 +10,10 @@
       "group": "conversation",
       "summary": "上下文展开行的默认正文，也是本 UI 版本不认识任何 <code>form</code> 时的落点：模型可见文本按真实换行排成 <code>pre.text</code>（相邻文本块之间不插分隔符，与 provider 展平正文的方式一致），下面用 <code>dl.fields</code> 列出来源字段，并恒隐去 <code>kind</code>——行头已经写了生产者。字段键列固定 <code>min-width:96px</code>、值列 tertiary 且 <code>overflow-wrap:anywhere</code>，嵌套值走紧凑 JSON。自身不渲染外层容器：它渲染进 ContextInjectionRow 的 141px 代码块滚动区（11px/16px 等宽、<code>--dsw-alias-markdown-code-block</code> 底、<code>--dsw-radius-md</code> 圆角、内边距 <code>10px 16px 12px 12px</code>）。",
       "source": "packages/client/ui-chat/src/client/chat/ContextBody.tsx#L168",
-      "css": ["packages/client/ui-chat/src/client/chat/ContextBody.module.css", "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/ContextBody.module.css",
+        "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-label-caption",
@@ -54,7 +57,14 @@
         }
       ],
       "notes": "每个 form 都以此为正文档底：声明了 form 但字段读不成（changes / entries / sections / senderSessionId / references 任一不可读）时，<code>contextBody</code> 返回 <code>rendered: null</code>，行头改标的也是「上下文注入」而不是声明的 form。字段值本身也有 20000 字符上限，未知生产者写入的超长字符串或数组不会撑爆卡片。非法来源（null、数组）不渲染字段表，只留正文。",
-      "keywords": ["opaque", "兜底", "未知 form", "上下文正文", "context body", "source fields"]
+      "keywords": [
+        "opaque",
+        "兜底",
+        "未知 form",
+        "上下文正文",
+        "context body",
+        "source fields"
+      ]
     },
     {
       "id": "instructions-body",
@@ -64,7 +74,10 @@
       "group": "conversation",
       "summary": "<code>instructions</code> form 的展开正文：先是一行行被核对的工作区指令文件（<code>ul.files</code>，flex 换行、行内 6px 间隙、列表下方 8px），每行左侧是 secondary 的路径、右侧是 caption 的动作词；动作词随 <code>action</code> 与 <code>baseline</code> 变化——基线里的 <code>set</code> 读作「已载入」，增量里 <code>set</code> → 「已新增」、<code>replace</code> → 「已更新」、<code>remove</code> → 「已移除」。文件表下面是模型真正读到的原文 <code>pre.text</code>，<code>&lt;system-reminder&gt;</code> 外壳逐字保留（那层包装本身就是模型读到的东西）。文件列表读不出来时整体退回兜底正文。",
       "source": "packages/client/ui-chat/src/client/chat/ContextBody.tsx#L247",
-      "css": ["packages/client/ui-chat/src/client/chat/ContextBody.module.css", "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/ContextBody.module.css",
+        "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-label-caption",
@@ -108,7 +121,13 @@
         }
       ],
       "notes": "文件表的读取是全有或全无的：只要有一条 <code>changes</code> 不可读（路径为空、action 不是 set/replace/remove），整块退回兜底正文——宁可显示原文，也不给一份自信但不完整的文件清单。<code>changes</code> 为空数组时同样退回。任务说指令载入时，通常会连开好几行：baseline 行给完整文件表，后续 delta 行各自只报自己改动的路径。",
-      "keywords": ["instructions", "指令文件", "AGENTS.md", "system-reminder", "工作区指令"]
+      "keywords": [
+        "instructions",
+        "指令文件",
+        "AGENTS.md",
+        "system-reminder",
+        "工作区指令"
+      ]
     },
     {
       "id": "catalog-body",
@@ -118,7 +137,10 @@
       "group": "conversation",
       "summary": "<code>catalog</code> form 的展开正文：技能目录直接从持久化来源的 <code>entries</code> 读出来，而不是回去解析模型可见的 <code>&lt;available_skills&gt;</code> 散文。每行一条：等宽的 <code>code.entryName</code> 是 secondary，右侧描述 tertiary、单行、溢出打省略号；行间距 4px，列表本身不带外框。替换型目录（<code>source.update === true</code>）在列表上方多一行 caption 色的「替换目录」。条目超过 200 条时只物化前 200 行，尾部再补一行「…还有 N 条」；目录为空数组是合法目录（旧名单全部退场），只有形状不可读才退回兜底正文。",
       "source": "packages/client/ui-chat/src/client/chat/ContextBody.tsx#L312",
-      "css": ["packages/client/ui-chat/src/client/chat/ContextBody.module.css", "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/ContextBody.module.css",
+        "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-label-caption",
@@ -162,7 +184,13 @@
         }
       ],
       "notes": "条目按名字去重是不做的：手改或外来日志里可能有重名，列表用下标做 key，免得 React 把模型真看过的一行丢掉。空 <code>entries</code> 数组不退回兜底——那是「这份替换目录一条都不剩」的真实语义。列表的行数上限（200）和滚动区高度上限（141px）是两件事：前者限制节点数，后者限制可视高度。",
-      "keywords": ["catalog", "技能目录", "available_skills", "skill catalog", "替换目录"]
+      "keywords": [
+        "catalog",
+        "技能目录",
+        "available_skills",
+        "skill catalog",
+        "替换目录"
+      ]
     },
     {
       "id": "snapshot-body",
@@ -172,7 +200,10 @@
       "group": "conversation",
       "summary": "<code>snapshot</code> form 的展开正文：按生产者拼装的顺序列出这份运行态快照的每个命名贡献，<code>dl.sections</code> 纵向排列、区块之间 8px，标题是小字 caption（例如 <code>working-directory:current</code>、<code>harness:source</code>、<code>app:web-surface</code>），正文 secondary 且 <code>white-space:pre-wrap</code>，保留生产者写下的换行。开头一行「取代先前的快照」是 form 自身的语义（生产者把这句话写进了模型可见文本，但不属于任何区块），所以这里用一句说明代替把它再抄一遍。区块列表读不出来时退回兜底正文。",
       "source": "packages/client/ui-chat/src/client/chat/ContextBody.tsx#L388",
-      "css": ["packages/client/ui-chat/src/client/chat/ContextBody.module.css", "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/ContextBody.module.css",
+        "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-label-caption",
@@ -216,7 +247,13 @@
         }
       ],
       "notes": "每个区块的 <code>text</code> 也吃 20000 字符上限（<code>boundedText</code>），但正文块之间不合并。区别易混：<code>instructions</code> 的 <code>&lt;system-reminder&gt;</code> 包装裹着内容、没法与内容分开，所以逐字保留；snapshot 的「取代先前的快照」只是 form 自己的语义说明，不裹任何内容，于是改写成首行 caption。",
-      "keywords": ["snapshot", "运行态快照", "runtime context", "working-directory:current", "区块"]
+      "keywords": [
+        "snapshot",
+        "运行态快照",
+        "runtime context",
+        "working-directory:current",
+        "区块"
+      ]
     },
     {
       "id": "notice-body",
@@ -226,7 +263,10 @@
       "group": "conversation",
       "summary": "<code>notice</code> form 的展开正文，也是最薄的一个：只有模型可见文本本身（<code>pre.text</code>，secondary、pre-wrap、<code>overflow-wrap:anywhere</code>），没有文件表、没有字段表、没有区块标题。它之所以通常不用展开，是因为同一句摘要还挂在折叠行上（<code>source.summary</code> 交给 <code>contextBody</code> 渲染成行内 summary）。相邻文本块按 provider 的展平方式直接相接、不插分隔符，所以子智能体结算这类多块通知读起来是连排的。",
       "source": "packages/client/ui-chat/src/client/chat/ContextBody.tsx#L421",
-      "css": ["packages/client/ui-chat/src/client/chat/ContextBody.module.css", "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/ContextBody.module.css",
+        "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-label-caption",
@@ -270,7 +310,13 @@
         }
       ],
       "notes": "notice 的生产者遍布宿主侧：计划模式切换、子智能体结算、后台任务完成、重复工具调用提醒、webhook 投递、goal 回合收尾——它们共同的形状是「一句能独立读懂的话 + 正文」，所以摘要行不是装饰而是这条 form 的一半。摘要由 <code>boundContextSummary</code> 之类在宿主侧截断，客户端不再重复截断。",
-      "keywords": ["notice", "通知", "plan-mode", "subagent-settled", "一句话通知"]
+      "keywords": [
+        "notice",
+        "通知",
+        "plan-mode",
+        "subagent-settled",
+        "一句话通知"
+      ]
     },
     {
       "id": "relay-body",
@@ -280,7 +326,10 @@
       "group": "conversation",
       "summary": "<code>relay</code> form 的展开正文：正文之上先给一行 caption 色的「来自会话 {senderSessionId}」，下面才是对方说的话（<code>pre.text</code>）。发送者是一个不透明会话 id，本客户端解析不出标题，所以它按字段展示而不是当标签；因为 id 很长，这一行与正文都开了 <code>overflow-wrap:anywhere</code>，只在必要时折行、不横向滚动。来源里没有可用 senderSessionId 时退回兜底正文。",
       "source": "packages/client/ui-chat/src/client/chat/ContextBody.tsx#L437",
-      "css": ["packages/client/ui-chat/src/client/chat/ContextBody.module.css", "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/ContextBody.module.css",
+        "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-label-caption",
@@ -324,7 +373,13 @@
         }
       ],
       "notes": "relay 与 recall 是两种角色：relay 是相邻智能体发来的一条消息（<code>kind: 'agent-message'</code>，行角色 inject），recall 是从别的会话日志里提出来的材料（<code>kind: 'session-reference'</code>，行角色 recall、换用会话参考图标）。同一条转发在折叠行上的生产者标签就是 <code>agent-message</code> 这个 kind。",
-      "keywords": ["relay", "转发", "agent-message", "相邻智能体", "senderSessionId"]
+      "keywords": [
+        "relay",
+        "转发",
+        "agent-message",
+        "相邻智能体",
+        "senderSessionId"
+      ]
     },
     {
       "id": "recall-body",
@@ -334,7 +389,10 @@
       "group": "conversation",
       "summary": "<code>recall</code> form 的展开正文：先报「这份材料从哪几个会话来、各活下来多少」——<code>ul.recalls</code> 每行是来源标签（secondary，可折行）加一枚 caption 色计数「保留 N 条 · 省略 M 条」，被截断的来源再多一枚「已截断」；列表下方 8px 才是材料原文 <code>pre.text</code>（召回内容通常是一整段 <code>## Referenced sessions</code> 加 JSON）。完整性是这张卡存在的理由：召回在入口处就有字节预算，隐藏省略条数会把模型实际收到的量说多。任一来源报不出完整度就整体退回兜底正文。",
       "source": "packages/client/ui-chat/src/client/chat/ContextBody.tsx#L503",
-      "css": ["packages/client/ui-chat/src/client/chat/ContextBody.module.css", "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"],
+      "css": [
+        "packages/client/ui-chat/src/client/chat/ContextBody.module.css",
+        "packages/client/ui-chat/src/client/chat/ContextInjectionRow.module.css"
+      ],
       "tokens": [
         "--dsw-alias-border-l2",
         "--dsw-alias-label-caption",
@@ -378,7 +436,13 @@
         }
       ],
       "notes": "折叠行上的生产者标签由这些来源标签拼成（逗号分隔），角色是 recall，所以行头图标换成会话参考图标、标题是「跨会话召回」。这份正文只报 retained / omitted 两个数；<code>omittedBytes</code>、<code>compacted</code>、<code>capturedThroughSeq</code> 等字段不进 UI。",
-      "keywords": ["recall", "跨会话召回", "session-reference", "保留条数", "召回完整性"]
+      "keywords": [
+        "recall",
+        "跨会话召回",
+        "session-reference",
+        "保留条数",
+        "召回完整性"
+      ]
     },
     {
       "id": "context-injection-row",
@@ -463,7 +527,14 @@
         }
       ],
       "notes": "本地 <code>open</code> 状态由行自己持有（<code>useState</code>），行不写入任何会话状态。单条工具增删（<code>toolBlocks.length === 1</code>）是不可展开的：标题直接写成「已添加工具：X」/「已移除工具：X」，没有箭头也没有正文。可展开时 <code>expandOnRowClick</code> 让整行成为按钮（<code>role=\"button\"</code>、<code>tabindex=0</code>、Enter / 空格切换、<code>aria-expanded</code>），图标区本身仍是独立的展开按钮，所以键盘用户有两个等价入口。展开区 <code>max-height:141px</code> 内部滚动，宽度扣掉 22px 缩进与字体增量，长内容不会撑高整条会话。",
-      "keywords": ["上下文注入", "context injection", "DisclosureRow", "tool-registry", "折叠行", "form"]
+      "keywords": [
+        "上下文注入",
+        "context injection",
+        "DisclosureRow",
+        "tool-registry",
+        "折叠行",
+        "form"
+      ]
     },
     {
       "id": "generic-command-card",
@@ -538,7 +609,14 @@
         }
       ],
       "notes": "状态由 outcome 推导：null → running（整行扫光）、<code>kind === 'error'</code> → error、其余 → ok。运行中与失败时行首会加一段 <code>visuallyHidden</code> 文本（「运行中」/「失败」）供读屏播报，视觉上看不见。结果文本含换行时行才可展开（<code>role=\"button\"</code>、<code>tabindex=0</code>、<code>aria-expanded</code>），正文 <code>max-height:260px</code> 内部滚动；不含换行的单行结果只做摘要，不挂正文。它是 <code>conversation.chat.commandview</code> 的兜底实现，专用命令卡（如 CompactionCommandCard）优先。",
-      "keywords": ["指令卡片", "command", "compact", "斜杠命令", "TextShimmer", "命令结果"]
+      "keywords": [
+        "指令卡片",
+        "command",
+        "compact",
+        "斜杠命令",
+        "TextShimmer",
+        "命令结果"
+      ]
     }
   ]
 }

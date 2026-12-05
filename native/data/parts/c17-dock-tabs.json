@@ -9,7 +9,9 @@
       "group": "dock",
       "summary": "整个 kit 的停靠面：外层只有一个 <code>.surface</code>（<code>display:flex; flex:1 1 auto</code> 加 <code>min-width/min-height:0</code>），里面递归渲染 <code>PaneTree</code>；栏、标题栏、收起态这些外层 chrome 属于嵌入方，kit 只把嵌入方的 <code>chrome</code> 摆在右上窗格标签轨的末端。每个窗格是一条 38px 的标签轨（28px chip 行 + 10px 上内边距：80–170px 宽、28px 高的 chip、10px 的 slot、28px 的加号与分栏按钮）加一个自己滚动的 <code>.paneBody</code>。手势只预览：拖起的 chip <code>opacity:.5</code>、目标槽位画 2×20px 强调色 caret，或整块 body 盖上 <code>.dockScrim</code> 并浮出虚线的落点卡，松手才通过一次 <code>DockIntents</code> 调用落定——浮出的面板不在这里，交给 <code>FloatLayer</code>。",
       "source": "packages/client/ui-dockkit/src/components/DockSurface.tsx#L300",
-      "css": ["packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l4",
@@ -145,7 +147,14 @@
         }
       ],
       "notes": "与 <code>DockLayout</code> 的区别是渲染器：这个组件画递归的 <code>.split</code> 树（任意方向、最多四格），<code>DockLayout</code> 画右栏那种一栏或两栏的 CSS Grid。两者共用同一份 <code>dockkit.module.css</code> 与同一批手势回调，所以观感一致、行为一致。无障碍上已知缺口：分隔条没有 <code>separator</code> 角色，拆分、移动、浮出都没有键盘路径（README 列为已知限制）。",
-      "keywords": ["停靠", "分栏", "dock surface", "split tree", "窗格", "标签轨"]
+      "keywords": [
+        "停靠",
+        "分栏",
+        "dock surface",
+        "split tree",
+        "窗格",
+        "标签轨"
+      ]
     },
     {
       "id": "dock-layout",
@@ -155,7 +164,9 @@
       "group": "dock",
       "summary": "右侧栏用的停靠布局，等于 <code>DockSurface</code> 的 props 加一条内容保留策略（<code>keepMounted</code> / <code>active</code>），渲染器换成 <code>TabLayout</code>：外层还是 <code>.surface</code>，里面是一张 <code>.tabLayout</code> 网格，列宽写成 <code>minmax(0, &lt;size&gt;fr) 0px …</code>，中间那条 0px 轨道放 <code>.divider.tabLayoutDivider</code>。只接受一个窗格或左右两个窗格，其它形状直接抛错。每个 tab 在网格里都有自己稳定的一格（选中的才可见），浮出的面板是同树的 <code>.floatingCell</code>，所以切页、搬栏、浮出都不会搬动已连接的 webview 祖先；<code>keepMounted</code> 让访问过的 body 留在隐藏格子里，<code>active</code> 控制整个会话的可见性。",
       "source": "packages/client/ui-dockkit/src/components/DockSurface.tsx#L314",
-      "css": ["packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-bg-layer-2",
@@ -277,7 +288,14 @@
         }
       ],
       "notes": "这个组件本身不增加任何类名，观感完全由 <code>TabLayout</code> 与 <code>dockkit.module.css</code> 决定：外面一层 <code>.surface</code> 只负责 <code>flex:1 1 auto</code> 与 <code>min-width:0</code>。标本里 <code>position: fixed</code> 的浮层被拉回文档流只是为了静态展示——真实运行时它按视口坐标绘制，所以祖先不能建立 fixed 包含块（README 写明了这条约束）。标本右上角那两个 28px 控件是嵌入方 chrome：这里用 kit 的 <code>.iconButton</code> 与 <code>.dockGlyph</code> 摆位，产品里它们是 ui-sidebar-right 自己的按钮，收起字形是 <code>.collapseGlyph</code>（SidebarRight.module.css:146）——那是嵌入方控件，不是浮窗标题栏的 <code>.dockGlyph</code>（FloatLayer.tsx:136）。",
-      "keywords": ["停靠布局", "dock layout", "右侧栏", "grid", "keepMounted", "浮出"]
+      "keywords": [
+        "停靠布局",
+        "dock layout",
+        "右侧栏",
+        "grid",
+        "keepMounted",
+        "浮出"
+      ]
     },
     {
       "id": "float-header",
@@ -287,7 +305,9 @@
       "group": "dock",
       "summary": "浮出面板的标题行，本身不带内容容器：一条和停靠窗格同规格的 38px <code>.tabStrip.floatHeader</code>（28px 内容行 + 10px 上内边距），整行 <code>cursor:move</code>，是按住的移动抓柄。行里只有一个 <code>.tab.floatTitle</code> chip 显示标题（永不选中、无悬停底色、没有关闭控件），后面 <code>.stripFill</code> 把两个 28px 的 <code>.iconButton</code> 顶到末端：<code>.dockGlyph</code> 镜像过的「收回到侧边栏」和「关闭」，各自带 500ms 延迟的 Tooltip。两个控件都在 pointerdown 上 stopPropagation，按到它们不会开始移动手势；<code>canCloseTab</code> 返回 false 时关闭控件与它的 Tooltip 一起不渲染。",
       "source": "packages/client/ui-dockkit/src/components/FloatLayer.tsx#L116",
-      "css": ["packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-layer-2",
         "--dsw-alias-label-primary",
@@ -368,7 +388,13 @@
         }
       ],
       "notes": "它只画 header，不画面板也不画内容容器——同名的 <code>FloatLayer</code> 每次把 <code>FloatHeader</code> 作为面板第一行渲染，<code>DockLayout</code> 下的 <code>TabHost</code> 也用它给浮出的 tab 做标题行；包入口（<code>src/index.ts</code>）不导出它，它是包内的渲染件。浮出面板的整框（<code>.float</code> 的圆角、阴影、底色）不在这个组件里。",
-      "keywords": ["浮窗标题栏", "float header", "抓手", "移动", "收回到侧边栏"]
+      "keywords": [
+        "浮窗标题栏",
+        "float header",
+        "抓手",
+        "移动",
+        "收回到侧边栏"
+      ]
     },
     {
       "id": "float-layer",
@@ -378,7 +404,9 @@
       "group": "dock",
       "summary": "把所有浮出窗格按 <code>state.floats</code> 从下到上画一遍：每块 <code>.float</code> 是 <code>position:fixed</code> 的视口面板（默认 <code>FLOAT_DEFAULT_SIZE</code> 380×300，最小 <code>FLOAT_MIN_SIZE</code> 220×140），<code>--dsw-alias-bg-layer-2</code> 底、<code>--dsw-radius-panel</code> 圆角、不画边框而由 <code>--dsw-elevation-prominent</code> 的阴影勾边，<code>z-index</code> 取它在栈里的深度 +1。里面依次是 <code>FloatHeader</code>（移动抓柄）、自己滚动的 <code>.floatBody</code>、右下角 20×20 的 <code>.floatResize</code>（4px 内缩的直角把手，悬停或拖动时出现）。按 body 提升面板，拖动中面板画在指针位置并提到最上层；层自己拥有手势，所以挂到哪里都行（嵌入方可以把它 portal 到别处）。",
       "source": "packages/client/ui-dockkit/src/components/FloatLayer.tsx#L153",
-      "css": ["packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-layer-2",
         "--dsw-alias-label-primary",
@@ -451,7 +479,14 @@
         }
       ],
       "notes": "它和 <code>DockLayout</code> 里 <code>.floatingCell</code> 那条路径画的是同一块面板的两种形态：<code>FloatLayer</code> 是独立的覆盖层（可以 portal、可以没有停靠栏），<code>DockLayout</code> 把浮出的 tab 留在原来的网格里。Windows 上两者都用 <code>--dsh-dockkit-float-top</code> 把面板压到标题栏下方（20px 起步），新开与恢复的面板同样受这条约束。",
-      "keywords": ["浮动层", "float layer", "浮窗", "z 序", "resize", "viewport"]
+      "keywords": [
+        "浮动层",
+        "float layer",
+        "浮窗",
+        "z 序",
+        "resize",
+        "viewport"
+      ]
     },
     {
       "id": "pane-tree",
@@ -461,7 +496,9 @@
       "group": "dock",
       "summary": "递归渲染一棵分栏树：split 节点是一条 <code>.split</code> 加 <code>.splitRow</code> 或 <code>.splitColumn</code> 的 flex 队列，每个孩子是一个 <code>.splitCell</code>，它的 <code>flex-grow</code> 就是这个 split 里那一份分数（拖动分隔条时换成预览分数，松手才落定成一次 <code>resizeSplit</code>）。相邻两个格子之间夹一条 <code>.divider</code>：本体占 0 宽或 0 高，<code>::before</code> 在缝上画 0.5px 发丝线，<code>::after</code> 往两边各伸 4px 撑出 8px 命中层，悬停时 120ms 淡入一根从两端渐隐的 1px 抓柄（取 <code>--dsw-alias-label-caption</code>）。叶子节点交给 <code>TabPanel</code>：38px 标签轨加自己滚动的内容区。",
       "source": "packages/client/ui-dockkit/src/components/PaneTree.tsx#L31",
-      "css": ["packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-border-l4",
@@ -526,7 +563,14 @@
         }
       ],
       "notes": "包入口（<code>src/index.ts</code>）不导出它——它是 <code>DockSurface</code> 的内部渲染器，特点是把「分栏」写成两个方向共用的一套 DOM 规则：行分栏与列分栏只差 <code>.splitRow</code> / <code>.splitColumn</code> 一个类，分隔条的发丝线与命中层由方向选择器决定。已知限制：分隔条没有 <code>separator</code> 角色，也没有键盘调整分栏的路径。",
-      "keywords": ["分栏树", "pane tree", "split", "divider", "分隔条", "递归"]
+      "keywords": [
+        "分栏树",
+        "pane tree",
+        "split",
+        "divider",
+        "分隔条",
+        "递归"
+      ]
     },
     {
       "id": "tab-layout",
@@ -536,7 +580,9 @@
       "group": "dock",
       "summary": "把「每个 tab 一格」写成 CSS Grid 的渲染器：<code>.tabLayout</code> 的行是 <code>minmax(0,1fr)</code>，列按分数展开成 <code>minmax(0, &lt;size&gt;fr) 0px …</code>，每个 tab 一个 <code>.tabCell</code>（<code>grid-column</code> 是栏号乘二加一），选中的那格才显示，没选中的挂 <code>hidden</code> 加 <code>inert</code> —— 切页、搬栏、浮出都不会搬动 DOM，已连接的 webview 祖先因此不变。窗格内容装在 <code>.tabHost</code> 里：<code>.tabHostHeader</code> 放标签轨或浮窗标题行，<code>.tabHostBody.paneBody</code> 自己滚动；空窗格进 <code>.emptyTabHost</code>，里面照常画一条带加号与分栏按钮的标签轨和一句「空面板」。浮出的 tab 是同树的 <code>.floatingCell</code>（0×0，<code>--dsh-dockkit-float-layer</code> 默认 60），面板本体仍是 <code>.tabHost.float</code>。",
       "source": "packages/client/ui-dockkit/src/components/TabLayout.tsx#L118",
-      "css": ["packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-bg-base",
         "--dsw-alias-bg-layer-2",
@@ -613,7 +659,14 @@
         }
       ],
       "notes": "网格列数按 <code>sizes.map(size =&gt; `minmax(0, ${size}fr)`).join(' 0px ')</code> 拼出来，所以两栏时是「分数轨 + 0px + 分数轨」三条，分隔条自己占中间那条、由 <code>grid-column:2</code> 钉住。隐藏格用 <code>hidden</code> 属性而不卸载，是为了让 <code>&lt;webview&gt;</code> 这类外部内容的祖先保持同一个；<code>.tabCell[hidden] { display:none }</code> 负责不可见。",
-      "keywords": ["标签布局", "tab layout", "grid", "稳定 DOM", "hidden", "emptyTabHost"]
+      "keywords": [
+        "标签布局",
+        "tab layout",
+        "grid",
+        "稳定 DOM",
+        "hidden",
+        "emptyTabHost"
+      ]
     }
   ]
 }

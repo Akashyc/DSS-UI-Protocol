@@ -145,7 +145,12 @@
         "packages/client/ui-sidebar-documentpreview/src/client/LoadingIndicator.module.css",
         "packages/client/ui-primitives/src/StateDot.module.css"
       ],
-      "tokens": ["--dsw-alias-bg-base", "--dsw-alias-label-secondary", "--dsw-alias-label-tertiary", "--dsw-font"],
+      "tokens": [
+        "--dsw-alias-bg-base",
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-label-tertiary",
+        "--dsw-font"
+      ],
       "specimens": [
         {
           "label": "静态预览：sandbox 为空的 iframe",
@@ -232,7 +237,12 @@
         "packages/client/ui-sidebar-documentpreview/src/client/LoadingIndicator.module.css",
         "packages/client/ui-primitives/src/StateDot.module.css"
       ],
-      "tokens": ["--dsw-alias-label-secondary", "--dsw-alias-label-tertiary", "--dsw-font", "--dsw-radius-md"],
+      "tokens": [
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-label-tertiary",
+        "--dsw-font",
+        "--dsw-radius-md"
+      ],
       "specimens": [
         {
           "label": "适应宽度：12px 内边距里的圆角图片",
@@ -313,8 +323,15 @@
       "group": "preview",
       "summary": "文档读取与渲染共用的不确定进度提示：一只 <code>StateDot</code> 的 ongoing 转圈 + 可选文案，外层 <code>role=\"status\"</code> 并带 <code>data-document-loading</code> 供父级做 <code>:has()</code> 布局判断。文档级形态（默认）撑满 100% 宽高、24px 内边距、纵向 12px 间距、secondary 色、正文 14px；<code>inline</code> 形态改成横向 8px 间距、14px 转圈、零内边距且不渲染文案，只留 <code>aria-label</code>。",
       "source": "packages/client/ui-sidebar-documentpreview/src/client/LoadingIndicator.tsx#L11",
-      "css": ["packages/client/ui-sidebar-documentpreview/src/client/LoadingIndicator.module.css", "packages/client/ui-primitives/src/StateDot.module.css"],
-      "tokens": ["--dsw-alias-label-secondary", "--dsw-alias-label-tertiary", "--dsw-font"],
+      "css": [
+        "packages/client/ui-sidebar-documentpreview/src/client/LoadingIndicator.module.css",
+        "packages/client/ui-primitives/src/StateDot.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-label-tertiary",
+        "--dsw-font"
+      ],
       "specimens": [
         {
           "label": "文档级：28px 转圈 + 状态文案",
@@ -445,7 +462,9 @@
       "group": "preview",
       "summary": "没有更具体渲染器时的兜底正文（注册 id 是 PLAIN_BODY_ID）：<code>.textDocument</code> 给 8px 内边距，每页一只 <code>&lt;pre class=\"page\"&gt;</code>（页与页相接，字体取 <code>--dsw-font-markdown-code-block</code>），页里逐行一只 <code>.line</code>，左右 10px 内缩与文件树的行对齐。导航到的目标行额外带 <code>.lineTarget</code>，用 <code>--dsw-alias-interactive-bg-hover</code> 铺一条浅色底。行号是跨页的全局行索引，超长行的折行由父级 <code>.body.wrap</code> 决定，行自己不带类。",
       "source": "packages/client/ui-sidebar-documentpreview/src/client/text/TextBody.tsx#L9",
-      "css": ["packages/client/ui-sidebar-documentpreview/src/client/TextPreview.module.css"],
+      "css": [
+        "packages/client/ui-sidebar-documentpreview/src/client/TextPreview.module.css"
+      ],
       "tokens": [
         "--dsw-alias-interactive-bg-hover",
         "--dsw-alias-label-primary",
@@ -633,8 +652,14 @@
       "group": "preview",
       "summary": "文本类型在 tab chip 与浮动预览窗标题上的那一小段：16px 的文件类型图纸（<code>FileTypeIcon</code>）+ 打开时注册表记下的文件名，图纸用 <code>.titleIcon</code> 的 <code>flex:none</code> 防止被挤扁，间距与行内居中由 chip 自己的标题行负责。没有它时 chip 只显示裸文件名；传统文件类型（md / pdf / png…）的 svg 带 <code>icon</code> + 类型类，代码文件换成整套彩色图纸。",
       "source": "packages/client/ui-sidebar-documentpreview/src/client/TextTitle.tsx#L16",
-      "css": ["packages/client/ui-sidebar-documentpreview/src/client/TextPreview.module.css", "packages/client/ui-primitives/src/FileTypeIcon.module.css"],
-      "tokens": ["--dsw-static-deepseek-500", "--dsw-static-neutral-00"],
+      "css": [
+        "packages/client/ui-sidebar-documentpreview/src/client/TextPreview.module.css",
+        "packages/client/ui-primitives/src/FileTypeIcon.module.css"
+      ],
+      "tokens": [
+        "--dsw-static-deepseek-500",
+        "--dsw-static-neutral-00"
+      ],
       "specimens": [
         {
           "label": "Markdown 文件：16px 图纸 + 文件名",

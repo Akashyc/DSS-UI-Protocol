@@ -35,10 +35,12 @@ for (const page of pages) {
     return current
   }
 
-  for (const cardMatch of html.matchAll(/<article class="card" id="([^"]+)"[\s\S]*?<\/article>/gu)) {
-    const id = cardMatch[1]
-    const block = cardMatch[0]
-    const group = sectionAt(cardMatch.index ?? 0)
+  // 标本可以嵌套 article；用下一张图鉴卡的起点划界。
+  const cards = [...html.matchAll(/<article class="card" id="([^"]+)"/gu)]
+  for (const [index, card] of cards.entries()) {
+    const id = card[1]
+    const block = html.slice(card.index, cards[index + 1]?.index)
+    const group = sectionAt(card.index)
     const zh = stripTags(/<h3>([\s\S]*?)<\/h3>/u.exec(block)?.[1] ?? id)
     const name = stripTags(/<code class="var">([\s\S]*?)<\/code>/u.exec(block)?.[1] ?? id)
     const specimens: ExtractedSpecimen[] = []

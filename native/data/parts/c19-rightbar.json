@@ -9,8 +9,17 @@
       "group": "dock",
       "summary": "会话标题栏右角的展开控件：只在右侧栏收起时渲染，展开后返回 <code>null</code>，角落座位随之收起——因此收起态不占会话宽度，transcript 的滚动条仍贴在列边缘。它落在共享 <code>Button</code>（ghost / sm，28px 高、8px 圆角）上，再叠自己的 <code>.button</code> 把宽度收到 28px、padding 归零、墨色降到 <code>--dsw-alias-label-secondary</code>；<code>.icon</code> 把左栏的面板图标 <code>scaleX(-1)</code> 镜像到右边缘，<code>.button svg</code> 固定 15×15。文案取 <code>chrome.expand</code> / <code>chrome.expandAria</code>（打开侧边栏 / 打开右侧边栏），并按 <code>sidebar.right.toggle</code> 的生效绑定写 <code>aria-keyshortcuts</code>。",
       "source": "packages/client/ui-sidebar-right/src/client/shell/ExpandButton.tsx#L33",
-      "css": ["packages/client/ui-primitives/src/Button.module.css", "packages/client/ui-sidebar-right/src/client/shell/ExpandButton.module.css"],
-      "tokens": ["--dsw-alias-label-secondary", "--dsw-alias-label-primary", "--dsw-alias-interactive-bg-hover", "--dsw-radius-sm", "--dsw-radius-md"],
+      "css": [
+        "packages/client/ui-primitives/src/Button.module.css",
+        "packages/client/ui-sidebar-right/src/client/shell/ExpandButton.module.css"
+      ],
+      "tokens": [
+        "--dsw-alias-label-secondary",
+        "--dsw-alias-label-primary",
+        "--dsw-alias-interactive-bg-hover",
+        "--dsw-radius-sm",
+        "--dsw-radius-md"
+      ],
       "specimens": [
         {
           "label": "收起态：会话标题栏右角的 28px 按钮",
@@ -57,7 +66,13 @@
         }
       ],
       "notes": "两张样式表按 <code>[Button, ExpandButton]</code> 列出，元素上裸写 <code>button ghost sm</code> 时构建脚本会同时挂上两个模块的 <code>button</code>，本包那张排在后面因此覆盖共享按钮的 padding 与墨色——与源码把 <code>css.button</code> 当 <code>className</code> 传给 <code>Button</code> 的意图一致。<code>.icon</code> 在两表中同名，快照里用 <code>c1-icon</code> 钉死到本包那张。易混：面板自己的收起按钮（SidebarRight 的 <code>.iconButton</code>）在标签轨末端，尺寸相同但类名与座位都不同。",
-      "keywords": ["展开侧边栏", "右侧栏", "sidebar.right.toggle", "角标", "expand"]
+      "keywords": [
+        "展开侧边栏",
+        "右侧栏",
+        "sidebar.right.toggle",
+        "角标",
+        "expand"
+      ]
     },
     {
       "id": "rightbar-root",
@@ -146,7 +161,14 @@
         }
       ],
       "notes": "条目按渲染内容的真实样式表列出 4 张：<code>.session</code>/<code>.panel</code> 来自 SidebarRight.module.css，标签轨来自 dockkit.module.css，指南正文来自 GuideBody.module.css，入口胶囊的键帽来自 ShortcutKeys.module.css。<code>.iconButton</code>（SidebarRight 与 dockkit 同名）与 <code>.tabTitle</code>（同上）在快照里用 <code>c0-</code> / <code>c1-</code> 前缀钉死归属。面板的滑动规则（<code>.panel[data-sidebar-right-open]</code> 让 <code>[data-dockkit-host='dock']</code> 归位）依赖真实钩子属性，快照里保留了 <code>data-sidebar-right-open</code> 与 <code>data-dockkit-host='dock'</code>。",
-      "keywords": ["右栏根", "会话保留", "rightbar", "display:contents", "多会话", "持久挂载"]
+      "keywords": [
+        "右栏根",
+        "会话保留",
+        "rightbar",
+        "display:contents",
+        "多会话",
+        "持久挂载"
+      ]
     },
     {
       "id": "guide-body",
@@ -156,7 +178,10 @@
       "group": "dock",
       "summary": "指南 tab 的正文：一条替换链加本包兜底的指南页。链 <code>sidebar.right.tab.guide</code> 上有注册者时整块交给它，否则渲染兜底——居中的 56px 罗盘水印加每个注册类型贡献的入口胶囊，没有标题，像浏览器起始页那样只摆门。胶囊是 380px 宽、最小 56px 高的填充药丸（<code>--dsw-radius-xl</code> 圆角、0.5px <code>--dsw-alias-border-l3</code> 描边、14px 标题 + 11px 描述、字形固定 26px 盒子）；入口不超过 4 条时描述照画，超过就全部收成标题单行。点一个胶囊调 <code>tab.actions.openTab(kind, { replaceTab: true })</code>，指南页被目标页原地替换。",
       "source": "packages/client/ui-sidebar-right/src/client/tabs/guide/GuideBody.tsx#L88",
-      "css": ["packages/client/ui-sidebar-right/src/client/tabs/guide/GuideBody.module.css", "packages/client/ui-primitives/src/ShortcutKeys.module.css"],
+      "css": [
+        "packages/client/ui-sidebar-right/src/client/tabs/guide/GuideBody.module.css",
+        "packages/client/ui-primitives/src/ShortcutKeys.module.css"
+      ],
       "tokens": [
         "--dsw-alias-label-primary",
         "--dsw-alias-label-secondary",
@@ -224,7 +249,14 @@
         }
       ],
       "notes": "胶囊圆角走本地自定义属性 <code>--dsl-guide-entry-radius</code>（在 <code>.guide</code> 上定义为 <code>--dsw-radius-xl</code>），provider 自己渲染的胶囊（如 ui-sidebar-terminal 的 TerminalGuide）会继承它。<code>.hero</code> 的墨色在深色主题下由 <code>:global(body[data-ds-dark-theme])</code> 换成 <code>--dsw-static-neutral-700</code>。字形大小不同的入口靠固定 26px 的 <code>.entryIcon</code> 对齐左缘；<code>.entry:hover</code> 换成 <code>--dsw-alias-interactive-bg-hover</code>。",
-      "keywords": ["指南页", "入口胶囊", "guide", "起始页", "替换链", "MAX_DESCRIBED_ENTRIES"]
+      "keywords": [
+        "指南页",
+        "入口胶囊",
+        "guide",
+        "起始页",
+        "替换链",
+        "MAX_DESCRIBED_ENTRIES"
+      ]
     },
     {
       "id": "compass-glyph",
@@ -234,8 +266,15 @@
       "group": "dock",
       "summary": "指南页的罗盘：16×16 视窗里一个描边圆环加实心菱形指针（指向东北），描边与填充都走 <code>currentColor</code>，所以墨色由宿主决定——标签 chip 里是 <code>.titleIcon</code> 的三级墨 16px，指南正文 hero 里是 56px 的 <code>--dsw-static-neutral-200</code> 水印（深色主题换 <code>--dsw-static-neutral-700</code>）。默认 <code>size=16</code>，自身没有样式表，<code>className</code> 只透传给 svg；它是装饰图形，始终带 <code>aria-hidden</code>。",
       "source": "packages/client/ui-sidebar-right/src/client/tabs/guide/GuideTitle.tsx#L18",
-      "css": ["packages/client/ui-sidebar-right/src/client/tabs/guide/GuideBody.module.css"],
-      "tokens": ["--dsw-static-neutral-200", "--dsw-static-neutral-700", "--dsw-alias-label-tertiary", "--dsw-alias-label-secondary"],
+      "css": [
+        "packages/client/ui-sidebar-right/src/client/tabs/guide/GuideBody.module.css"
+      ],
+      "tokens": [
+        "--dsw-static-neutral-200",
+        "--dsw-static-neutral-700",
+        "--dsw-alias-label-tertiary",
+        "--dsw-alias-label-secondary"
+      ],
       "specimens": [
         {
           "label": "两处真实用法：chip 里 16px 三级墨 / hero 里 56px 水印",
@@ -267,7 +306,13 @@
         }
       ],
       "notes": "它没有样式表：宽高与 viewBox 都写在 JSX 里，描边与填充只认 <code>currentColor</code>，所以示例列出的 GuideBody.module.css 是它唯一的宿主样式表。易混：指南胶囊没有字形时兜底的是 <code>CubeGlyph</code>，两者同文件导出但观感完全不同。",
-      "keywords": ["罗盘", "指南图标", "compass", "glyph", "currentColor"]
+      "keywords": [
+        "罗盘",
+        "指南图标",
+        "compass",
+        "glyph",
+        "currentColor"
+      ]
     },
     {
       "id": "cube-glyph",
@@ -277,7 +322,9 @@
       "group": "dock",
       "summary": "指南胶囊的兜底字形：16×16 视窗里一个等轴立方——六边形轮廓、顶面两条棱、正面接缝，直线描边且 <code>stroke-linejoin: round</code>，整体走 <code>currentColor</code>。它只以两档尺寸出现：胶囊只有标题时 22px、带描述时 26px，位置在固定 26px 的 <code>.entryIcon</code> 盒子里；provider 没注册 icon 时叠 <code>.placeholderInk</code>，墨色比注册字形低一级（<code>--dsw-alias-label-tertiary</code>）。默认 <code>size=16</code>，自身没有样式表。",
       "source": "packages/client/ui-sidebar-right/src/client/tabs/guide/GuideTitle.tsx#L35",
-      "css": ["packages/client/ui-sidebar-right/src/client/tabs/guide/GuideBody.module.css"],
+      "css": [
+        "packages/client/ui-sidebar-right/src/client/tabs/guide/GuideBody.module.css"
+      ],
       "tokens": [
         "--dsw-alias-label-secondary",
         "--dsw-alias-label-tertiary",
@@ -317,7 +364,13 @@
         }
       ],
       "notes": "同一文件里 <code>CompassGlyph</code> 是指南自己的门面字形，<code>CubeGlyph</code> 是入口没有字形时的占位——两者共用 <code>IconProps</code>（<code>size</code> / <code>className</code>）。字形本身不带颜色，墨色全部来自宿主盒子（<code>.entryIcon</code> 二级、<code>.placeholderInk</code> 三级），所以两例都没有内联颜色。",
-      "keywords": ["立方", "占位字形", "cube", "placeholderInk", "兜底图标"]
+      "keywords": [
+        "立方",
+        "占位字形",
+        "cube",
+        "placeholderInk",
+        "兜底图标"
+      ]
     },
     {
       "id": "guide-title",
@@ -327,7 +380,10 @@
       "group": "dock",
       "summary": "指南 tab 的标题槽：16px 罗盘（<code>.titleIcon</code>，三级墨、<code>flex:none</code>）后面跟 <code>tab.title</code>（「开始」），注册在 <code>sidebar.right.pane.tab.title</code>，没有它时 chip 只显示裸标签。它自己只有这一小段 fragment，没有样式表；行高、间距与超长截断都由 dockkit 的 <code>.tabTitle</code> 提供，所以同一段内容在停靠 chip 与浮出面板标题行里长得一样。",
       "source": "packages/client/ui-sidebar-right/src/client/tabs/guide/GuideTitle.tsx#L49",
-      "css": ["packages/client/ui-sidebar-right/src/client/tabs/guide/GuideBody.module.css", "packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-sidebar-right/src/client/tabs/guide/GuideBody.module.css",
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-label-tertiary",
         "--dsw-alias-label-primary",
@@ -361,7 +417,13 @@
         }
       ],
       "notes": "它被 <code>SidebarRight</code> 的 TabSlot 包在一层 <code>display:contents</code> 的 <code>.tabTitle</code> span 里（带 <code>data-sidebar-right-tab</code> 钩子），那层不产生盒子，因此快照省掉了它。若某类型没注册标题槽，chip 直接显示打开时捕获的 <code>tab.title</code>（例如「浏览器」）。",
-      "keywords": ["指南标题", "标签标题", "chip", "浮窗标题", "tab.title"]
+      "keywords": [
+        "指南标题",
+        "标签标题",
+        "chip",
+        "浮窗标题",
+        "tab.title"
+      ]
     },
     {
       "id": "browser-body",
@@ -371,7 +433,10 @@
       "group": "dock",
       "summary": "侧边栏浏览器的整页 chrome：顶部 38px 工具条（5px 6px 内边距、28px 方形按钮、4px 间距）依次是后退 / 前进 / 刷新 / 地址栏 / 系统浏览器打开 / 沙箱开关，下面是内容区（<code>.viewport</code> 由载体把 iframe 塞进来）。地址栏是 28px 高、0.5px <code>--dsw-alias-border-l2</code> 描边的输入框；「前往」按钮绝对定位在右端，只在 <code>.addressBox:focus-within</code> 时显示。载体读不到新 URL 时地址框转 <code>.addressUnknown</code> 并浮出「URL 已变化」；沙箱关闭画橙底 <code>.sandboxWarning</code>，加载失败画 <code>.failure</code> 行，还有恢复上次地址的 <code>.restore</code> 覆盖层。",
       "source": "packages/client/ui-sidebar-browser/src/client/view/BrowserBody.tsx#L47",
-      "css": ["packages/client/ui-sidebar-browser/src/client/view/Browser.module.css", "packages/client/ui-primitives/src/Button.module.css"],
+      "css": [
+        "packages/client/ui-sidebar-browser/src/client/view/Browser.module.css",
+        "packages/client/ui-primitives/src/Button.module.css"
+      ],
       "tokens": [
         "--dsw-alias-label-primary",
         "--dsw-alias-label-secondary",
@@ -459,7 +524,14 @@
         }
       ],
       "notes": "两张样式表按 <code>[Browser, Button]</code> 列出；<code>toolbar</code> 在两张表里同名（工具条 vs Button 的 toolbar 变体），示例把表单钉成 <code>c0-toolbar</code>。地址栏的 <code>.addressGo</code>、<code>.addressChanged</code> 与 <code>.addressUnknown</code> 都是 <code>:focus-within</code> 驱动的显隐，静态快照用附加类模拟。<code>iframe</code> 是 Web 载体（IframePresentation）真实插入的 <code>.frame</code>；Electron 载体的 <code>.webview</code> 不在快照里。",
-      "keywords": ["浏览器", "地址栏", "沙箱", "iframe", "browser", "恢复页面"]
+      "keywords": [
+        "浏览器",
+        "地址栏",
+        "沙箱",
+        "iframe",
+        "browser",
+        "恢复页面"
+      ]
     },
     {
       "id": "browser-title",
@@ -469,7 +541,10 @@
       "group": "dock",
       "summary": "浏览器 tab 的标题槽：14px 地球字形（<code>.titleIcon</code>，<code>flex:0 0 auto</code> + <code>margin-right:4px</code>）后面跟当前地址的主机名——<code>currentBrowserTarget</code> 取 <code>state.byTab[tab.id]</code> 当前索引那条，它的 <code>title</code> 就是 <code>url.hostname</code>；没有 target（还没打开过页面）时回落到打开时捕获的 <code>tab.title</code>（「浏览器」）。注册在 <code>sidebar.right.pane.tab.title</code>，自己只有 <code>.titleIcon</code> 一条来自 Browser.module.css 的规则。",
       "source": "packages/client/ui-sidebar-browser/src/client/view/BrowserTitle.tsx#L13",
-      "css": ["packages/client/ui-sidebar-browser/src/client/view/Browser.module.css", "packages/client/ui-dockkit/src/components/dockkit.module.css"],
+      "css": [
+        "packages/client/ui-sidebar-browser/src/client/view/Browser.module.css",
+        "packages/client/ui-dockkit/src/components/dockkit.module.css"
+      ],
       "tokens": [
         "--dsw-alias-label-primary",
         "--dsw-alias-label-secondary",
@@ -502,7 +577,13 @@
         }
       ],
       "notes": "浏览器 tab 打开时 <code>browserDefinition.title</code> 先给出「浏览器」（<code>type.label</code>），一旦页面地址就位就换成 <code>url.hostname</code>——所以同一枚 chip 从类型名变成主机名，长度变化由 dockkit 的 <code>.tabTitle</code> 截断/淡出处理。易混：页面加载失败等正文状态在 <code>BrowserBody</code>，标题槽只画图标与文字。",
-      "keywords": ["浏览器标题", "主机名", "地球图标", "tab title", "hostname"]
+      "keywords": [
+        "浏览器标题",
+        "主机名",
+        "地球图标",
+        "tab title",
+        "hostname"
+      ]
     }
   ]
 }

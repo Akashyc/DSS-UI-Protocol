@@ -49,7 +49,7 @@ pnpm install --frozen-lockfile
 
 [仓内 `native/`](native/) 是唯一构建输入。`preview:native` 只是复制并校验仓内快照，不会下载上游；本仓没有一键更新上游快照的脚本。
 
-1. **固定上游。** 从上游 [liuke101/dsh-UIUX](https://github.com/liuke101/dsh-UIUX) 选定完整提交。取入快照后，在[来源记录](native/source.json)登记实际取用的仓库、提交、DSH 源码快照日期和许可证；只修正文档里的上游入口时，不改现有快照的来源记录。`dshVersion` 仅在有证据对应具体发行版时填写，否则保持 `null`；快照日期须与[组件清单](native/data/components.json)一致。
+1. **固定上游。** 只从 [liuke101/dsh-UIUX](https://github.com/liuke101/dsh-UIUX) 取基线。先将目标版本解析为完整提交 SHA，所有文件均从该提交取用；在[来源记录](native/source.json)登记仓库、提交、DSH 源码快照日期和许可证。`dshVersion` 仅在有证据对应具体发行版时填写，否则保持 `null`；快照日期须与[组件清单](native/data/components.json)一致。
 2. **成套更新。** 将同一提交的离线图鉴（含资源）与数据分别同步到[原生图鉴快照](native/gallery/)和[基线数据](native/data/)，并保留[上游许可](native/DSH-UIUX-LICENSE)和署名。不要混用不同提交的 HTML、组件清单和词元。只有在 DSH-UIUX 解释不了某处偏差时，才只读对照相应版本的 DSH 源码并记录证据。
 3. **更新派生数据。** 提取标本和通用词元；核对[插件接入记录](native/plugin-components.json)的宿主模块、导出、已用 Props 和引用证据。上游展示了一个控件，不等于宿主允许插件导入它。
 
