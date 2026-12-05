@@ -14,6 +14,6 @@
     "skipLibCheck": true,
     "types": ["node", "react"]
   },
-  "include": ["packages/ui/index.ts", "packages/skins/*/index.ts"],
+  "include": ["packages/ui/index.ts", "packages/skins/*/index.ts", "packages/skins/*/dsh/index.ts"],
   "exclude": ["node_modules", "dist"]
 }

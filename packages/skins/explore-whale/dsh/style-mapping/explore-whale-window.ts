@@ -1,4 +1,4 @@
-import { renderSurfaceRules } from '../../../../ui/index.ts'
+import { renderSurfaceRules, type SurfaceBindings } from '../../../../ui/index.ts'
 import { whalePaint, type ExploreWhaleMaterial } from '../../explore-whale.ts'
 import { whaleControlRules } from '../../whale-controls.ts'
 import { whaleConversationRules } from '../../whale-conversation.ts'
@@ -19,16 +19,18 @@ const scopes = {
   lite: `${base}[data-dss-hud-lite="true"]`,
   motion: `${base}:not([data-dss-hud-lite="true"])`
 }
-const surfaces = renderSurfaceRules(
-  [...whalePrimitiveRules, ...whalePrimitiveProjection, ...whaleShellRules, ...whaleConversationRules, ...whaleConversationProjection],
-  { ...whalePrimitiveBindings, ...whaleShellBindings, ...whaleConversationBindings },
-  scopes
-)
+const rules = [...whalePrimitiveRules, ...whalePrimitiveProjection, ...whaleShellRules, ...whaleConversationRules, ...whaleConversationProjection]
+const hostBindings = { ...whalePrimitiveBindings, ...whaleShellBindings, ...whaleConversationBindings }
+let hostSurfaces: string | undefined
 
 // 单独渲染控件族，避免把终端 settings.panel 混入宿主同名窗口部位。
 const switches = renderSurfaceRules(whaleControlRules, whaleNativeSwitchBindings, scopes)
 
-export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial) {
+/** 额外绑定只来自消费端源码，不接受用户偏好中的选择器。 */
+export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBindings?: SurfaceBindings) {
+  const surfaces = extraBindings
+    ? renderSurfaceRules(rules, { ...extraBindings, ...hostBindings }, scopes)
+    : (hostSurfaces ??= renderSurfaceRules(rules, hostBindings, scopes))
   const paint = (mode: 'light' | 'dark') => `${scopes[mode]} {${whalePaint(material, mode)}}`
   return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${whaleMotion}\n${surfaces}\n${settingsMenuAnchorStyles}\n${switches}`
 }

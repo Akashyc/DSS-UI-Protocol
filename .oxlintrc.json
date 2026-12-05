@@ -6,7 +6,7 @@
   "overrides": [
     { "files": ["scripts/**", "packages/skins/*/preview.ts", "packages/skins/*/preview/**"], "env": { "node": true } },
     {
-      "files": ["packages/skins/*/plugin.ts", "packages/skins/*/dsh/**", "packages/appearance/dsh/**", "packages/ui/soul-identity.ts"],
+      "files": ["packages/skins/*/plugin.ts", "packages/skins/*/dsh/**"],
       "env": { "browser": true, "node": false }
     },
     { "files": ["**/client/**", "**/client.{js,jsx,ts,tsx}"], "env": { "browser": true } },

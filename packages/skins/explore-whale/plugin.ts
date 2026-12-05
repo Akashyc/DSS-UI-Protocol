@@ -1,7 +1,4 @@
-import { exploreWhaleWindowStyles } from './dsh/style-mapping/explore-whale-window.ts'
-import { projectPublicTheme } from './dsh/style-mapping/rc5-windows.ts'
-import { mountWhaleScrollbars, whaleHostScrollbars } from './dsh/style-mapping/whale-primitives.ts'
-import { installWhaleShellGeometry } from './dsh/style-mapping/whale-shell.ts'
+import { exploreWhaleWindowStyles, installWhaleShellGeometry, mountWhaleScrollbars, projectPublicTheme, whaleHostScrollbars } from './dsh/index.ts'
 import { createExploreWhaleSkin } from './index.ts'
 
 type Snapshot = { active: { colorScheme: 'light' | 'dark' } }

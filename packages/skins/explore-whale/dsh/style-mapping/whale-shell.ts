@@ -11,10 +11,7 @@
  * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
  * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-import type { createElement, ReactNode } from 'react'
-
 import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
-import { readWhaleBrandText, type BrandCopy } from '../../preferences.ts'
 
 // Desktop 0.2.2-rc.5, build 3f85d888. AppFrame.tsx:289–338：不匹配相邻产品的同名 class。
 const local = (key: string) => `:is([class*="_${key}_"],[class$="_${key}"],[class*="_${key} "])`
@@ -77,13 +74,6 @@ const moreButton = `${left} ${footerMore}${measuredFace}`
 const moreLabel = `span${local('label')}`
 const leftFaces = `${left} ${inner} ${panelNav}${measuredFace},${newSession}${measuredFace},${left} ${brandFace}${measuredFace}`
 const account = `${side} button[data-signed-out][data-collapsed][aria-haspopup="menu"]`
-// rc.5 EmptyHero.tsx:135–157 和 ConversationContent.tsx:165–186,190–206 的主区直系结构。
-const heroBadge = `span${local('previewBadge')}:last-child`
-const titleGroup = `span${local('titleGroup')}`
-const heroGroup =
-  `[data-conversation-content][data-conversation-region="chat"]:not(${local('embeddedBody')}) [data-composer-seat] ` +
-  `div${local('composerHero')} > div${local('root')} > div${local('stack')} > div${local('headline')} > ` +
-  `span${local('fishHitbox')} + ${titleGroup}:has(> span:first-child:not([class]) + ${heroBadge})`
 // rc.5 仅已退出账户的 portal 获得可明确归属的 signedOutMenu；已登录时保留宿主锚定。
 const accountMenu =
   ':scope[data-dss-whale-account-room]:has(button[data-signed-out="true"][data-collapsed="false"][aria-expanded="true"]) > [role="menu"][class*="_signedOutMenu_"][data-menu-phase]'
@@ -131,9 +121,6 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.left-edge': `${left}::after`,
   'shell.right-edge': `${right} ${dock}::before`,
   'shell.edge-lit': `${left}[data-dss-whale-moving]::after,${right}[data-dss-whale-moving] ${dock}::before`,
-  'shell.brand-mark': '[data-dss-whale-brand="mark"]',
-  'shell.brand-tail': '[data-dss-whale-brand="tail"]',
-  'shell.brand-name': '[data-dss-whale-brand="name"]',
   'shell.workspace': `${side} ${workspace}`,
   'shell.workspace-rail': `${frame}[data-sidebar-collapsed]:not([data-sidebar-drawer]) > ${leftCol} ${workspace}`,
   'shell.session': session,
@@ -151,7 +138,6 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.hover-lift': `${nav}:hover:not(:focus-within),${newSession}:hover:not(:focus-within) ${local('newSessionContent')}`,
   // 已投影的省略号不能绕远处的列内沿放大；未投影的原生行继续沿用悬停缩放。
   'shell.row-glyph': `${nav}:hover > span[aria-hidden="true"] > svg,${account}:hover > svg:not(${measuredFace})`,
-  'shell.brand-idle': ':scope[data-dss-whale-shell-idle] [data-dss-whale-brand="tail"]',
   'shell.dock-content-in': `${bodyFace}:is(${dock}[data-sidebar-right-opening] *)`,
   'overlay.dock-float': '[data-sidebar-right-panel] [data-dockkit-float]',
   'overlay.dock-float-active': '[data-sidebar-right-panel] [data-dockkit-float][data-dockkit-float-active]',
@@ -174,178 +160,6 @@ export const whaleShellBindings: SurfaceBindings = {
 }
 
 type Dispose = () => void
-type BrandSeat = 'sidebar.brand.mark' | 'sidebar.brand.name' | 'conversation.hero.brand.mark'
-type BrandProps = { size?: number; className?: string }
-export type WhaleBrandSlots = {
-  inject(name: BrandSeat, setup: () => Dispose): Dispose
-  register(registration: { name: BrandSeat; id: string; priority: number }, component: (props: BrandProps) => ReactNode): Dispose
-}
-const outline =
-  'M8.844 13.742C8.967 12.328 8.45 10.4 8.45 9.65C8.45 8.94 8.88 8.43 9.6 8.43C11.285 8.43 12.106 8.281 12.685 8.104C13.71 7.791 14.585 6.768 15.055 5.945C15.137 5.803 14.99 5.641 14.829 5.671C13.829 5.86 12.828 5.376 11.827 4.978C10.659 4.514 9.491 4.707 8.935 4.876C8.805 4.915 8.658 4.819 8.636 4.686C8.468 3.643 7.405 2.615 5.498 2.238C4.54 2.048 3.748 1.574 3.347 1.202C3.252 1.113 3.088 1.125 3.03 1.242C2.628 2.059 2.168 3.82 5.248 6.115C5.82 6.494 6.31 6.785 6.574 7.637C6.72 8.104 6.157 9.168 6.061 9.368C5.157 11.27 5.089 12.19 4.926 13.742'
-
-/** 新会话没有文案槽：只改 rc.5 明确结构中的纯文本，保留宿主节点和语言变化。 */
-function mountWhaleHeroCopy(title: string, badge: string): Dispose | undefined {
-  if ((!title && !badge) || typeof document === 'undefined' || !document.body || typeof MutationObserver !== 'function') return
-  const records = new Map<Text, { original: string; written: string }>()
-  const hidden = new Set<Element>()
-  function restoreBadge(pill: Element) {
-    if (pill.getAttribute('hidden') === '') pill.removeAttribute('hidden')
-    hidden.delete(pill)
-  }
-  function restore(node: Text) {
-    const record = records.get(node)
-    if (record && node.data === record.written) node.data = record.original
-    records.delete(node)
-  }
-  function sync() {
-    const kept = new Set<Text>()
-    const keptHidden = new Set<Element>()
-    function write(span: Element, value: string) {
-      const node = span.firstChild
-      if (!value || !(node instanceof Text) || node !== span.lastChild) return
-      if (records.has(node) || node.data !== value) {
-        kept.add(node)
-        if (node.data !== value) {
-          records.set(node, { original: node.data, written: value })
-          node.data = value
-        }
-      }
-    }
-    for (const group of document.querySelectorAll(heroGroup)) {
-      const heading = group.firstElementChild
-      const pill = group.lastElementChild
-      if (group.children.length !== 2 || !heading || !pill) continue
-      write(heading, title)
-      if (badge === '-') {
-        keptHidden.add(pill)
-        if (!pill.hasAttribute('hidden')) {
-          pill.setAttribute('hidden', '')
-          hidden.add(pill)
-        }
-      } else {
-        write(pill, badge)
-      }
-    }
-    for (const node of records.keys()) if (!kept.has(node)) restore(node)
-    for (const pill of hidden) if (!keptHidden.has(pill)) restoreBadge(pill)
-  }
-  const relevant = (node: Node) => node instanceof Element && (node.matches(titleGroup) || node.querySelector(titleGroup) !== null)
-  function rememberHostWrites(changes: readonly MutationRecord[]) {
-    for (const { type, target } of changes) {
-      if (type !== 'characterData' || !(target instanceof Text)) continue
-      const record = records.get(target)
-      if (record) record.original = target.data
-    }
-  }
-  const root = document.body
-  const observe = () =>
-    observer.observe(root, {
-      childList: true,
-      characterData: true,
-      subtree: true,
-      ...(badge === '-' ? { attributeFilter: ['hidden'] } : {})
-    })
-  const observer = new MutationObserver((changes) => {
-    rememberHostWrites(changes)
-    if (
-      !changes.some(({ target, addedNodes }) => {
-        const element = target instanceof Element ? target : target.parentElement
-        return element?.closest(titleGroup) || [...addedNodes].some(relevant)
-      }) &&
-      ![...records.keys(), ...hidden].some((node) => !node.isConnected)
-    )
-      return
-    // 不观察自己的写入；宿主换语言写成相同文本也会被当作新的原文。
-    observer.disconnect()
-    try {
-      sync()
-    } finally {
-      observe()
-    }
-  })
-  sync()
-  observe()
-  return () => {
-    rememberHostWrites(observer.takeRecords())
-    observer.disconnect()
-    for (const node of records.keys()) restore(node)
-    for (const pill of hidden) restoreBadge(pill)
-  }
-}
-
-/** 使用宿主传入的 React；品牌缺项用鲸影默认，显式空值保留宿主文本。 */
-export function installWhaleShellBrand(slots: WhaleBrandSlots, h: typeof createElement, saved?: BrandCopy) {
-  const mark = ({ size = 24, className }: BrandProps) =>
-    h(
-      'svg',
-      {
-        width: size,
-        height: size,
-        viewBox: '0 0 16 16',
-        'aria-hidden': true,
-        focusable: false,
-        className,
-        'data-dss-whale-brand': 'mark'
-      },
-      h('g', { 'data-dss-whale-brand': 'tail' }, h('path', { d: outline, fill: 'none', stroke: 'currentColor', strokeWidth: 1 }))
-    )
-  function register(seat: BrandSeat, component: (props: BrandProps) => ReactNode): Dispose | undefined {
-    try {
-      return slots.inject(seat, () => {
-        try {
-          return slots.register({ name: seat, id: `dss-appearance-engine:${seat}`, priority: -1 }, component)
-        } catch (error) {
-          console.warn(`[DSS] 保留已有品牌位 ${seat}`, error)
-          return () => {}
-        }
-      })
-    } catch (error) {
-      console.warn(`[DSS] 无法注入品牌位 ${seat}`, error)
-    }
-  }
-  function release(stop?: Dispose) {
-    try {
-      stop?.()
-    } catch (error) {
-      console.warn('[DSS] 品牌位清理失败', error)
-    }
-  }
-  const markDisposers = [register('sidebar.brand.mark', mark), register('conversation.hero.brand.mark', mark)]
-  let name: string | undefined,
-    title = '',
-    badge = ''
-  let releaseName: Dispose | undefined, releaseHero: Dispose | undefined
-  function update(copy?: BrandCopy) {
-    const nextName = readWhaleBrandText(copy, 'sidebarName').trim()
-    if (nextName !== name) {
-      release(releaseName)
-      name = nextName
-      releaseName = name ? register('sidebar.brand.name', () => h('span', { 'data-dss-whale-brand': 'name' }, nextName)) : undefined
-    }
-    const nextTitle = readWhaleBrandText(copy, 'heroTitle').trim()
-    const nextBadge = readWhaleBrandText(copy, 'heroBadge').trim()
-    if (nextTitle !== title || nextBadge !== badge) {
-      release(releaseHero)
-      title = nextTitle
-      badge = nextBadge
-      releaseHero = mountWhaleHeroCopy(title, badge)
-    }
-  }
-  function dispose() {
-    release(releaseHero)
-    releaseHero = undefined
-    release(releaseName)
-    releaseName = undefined
-    markDisposers.splice(0).reverse().forEach(release)
-  }
-  try {
-    update(saved)
-  } catch (error) {
-    dispose()
-    throw error
-  }
-  return { update, dispose }
-}
 
 /** 内侧边作铰链，外侧最多前伸 32px；由三角投影求留白，不反复写 CSS 再读变换矩形。 */
 function projection(width: number) {
@@ -387,7 +201,7 @@ export function installWhaleShellGeometry(): Dispose {
   const forced = matchMedia('(forced-colors: active)')
   const noGlass = matchMedia('(prefers-reduced-transparency: reduce)')
   const { body } = document
-  const bodyFlags = ['data-dss-whale-account-room', 'data-dss-whale-no-glass', 'data-dss-whale-shell-idle'] as const
+  const bodyFlags = ['data-dss-whale-account-room', 'data-dss-whale-no-glass'] as const
   const priorFlags = bodyFlags.map((key) => body.getAttribute(key))
   const canBlur = typeof CSS !== 'undefined' && CSS.supports('backdrop-filter', 'blur(1px)')
   const glass = () => body.toggleAttribute('data-dss-whale-no-glass', noGlass.matches || !canBlur)
@@ -396,9 +210,6 @@ export function installWhaleShellGeometry(): Dispose {
   const animations = new Map<Element, Animation>()
   const movable = () => !document.hidden && !reduce.matches && !forced.matches && !body.hasAttribute('data-dss-hud-lite')
   const anchored = typeof CSS !== 'undefined' && CSS.supports('left', 'anchor(--dss-whale-account-column right)')
-  const idle = () => body.toggleAttribute('data-dss-whale-shell-idle', document.hidden)
-  idle()
-  document.addEventListener('visibilitychange', idle)
   function animate(element: HTMLElement, frames: Keyframe[], duration: number) {
     if (typeof element.animate !== 'function') return
     animations.get(element)?.cancel()
@@ -699,7 +510,6 @@ export function installWhaleShellGeometry(): Dispose {
     leftChanges.disconnect()
     clear()
     noGlass.removeEventListener('change', glass)
-    document.removeEventListener('visibilitychange', idle)
     bodyFlags.forEach((key, i) => {
       const value = priorFlags[i]
       if (value == null) body.removeAttribute(key)
