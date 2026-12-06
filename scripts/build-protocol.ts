@@ -1,6 +1,8 @@
 import { cp, mkdir, rm, stat, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { transform } from 'esbuild'
 import ts from 'typescript'
 
 import { resolveSkin } from './skin-target.ts'
@@ -27,9 +29,19 @@ for (const file of program.getSourceFiles()) {
   if (path.startsWith(skinRoot) && !path.startsWith(ownRoot)) throw new Error(`皮肤 ${id} 不应导入另一款皮肤：${path}`)
 }
 await rm(target, { recursive: true, force: true })
-const emitted = program.emit()
+const outputs: Array<[string, string]> = []
+const emitted = program.emit(undefined, (fileName, text) => outputs.push([fileName, text]))
 if (emitted.emitSkipped || emitted.diagnostics.length)
   throw new Error(ts.formatDiagnosticsWithColorAndContext(emitted.diagnostics, ts.createCompilerHost(options.options)))
+await Promise.all(
+  outputs.map(async ([fileName, text]) => {
+    await mkdir(dirname(fileName), { recursive: true })
+    const content = fileName.endsWith('.js')
+      ? (await transform(text, { loader: 'js', format: 'esm', target: 'es2022', minify: true, legalComments: 'inline' })).code
+      : text
+    await writeFile(fileName, content)
+  })
+)
 const motionRoot = fileURLToPath(new URL('packages/motion/', root)).replaceAll('\\', '/')
 if (program.getSourceFiles().some((file) => file.fileName.replaceAll('\\', '/').startsWith(motionRoot))) {
   const { buildMotion } = await import('./build-motion.ts')
