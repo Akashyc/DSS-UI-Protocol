@@ -159,6 +159,7 @@ const viewport = `:is(._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19)${out
 const scroller = `:where(*)${outsideLocal}`
 // ChatView 的内滚动口只在独立挂载时持有 overflow；嵌入时由 conversation-scroll 接管。
 export const whaleHostScrollbars = `:is([data-conversation-scroll], :is([class$="_scroll"],[class*="_scroll_"]):has(> [data-chat-flow]):not([data-conversation-scroll] *),
+  [data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body]:not([hidden]),
   ${modelPane} > ._9r0rkG_groups.scrollable, [data-context-injection-body], [data-input-scroll], [data-question-scroll], [data-approval-scroll],
   [data-document-zoom-scrollport], [data-textpreview-body], [data-trajectory-scroll], ${settingsBody},
   [data-sidebar-list-area], [data-files-body], ._4EiRdG_rules, [data-plugin-body], [data-install-registry],
@@ -204,7 +205,7 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   ...whaleScrollbarBindings(whaleHostScrollbars),
   'host.scrollbar.inset': `[data-conversation-content] [data-conversation-scroll]${outsideLocal}`,
   'modal.panel': modal,
-  'modal.plane': `${modal}:not([data-shortcut-modal]), [role="presentation"] > [aria-hidden="true"] + ${dialogCard}:not([data-shortcut-modal]), dialog:modal:not([popover]), ${lightboxImage}`,
+  'modal.plane': `${modal}:not([data-shortcut-modal]), [role="presentation"] > [aria-hidden="true"] + ${dialogCard}:not([data-shortcut-modal]), ${lightboxImage}`,
   'modal.shortcut-plane': `${dialogCard}[data-shortcut-modal="shortcuts"]`,
   'button.primary.outline': `${primary}, ${modelSubmit}`,
   'button.primary.outline.hover': `${primary}:hover${enabled}, ${modelSubmit}:hover${enabled}`,

@@ -35,6 +35,9 @@ const content = '[data-conversation-content]'
 const main = `${content}:not(${local('embeddedBody')})[data-content-phase="active"]`
 const seat = '[data-composer-seat]'
 const card = '[data-composer-card]'
+// Match a fixed declaration in serialized CSSOM or compact markup, not a custom property ending in “-position”.
+const inlineFixed = ':is([style^="position: fixed;"],[style*="; position: fixed;"],[style^="position:fixed;"],[style*=";position:fixed;"])'
+export const whaleComposerViewportOverlay = `${card}:has([data-composer-overlay] ${inlineFixed}:not([hidden], [hidden] *, [popover], [popover] *, :modal, :modal *))`
 const editor = ':is([data-goal-bar] textarea, [data-slot="conversation.input.dock"] li textarea, [data-question-scroll] textarea)'
 const primary = `${card} button${local('primary')}`
 const toolRow = `${card} ${local('row')}`
@@ -110,7 +113,7 @@ export const whaleConversationBindings = {
 
   'chat.composer-seat': `${main} ${seat}:has(${card}):not(:has([data-conversation-composer-overlay]))`,
   'chat.composer': card,
-  'chat.composer-open': `${card}:has([aria-expanded="true"], [data-composer-overlay] > :not([data-slot],[hidden]), [data-composer-overlay] [data-slot] > :not([hidden]))`,
+  'chat.composer-open': whaleComposerViewportOverlay,
   'chat.composer-picker': `${card}${local('cardWorkspaceTrigger')}`,
   'chat.composer-focus': `${card}:focus-within`,
   'chat.composer-active': `${actualActivity} ${card}, ${card}:has([data-sending])`,

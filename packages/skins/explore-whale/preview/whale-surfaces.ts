@@ -146,7 +146,6 @@ const chatSeats: Record<string, Seat> = {
   ...seats('conv-composer', {
     'chat.draft': '.dsh-composer-editor:not(:read-only,:disabled)',
     'chat.composer': '.dsh-composer-frame',
-    'chat.composer-open': '.dsh-composer-frame:has([aria-expanded="true"])',
     'chat.composer-focus': '.dsh-composer-frame:focus-within',
     'chat.composer-active': '.gallery-conv-send-example:has([data-panel="sending"]:not([hidden]),[data-panel="streaming"]:not([hidden]))',
     'chat.send': '.dsh-composer-primary',

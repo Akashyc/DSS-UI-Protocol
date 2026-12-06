@@ -1,4 +1,5 @@
 import type { SurfaceBindings } from '../../../ui/component-surfaces.ts'
+import { whaleComposerViewportOverlay } from '../dsh/style-mapping/whale-conversation.ts'
 import { whaleScrollbarBindings } from '../whale-primitives.ts'
 import { whaleModelSelectBindings, type renderWhaleSurfaces } from '../whale-surfaces.ts'
 
@@ -17,11 +18,11 @@ const nativeShellScroll = (target: string): SurfaceBindings => whaleScrollbarBin
 const inputScroll = nativeShellScroll('[data-input-scroll]')
 const composerCard = {
   'chat.composer': '[data-composer-card]',
-  'chat.composer-open':
-    '[data-composer-card]:has([aria-expanded="true"], [data-composer-overlay] > :not([data-slot],[hidden]), [data-composer-overlay] [data-slot] > :not([hidden]))',
+  'chat.composer-open': whaleComposerViewportOverlay,
   'chat.composer-focus': '[data-composer-card]:focus-within'
 }
 const conversationScroll = nativeShellScroll('[data-conversation-scroll]')
+const processScroll = nativeShellScroll('[data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body]:not([hidden])')
 
 const menu = (surface: string, prefix: string): SurfaceBindings => {
   const item = `button.${prefix}-item[role="menuitem"]`
@@ -478,6 +479,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'code-body': { 'chat.code-block': '[data-code-preview] .c1-block', 'chat.code-text': '[data-code-preview] .c1-content[data-code-block-content]' },
   'chat-group-seat': {
+    ...processScroll,
     ...rails(direct),
     'tree.tokens': ':scope',
     'chat.process-tree.direct': direct,
@@ -1430,6 +1432,7 @@ const conversationBatchBindings: Readonly<Record<string, SurfaceBindings>> = (()
     'message-icon-actions': messageActions(''),
     'turn-tail-node-view': messageActions('c1-'),
     'chat-flow': {
+      ...processScroll,
       ...bubble('[data-chat-flow-kind="user"] .c3-bubble'),
       ...messageActions('c7-'),
       ...markdown('[data-chat-flow-kind="assistant-step"] .c5-markdown'),

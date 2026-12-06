@@ -171,7 +171,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
     @media (min-width:761px) and (pointer:fine) {transform:perspective(max(${whaleProjection.depth}px,400vw,400vh)) rotateX(${whaleProjection.chat}deg) skewY(atan2(5px,100vw));}`
   },
   { part: 'chat.composer', when: 'lite', css: 'transform:none;' },
-  // An open menu must measure in the unprojected viewport, including inline fixed descendants.
+  // Only in-tree fixed overlays need the viewport as containing block; portals and top-layer panels already have it.
   { part: 'chat.composer-open', css: 'transform:none;' },
   { part: 'chat.composer-picker', css: '--dss-chat-stroke-width:0px; &:focus-within::after {color:var(--dss-whale-focus-ink);}' },
   {
@@ -252,13 +252,13 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   },
   {
     part: 'chat.process-tree.direct',
-    css: `margin-inline-start:7px; --dss-chat-tree-inset:4px;
+    css: `margin-inline-start:16px; --dss-chat-tree-inset:10px;
     --dss-chat-tree-axis:calc(0px - var(--dss-chat-tree-inset));`
   },
   {
     part: 'chat.process-tree.subcalls',
-    css: `margin-left:var(--dss-chat-tree-subcall-shift);
-    padding-left:var(--dss-chat-tree-inset); border-left:0;`
+    css: `margin-inline:var(--dss-chat-tree-subcall-shift) 0;
+    padding-inline:var(--dss-chat-tree-inset) 0; border-inline:0;`
   },
   {
     part: 'chat.process-tree.rail',
