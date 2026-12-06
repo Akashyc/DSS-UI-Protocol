@@ -40,6 +40,8 @@ const safePlane =
   ':not(:has([role="menu"],[role="dialog"],[role="tooltip"],[data-dockkit-float]:not([hidden]),[data-dockkit-dock-scrim],[style*="position: fixed"],[style*="position:fixed"]))'
 const inner = `div${local('root')}:has(> [data-window-drag]):has(> ${local('scrollRegion')} > ${local('scrollArea')})`
 const win = ':scope:is(html[data-windows-titlebar] body)'
+const captionLeft = `${win} ${wide} > ${leftCol}`
+const captionContent = `${win} ${wide}:not([data-dragging]) > ${leftCol}${safePlane} ${inner}:not(${local('collapsed')})`
 const dock = pushPanel
 const surface = `[data-sidebar-right-session] > ${local('panelBody')} > [data-dockkit-surface] > ${local('tabLayout')}`
 const dockGrid = `${right} ${dock}${surface}`
@@ -91,8 +93,8 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.left-handle': `${openLeft} > [data-side="sidebar"]`,
   'shell.right-handle': `${openRight} > [data-side="rightbar"]`,
   'shell.left': leftFace,
-  'shell.left-plane': `${leftFace}${safePlane}`,
-  'shell.left-inner': `${leftFace} ${inner}`,
+  'shell.left-plane': `${leftFace}:not(html[data-windows-titlebar] *)${safePlane}`,
+  'shell.left-inner': `${leftFace} ${inner},${captionLeft} ${inner}`,
   'shell.row-track': `${brandRow},${left} ${local('newSessionRow')},${expandedNav},${launcherRow}`,
   'shell.row-span': `${expandedNav} ${local('panelEntryWide')},${expandedNav} ${local('moreAnchor')},${expandedNav} ${local('moreAnchor')} > :first-child,${expandedNav} button${local('panelRow')},${launcherRow} ${signedOut}`,
   'shell.row-slot': `${left} ${local('newSessionRow')} > [data-slot="sidebar.session.action"],${launcherRow} > [data-slot="settings.launcher"]`,
@@ -107,8 +109,17 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.rail-icon': `${railToggle} > svg`,
   'shell.rail-icon-show': `${railToggle}:is(:hover,:focus-visible) > svg`,
   'shell.rail-mark-hide': `${railToggle}:is(:hover,:focus-visible) > ${local('railMark')}`,
-  // Windows 零宽收起态的标题栏按钮仍使用原生 fixed。
-  'shell.left-toggle': `${win} ${left} ${local('logoRow')}[data-window-drag] button[data-sidebar-toggle]`,
+  // 只斜切背景与同级内容枝，fixed 标题栏控件的整条祖先链不参与投影。
+  'shell.caption-left-layer': `${win} ${wide}`,
+  'shell.caption-left-column': captionLeft,
+  'shell.caption-left-face': `${win} ${wide}::after`,
+  'shell.left-content-plane': [
+    `${captionContent} > ${local('logoRow')}[data-window-drag] > ${local('brand')}`,
+    `${captionContent} > :is(${local('newSessionRow')},${local('scrollRegion')},${local('footArea')})`
+  ].join(','),
+  'shell.left-face-plane': `${win} ${wide}:not([data-dragging])::after`,
+  'shell.caption-logo-fade': `${captionLeft} ${inner}${local('fading')} > ${local('logoRow')}[data-window-drag]`,
+  'shell.caption-brand-fade': `${captionLeft} ${inner}${local('fading')} > ${local('logoRow')}[data-window-drag] > ${local('brand')}`,
   'shell.center': center,
   'shell.corner-marks': `${center}:not(:has([data-conversation-content][data-content-phase]))::before,${center} ${conversation}:not([data-sidebar-right-panel] *)::after`,
   'shell.right': `${right} ${dock}`,
