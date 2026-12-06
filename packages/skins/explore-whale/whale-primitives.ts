@@ -136,7 +136,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   paletteFor('light'),
   paletteFor('dark'),
   { part: 'material.palette', when: 'dark', css: '--dss-whale-tertiary:#7c828b;' },
-  { part: 'typography.prose', css: 'text-shadow:var(--dss-whale-text-shadow);' },
+  { part: 'typography.prose', css: 'text-shadow:none;' },
   { part: 'typography.monospace', css: 'text-shadow:none;' }, // C1434–1441
 
   // C717–738、C565–606、C2411–2459、C2593–2635。命中行和子菜单锚点不动。

@@ -26,6 +26,7 @@ const privateTokens: Readonly<Record<string, string>> = {
   'alias-button-info-hover': 'button-tint-hover',
   'alias-label-deep-diving': 'accent-text',
   'alias-label-deep-diving-shimmer': 'shimmer',
+  'alias-label-shimmer': 'shimmer',
   'alias-link': 'accent-text',
   'alias-state-business-primary': 'accent',
   'alias-state-business-tertiary': 'selection',
@@ -71,7 +72,7 @@ export const whalePrimitiveProjection: readonly SurfaceRule[] = [
   },
   { part: 'host.material.tokens', when: 'dark', css: '--dsw-alias-label-tertiary:var(--dss-whale-tertiary);' },
   { part: 'host.switch.thumb', css: 'display:none;' },
-  { part: 'host.scrollbar.inset', css: '--dss-whale-scroll-track-inset:2px;' },
+  { part: 'host.scrollbar.inset', css: '--dss-whale-scroll-track-inset:2px;--dss-whale-scroll-idle:70%;' },
   // rc.5 在每个元素重新声明派生 elevation；保留菜单等部件自己的 stroke 色，不能从 body 传已求值的整条阴影。
   {
     part: 'material.elevation',
@@ -156,7 +157,6 @@ export const whaleHostModelSelect = whaleModelSelectBindings(
 const item = `button._item_70kcw_173[role="menuitem"]${outsideLocal}`
 const hotItem = `${item}:hover${enabled}`
 const viewport = `:is(._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19)${outsideLocal}`
-const scroller = `:where(*)${outsideLocal}`
 // ChatView 的内滚动口只在独立挂载时持有 overflow；嵌入时由 conversation-scroll 接管。
 export const whaleHostScrollbars = `:is([data-conversation-scroll], :is([class$="_scroll"],[class*="_scroll_"]):has(> [data-chat-flow]):not([data-conversation-scroll] *),
   [data-step-process]:not([data-group-expanded-mode]) > [data-step-process-body]:not([hidden]),
@@ -188,7 +188,7 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'progress.grid': `${contextBreakdown}, ${fileProgress}, ${preparationProgress}`,
   'progress.breakdown': contextBreakdown,
   'host.switch.thumb': `${nativeSwitch} > ${switchThumb}`,
-  'material.elevation': `:scope, ${scroller}`,
+  'material.elevation': ':scope',
   'typography.prose': ':scope',
   'typography.monospace': `:is(code,pre,kbd,samp)${outsideLocal}`,
   'menu.surface': menu,
@@ -258,7 +258,14 @@ export function mountWhaleScrollbars(root: HTMLElement, selector: string) {
   const restoreIdle = override(root, idle, '0%')
 
   const scrollerFor = (target: EventTarget | null) =>
-    !forced.matches && target instanceof view.HTMLElement && target !== root && root.contains(target) && target.matches(selector) ? target : undefined
+    !forced.matches &&
+    target instanceof view.HTMLElement &&
+    target !== root &&
+    root.contains(target) &&
+    !target.hasAttribute('data-conversation-scroll') &&
+    target.matches(selector)
+      ? target
+      : undefined
 
   function hitTrack(node: HTMLElement | undefined, x: number, y: number): Hit | undefined {
     if (!node) return

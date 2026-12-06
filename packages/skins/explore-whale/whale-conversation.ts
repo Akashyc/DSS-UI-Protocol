@@ -78,13 +78,20 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'table.cell-rule', css: 'border-block-end-color:var(--dss-whale-rule);' },
   { part: 'chat.reasoning', css: `border-inline-start:1px solid ${edge};` },
   { part: 'chat.reasoning-active', css: `box-shadow:inset 0 1px ${tint(40)};` },
-  { part: 'chat.process-row', when: 'motion', css: 'padding-block-start:6px;' },
+  {
+    part: 'chat.process-row',
+    when: 'motion',
+    css: `padding-block-start:6px; background-image:linear-gradient(90deg,transparent,${tint(85)},transparent);
+    background-size:40% 2px; background-repeat:no-repeat; background-position:-40% 0;
+    animation:dss-whale-tool-run 1.9s linear infinite;`
+  },
   { part: 'chat.streaming', css: `background:linear-gradient(90deg,transparent,${tint(65)},transparent) 50% 0 / 60% 2px no-repeat;` },
   {
     part: 'chat.answer-cursor',
     css: `content:''; display:inline-block; width:.5em; height:1em; vertical-align:-.12em; margin-inline-start:.18em; background:${line}; pointer-events:none;`
   },
   { part: 'chat.tool-running', css: `background:linear-gradient(90deg,transparent,${tint(85)},transparent) 50% 0 / 40% 2px no-repeat;` },
+  { part: 'chat.tool-running', when: 'motion', css: 'animation:dss-whale-tool-run 1.9s linear infinite;' },
   {
     part: 'chat.code-block',
     css: `background:var(--dss-chat-code-fill); padding:12px 14px; border:.5px solid ${edge}; border-top:1.5px solid ${tint(45)}; border-radius:2px;`

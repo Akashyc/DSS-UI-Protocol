@@ -31,6 +31,17 @@ const settingsFields = renderWhaleSurfaceBindings(settingsFieldBindings, scopes)
 const documentAction = renderWhaleButtonStyles(scopes, '[role="dialog"][data-shortcut-modal="settings"] .yHUiNq_action > button')
 const switches = renderSurfaceRules(whaleControlRules, whaleNativeSwitchBindings, scopes)
 const menuPhases = `${base} > ._surface_1w4el_1[data-dss-whale-menu-motion][data-menu-phase] > * {animation-name:none;}`
+const drag = `${base} [data-dragging]`
+const dragRelief = [
+  `${drag} {background-image:none;}`,
+  `${drag} > div[class*="_centerCol_"] {background-color:var(--dss-chat-frame);}`,
+  `${drag} > div[class*="_centerCol_"]::before, ${drag} div[data-phase]::after {content:none;}`,
+  `${drag} [data-composer-card] {transform:none;}`,
+  `${drag} [data-step-process-content] * {animation-play-state:paused;}`,
+  `${drag} [data-step-process-content] [data-chat-node-key] {anchor-scope:none;}`,
+  `${drag} [data-step-process-content] [data-subcalls] {anchor-name:none;}`
+].join('\n')
+const toolRunKeyframes = `@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {@keyframes dss-whale-tool-run {from {background-position:-40% 0;} to {background-position:140% 0;}}}`
 
 /** 额外绑定只来自消费端源码，不接受用户偏好中的选择器。 */
 export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBindings?: SurfaceBindings) {
@@ -38,5 +49,5 @@ export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBi
     ? renderSurfaceRules(rules, { ...extraBindings, ...hostBindings }, scopes)
     : (hostSurfaces ??= renderSurfaceRules(rules, hostBindings, scopes))
   const paint = (mode: 'light' | 'dark') => `${scopes[mode]} {${whalePaint(material, mode)}}`
-  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${surfaces}\n${menuPhases}\n${settingsMenuAnchorStyles}\n${settingsFields}\n${documentAction}\n${switches}\n${modelSelect}\n${compactToolbar}`
+  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${toolRunKeyframes}\n${surfaces}\n${menuPhases}\n${dragRelief}\n${settingsMenuAnchorStyles}\n${settingsFields}\n${documentAction}\n${switches}\n${modelSelect}\n${compactToolbar}`
 }

@@ -93,7 +93,7 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.left-handle': `${openLeft} > [data-side="sidebar"]`,
   'shell.right-handle': `${openRight} > [data-side="rightbar"]`,
   'shell.left': leftFace,
-  'shell.left-plane': `${leftFace}:not(html[data-windows-titlebar] *)${safePlane}`,
+  'shell.left-plane': `${wide}:not([data-dragging]) > ${leftCol}:not(html[data-windows-titlebar] *)${safePlane}`,
   'shell.left-inner': `${leftFace} ${inner},${captionLeft} ${inner}`,
   'shell.row-track': `${brandRow},${left} ${local('newSessionRow')},${expandedNav},${launcherRow}`,
   'shell.row-span': `${expandedNav} ${local('panelEntryWide')},${expandedNav} ${local('moreAnchor')},${expandedNav} ${local('moreAnchor')} > :first-child,${expandedNav} button${local('panelRow')},${launcherRow} ${signedOut}`,
@@ -268,11 +268,14 @@ export function mountWhaleShellGeometry(): Dispose {
       }
     })
   }
+  const settling = () => Boolean(holder?.hasAttribute('data-animating') || holder?.hasAttribute('data-dragging'))
   let raf = 0
   const enqueue = () => {
+    if (settling()) return
     if (!raf)
       raf = requestAnimationFrame(() => {
         raf = 0
+        if (settling()) return
         measure()
       })
   }
@@ -359,7 +362,14 @@ export function mountWhaleShellGeometry(): Dispose {
       if (next) {
         flags.observe(next, {
           attributes: true,
-          attributeFilter: ['data-sidebar-collapsed', 'data-rightbar-collapsed', 'data-sidebar-drawer', 'data-rightbar-fullscreen']
+          attributeFilter: [
+            'data-animating',
+            'data-dragging',
+            'data-sidebar-collapsed',
+            'data-rightbar-collapsed',
+            'data-sidebar-drawer',
+            'data-rightbar-fullscreen'
+          ]
         })
         sizes.observe(next)
       }
