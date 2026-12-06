@@ -40,6 +40,8 @@ design/                     按作品组织的皮肤设计规范与覆盖清单
 pnpm install --frozen-lockfile
 ```
 
+只写 CSS 或自行动效的皮肤安装以上基础依赖即可。选择共享 Motion（含探索鲸影）时，再在协议仓运行 `pnpm --dir packages/motion install --frozen-lockfile`；已有完整 pnpm store 可追加 `--offline`。可选项目独立锁定依赖，React 和 ReactDOM 始终使用宿主实例。
+
 下列命令均从协议仓根目录运行。编译和生成图鉴不需要同级 DSH-UIUX、DSH 源码或文档仓。
 
 ## 更新 DSH 原生基线
@@ -83,6 +85,16 @@ pnpm run preview:native              # 只生成原生图鉴
 ```
 
 不传 ID 时默认构建探索鲸影。`dist/protocol/` 是本地 ESM 产物，不是供用户安装的 DSH Bundle。消费方可将其复制到自己的 vendor 目录；只带所选皮肤时，保留 `skins/<skin-id>/`、`ui/` 和根 `package.json` 的相对结构。构建器会重建所选皮肤目录，不会删除其他皮肤的产物，也不会自动同步到消费仓。
+
+### 可选 Motion
+
+基础协议只描述动作，不导入引擎或 React。皮肤的 `actions` 可省略；`feedback`、`panel` 和 `layout` 各自可省略。每项声明 `from`、`to`、可选 `exit`、`durationMs`、可选 `exitDurationMs` 和 `ease`；关闭动效不改变业务状态。静态皮肤只复制前述目录及根 `LICENSE`，不需要 `motion/`。
+
+选择 Motion 的皮肤源码从 `../../motion/react.ts` 或 `../../motion/dom.ts` 引入，路径随文件层级调整。构建器按实际导入决定是否生成动效目录；可选的 `react.tsx` 独立入口可供页面使用而不让皮肤主入口依赖 React。也可单独执行 `pnpm run build:motion`。复制到消费仓时应保留 `ui/`、**完整** `motion/`（包括共享分块、声明及 `THIRD-PARTY-NOTICES.txt`），保持相对路径。客户端构建将 React、ReactDOM 及其子路径设为 external；自行将库打进插件时，也须将第三方许可随插件交付。独立插件打包命令按实际导入自动附带许可。
+
+- `motion/react.js` 导出 `motion`、`AnimatePresence`、`useIsPresent` 和 `actionProps(action, reduced)`。把 `AnimatePresence` 放在条件节点外，对 `motion.section` 等展开 `actionProps`。预设时长为毫秒，转换器内部换算为秒；直接用引擎原语时仍按其原生单位。减少动态时传 `true`，直接采用目标态。
+- `motion/dom.js` 导出原生 `animate` 和 `bindAction(element)`。绑定的 `play(target, action, reduced)` 从当前值转至目标；销毁或换肤调用 `dispose()`，撤销绑定及它改过的内联样式。
+- `pnpm run test:motion` 用临时工程验证纯 CSS 库与插件，以及只复制产物和 React 的双入口消费者；`dist/motion-metafile.json` 可检查分块来源，不是消费附件。
 
 ## 使用皮肤组件库
 

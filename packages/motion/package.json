@@ -1,0 +1,9 @@
+{
+  "name": "@dss-ui/motion-build",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "motion": "14.14.0"
+  },
+  "packageManager": "pnpm@12.22.0"
+}

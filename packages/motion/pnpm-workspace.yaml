@@ -1,0 +1,3 @@
+autoInstallPeers: false
+patchedDependencies:
+  framer-motion@14.14.0: framer-motion@14.14.0.patch

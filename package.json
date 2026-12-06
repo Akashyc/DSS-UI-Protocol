@@ -7,6 +7,8 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-protocol.ts",
+    "build:motion": "node scripts/build-motion.ts",
+    "test:motion": "node --test tests/motion.test.ts tests/motion-consumer.test.ts tests/whale-host-layers.test.ts",
     "build:plugin": "node scripts/build-skin-plugin.ts",
     "preview": "pnpm run preview:native && node scripts/preview-skin.ts",
     "preview:skin": "node scripts/preview-skin.ts",

@@ -2,7 +2,6 @@ import { renderSurfaceRules, type SurfaceBindings, type SurfaceRule, type Surfac
 import { renderSelectionPickerCss } from './selection-menu.ts'
 import { whaleControlRules } from './whale-controls.ts'
 import { whaleConversationRules } from './whale-conversation.ts'
-import { whaleMotion } from './whale-motion.ts'
 import { whalePrimitiveRules } from './whale-primitives.ts'
 import { whaleShellRules } from './whale-shell.ts'
 
@@ -207,8 +206,6 @@ export function renderWhaleSurfaceBindings(bindings: SurfaceBindings, scopes: Su
   )
 }
 
-export function renderWhaleSurfaces(bindings: SurfaceBindings, scopes: SurfaceScopes) {
-  return `${whaleMotion}\n${renderWhaleSurfaceBindings(bindings, scopes)}`
-}
+export { renderWhaleSurfaceBindings as renderWhaleSurfaces }
 
 export { whalePrimitiveRules, whaleScrollbarBindings } from './whale-primitives.ts'

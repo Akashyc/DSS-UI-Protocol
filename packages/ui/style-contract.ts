@@ -25,7 +25,17 @@ export type SkinRule =
         state?: (typeof properties)[Part]['state']
       }>
     }[SingleColorPart]
-export type SkinDefinition = Readonly<{ rules: readonly SkinRule[] }>
+export type ActionFrame = Readonly<Partial<Record<'opacity' | 'transform' | 'width' | 'height' | 'backgroundColor' | 'borderColor' | 'color', string | number>>>
+export type SkinAction = Readonly<{
+  from: ActionFrame
+  to: ActionFrame
+  exit?: ActionFrame
+  durationMs: number
+  exitDurationMs?: number
+  ease?: 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | readonly [number, number, number, number]
+}>
+export type SkinActions = Readonly<Partial<Record<'feedback' | 'panel' | 'layout', SkinAction>>>
+export type SkinDefinition = Readonly<{ rules: readonly SkinRule[]; actions?: SkinActions }>
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const isSingleColorPart = (part: unknown): part is SingleColorPart => typeof part === 'string' && Object.hasOwn(properties, part)
@@ -74,10 +84,44 @@ function readRule(item: unknown, index: number): SkinRule {
   return Object.freeze({ part, property, value: readColor(value, label), ...(state === undefined ? {} : { state }) }) as SkinRule
 }
 
-/** 皮肤只声明稳定部位和颜色，不接收宿主选择器或任意 CSS。 */
+function readFrame(value: unknown): ActionFrame {
+  if (
+    !record(value) ||
+    !hasOnly(value, ['opacity', 'transform', 'width', 'height', 'backgroundColor', 'borderColor', 'color']) ||
+    !Object.values(value).every((v) => typeof v === 'string' || Number.isFinite(v))
+  )
+    throw new TypeError('动作帧包含不支持的属性或值')
+  return Object.freeze({ ...value })
+}
+
+function readActions(value: unknown): SkinActions {
+  if (!record(value) || !hasOnly(value, ['feedback', 'panel', 'layout'])) throw new TypeError('未知的动作类别')
+  const result: Partial<Record<keyof SkinActions, SkinAction>> = {}
+  for (const [key, item] of Object.entries(value)) {
+    if (!record(item) || !hasOnly(item, ['from', 'to', 'exit', 'durationMs', 'exitDurationMs', 'ease'])) throw new TypeError('动作描述无效')
+    const { durationMs, exitDurationMs, ease } = item
+    const duration = (ms: unknown): ms is number => typeof ms === 'number' && Number.isFinite(ms) && ms >= 0
+    if (!duration(durationMs) || (exitDurationMs !== undefined && !duration(exitDurationMs))) throw new TypeError('动作时长必须是非负毫秒数')
+    if (
+      ease !== undefined &&
+      !(typeof ease === 'string' && ['linear', 'easeIn', 'easeOut', 'easeInOut'].includes(ease)) &&
+      !(Array.isArray(ease) && ease.length === 4 && ease.every(Number.isFinite) && [ease[0], ease[2]].every((x) => x >= 0 && x <= 1))
+    )
+      throw new TypeError('未知的动作曲线')
+    result[key as keyof SkinActions] = Object.freeze({
+      from: readFrame(item.from),
+      to: readFrame(item.to),
+      durationMs,
+      ...(item.exit === undefined ? {} : { exit: readFrame(item.exit) }),
+      ...(exitDurationMs === undefined ? {} : { exitDurationMs }),
+      ...(ease === undefined ? {} : { ease: (Array.isArray(ease) ? Object.freeze([...ease]) : ease) as SkinAction['ease'] })
+    })
+  }
+  return Object.freeze(result)
+}
 export function defineSkin(input: unknown): SkinDefinition {
-  if (!record(input) || !Object.hasOwn(input, 'rules') || Object.keys(input).length !== 1 || !Array.isArray(input.rules)) {
-    throw new TypeError('皮肤声明必须且只能包含 rules 数组')
+  if (!record(input) || !Object.hasOwn(input, 'rules') || !hasOnly(input, ['rules', 'actions']) || !Array.isArray(input.rules)) {
+    throw new TypeError('皮肤声明必须包含 rules 数组，仅支持可选的 actions')
   }
   const seen = new Set<string>()
   const rules = Array.from(input.rules, (item: unknown, index): SkinRule => {
@@ -87,5 +131,5 @@ export function defineSkin(input: unknown): SkinDefinition {
     seen.add(key)
     return rule
   })
-  return Object.freeze({ rules: Object.freeze(rules) })
+  return Object.freeze({ rules: Object.freeze(rules), ...(input.actions === undefined ? {} : { actions: readActions(input.actions) }) })
 }

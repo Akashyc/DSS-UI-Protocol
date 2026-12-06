@@ -1,3 +1,4 @@
+import { bindAction } from '../../../../motion/dom.ts'
 /*!
  * MIT — Copyright (c) 2026 Paper Skin contributors; Copyright (c) 2026 Yuu (Akashyc) (DSS-Operation-UI changes).
  * RunningWhaleTail geometry: Copyright (c) 2026 DeepSeek. MIT License.
@@ -12,7 +13,8 @@
  * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
-import { whaleProjection } from '../../explore-whale.ts'
+import { whaleActions, whaleProjection } from '../../explore-whale.ts'
+import { bindWhaleMenu, whaleMenuPortal } from '../menu-motion.ts'
 import { syncSettingsSelectionMenus } from './settings-menu-anchor.ts'
 
 // Desktop 0.2.2-rc.5, build 3f85d888. AppFrame.tsx:289–338：不匹配相邻产品的同名 class。
@@ -68,7 +70,7 @@ const signedOut = 'button[data-signed-out="true"][data-collapsed="false"][aria-h
 const launcherRow = `${left} ${local('settingsArea')} ${local('triggerRow')}:has(${signedOut})`
 // rc.5 仅已退出账户的 portal 获得可明确归属的 signedOutMenu；已登录时保留宿主锚定。
 const accountMenu =
-  ':scope[data-dss-whale-account-room]:has(button[data-signed-out="true"][data-collapsed="false"][aria-expanded="true"]) > [role="menu"][class*="_signedOutMenu_"][data-menu-phase]'
+  ':scope[data-dss-whale-account-room]:has(button[data-signed-out="true"][data-collapsed="false"]) > [role="menu"][class*="_signedOutMenu_"][data-menu-phase]'
 const rows = [session, nav, newSession, account]
 const states = (targets: readonly string[], suffix: string) => targets.map((target) => target + suffix).join(',')
 const settings = '[role="dialog"][data-shortcut-modal="settings"]'
@@ -84,7 +86,8 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.frame-wide': wide,
   'shell.caption-inset': `${win} ${wide}`,
   'shell.caption-band': `${win} ${frame}::before`,
-  'shell.instant-tracks': `${wide}[data-animating],${wide}[data-animating] > [data-side],${wide}[data-animating] > ${leftCol} ${inner}`,
+  'shell.instant-tracks': `${wide}[data-animating] > [data-side]`,
+  'shell.track-timing': `${wide}[data-animating]:not([data-dragging])`,
   'shell.left-handle': `${openLeft} > [data-side="sidebar"]`,
   'shell.right-handle': `${openRight} > [data-side="rightbar"]`,
   'shell.left': leftFace,
@@ -171,7 +174,7 @@ function projection(width: number, height: number) {
 }
 
 /** 只测量宿主网格和停靠板，不读图文、滚动坐标或编辑区。 */
-export function installWhaleShellGeometry(): Dispose {
+export function mountWhaleShellGeometry(): Dispose {
   if (typeof matchMedia !== 'function' || typeof ResizeObserver !== 'function' || typeof MutationObserver !== 'function') return () => {}
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const forced = matchMedia('(forced-colors: active)')
@@ -183,52 +186,42 @@ export function installWhaleShellGeometry(): Dispose {
   const glass = () => body.toggleAttribute('data-dss-whale-no-glass', noGlass.matches || !canBlur)
   glass()
   noGlass.addEventListener('change', glass)
-  const animations = new Map<Element, Animation>()
+  const menus = new Map<HTMLElement, ReturnType<typeof bindWhaleMenu>>()
+  let navigation: ReturnType<typeof bindAction> | undefined
+  let tail: { node: SVGElement; action: ReturnType<typeof bindAction> } | undefined
   const movable = () => !document.hidden && !reduce.matches && !forced.matches && !body.hasAttribute('data-dss-hud-lite')
   const anchored = typeof CSS !== 'undefined' && CSS.supports('left', 'anchor(--dss-whale-account-column right)')
-  function animate(element: HTMLElement, frames: Keyframe[], duration: number) {
-    if (typeof element.animate !== 'function') return
-    animations.get(element)?.cancel()
-    const anim = element.animate(frames, { duration, easing: 'cubic-bezier(.22,.88,.24,1)' })
-    animations.set(element, anim)
-    anim.onfinish = anim.oncancel = () => {
-      if (animations.get(element) === anim) animations.delete(element)
-    }
+  function feedback() {
+    navigation?.dispose()
+    navigation = undefined
+    const content = leftNode?.querySelector<HTMLElement>(panelNav)
+    if (!content || !movable() || !holder?.matches('[data-animating]:not([data-sidebar-collapsed],[data-dragging],[data-sidebar-drawer])')) return
+    const action = whaleActions.feedback
+    navigation = bindAction(content)
+    navigation.play(action.from, action, true)
+    navigation.play(action.to, action)
   }
-  const stopAnimations = () => {
-    for (const anim of animations.values()) anim.cancel()
-    animations.clear()
+  function stopFeedback() {
+    navigation?.dispose()
+    navigation = undefined
+    tail?.action.dispose()
+    tail = undefined
+  }
+  function sway(event: PointerEvent) {
+    const mark = event.target instanceof Element ? event.target.closest('[data-dss-whale-brand="mark"]') : null
+    if (!mark || (event.relatedTarget instanceof Node && mark.contains(event.relatedTarget)) || !movable() || event.pointerType === 'touch') return
+    const fin = mark.querySelector<SVGElement>('[data-dss-whale-brand="tail"]')
+    if (!fin) return
+    if (tail?.node !== fin) {
+      tail?.action.dispose()
+      tail = { node: fin, action: bindAction(fin) }
+    }
+    tail.action.play({ transform: event.type === 'pointerover' ? 'rotate(-3.5deg)' : 'rotate(0deg)' }, whaleActions.feedback)
   }
 
   let holder: HTMLElement | null = null
   let leftNode: HTMLElement | null = null,
     rightNode: HTMLElement | null = null
-  let lw: number | undefined, rw: number | undefined
-  const lamps = new Map<HTMLElement, number>()
-  function glow(element: HTMLElement) {
-    element.setAttribute('data-dss-whale-moving', '')
-    window.clearTimeout(lamps.get(element))
-    lamps.set(
-      element,
-      window.setTimeout(() => {
-        lamps.delete(element)
-        element.removeAttribute('data-dss-whale-moving')
-        if (movable() && !holder?.matches('[data-sidebar-drawer],[data-rightbar-fullscreen]') && element.offsetWidth > 2) {
-          animate(
-            element,
-            [
-              {
-                boxShadow:
-                  'inset 0 0 0 1px color-mix(in srgb,var(--dss-whale-accent) 26%,transparent),inset 0 0 18px color-mix(in srgb,var(--dss-whale-accent) 10%,transparent)'
-              },
-              { boxShadow: 'inset 0 0 0 1px transparent' }
-            ],
-            240
-          )
-        }
-      }, 280)
-    )
-  }
   let measuredPanel: HTMLElement | undefined
   const vars = ['--dss-whale-tilt-r', '--dss-whale-room-r', '--dss-whale-dock-span', '--dss-whale-rake-l', '--dss-whale-rake-r'] as const
   const priorGeometry = new Map<string, { value: string; priority: string }>()
@@ -246,12 +239,6 @@ export function installWhaleShellGeometry(): Dispose {
     }
     const l = leftNode.offsetWidth,
       r = panel?.offsetWidth ?? 0
-    const wasL = lw,
-      wasR = rw
-    lw = l
-    rw = r
-    const dl = l - (wasL ?? l),
-      dr = r - (wasR ?? r)
     const leftRake = `${Math.min(whaleProjection.sideRake, (Math.atan2(whaleProjection.sideRise, l) * 180) / Math.PI).toFixed(2)}deg`
     const rp = projection(fixed ? 0 : r, rightNode.offsetHeight)
     // signedOutMenu 随包 max-width 280px，放不下完整菜单时继续使用宿主的碰撞避让。
@@ -269,15 +256,6 @@ export function installWhaleShellGeometry(): Dispose {
         style.setProperty(key, next)
       }
     })
-    if (fixed || !movable()) return
-    if (Math.abs(dl) > 2) glow(leftNode)
-    if (Math.abs(dr) > 2) glow(rightNode)
-    if (!holder.hasAttribute('data-animating') || holder.hasAttribute('data-dragging')) return
-    // 左侧展开只淡入导航，标题带 fixed 按钮的祖先不位移；右侧沿用 Dockkit 自己的 slide。
-    if (dl > 2) {
-      const content = leftNode.querySelector<HTMLElement>(panelNav)
-      if (content) animate(content, [{ opacity: 0.4 }, { opacity: 1 }], 190)
-    }
   }
   let raf = 0
   const enqueue = () => {
@@ -291,25 +269,36 @@ export function installWhaleShellGeometry(): Dispose {
   function clear() {
     sizes.disconnect()
     measuredPanel = undefined
-    stopAnimations()
+    stopFeedback()
     cancelAnimationFrame(raf)
     raf = 0
-    for (const [element, timer] of lamps) {
-      window.clearTimeout(timer)
-      element.removeAttribute('data-dss-whale-moving')
-    }
-    lamps.clear()
     body.removeAttribute('data-dss-whale-account-room')
     for (const [key, prior] of priorGeometry) {
       if (prior.value) holder?.style.setProperty(key, prior.value, prior.priority)
       else holder?.style.removeProperty(key)
     }
     priorGeometry.clear()
-    lw = rw = undefined
   }
   // 外壳重挂时才换观察对象。平时只观察 frame 与祖先的直接子节点，不监听聊天消息子树。
   const mounts = new MutationObserver(bind)
-  const flags = new MutationObserver(enqueue)
+  const flags = new MutationObserver((records) => {
+    if (records.some(({ attributeName }) => attributeName === 'data-sidebar-collapsed')) feedback()
+    enqueue()
+  })
+  const phases = new MutationObserver((records) => {
+    for (const { target } of records) menus.get(target as HTMLElement)?.update()
+  })
+  function updatePolicy() {
+    if (!movable()) stopFeedback()
+    for (const menu of menus.values()) menu.update()
+  }
+  const policy = new MutationObserver(updatePolicy)
+  policy.observe(body, { attributes: true, attributeFilter: ['data-dss-hud-lite'] })
+  reduce.addEventListener('change', updatePolicy)
+  forced.addEventListener('change', updatePolicy)
+  document.addEventListener('visibilitychange', updatePolicy)
+  body.addEventListener('pointerover', sway)
+  body.addEventListener('pointerout', sway)
   // 切会话可能只切换同列的显示项；新旧面板同宽时列的 ResizeObserver 不会通知。
   const panels = new MutationObserver(() => {
     watchPanels()
@@ -328,6 +317,24 @@ export function installWhaleShellGeometry(): Dispose {
   }
   function bind() {
     syncSettingsSelectionMenus(body)
+    phases.disconnect()
+    for (const [node, menu] of menus) {
+      if (node.parentElement !== body) {
+        menu.dispose()
+        menus.delete(node)
+      }
+    }
+    for (const node of body.querySelectorAll<HTMLElement>(whaleMenuPortal)) {
+      if (!menus.has(node))
+        menus.set(
+          node,
+          bindWhaleMenu(node, () => !movable())
+        )
+    }
+    for (const [node, menu] of menus) {
+      menu.update()
+      phases.observe(node, { attributes: true, attributeFilter: ['data-menu-phase'] })
+    }
     const next = document.querySelector<HTMLElement>(frame)
     const l = next?.querySelector<HTMLElement>(`:scope > ${leftCol}`) ?? null
     const r = next?.querySelector<HTMLElement>(`:scope > ${rightCol}`) ?? null
@@ -357,6 +364,15 @@ export function installWhaleShellGeometry(): Dispose {
   bind()
   return () => {
     syncSettingsSelectionMenus(body, true)
+    phases.disconnect()
+    for (const menu of menus.values()) menu.dispose()
+    menus.clear()
+    policy.disconnect()
+    body.removeEventListener('pointerover', sway)
+    body.removeEventListener('pointerout', sway)
+    document.removeEventListener('visibilitychange', updatePolicy)
+    reduce.removeEventListener('change', updatePolicy)
+    forced.removeEventListener('change', updatePolicy)
     mounts.disconnect()
     flags.disconnect()
     panels.disconnect()

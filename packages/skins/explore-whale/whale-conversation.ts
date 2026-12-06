@@ -15,8 +15,6 @@ import type { SurfaceRule } from '../../ui/component-surfaces.ts'
 import { exploreWhaleColors as colors, staticSurfaces, whaleProjection } from './explore-whale.ts'
 
 const tint = (percent: number) => `color-mix(in srgb, var(--dss-whale-accent) ${percent}%, transparent)`
-const ease = 'cubic-bezier(.22,.88,.24,1)'
-const draw = `transform-origin:left center; animation:dss-whale-draw 200ms ${ease} both;`
 const topLine = `content:''; position:absolute; inset:0 0 auto; pointer-events:none; background:var(--dss-whale-line);`
 const edge = 'var(--dss-chat-edge)'
 const line = 'var(--dss-whale-line)'
@@ -55,7 +53,6 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.frame-surface', css: 'background-color:var(--dss-chat-frame); --dsw-alias-bg-base:var(--dss-chat-frame); color:var(--dss-chat-ink);' },
   { part: 'chat.width-handle', css: `--dsw-alias-scrollbar-bg-l1:${line};` },
   { part: 'chat.tab-line', css: `${topLine} height:2px; border-radius:0;` },
-  { part: 'chat.tab-line', when: 'motion', css: draw },
 
   // User turns open the rule; a steering echo, an answered question and an assistant step do not.
   { part: 'chat.user-turn', css: `position:relative; margin-top:18px; padding-top:16px; border-top:.5px solid ${edge};` },
@@ -81,28 +78,13 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'table.cell-rule', css: 'border-block-end-color:var(--dss-whale-rule);' },
   { part: 'chat.reasoning', css: `border-inline-start:1px solid ${edge};` },
   { part: 'chat.reasoning-active', css: `box-shadow:inset 0 1px ${tint(40)};` },
-  // Process Tree owns row pseudo-elements. Paint the old sweep in the row's top padding instead.
-  {
-    part: 'chat.process-row',
-    when: 'motion',
-    css: `
-    padding-block-start:6px; background-image:linear-gradient(90deg,transparent,${tint(85)},transparent);
-    background-size:40% 2px; background-repeat:no-repeat; background-position:-40% 0;
-    animation:dss-whale-tool-run 1.9s linear infinite;
-  `
-  },
-  {
-    part: 'chat.streaming',
-    when: 'motion',
-    css: `background:linear-gradient(90deg,transparent,${tint(65)},transparent) 0 0 / 60% 2px no-repeat; animation:dss-whale-stream 1.8s linear infinite;`
-  },
+  { part: 'chat.process-row', when: 'motion', css: 'padding-block-start:6px;' },
+  { part: 'chat.streaming', css: `background:linear-gradient(90deg,transparent,${tint(65)},transparent) 50% 0 / 60% 2px no-repeat;` },
   {
     part: 'chat.answer-cursor',
     css: `content:''; display:inline-block; width:.5em; height:1em; vertical-align:-.12em; margin-inline-start:.18em; background:${line}; pointer-events:none;`
   },
-  { part: 'chat.answer-cursor', when: 'motion', css: 'animation:dss-whale-cursor 1.1s step-end infinite;' },
   { part: 'chat.tool-running', css: `background:linear-gradient(90deg,transparent,${tint(85)},transparent) 50% 0 / 40% 2px no-repeat;` },
-  { part: 'chat.tool-running', when: 'motion', css: 'animation:dss-whale-tool-run 1.9s linear infinite;' },
   {
     part: 'chat.code-block',
     css: `background:var(--dss-chat-code-fill); padding:12px 14px; border:.5px solid ${edge}; border-top:1.5px solid ${tint(45)}; border-radius:2px;`
@@ -156,7 +138,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   },
   {
     part: 'chat.composer',
-    css: `position:relative; --dss-chat-stroke-ink:color-mix(in srgb,var(--dss-chat-ink) 38%,transparent);
+    css: `position:relative; transition:none; --dss-chat-stroke-ink:color-mix(in srgb,var(--dss-chat-ink) 38%,transparent);
     --dss-chat-corner-ink:var(--dss-chat-ink);
     border-top-left-radius:0; border-bottom-right-radius:0;
     background:${composerCorner} left top / 12px 1px no-repeat, ${composerCorner} left top / 1px 12px no-repeat,
@@ -167,8 +149,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   {
     part: 'chat.composer',
     when: 'motion',
-    css: `transition:box-shadow 160ms ease, background-color 160ms ease;
-    @media (min-width:761px) and (pointer:fine) {transform:perspective(max(${whaleProjection.depth}px,400vw,400vh)) rotateX(${whaleProjection.chat}deg) skewY(atan2(5px,100vw));}`
+    css: `@media (min-width:761px) and (pointer:fine) {transform:perspective(max(${whaleProjection.depth}px,400vw,400vh)) rotateX(${whaleProjection.chat}deg) skewY(atan2(5px,100vw));}`
   },
   { part: 'chat.composer', when: 'lite', css: 'transform:none;' },
   // Only in-tree fixed overlays need the viewport as containing block; portals and top-layer panels already have it.
@@ -176,7 +157,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.composer-picker', css: '--dss-chat-stroke-width:0px; &:focus-within::after {color:var(--dss-whale-focus-ink);}' },
   {
     part: 'chat.composer-focus',
-    css: `--dss-chat-corner-ink:var(--dss-whale-focus-ink); --dss-chat-stroke-ink:${tint(55)}; box-shadow:${composerStroke},0 0 22px ${tint(18)},var(--dss-chat-shadow);`
+    css: `--dss-chat-corner-ink:var(--dss-whale-focus-ink); --dss-chat-stroke-ink:${tint(55)};`
   },
   { part: 'chat.composer-active', css: `--dss-chat-corner-ink:${line}; --dss-chat-stroke-ink:${tint(55)};` },
   { part: 'chat.draft', css: `caret-color:${line};` },
@@ -194,13 +175,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
     part: 'chat.send',
     css: `position:relative; ${composerButtonShape} --dss-chat-send-fill:var(--dss-whale-accent); --dss-chat-send-ink:var(--dss-whale-on-accent); --dss-chat-send-hover:var(--dss-whale-button-tint-hover);`
   },
-  { part: 'chat.send', when: 'motion', css: 'transition:background-color 100ms ease, translate 90ms ease, scale 90ms ease;' },
-  { part: 'chat.send-pressed', when: 'motion', css: 'translate:0 1px; scale:.985;' },
-  {
-    part: 'chat.send-ripple',
-    when: 'motion',
-    css: `content:''; position:absolute; inset:15%; pointer-events:none; border-radius:50%; background:radial-gradient(circle,rgb(255 255 255 / 55%),transparent 70%); animation:dss-whale-send-ripple 260ms ease-out both;`
-  },
+  { part: 'chat.send-pressed', css: 'box-shadow:inset 0 0 0 2px var(--dss-chat-send-ink);' },
 
   // The active row follows the listbox's keyboard state. A motionless pointer must not paint a
   // second selection. The separate check icon, retry actions, navigation controls and scroll stay native.
@@ -213,14 +188,11 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.option-idle', css: 'background-color:var(--dss-chat-rest);' },
   { part: 'chat.option-active', css: selected },
   { part: 'chat.option-line', css: `${topLine} height:2px;` },
-  { part: 'chat.option-line', when: 'motion', css: draw },
-  { part: 'chat.option-hover-child', when: 'motion', css: `transform-origin:left center; scale:1.03; transition:scale 150ms ${ease};` },
 
   { part: 'dock.tab', css: `${plate} color:var(--dss-chat-muted);` },
   { part: 'dock.tab-hover', css: 'background-color:var(--dss-chat-raised); color:var(--dss-chat-ink);' },
   { part: 'dock.tab-active', css: 'background-color:var(--dss-chat-raised); color:var(--dss-chat-ink);' },
   { part: 'dock.tab-line', css: `${topLine} height:3px;` },
-  { part: 'dock.tab-line', when: 'motion', css: draw },
   { part: 'dock.guide-entry', css: `${plate} position:relative;` },
   { part: 'dock.guide-entry', when: 'motion', css: 'perspective:900px; perspective-origin:100% 50%;' },
   {
@@ -231,20 +203,16 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   {
     part: 'dock.guide-corners',
     when: 'motion',
-    css: 'transform:rotateY(-3deg) rotateX(.4deg); transform-origin:100% 50%; transition:transform 150ms ease; box-shadow:0 0 0 .5px var(--dss-whale-edge-3);'
+    css: 'transform:rotateY(-3deg) rotateX(.4deg); transform-origin:100% 50%; box-shadow:0 0 0 .5px var(--dss-whale-edge-3);'
   },
   { part: 'dock.guide-hover', css: 'background-color:var(--dss-chat-raised); color:var(--dss-chat-ink);' },
-  { part: 'dock.guide-hover-corners', when: 'motion', css: 'transform:rotateY(-1deg) rotateX(.2deg) translateZ(6px);' },
   { part: 'dock.guide-line', css: `${topLine} height:3px;` },
-  { part: 'dock.guide-line', when: 'motion', css: draw },
   { part: 'dock.file', css: 'position:relative; border-radius:2px;' },
   { part: 'dock.file-hover', css: 'background-color:var(--dss-chat-raised);' },
-  { part: 'dock.file-hover-label', when: 'motion', css: `transform-origin:left center; scale:1.012; transition:scale 150ms ${ease};` },
   { part: 'dock.file-current', css: 'background-color:var(--dss-chat-raised);' },
   { part: 'dock.file-line', css: `${topLine} height:2px;` },
-  { part: 'dock.file-line', when: 'motion', css: draw },
 
-  // The direct-row margin keeps the static decoration outside the sweep's background box.
+  // Reserve a gutter for the connector without shifting the row contents.
   {
     part: 'chat.process-tree.row',
     css: `position:relative; anchor-scope:--dss-whale-subcall-rail;

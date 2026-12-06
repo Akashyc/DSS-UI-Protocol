@@ -1,0 +1,134 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { execPath } from 'node:process'
+import { test } from 'node:test'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { runInNewContext } from 'node:vm'
+
+import ts from 'typescript'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+const require = createRequire(import.meta.url)
+const run = (cwd: string, ...args: string[]) => execFileSync(execPath, args, { cwd, stdio: 'inherit' })
+
+test('纯 CSS 皮肤可构建库和独立插件，不安装也不复制可选项目', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'dss-css-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  for (const path of ['packages/ui', 'scripts', 'tsconfig.build.json', 'package.json', 'LICENSE'])
+    await cp(join(root, path), join(dir, path), { recursive: true })
+  await symlink(join(root, 'node_modules'), join(dir, 'node_modules'), 'junction')
+  assert.throws(() => createRequire(join(dir, 'package.json')).resolve('motion'), { code: 'MODULE_NOT_FOUND' })
+  const skin = join(dir, 'packages/skins/css')
+  await mkdir(skin, { recursive: true })
+  await writeFile(join(skin, 'skin.json'), JSON.stringify({ id: 'css', name: 'CSS' }))
+  await writeFile(join(skin, 'index.ts'), `import {defineSkin} from '../../ui/index.ts'; export const skin=defineSkin({rules:[]});`)
+  await writeFile(join(skin, 'plugin.ts'), `export default () => ({apply(){}})`)
+  run(dir, 'scripts/build-protocol.ts', 'css')
+  run(dir, 'scripts/build-skin-plugin.ts', 'css')
+  assert.deepEqual((await readdir(join(dir, 'dist/protocol'))).sort(), ['LICENSE', 'package.json', 'skins', 'ui'])
+  assert(!(await readdir(join(dir, 'dist/plugins/css'))).includes('THIRD-PARTY-NOTICES.txt'))
+  assert.deepEqual((await import(pathToFileURL(join(dir, 'dist/protocol/skins/css/index.js')).href)).skin, { rules: [] })
+})
+
+test('使用双入口的独立皮肤插件离开构建仓后只向宿主索取 React', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'dss-plugin-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const skin = join(dir, 'packages/skins/panel')
+  await mkdir(skin, { recursive: true })
+  for (const path of ['scripts', 'package.json', 'LICENSE', 'packages/ui']) await cp(join(root, path), join(dir, path), { recursive: true })
+  await cp(join(root, 'packages/motion'), join(dir, 'packages/motion'), { recursive: true, filter: (p) => !p.endsWith('node_modules') })
+  for (const path of ['node_modules', 'packages/motion/node_modules']) await symlink(join(root, path), join(dir, path), 'junction')
+  await writeFile(join(skin, 'skin.json'), '{"id":"panel","name":"Panel"}')
+  await writeFile(
+    join(skin, 'plugin.ts'),
+    `import {motion} from '../../motion/react.ts'; import {animate} from '../../motion/dom.ts'; export default () => ({panel:motion.section,animate})`
+  )
+  run(dir, 'scripts/build-skin-plugin.ts', 'panel')
+  const bundle = join(dir, 'dist/plugins/panel')
+  const pkg = JSON.parse(await readFile(join(bundle, 'package.json'), 'utf8'))
+  assert(pkg.files.includes('THIRD-PARTY-NOTICES.txt'))
+  assert((await readFile(join(bundle, 'THIRD-PARTY-NOTICES.txt'), 'utf8')).includes('motion@14.14.0'))
+  const hostModules = new Set<string>()
+  const result = runInNewContext(await readFile(join(bundle, 'client.js'), 'utf8'), {
+    queueMicrotask: globalThis.queueMicrotask,
+    window: {
+      __ModuleLoader__: {
+        load: ({ factory }: { factory: (load: (id: string) => unknown) => unknown }) =>
+          factory((id) => {
+            assert(['react', 'react/jsx-runtime', 'react-dom'].includes(id), id)
+            hostModules.add(id)
+            return require(id)
+          })
+      }
+    }
+  })
+  assert(hostModules.has('react'))
+  assert(result.panel)
+  assert.equal(typeof result.animate, 'function')
+})
+
+test('只复制产物和宿主 React 即可严格编译和执行双入口', async (t) => {
+  run(root, 'scripts/build-motion.ts')
+  const dir = await mkdtemp(join(tmpdir(), 'dss-motion-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  for (const path of ['ui', 'motion', 'package.json']) await cp(join(root, 'dist/protocol', path), join(dir, path), { recursive: true })
+  const types = dirname(require.resolve('@types/react/package.json'))
+  for (const name of ['react', '@types/react', '@types/prop-types', 'csstype']) {
+    const manifest = require.resolve(`${name}/package.json`, { paths: [types, root] })
+    await cp(dirname(manifest), join(dir, 'node_modules', name), { recursive: true })
+  }
+  assert.throws(() => createRequire(join(dir, 'package.json')).resolve('motion'), { code: 'MODULE_NOT_FOUND' })
+  await writeFile(
+    join(dir, 'consumer.tsx'),
+    `import {actionProps, AnimatePresence, motion, useIsPresent} from './motion/react.js'; import {bindAction, animate} from './motion/dom.js';\nexport const Panel=()=> <AnimatePresence><motion.section {...actionProps({from:{opacity:0},to:{opacity:1},durationMs:250})}>{String(useIsPresent())}</motion.section></AnimatePresence>; export {bindAction,animate};`
+  )
+  run(dir, require.resolve('typescript/bin/tsc'), '--noEmit', '--strict', '--target', 'ES2022', '--module', 'NodeNext', '--jsx', 'react-jsx', 'consumer.tsx')
+  const { actionProps } = await import(pathToFileURL(join(dir, 'motion/react.js')).href)
+  const { bindAction, animate } = await import(pathToFileURL(join(dir, 'motion/dom.js')).href)
+  const panel = { from: { opacity: 0 }, to: { opacity: 1 }, durationMs: 250, exitDurationMs: 120 }
+  assert.equal(actionProps(panel).transition.duration, 0.25)
+  assert.equal(actionProps(panel).exit.transition.duration, 0.12)
+  assert.deepEqual(actionProps(panel, true).animate, panel.to)
+  assert.deepEqual(actionProps(), { initial: false })
+  assert.equal(typeof animate, 'function')
+  let opacity = '.7'
+  const binding = bindAction({
+    style: {
+      getPropertyValue: () => opacity,
+      getPropertyPriority: () => '',
+      setProperty: (_key: string, value: string) => {
+        opacity = value
+      }
+    }
+  })
+  binding.play(panel.to, panel, true)
+  assert.equal(opacity, '1')
+  binding.dispose()
+  assert.equal(opacity, '.7')
+  for (const file of await readdir(join(dir, 'motion'), { recursive: true })) {
+    if (!file.endsWith('.js') && !file.endsWith('.d.ts')) continue
+    const text = await readFile(join(dir, 'motion', file), 'utf8')
+    assert(
+      ts.preProcessFile(text).importedFiles.every(({ fileName }) => fileName.startsWith('.') || /^react(?:-dom)?(?:\/|$)/u.test(fileName)),
+      file
+    )
+  }
+  const meta: import('esbuild').Metafile = JSON.parse(await readFile(join(root, 'dist/motion-metafile.json'), 'utf8'))
+  const entries = Object.values(meta.outputs).filter(({ entryPoint }) => entryPoint)
+  assert.equal(entries.length, 2)
+  assert(entries[0].imports.some((i) => i.path.includes('/chunks/') && entries[1].imports.some((j) => j.path === i.path)))
+  const implementations = new Set<string>()
+  for (const out of Object.values(meta.outputs))
+    for (const [input, info] of Object.entries(out.inputs))
+      if (info.bytesInOutput > 0) {
+        assert(!implementations.has(input), input)
+        implementations.add(input)
+        assert(!/\/node_modules\/react(?:-dom)?\//u.test(input), input)
+      }
+  const notices = await readFile(join(dir, 'motion/THIRD-PARTY-NOTICES.txt'), 'utf8')
+  for (const name of ['motion', 'framer-motion', 'motion-dom', 'motion-utils', 'tslib']) assert(notices.includes(`${name}@`))
+})

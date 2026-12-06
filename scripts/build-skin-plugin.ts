@@ -17,6 +17,7 @@ const client = await build({
   globalName: 'skin',
   bundle: true,
   write: false,
+  metafile: true,
   minify: true,
   legalComments: 'inline',
   external: ['react', 'react-dom'],
@@ -26,7 +27,9 @@ const client = await build({
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 const metadata = (description: string) => json({ meta: { title: manifest.name, description } })
+const usesMotion = Object.keys(client.metafile.inputs).some((path) => /(?:^|\/)packages\/motion\//u.test(path))
 const files = {
+  ...(usesMotion ? { 'THIRD-PARTY-NOTICES.txt': await (await import('./build-motion.ts')).motionNotices() } : {}),
   LICENSE: await readFile(new URL('../LICENSE', import.meta.url), 'utf8'),
   'index.js': 'export function apply() {}\n',
   'client.js': client.outputFiles[0].text,

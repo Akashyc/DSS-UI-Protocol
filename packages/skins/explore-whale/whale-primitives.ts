@@ -103,10 +103,8 @@ function paletteFor(when: 'light' | 'dark'): SurfaceRule {
   }
 }
 
-const ease = 'cubic-bezier(.22,.88,.24,1)'
 const topLine = `content:""; position:absolute; pointer-events:none; top:0; left:0; right:0; height:2px;
   background:var(--dss-whale-line); opacity:0; transform-origin:left center;`
-const draw = `animation:dss-whale-draw 200ms ${ease} both;`
 const plate = 'background:rgb(255 255 255 / 5%); border-radius:2px;'
 const studInk = 'color-mix(in srgb,var(--dss-whale-stud-ink,var(--dsw-alias-label-secondary,var(--dss-whale-host-secondary,currentColor))) 45%,transparent)'
 
@@ -141,7 +139,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'typography.prose', css: 'text-shadow:var(--dss-whale-text-shadow);' },
   { part: 'typography.monospace', css: 'text-shadow:none;' }, // C1434–1441
 
-  // C717–738、C565–606、C2411–2459、C2593–2635。只放大内容，命中行和子菜单锚点不动。
+  // C717–738、C565–606、C2411–2459、C2593–2635。命中行和子菜单锚点不动。
   { part: 'menu.surface', css: 'background:var(--dss-whale-menu);' },
   { part: 'menu.surface', when: 'lite', css: 'background:var(--dss-whale-menu-lite);backdrop-filter:none;' },
   { part: 'menu.group.heading', css: 'color:var(--dss-whale-muted);' },
@@ -160,13 +158,8 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'menu.item.selected.check', css: 'color:var(--dss-whale-accent-text);' },
   { part: 'menu.item.focus', css: 'outline:2px solid var(--dss-whale-focus-ink);outline-offset:-2px;' },
   { part: 'menu.item.pointer', css: 'transform:none;' },
-  { part: 'menu.item', when: 'motion', css: 'transition:color 150ms ease, background-color 150ms ease;' },
-  { part: 'menu.item.content', when: 'motion', css: `transform-origin:left center; transition:transform 150ms ${ease};` },
-  { part: 'menu.item.content.hover', when: 'motion', css: 'transform:scale(1.03);' },
   { part: 'menu.item.marker', css: `${topLine} height:1px;` },
-  { part: 'menu.item.marker', when: 'motion', css: 'transition:opacity 120ms ease;' },
   { part: 'menu.item.marker.hover', css: 'opacity:1;' },
-  { part: 'menu.item.marker.hover', when: 'motion', css: draw },
 
   // 不给标准路径套透明空闲态：浏览器的浮动轨道没有可测的 DOM 命中区。
   {
@@ -220,22 +213,13 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   // C1178–1219、C2462–2592、C2713–2729：仅匹配已有结构的外层行／操作，不给子开关再画线。
   { part: 'form.action', css: 'position:relative;' },
   { part: 'form.action.marker', css: topLine },
-  { part: 'form.action.marker', when: 'motion', css: 'transition:opacity 120ms ease;' },
   { part: 'form.action.marker.hover', css: 'opacity:1;' },
-  { part: 'form.action.marker.hover', when: 'motion', css: draw },
-  {
-    part: 'form.action.lift',
-    when: 'motion',
-    css: `transform-origin:left center; transition:transform 150ms ${ease}, color 150ms ease, background-color 150ms ease;`
-  },
-  { part: 'form.action.lift.hover', when: 'motion', css: 'transform:scale(1.012);' },
-  { part: 'form.action.press', when: 'motion', css: 'transform:scale(.995); transition-duration:90ms;' },
+  { part: 'form.action.press', css: 'background-color:var(--dss-whale-active);' },
   { part: 'form.row.idle', css: plate },
   { part: 'form.row.corners', css: `content:""; position:absolute; inset:0; pointer-events:none; background:${whaleStuds};` },
   {
     part: 'page.action.hover',
     css: `background-image:linear-gradient(var(--dss-whale-line) 0 0); background-size:100% 1px;
     background-position:0 0; background-repeat:no-repeat;`
-  },
-  { part: 'page.action.hover', when: 'motion', css: `animation:dss-whale-page-line 200ms ${ease} both;` }
+  }
 ]

@@ -72,11 +72,10 @@ export const whaleControlRules = [
     part: 'navigation.tab.marker',
     css: `
     position: absolute; inset: auto 6px -1px; block-size: 2px; background: var(--dss-whale-line); content: '';
-    transform: scaleX(0); transform-origin: center; pointer-events: none;
+    visibility: hidden; pointer-events: none;
   `
   },
-  { part: 'navigation.tab.marker', when: 'motion', css: 'transition: transform 160ms cubic-bezier(.22,.88,.24,1);' },
-  { part: 'navigation.tab.marker.visible', css: 'transform: scaleX(1);' },
+  { part: 'navigation.tab.marker.visible', css: 'visibility: visible;' },
   { part: 'settings.body', css: 'margin-block: .5rem 1.5rem;' },
 
   {

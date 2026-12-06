@@ -1,4 +1,4 @@
-import { exploreWhaleWindowStyles, installWhaleShellGeometry, mountWhaleScrollbars, projectPublicTheme, whaleHostScrollbars } from './dsh/index.ts'
+import { exploreWhaleWindowStyles, installWhaleShellGeometry, mountWhaleScheme, projectPublicTheme } from './dsh/index.ts'
 import { createExploreWhaleSkin } from './index.ts'
 
 type Snapshot = { active: { colorScheme: 'light' | 'dark' } }
@@ -25,17 +25,13 @@ export default function createClient() {
         document.head.appendChild(style)
         return () => style.remove()
       })
-      const root = document.body
-      const attribute = 'data-dss-whale-scheme'
-      const update = (snapshot: Snapshot) => root.setAttribute(attribute, snapshot.active.colorScheme)
+      let scheme: ReturnType<typeof mountWhaleScheme> | undefined
       ctx.effect(() => {
-        const previous = root.getAttribute(attribute)
-        update(ctx.theme.getTheme())
-        return () => (previous === null ? root.removeAttribute(attribute) : root.setAttribute(attribute, previous))
+        scheme = mountWhaleScheme(document.body, ctx.theme.getTheme().active.colorScheme)
+        return scheme.dispose
       })
-      ctx.on('theme/change', update)
+      ctx.on('theme/change', (snapshot) => scheme?.update(snapshot.active.colorScheme))
       ctx.effect(installWhaleShellGeometry)
-      ctx.effect(() => mountWhaleScrollbars(root, whaleHostScrollbars) ?? (() => {}))
     }
   }
 }

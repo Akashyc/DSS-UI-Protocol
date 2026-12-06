@@ -13,8 +13,10 @@ const config = ts.readConfigFile(fileURLToPath(new URL('tsconfig.build.json', ro
 if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, '\n'))
 const options = ts.convertCompilerOptionsFromJson(config.config.compilerOptions, fileURLToPath(root))
 const entries = [new URL('index.ts', directory), new URL('packages/ui/index.ts', root)].map((url) => fileURLToPath(url))
-const dshAdapter = fileURLToPath(new URL('dsh/index.ts', directory))
-if (ts.sys.fileExists(dshAdapter)) entries.push(dshAdapter)
+for (const name of ['dsh/index.ts', 'react.tsx']) {
+  const entry = fileURLToPath(new URL(name, directory))
+  if (ts.sys.fileExists(entry)) entries.push(entry)
+}
 const program = ts.createProgram(entries, options.options)
 const errors = [...options.errors, ...ts.getPreEmitDiagnostics(program)]
 if (errors.length) throw new Error(ts.formatDiagnosticsWithColorAndContext(errors, ts.createCompilerHost(options.options)))
@@ -28,6 +30,11 @@ await rm(target, { recursive: true, force: true })
 const emitted = program.emit()
 if (emitted.emitSkipped || emitted.diagnostics.length)
   throw new Error(ts.formatDiagnosticsWithColorAndContext(emitted.diagnostics, ts.createCompilerHost(options.options)))
+const motionRoot = fileURLToPath(new URL('packages/motion/', root)).replaceAll('\\', '/')
+if (program.getSourceFiles().some((file) => file.fileName.replaceAll('\\', '/').startsWith(motionRoot))) {
+  const { buildMotion } = await import('./build-motion.ts')
+  await buildMotion()
+}
 const assets = new URL('assets/', directory)
 if (
   (

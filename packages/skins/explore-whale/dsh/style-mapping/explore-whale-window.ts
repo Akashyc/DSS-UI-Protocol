@@ -3,7 +3,6 @@ import { whalePaint, type ExploreWhaleMaterial } from '../../explore-whale.ts'
 import { renderWhaleButtonStyles } from '../../whale-button.ts'
 import { whaleControlRules } from '../../whale-controls.ts'
 import { whaleConversationRules } from '../../whale-conversation.ts'
-import { whaleMotion } from '../../whale-motion.ts'
 import { whalePrimitiveRules } from '../../whale-primitives.ts'
 import { whaleShellRules } from '../../whale-shell.ts'
 import { renderWhaleSurfaceBindings, whaleSurfaceRules } from '../../whale-surfaces.ts'
@@ -31,6 +30,7 @@ const modelSelect = renderSurfaceRules(whaleSurfaceRules, whaleHostModelSelect, 
 const settingsFields = renderWhaleSurfaceBindings(settingsFieldBindings, scopes)
 const documentAction = renderWhaleButtonStyles(scopes, '[role="dialog"][data-shortcut-modal="settings"] .yHUiNq_action > button')
 const switches = renderSurfaceRules(whaleControlRules, whaleNativeSwitchBindings, scopes)
+const menuPhases = `${base} > ._surface_1w4el_1[data-dss-whale-menu-motion][data-menu-phase] > * {animation-name:none;}`
 
 /** 额外绑定只来自消费端源码，不接受用户偏好中的选择器。 */
 export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBindings?: SurfaceBindings) {
@@ -38,5 +38,5 @@ export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBi
     ? renderSurfaceRules(rules, { ...extraBindings, ...hostBindings }, scopes)
     : (hostSurfaces ??= renderSurfaceRules(rules, hostBindings, scopes))
   const paint = (mode: 'light' | 'dark') => `${scopes[mode]} {${whalePaint(material, mode)}}`
-  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${whaleMotion}\n${surfaces}\n${settingsMenuAnchorStyles}\n${settingsFields}\n${documentAction}\n${switches}\n${modelSelect}\n${compactToolbar}`
+  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${surfaces}\n${menuPhases}\n${settingsMenuAnchorStyles}\n${settingsFields}\n${documentAction}\n${switches}\n${modelSelect}\n${compactToolbar}`
 }

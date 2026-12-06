@@ -241,17 +241,21 @@ export function mountWhaleScrollbars(root: HTMLElement, selector: string) {
   const props = ['--dss-whale-scroll-x', '--dss-whale-scroll-y']
   const idle = '--dss-whale-scroll-idle'
   const scrollDelay = 170
-  const fadeTime = 160
-  const active = new Map<HTMLElement, [number, number]>()
+  const active = new Map<HTMLElement, Map<string, () => void>>()
   const scrolling = new Map<HTMLElement, number>()
   const controller = new view.AbortController()
   const options = { capture: true, passive: true, signal: controller.signal }
   const forced = view.matchMedia('(forced-colors: active)')
-  const reduced = view.matchMedia('(prefers-reduced-motion: reduce)')
   let hovered: Hit | undefined
   let pressed: Hit | undefined
-  let frame = 0
-  root.style.setProperty(idle, '0%')
+  let focused: HTMLElement | undefined
+  function override(node: HTMLElement, prop: string, value: string) {
+    const previous = node.style.getPropertyValue(prop)
+    const priority = node.style.getPropertyPriority(prop)
+    node.style.setProperty(prop, value, priority)
+    return () => node.style.setProperty(prop, previous, priority)
+  }
+  const restoreIdle = override(root, idle, '0%')
 
   const scrollerFor = (target: EventTarget | null) =>
     !forced.matches && target instanceof view.HTMLElement && target !== root && root.contains(target) && target.matches(selector) ? target : undefined
@@ -295,39 +299,20 @@ export function mountWhaleScrollbars(root: HTMLElement, selector: string) {
       return { node, axis: 0 }
   }
 
-  function fade(now: number) {
-    frame = 0
-    for (const [node, state] of active) {
-      state.forEach((since, axis) => {
-        if (!since || since === Infinity) return
-        const amount = reduced.matches ? 0 : Math.max(0, 1 - (now - since) / fadeTime)
-        if (amount) {
-          node.style.setProperty(props[axis], `${amount * 100}%`)
-          if (!frame) frame = view.requestAnimationFrame(fade)
-        } else {
-          node.style.removeProperty(props[axis])
-          state[axis] = 0
-        }
-      })
-      if (!state[0] && !state[1]) active.delete(node)
-    }
-  }
-
   function update(node?: HTMLElement) {
     if (!node) return
-    const state: [number, number] = active.get(node) ?? [0, 0]
-    state.forEach((since, axis) => {
-      const reveal = scrolling.has(node) || (hovered?.node === node && hovered.axis === axis) || (pressed?.node === node && pressed.axis === axis)
-      if (reveal && since !== Infinity) {
-        state[axis] = Infinity
-        node.style.setProperty(props[axis], '100%')
-      } else if (!reveal && since === Infinity) {
-        state[axis] = reduced.matches ? 0 : view.performance.now()
-        if (!state[axis]) node.style.removeProperty(props[axis])
-        else if (!frame) frame = view.requestAnimationFrame(fade)
+    const state = active.get(node) ?? new Map<string, () => void>()
+    props.forEach((prop, axis) => {
+      const reveal =
+        focused === node || scrolling.has(node) || (hovered?.node === node && hovered.axis === axis) || (pressed?.node === node && pressed.axis === axis)
+      if (state.has(prop) === reveal) return
+      if (reveal) state.set(prop, override(node, prop, '100%'))
+      else {
+        state.get(prop)?.()
+        state.delete(prop)
       }
     })
-    if (state[0] || state[1]) active.set(node, state)
+    if (state.size) active.set(node, state)
     else active.delete(node)
   }
 
@@ -357,15 +342,31 @@ export function mountWhaleScrollbars(root: HTMLElement, selector: string) {
   }
 
   function clearActivity() {
-    view.cancelAnimationFrame(frame)
-    frame = 0
-    hovered = pressed = undefined
+    hovered = pressed = focused = undefined
     for (const timer of scrolling.values()) view.clearTimeout(timer)
-    for (const node of active.keys()) for (const prop of props) node.style.removeProperty(prop)
+    for (const state of active.values()) for (const restore of state.values()) restore()
     scrolling.clear()
     active.clear()
   }
 
+  function syncFocus() {
+    const previous = focused
+    const next = scrollerFor(doc.activeElement)
+    focused = next?.matches(':focus-visible') ? next : undefined
+    update(previous)
+    update(focused)
+  }
+  doc.addEventListener('focusin', syncFocus, options)
+  doc.addEventListener(
+    'focusout',
+    () => {
+      const previous = focused
+      focused = undefined
+      update(previous)
+    },
+    options
+  )
+  syncFocus()
   doc.addEventListener('pointermove', trackMouse, options)
   doc.addEventListener('pointerover', trackMouse, options)
   doc.addEventListener(
@@ -403,15 +404,16 @@ export function mountWhaleScrollbars(root: HTMLElement, selector: string) {
     },
     options
   )
-  view.addEventListener(
-    'blur',
+  view.addEventListener('blur', clearActivity, options)
+  view.addEventListener('focus', syncFocus, options)
+  forced.addEventListener(
+    'change',
     () => {
-      setHover()
-      release()
+      clearActivity()
+      syncFocus()
     },
     options
   )
-  forced.addEventListener('change', clearActivity, options)
   doc.addEventListener(
     'scroll',
     (event) => {
@@ -438,6 +440,6 @@ export function mountWhaleScrollbars(root: HTMLElement, selector: string) {
   return () => {
     controller.abort()
     clearActivity()
-    root.style.removeProperty(idle)
+    restoreIdle()
   }
 }

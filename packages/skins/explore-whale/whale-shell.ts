@@ -13,7 +13,7 @@
  * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 import { type SurfaceRule } from '../../ui/component-surfaces.ts'
-import { whaleModalPlane, whaleProjection } from './explore-whale.ts'
+import { whaleActions, whaleModalPlane, whaleProjection } from './explore-whale.ts'
 import { whaleStuds } from './whale-primitives.ts'
 
 const ink = 'var(--dsw-alias-label-primary)'
@@ -35,7 +35,6 @@ const rowSurface = (studs: boolean, inset = 7) =>
 const row = (height: number, studs: boolean, inset?: number) => `--dss-whale-bar-width:0%;--dss-whale-bar-height:${height}px;${rowSurface(studs, inset)}`
 const rowHover = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 255 / .13);color:${ink};`
 const rowActive = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 255 / .10);color:${ink};box-shadow:none;`
-const rowMotion = 'transition:background-size 200ms cubic-bezier(.22,.88,.24,1),background-color 150ms ease,color 150ms ease,scale 150ms ease;'
 const shellShape = `border:0;border-radius:4px;box-shadow:${popShadow};`
 const sideHinge = (transform: string, origin: string) => `@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference) {
   transform:${transform};transform-origin:${origin} 50%;
@@ -69,6 +68,12 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.caption-inset', '--dss-whale-caption:var(--dsh-windows-titlebar-height,0px);'),
   rule('shell.caption-band', 'background:transparent;'),
   rule('shell.instant-tracks', 'transition:none;'),
+  rule(
+    'shell.track-timing',
+    `transition-duration:${whaleActions.layout.durationMs}ms;transition-timing-function:cubic-bezier(${whaleActions.layout.ease.join(',')});`,
+    'motion'
+  ),
+  rule('shell.track-timing', 'transition:none;', 'lite'),
   // 绝对定位的 grid 列末线不能用 auto（会取外框 padding 边）；右柄从右列末线扣实际面板宽。
   rule('shell.left-handle', 'grid-column:1 / 2;left:100% !important;'),
   rule('shell.right-handle', 'grid-column:3 / 4;left:calc(100% - var(--dss-whale-dock-span,100%)) !important;'),
@@ -141,12 +146,11 @@ export const whaleShellRules: readonly SurfaceRule[] = [
     'shell.moving-edge',
     `content:"";position:absolute;inset-block:0;width:2px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,rgb(255 255 255 / .55));box-shadow:0 0 26px color-mix(in srgb,var(--dss-whale-accent) 30%,transparent);`
   ),
-  rule('shell.moving-edge', 'transition:opacity 200ms ease;', 'motion'),
   rule('shell.left-edge', 'right:0;'),
   rule('shell.right-edge', 'left:0;z-index:11;background:linear-gradient(270deg,transparent,rgb(255 255 255 / .55));'),
   rule('shell.edge-lit', 'opacity:1;', 'motion'),
   rule('shell.brand-mark', 'color:var(--dss-whale-accent);flex:none;animation:none !important;'),
-  rule('shell.brand-tail', 'transform-box:view-box;transform-origin:43% 86%;animation:dss-whale-brand-sway 8s ease-in-out infinite;', 'motion'),
+  rule('shell.brand-tail', 'transform-box:view-box;transform-origin:43% 86%;', 'motion'),
   rule('shell.brand-name', 'font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'),
   rule(
     'shell.workspace',
@@ -166,12 +170,6 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.search', `background:rgb(255 255 255 / .05);border:.5px solid rgb(255 255 255 / .12);border-radius:2px;box-shadow:none;color:${ink};`),
   rule('shell.row-hover', rowHover),
   rule('shell.row-current', rowActive),
-  rule('shell.row-motion', rowMotion, 'motion'),
-  rule('shell.session-flash', 'animation:dss-whale-session-flash 320ms ease-out;', 'motion'),
-  rule('shell.brand-idle', 'animation-play-state:paused;', 'motion'),
-  rule('shell.hover-lift', 'scale:1.012;transform-origin:left center;', 'motion'),
-  rule('shell.row-glyph', 'scale:1.06;transition:scale 150ms ease;', 'motion'),
-  rule('shell.dock-content-in', 'animation:dss-whale-content-in 200ms cubic-bezier(.22,.88,.24,1);', 'motion'),
   rule('overlay.dock-float', `background:var(--dss-whale-menu);color:${ink};border:.5px solid var(--dss-whale-edge-3);border-radius:4px;`),
   rule('overlay.dock-float-active', 'border-color:var(--dss-whale-line);'),
   rule('settings.mask', `background:rgb(4 5 7 / .22);${noBlur}`),
@@ -211,7 +209,6 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('settings.choice-hover', rowHover),
   rule('settings.choice-active', rowActive),
   rule('settings.choice-highlight', '--dss-whale-row-fill:rgb(20 22 26 / .08);', 'light'),
-  rule('settings.choice-motion', rowMotion, 'motion'),
   rule('shell.unblurred', noBlur),
   rule('shell.unshadowed', 'box-shadow:none;')
 ]

@@ -5,7 +5,6 @@ import { whalePaint, type ExploreWhaleMaterial } from '../explore-whale.ts'
 import { selectionMenuGapPx } from '../selection-menu.ts'
 import { whaleControlRules } from '../whale-controls.ts'
 import { whaleConversationRules } from '../whale-conversation.ts'
-import { whaleMotion } from '../whale-motion.ts'
 import { whalePrimitiveRules, whaleScrollbarBindings } from '../whale-primitives.ts'
 import { whaleShellRules } from '../whale-shell.ts'
 
@@ -62,8 +61,6 @@ const bindings: Record<string, Seat> = {
     'form.action': `${row},${action}`,
     'form.action.marker': `${row}::after,${action}::after`,
     'form.action.marker.hover': `${row}:is(:hover,:focus-within)::after,${action}:is(:hover,:focus-visible)::after`,
-    'form.action.lift': action,
-    'form.action.lift.hover': `${action}:hover`,
     'form.action.press': `${action}:active`,
     'form.row.idle': `${row}:not(:hover)`,
     'form.row.corners': `${row}::before`
@@ -93,11 +90,9 @@ const shellSeats: Record<string, Seat> = {
     'shell.workspace': '.dsh-app-workspace-group',
     'shell.session': '.dsh-app-session',
     'shell.row-current': '.dsh-app-session-selected,.dsh-app-navigation-current',
-    'shell.row-motion': ':is(.dsh-app-session,.dsh-app-navigation-row)',
-    'shell.row-hover': ':is(.dsh-app-session,.dsh-app-navigation-row):is(:hover,:focus-within)',
-    'shell.hover-lift': '.dsh-app-session:hover'
+    'shell.row-hover': ':is(.dsh-app-session,.dsh-app-navigation-row):is(:hover,:focus-within)'
   }),
-  ...seats('fnd-sidebar-navigation', { 'shell.navigation': '.dsh-app-navigation-row', 'shell.row-glyph': '.dsh-app-navigation-row:hover > svg' }),
+  ...seats('fnd-sidebar-navigation', { 'shell.navigation': '.dsh-app-navigation-row' }),
   ...seats('set-account', { 'shell.account': '.dsh-settings-account-trigger' }),
   ...seats('fnd-dock-tabs', { 'shell.dock-clear': '.dsh-app-dock-pane,.dsh-app-dock-empty' }),
   ...seats('fnd-dock-float', { 'overlay.dock-float': '.dsh-app-dock-float' }),
@@ -112,8 +107,7 @@ const shellSeats: Record<string, Seat> = {
     'settings.cube': '.dsh-settings-cubes > button',
     'settings.choice-active': '.dsh-settings-cubes > button[aria-pressed="true"],.dsh-settings-nav-cell[aria-current]',
     'settings.choice-hover': ':is(.dsh-settings-nav-cell,.dsh-settings-cubes > button):hover',
-    'settings.choice-highlight': ':is(.dsh-settings-nav-cell[aria-current],.dsh-settings-cubes > button[aria-pressed="true"])',
-    'settings.choice-motion': ':is(.dsh-settings-nav-cell,.dsh-settings-cubes > button)'
+    'settings.choice-highlight': ':is(.dsh-settings-nav-cell[aria-current],.dsh-settings-cubes > button[aria-pressed="true"])'
   })
 }
 const chatSeats: Record<string, Seat> = {
@@ -149,14 +143,12 @@ const chatSeats: Record<string, Seat> = {
     'chat.composer-focus': '.dsh-composer-frame:focus-within',
     'chat.composer-active': '.gallery-conv-send-example:has([data-panel="sending"]:not([hidden]),[data-panel="streaming"]:not([hidden]))',
     'chat.send': '.dsh-composer-primary',
-    'chat.send-pressed': '.dsh-composer-primary:not(:disabled):active',
-    'chat.send-ripple': '.dsh-composer-primary:not(:disabled):active::after'
+    'chat.send-pressed': '.dsh-composer-primary:not(:disabled):active'
   }),
   ...seats('conv-input-suggestion', {
     'chat.suggestions': '.dsh-input-suggestion .fnd-menu:has([role="listbox"])',
     'chat.suggestion-scroll': '.dsh-conv-suggestion-listbox',
     'chat.option': '.dsh-conv-suggestion-option',
-    'chat.option-hover-child': '.dsh-conv-suggestion-option:hover > :is(span,small)',
     'chat.option-idle': '.dsh-conv-suggestion-option[aria-selected="false"]',
     'chat.option-active': '.dsh-conv-suggestion-option[aria-selected="true"]',
     'chat.option-line': '.dsh-conv-suggestion-option[aria-selected="true"]::after'
@@ -171,7 +163,6 @@ const chatSeats: Record<string, Seat> = {
     'dock.guide-entry': '.dsh-app-guide-entry',
     'dock.guide-hover': '.dsh-app-guide-entry:is(:hover,:focus-visible)',
     'dock.guide-corners': '.dsh-app-guide-entry::before',
-    'dock.guide-hover-corners': '.dsh-app-guide-entry:is(:hover,:focus-visible)::before',
     'dock.guide-line': '.dsh-app-guide-entry:is(:hover,:focus-visible)::after'
   }),
   ...seats('tool-file-tree', {
@@ -271,7 +262,6 @@ export function buildWhaleGallerySurfaces(material: ExploreWhaleMaterial, packs:
     .replaceAll(':root[data-theme="dark"]', scopes.dark)
     .replace(/^:root(?=\s*\{)/gmu, scopes.base)
   const css = [
-    whaleMotion,
     `@media (forced-colors: none) {
     ${localSkin}
     ${themedRoot}[data-theme="light"] body,${scopes.light}{${colors(material, 'light')}}
@@ -286,9 +276,9 @@ export function buildWhaleGallerySurfaces(material: ExploreWhaleMaterial, packs:
     ${scopes.base} .dsh-switch > input:disabled { cursor:not-allowed }
     ${scopes.base} .dsh-composer-primary { background-color:var(--dss-chat-send-fill); color:var(--dss-chat-send-ink) }
     ${scopes.base} .dsh-composer-primary:not(:disabled):hover { background-color:var(--dss-chat-send-hover) }
-    ${scopes.base} .dsh-input { border-radius:var(--dsw-radius-sm, 6px); background:var(--layer-1); border-color:var(--edge-2); transition:border-color 140ms ease, box-shadow 140ms ease }
+    ${scopes.base} .dsh-input { border-radius:var(--dsw-radius-sm, 6px); background:var(--layer-1); border-color:var(--edge-2) }
     ${scopes.base} .dsh-input:focus-within { border-color:var(--dss-whale-line); box-shadow:0 0 0 1px color-mix(in srgb, var(--dss-whale-line) 28%, transparent) }
-    ${scopes.base} .dsh-button:not(.dsh-button-primary,.dsh-plugin-danger,[data-gallery-filter]) { border-radius:var(--dsw-radius-sm, 6px); border-color:var(--edge-2); background:var(--layer-1); transition:border-color 140ms ease, color 140ms ease, background-color 140ms ease }
+    ${scopes.base} .dsh-button:not(.dsh-button-primary,.dsh-plugin-danger,[data-gallery-filter]) { border-radius:var(--dsw-radius-sm, 6px); border-color:var(--edge-2); background:var(--layer-1) }
     ${scopes.base} .dsh-button:not(.dsh-button-primary,.dsh-plugin-danger,[data-gallery-filter]):not(:disabled):hover { border-color:var(--dss-whale-line); color:var(--dss-whale-accent-text) }
     ${scopes.base} .dsh-checkbox > input { accent-color:var(--dss-whale-accent) }
     ${scopes.base} .dsh-checkbox-pill > input:checked + .dsh-preview-pill, ${scopes.base} .dsh-preview-pill.is-selected { border-color:var(--dss-whale-line); color:var(--dss-whale-accent-text); background:color-mix(in srgb, var(--dss-whale-accent) 14%, transparent) }
@@ -348,11 +338,9 @@ export function buildWhaleGallerySurfaces(material: ExploreWhaleMaterial, packs:
 }
 
 function whyMissing(family: string, part: string): string {
-  if (part === 'dock.file-hover-label') return '文件行按钮直接含图标和文本，没有独立名称节点；不缩放整颗按钮。'
   if (['shell.left-inner', 'shell.right-track'].includes(part)) return '缩尺标本直接绘制列平面，没有独立的宿主滚动壳或停靠轨。'
   if (part === 'shell.search') return '左栏标本没有侧栏搜索输入；右侧文件导航器的搜索框不是同一部位。'
   if (part === 'overlay.dock-float-active') return '浮窗标本支持展示、停靠和关闭，没有独立的置顶／激活标记。'
-  if (part.startsWith('menu.item.content')) return '标准菜单行是直接文本、勾标或键帽，没有独立包裹整行文字的可缩放内容节点。'
   if (/^chat\.(header|tab)/u.test(part)) return '图库没有完整会话顶栏或会话页签席；Dockkit 页签和图库路由不是会话页签。'
   if (part === 'chat.tool-running') return '工具标本用摘要文案区分准备、运行与结束，没有独立运行状态属性；不按文字或第几个元素染色。'
   if (/^chat\.composer-(?:seat|aligned|tilted)$/u.test(part)) return '样本拆开呈现输入卡、待办和目标，不具备主会话停靠、嵌入或首页输入容器的环境。'
@@ -361,8 +349,7 @@ function whyMissing(family: string, part: string): string {
     return '标本是缩尺的列布局，没有真实标题栏度量、拖柄或拖动中的状态；不按 hover 伪造拖动。'
   if (part.startsWith('overlay.account-') || part === 'shell.account-anchor')
     return '账户标本是原地 details，不是相对宿主整列定位的浮层；不套 anchor 偏移或跨列装饰。'
-  if (part === 'shell.session-flash') return '静态选中行不能证明刚发生切换；不以初次出现代替会话切换。'
-  if (part === 'shell.brand-tail' || part === 'shell.brand-idle') return '没有可独立旋转且可核对的鲸尾 path 或对应暂停态；不旋转整个品牌标记。'
+  if (part === 'shell.brand-tail') return '没有可独立旋转且可核对的鲸尾 path；不旋转整个品牌标记。'
   if (family === 'whale-controls' && /^(?:terminal\.|station\.|directory\.path|settings\.|action\.confirmation|dialog\.)/u.test(part))
     return '未登记相同职责的终端面板／节点；DSH 设置窗口、通用对话框和系统目录选择不当作终端同一部位。'
   return '尚无已登记且语义相符的离线选择器；不从宿主选择器、文案或邻接 DOM 反推。'
