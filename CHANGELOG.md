@@ -1,0 +1,27 @@
+# 更新日志
+
+本文件记录 `DSS-UI-Protocol`（公共部位契约、可选 Motion 动效包及示例皮肤「探索鲸影」）的版本变更。
+
+## 1.1.0（2026-12-06）
+
+### 新增
+
+- 提供可选 `motion/` 动效包（`motion/react.js`、`motion/dom.js`），并在「探索鲸影」接入宿主弹出菜单、React 面板进出及侧栏局部反馈。
+
+### 优化
+
+- 侧栏开合（`data-animating`）与拖拽调宽（`data-dragging`）期间跳过 `ResizeObserver` 逐帧回流，拖拽期间临时放平左右侧栏与输入区 3D 变换，并暂停过程树 CSS Anchor Positioning 与全视口叠加层重绘。
+- 移除 `material.elevation` 的 `:where(*)` 全树通配绑定，仅保留 `:scope` 继承。
+- 关闭 `:scope` 全局正文 `text-shadow`。
+- 主对话滚动区 `[data-conversation-scroll]` 移出 `mountWhaleScrollbars` 的 JS 监听热路径，改由 CSS 保持滚动条可见。
+- `pnpm run build` 发出的 `dist/protocol/**/*.js` 默认启用 `esbuild` 压缩，保留 `.d.ts` 类型声明与内联许可头。
+
+### 修复
+
+- 恢复 Windows 自定义标题栏下左栏按钮的原生定位。
+- 收窄鲸影面板透视，校正过程树与滚动口。
+- 恢复过程树与工具运行顶部 `dss-whale-tool-run` 扫光动画，并补全 `--dsw-alias-label-shimmer` 投影。
+
+## 1.0.0（2026-12-06）
+
+- 发布首个正式版本：包含 DSH 公共部位契约、冻结原生图鉴基线、Agent 控件索引及示例皮肤「探索鲸影」（组件库与独立 DSH 插件）。

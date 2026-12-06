@@ -11,6 +11,7 @@
 | 在别的插件仓查 DSH 控件接入 | `pnpm run reference` 生成可单独复制的索引                                                                             |
 | 制作或复用皮肤组件库        | [设计皮肤](#设计并生成新的皮肤组件)，再[构建](#构建皮肤组件库)和[接入页面](#使用皮肤组件库)                           |
 | 交付或安装独立皮肤          | 作者[构建 DSH 皮肤插件](#构建-dsh-皮肤插件)；用户安装作者提供的 Bundle，不需要编译环境                                |
+| 查看版本变更                | 阅读[更新日志](CHANGELOG.md)（当前版本 `1.1.0`）                                                                      |
 
 ## 项目结构
 
@@ -84,7 +85,7 @@ pnpm run preview:skin explore-whale  # 编译选中皮肤并生成其离线图�
 pnpm run preview:native              # 只生成原生图鉴
 ```
 
-不传 ID 时默认构建探索鲸影。`dist/protocol/` 是本地 ESM 产物，不是供用户安装的 DSH Bundle。消费方可将其复制到自己的 vendor 目录；只带所选皮肤时，保留 `skins/<skin-id>/`、`ui/` 和根 `package.json` 的相对结构。构建器会重建所选皮肤目录，不会删除其他皮肤的产物，也不会自动同步到消费仓。
+不传 ID 时默认构建探索鲸影。`dist/protocol/` 是已压缩的本地 ESM 产物（保留 `.d.ts` 声明与许可头），不是供用户安装的 DSH Bundle。消费方可将其复制到自己的 vendor 目录；只带所选皮肤时，保留 `skins/<skin-id>/`、`ui/` 和根 `package.json` 的相对结构。构建器会重建所选皮肤目录，不会删除其他皮肤的产物，也不会自动同步到消费仓。
 
 ### 可选 Motion
 
