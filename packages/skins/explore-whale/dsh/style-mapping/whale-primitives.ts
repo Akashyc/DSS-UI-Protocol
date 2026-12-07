@@ -68,7 +68,9 @@ export const whalePrimitiveProjection: readonly SurfaceRule[] = [
       .map(([host, design]) => `--dsw-${host}:var(--dss-whale-${design});`)
       .join('\n')}
     --dss-whale-host-ink:var(--dsw-alias-label-primary); --dss-whale-host-secondary:var(--dsw-alias-label-secondary);
-    --dss-whale-host-danger:var(--dsw-alias-state-error-primary); --dsh-scrollbar-width:var(--dss-whale-rail-size);`
+    --dss-whale-host-danger:var(--dsw-alias-state-error-primary); --dss-whale-host-success:var(--dsw-alias-state-success-primary);
+    --dss-whale-host-warning:var(--dsw-alias-state-warn-primary); --dss-whale-host-idle:var(--dsw-alias-state-idle-primary);
+    --dsh-scrollbar-width:var(--dss-whale-rail-size);`
   },
   { part: 'host.material.tokens', when: 'dark', css: '--dsw-alias-label-tertiary:var(--dss-whale-tertiary);' },
   { part: 'host.switch.thumb', css: 'display:none;' },
