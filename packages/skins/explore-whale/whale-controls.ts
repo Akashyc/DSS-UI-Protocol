@@ -241,11 +241,11 @@ export const whaleControlRules = [
     part: 'switch.face',
     css: `
     --dss-whale-switch-caption: '关 · Off';
-    display: grid; place-items: center; box-sizing: border-box; inline-size: auto; block-size: auto;
+    display: inline-grid; place-items: center; box-sizing: border-box; inline-size: auto; block-size: auto;
     --dss-whale-context-min-inline: 4.875rem;
-    min-inline-size: var(--dss-whale-context-min-inline); min-block-size: var(--dss-whale-control-height); padding: .25rem .625rem;
+    min-inline-size: var(--dss-whale-context-min-inline); min-block-size: var(--dss-whale-control-height); padding: 0 .625rem;
     border: 1px solid var(--dss-whale-edge-3); border-radius: 2px; background: var(--dss-whale-control-decoration, transparent); color: var(--dss-whale-label);
-    font-family: inherit; font-size: var(--dss-whale-control-size); line-height: 1.45; white-space: nowrap;
+    font-family: inherit; font-size: var(--dss-whale-control-size); line-height: 1; white-space: nowrap;
   `
   },
   { part: 'switch.face.studs', css: `--dss-whale-control-decoration: ${whaleStuds};` },
@@ -272,9 +272,10 @@ export const whaleControlRules = [
   {
     part: 'action.button',
     css: `
-    justify-self: start; box-sizing: border-box; min-inline-size: 3.25rem; min-block-size: var(--dss-whale-control-height);
-    padding: .25rem .625rem; border: 1px solid var(--dss-whale-edge-3); border-radius: 2px; ${studdedControl}
-    color: var(--dss-whale-label); font-size: var(--dss-whale-control-size); line-height: 1.45;
+    display: inline-flex; align-items: center; justify-content: center; justify-self: start; box-sizing: border-box;
+    min-inline-size: 3.25rem; min-block-size: var(--dss-whale-control-height);
+    padding: 0 .625rem; border: 1px solid var(--dss-whale-edge-3); border-radius: 2px; ${studdedControl}
+    color: var(--dss-whale-label); font-size: var(--dss-whale-control-size); line-height: 1;
   `
   },
   { part: 'action.button.hover', css: 'border-color: var(--dss-whale-edge-3); background-color: var(--dss-whale-hover);' },

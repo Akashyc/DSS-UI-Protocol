@@ -173,7 +173,7 @@ export const whaleConversationProjection: readonly SurfaceRule[] = [
   { part: 'chat.process-tree.row', css: '--dss-chat-tree-font-delta:var(--dsh-content-font-delta,0px);' },
   { part: 'chat.process-tree.direct', css: '--dss-chat-tree-gap:var(--dsh-chat-flow-gap,4px);' },
   // Fold ToolCallTree's margin and border into one halved offset so layout and the elbow use the same origin.
-  { part: 'chat.process-tree.subcalls', css: '--dss-chat-tree-gap:4px; --dss-chat-tree-subcall-shift:calc((22px + .5px) / 2);' },
+  { part: 'chat.process-tree.subcalls', css: '--dss-chat-tree-gap:4px; --dss-chat-tree-subcall-shift:16px;' },
   { part: 'chat.composer-aligned', css: '--dsh-composer-dock-inset:var(--dss-chat-dock-inset);' },
   {
     part: 'chat.send',

@@ -39,7 +39,7 @@ export function renderWhaleButtonStyles(scopes: SurfaceScopes, outlineButton?: s
     [
       {
         part: 'button.frame',
-        css: 'border-radius:var(--dss-whale-radius-xs);background-color:transparent;color:var(--dss-whale-host-ink,currentColor);box-shadow:none;'
+        css: 'display:inline-flex;align-items:center;justify-content:center;padding-block:0;line-height:1;border-radius:var(--dss-whale-radius-xs);background-color:transparent;color:var(--dss-whale-host-ink,currentColor);box-shadow:none;'
       },
       { part: 'button.outline', css: 'border-color:var(--dss-whale-edge-3);' },
       {

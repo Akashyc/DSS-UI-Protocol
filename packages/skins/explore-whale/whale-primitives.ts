@@ -124,7 +124,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
     --dss-whale-radius-panel:4px; --dss-whale-radius-xl:6px; --dss-whale-radius-lg:6px;
     --dss-whale-radius-md:4px; --dss-whale-radius-sm:3px; --dss-whale-radius-xs:2px;
     --dss-whale-stroke-size:.5px; --dss-whale-elevation-stroke:0 0 0 var(--dss-whale-stroke-size) var(--dss-whale-elevation-ink);
-    --dss-whale-menu-filter:blur(14px) saturate(115%); --dss-whale-rail-size:9px;`
+    --dss-whale-menu-filter:blur(14px) saturate(115%); --dss-whale-rail-size:5px;`
   },
   {
     part: 'material.elevation',

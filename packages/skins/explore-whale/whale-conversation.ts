@@ -227,7 +227,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   },
   {
     part: 'chat.process-tree.direct',
-    css: `margin-inline-start:16px; --dss-chat-tree-inset:10px;
+    css: `margin-inline-start:calc(24px + var(--dss-chat-tree-font-delta, 0px)); --dss-chat-tree-inset:12px;
     --dss-chat-tree-axis:calc(0px - var(--dss-chat-tree-inset));`
   },
   {

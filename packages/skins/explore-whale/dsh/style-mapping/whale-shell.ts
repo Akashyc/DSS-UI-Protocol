@@ -92,7 +92,7 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.track-timing': `${wide}[data-animating]:not([data-dragging])`,
   'shell.left-handle': `${openLeft} > [data-side="sidebar"]`,
   'shell.right-handle': `${openRight} > [data-side="rightbar"]`,
-  'shell.left': leftFace,
+  'shell.left': `${leftFace}:not(html[data-windows-titlebar] *)`,
   'shell.left-plane': `${wide}:not([data-dragging]) > ${leftCol}:not(html[data-windows-titlebar] *)${safePlane}`,
   'shell.left-inner': `${leftFace} ${inner},${captionLeft} ${inner}`,
   'shell.row-track': `${brandRow},${left} ${local('newSessionRow')},${expandedNav},${launcherRow}`,

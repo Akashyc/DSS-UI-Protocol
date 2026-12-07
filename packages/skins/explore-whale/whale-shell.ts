@@ -63,10 +63,10 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.frame', 'background:var(--dss-whale-scrim) transparent;box-sizing:border-box;'),
   rule(
     'shell.frame-wide',
-    'row-gap:0;column-gap:8px;padding:calc(24px + var(--dss-whale-caption,0px)) var(--dss-whale-room-r,8px) 24px var(--dss-whale-room-l,8px);'
+    'row-gap:0;column-gap:8px;padding:calc(6px + var(--dss-whale-caption,0px)) var(--dss-whale-room-r,8px) 8px var(--dss-whale-room-l,8px);'
   ),
   rule('shell.caption-inset', '--dss-whale-caption:var(--dsh-windows-titlebar-height,0px);'),
-  rule('shell.caption-band', 'background:transparent;'),
+  rule('shell.caption-band', `background:var(--dss-whale-main-sheet);box-shadow:inset 0 -.5px ${edge};`),
   rule('shell.instant-tracks', 'transition:none;'),
   rule(
     'shell.track-timing',
