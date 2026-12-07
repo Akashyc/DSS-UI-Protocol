@@ -2,6 +2,19 @@
 
 本文件记录 `DSS-UI-Protocol`（公共部位契约、可选 Motion 动效包及示例皮肤「探索鲸影」）的版本变更。
 
+## 1.1.1（2026-12-07）
+
+### 优化
+
+- 全局统一 5px 鲸影细滚动条，移除对话区常亮特例，平时隐藏、仅在滚动与悬停/按住轨道时显示。
+- 提升「探索鲸影」过程树一级节点（24px）与子调用嵌套层级缩进。
+
+### 修复
+
+- 补全 `host.material.tokens` 中的 `--dss-whale-host-success`、`--dss-whale-host-warning`、`--dss-whale-host-idle` 状态色投影，修复状态指示点等成功/警告/空闲取色缺失。
+- 收紧 `shell.frame-wide` 上下边距，协调 Windows 标题栏 `shell.caption-band` 底色，并消除 Windows 标题栏模式下左侧栏双层角标叠影。
+- 修复 `button.frame`、`action.button` 与 `switch.face` 文案垂直居中对齐。
+
 ## 1.1.0（2026-12-06）
 
 ### 新增
