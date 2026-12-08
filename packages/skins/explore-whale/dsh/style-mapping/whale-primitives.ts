@@ -122,7 +122,6 @@ export const whaleNativeSwitchBindings: SurfaceBindings = {
 }
 const modal = '._mask_1ytzq_18 + ._dialog_1ytzq_33'
 const dialogCard = ':is([role="dialog"],[role="alertdialog"])[aria-modal="true"]'
-const lightboxImage = '[role="dialog"][aria-modal="true"] > div > [aria-hidden="true"] + img:has(+ button[aria-label])'
 
 // 动态 Client 的模型类用「hash_部位」，同版的 Windows 与 npm 哈希也不同。用模型页独有的尾槽锁定部位。
 const modelPart = (part: string) => `:is([class*="_${part}_"],[class$="_${part}"],[class*="_${part} "])`
@@ -201,7 +200,7 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   ...whaleScrollbarBindings(whaleHostScrollbars),
   'host.scrollbar.inset': `[data-conversation-content] [data-conversation-scroll]${outsideLocal}`,
   'modal.panel': modal,
-  'modal.plane': `${modal}:not([data-shortcut-modal]), [role="presentation"] > [aria-hidden="true"] + ${dialogCard}:not([data-shortcut-modal]), ${lightboxImage}`,
+  'modal.plane': `${modal}:not([data-shortcut-modal]), [role="presentation"] > [aria-hidden="true"] + ${dialogCard}:not([data-shortcut-modal])`,
   'modal.shortcut-plane': `${dialogCard}[data-shortcut-modal="shortcuts"]`,
   'button.primary.outline': `${primary}, ${modelSubmit}`,
   'button.primary.outline.hover': `${primary}:hover${enabled}, ${modelSubmit}:hover${enabled}`,

@@ -1154,7 +1154,6 @@ const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'image-lightbox': {
     'image.scrim': '.backdrop .mask',
-    'modal.plane': '.backdrop > .stage > img.image',
     'material.elevation': '.backdrop img.image',
     'image.lightbox-picture': '.backdrop img.image',
     'panel.edge': '.backdrop .image',
