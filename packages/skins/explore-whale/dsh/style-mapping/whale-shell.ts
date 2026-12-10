@@ -143,9 +143,6 @@ export const whaleShellBindings: SurfaceBindings = {
   'overlay.account-marks': `${accountMenu}::before`,
   'shell.row-hover': states(rows, ':is(:hover,:focus-visible)'),
   'shell.row-current': `${session}[aria-selected="true"],${nav}:is([aria-current="page"],[aria-expanded="true"]),${account}[aria-expanded="true"]`,
-  'shell.session-flash': `${session}[aria-selected="true"]`,
-  'shell.row-motion': rows.join(','),
-  'shell.row-glyph': `${nav}:hover > span[aria-hidden="true"] > svg,${account}:hover > svg`,
   'shell.dock-content-in': `${bodyFace}:is(${dock}[data-sidebar-right-opening] *)`,
   'overlay.dock-float': '[data-sidebar-right-panel] [data-dockkit-float]',
   'overlay.dock-float-active': '[data-sidebar-right-panel] [data-dockkit-float][data-dockkit-float-active]',
@@ -160,7 +157,6 @@ export const whaleShellBindings: SurfaceBindings = {
   'settings.choice-hover': states(choices, ':hover'),
   'settings.choice-active': currentChoice,
   'settings.choice-highlight': `${states(choices, ':hover')},${currentChoice}`,
-  'settings.choice-motion': choices.join(','),
   'shell.unblurred': `${win} ${settings},${win} ${full},:scope[data-dss-whale-no-glass] ${settings},:scope[data-dss-whale-no-glass] ${full}`,
   'shell.unshadowed': `${win} ${leftFace},${win} ${center},${win} ${right} ${dock}`,
   'settings.plane': `:scope:not(:has([data-sidebar-drawer])) ${settings}`,
@@ -355,7 +351,6 @@ export function mountWhaleShellGeometry(): Dispose {
     if (next !== holder || l !== leftNode || r !== rightNode) {
       clear()
       flags.disconnect()
-      panels.disconnect()
       holder = next
       leftNode = l
       rightNode = r

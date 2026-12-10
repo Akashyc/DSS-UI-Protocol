@@ -50,10 +50,9 @@ pnpm install --frozen-lockfile
 [来源记录](native/source.json)将上游固定为 [liuke101/dsh-UIUX](https://github.com/liuke101/dsh-UIUX) 的一个提交。`dshSourceDate` 是源码快照日期；`dshVersion` 目前为 `null`，不能据日期推定 DSH 发行版。`preview:native` 不下载上游，也不更新冻结基线。
 
 1. **固定来源。** 更新时记录完整提交 SHA 和快照日期，用同一提交的页面、资源和数据替换[图鉴快照](native/gallery/)与[基线数据](native/data/)。保留上游许可证及署名；有发行版依据才填 `dshVersion`。
-2. **更新派生数据。** 核对[插件接入证据](native/plugin-components.json)的模块、导出、实际使用的 Props 和代码位置。执行下列命令，从冻结页面提取标本，从词元数据生成公共词元表，并重新生成索引与两套图鉴：
+2. **更新派生数据。** 核对[插件接入证据](native/plugin-components.json)的模块、导出、实际使用的 Props 和代码位置。执行下列命令，从词元数据生成公共词元表，并重新生成索引与两套图鉴：
 
    ```sh
-   node scripts/extract-native-specimens.ts
    node scripts/generate-tokens.ts
    pnpm run reference
    pnpm run preview

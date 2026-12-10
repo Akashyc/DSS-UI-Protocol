@@ -12,7 +12,7 @@ if (!/^[a-f0-9]{40}$/u.test(source.commit) || !/^\d{4}-\d{2}-\d{2}$/u.test(sourc
   throw new Error('原生图鉴基线的来源提交或源码快照日期不匹配')
 }
 
-await Promise.all([new URL('index.html', gallery), new URL('data/tokens.json', native), new URL('specimens.json', native)].map((file) => access(file)))
+await Promise.all([new URL('index.html', gallery), new URL('data/tokens.json', native)].map((file) => access(file)))
 await cp(gallery, output, { recursive: true })
 await writeFile(new URL('product.html', output), await readSpecimenPage('product.html'), 'utf8')
 await Promise.all([copyFile(sourceFile, new URL('source.json', output)), copyFile(new URL('DSH-UIUX-LICENSE', native), new URL('DSH-UIUX-LICENSE', output))])

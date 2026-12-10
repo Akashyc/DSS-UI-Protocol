@@ -164,8 +164,7 @@ const workspaceRows = {
   'shell.workspace': workspace,
   'shell.session': `${session}, ${searchResult}`,
   'shell.row-hover': `:is(${workspace},${session},${searchResult}):is(:hover,.hoverRow)`,
-  'shell.row-current': `:is(${session},${searchResult})[aria-selected="true"]`,
-  'shell.row-motion': `${workspace}, ${session}, ${searchResult}`
+  'shell.row-current': `:is(${session},${searchResult})[aria-selected="true"]`
 }
 const markdownTable = (scroll: string): SurfaceBindings => ({
   'table.heading': `${scroll} thead th`,
@@ -527,8 +526,7 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.primary': '.group > .title, button.themeCube[aria-pressed]:enabled',
     'settings.cube': 'button.themeCube[aria-pressed]',
     'settings.choice-hover': 'button.themeCube[aria-pressed="false"]:enabled:hover',
-    'settings.choice-active': 'button.themeCube[aria-pressed="true"]',
-    'settings.choice-motion': 'button.themeCube[aria-pressed]'
+    'settings.choice-active': 'button.themeCube[aria-pressed="true"]'
   },
   'file-card': {
     ...attachmentFile('c0', 'c1'),
@@ -782,7 +780,6 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'shell.session': '.c1-sessionRow',
     'shell.row-hover': '.c1-sessionRow:is(:hover,.hoverRow)',
     'shell.row-current': '.c1-sessionRow.c1-selected',
-    'shell.row-motion': '.c1-sessionRow',
     'label.primary': '.c1-sessionRow',
     'label.secondary': '.c1-sessionRow :is(.c1-time,.c1-slot)',
     'icon.ink': '.c1-sessionRow .c1-pinIndicator'
@@ -792,7 +789,6 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'shell.session': '.c1-searchResultRow',
     'shell.row-hover': '.c1-searchResultRow:hover',
     'shell.row-current': '.c1-searchResultRow.c1-selected',
-    'shell.row-motion': '.c1-searchResultRow',
     'label.primary': '.c1-searchResultRow',
     'label.secondary': '.c1-searchResultRow :is(.c1-searchResultWorkspace,.c1-searchResultSnippet,.c1-slot)'
   },
@@ -831,7 +827,6 @@ const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'shell.navigation': '.c4-panelRow',
     'shell.row-hover': `${workspaceRows['shell.row-hover']}, .c4-panelRow:hover, .c4-newSession:hover, .c4-footArea button[data-signed-out]:hover`,
     'shell.row-current': `${workspaceRows['shell.row-current']}, .c4-panelRow.c4-panelActive`,
-    'shell.row-motion': `${workspaceRows['shell.row-motion']}, .c4-panelRow, .c4-newSession`,
     'shell.search': '.c0-searchInput',
     'label.primary': '.c4-root :is(.c4-newSession,.c0-searchInput,.c1-sessionRow)',
     'label.secondary': '.c4-root :is(.c0-sectionHeader,.c1-time,.c1-slot,.c4-buildVersion)',
@@ -2953,7 +2948,6 @@ const remainingPanelBindings: Readonly<Record<string, SurfaceBindings>> = (() =>
       'shell.navigation': nav,
       'shell.row-hover': `${nav}:enabled:hover`,
       'shell.row-current': `${nav}[aria-current="page"]`,
-      'shell.row-motion': nav,
       'control.focus': `${nav}:focus-visible`
     },
     'goal-command-input-view': {
@@ -3207,7 +3201,6 @@ const uncoveredStateBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'settings-document-action': { 'field.error': '.c0-error[role="alert"]' },
   'preset-guide-dialog': {
-    ...modalBindings,
     ...navigationTabs('.c3-tabs[role="tablist"] > button.c3-tab[role="tab"]'),
     'dialog.scrim': `${modalMask}::after`,
     'chat.prose-callout': '.c6-guidePanel blockquote',
