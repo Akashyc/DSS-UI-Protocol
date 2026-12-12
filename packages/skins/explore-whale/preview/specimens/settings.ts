@@ -137,8 +137,9 @@ export const modelSettingsBindings: Readonly<Record<string, SurfaceBindings>> = 
       ...action(save),
       ...formSize(
         `:is(.${fieldPrefix}field,.${formPrefix}footer${switchPrefix ? `,div:has(> ${toggle})` : ''})`,
-        `${input},${save},${utility}${switchPrefix ? `,${toggle}` : ''}`
+        `${input},${save},button.${fieldPrefix}reset${switchPrefix ? `,${toggle}` : ''}`
       ),
+      'size.touch': `button.${fieldPrefix}helpButton`,
       'field.text': input,
       'field.error': `.${fieldPrefix}invalid, .${formPrefix}failed[role="status"]`,
       'panel.border': `.${fieldPrefix}field + .${fieldPrefix}field`,
@@ -211,6 +212,8 @@ export const modelSettingsBindings: Readonly<Record<string, SurfaceBindings>> = 
     'subagent-limits-fields': {
       ...limits,
       'table.heading': 'table.c0-depthTable th[scope="row"]',
+      'limits.depth-label': 'table.c0-depthTable th[scope="row"]',
+      'limits.depth-value': 'table.c0-depthTable th[scope="row"] + td',
       'panel.border': `${limits['panel.border']}, table.c0-depthTable, table.c0-depthTable tr + tr`,
       'label.primary': `${limits['label.primary']}, table.c0-depthTable th`
     },
@@ -489,14 +492,13 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
       'control.focus': focus('button.c0-inspectButton', '.c0-row[role="button"]')
     },
     'account-notice-stack': {
-      ...utility('button.close'),
-      'field.select': 'aside.card[data-front]',
+      ...utility('aside.card[data-front="true"] > button.close'),
       'material.elevation': 'aside.card[data-front]',
-      'popover.elevation.panel': 'aside.card[data-front]',
-      'panel.edge': 'aside.card[data-front]',
-      'label.primary': 'aside.card .title',
-      'label.secondary': 'aside.card .copy > p',
-      'label.tag.info': 'aside.card .title > .icon'
+      'account.notice': '.stack > aside.card[data-front]',
+      'account.notice.covered': '.stack > aside.card[data-front="false"][aria-hidden="true"] > :is(.copy,button.close)',
+      'label.primary': 'aside.card[data-front="true"] .title',
+      'label.secondary': 'aside.card[data-front="true"] .copy > p',
+      'label.tag.info': 'aside.card[data-front="true"] .title > .icon'
     },
     'subagent-header-lineage': lineage,
     'subagent-catalog-action': lineage,

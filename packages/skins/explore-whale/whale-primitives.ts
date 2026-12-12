@@ -186,6 +186,15 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'scrollbar.thumb.hover', css: 'background-color:var(--dss-whale-scroll-hover);' },
   { part: 'scrollbar.thumb.active', css: 'background-color:var(--dss-whale-scroll-active);' },
 
+  // 账户通知保留后层的投影和位移。只有前层显示正文、图标和关闭操作。
+  {
+    part: 'account.notice',
+    css: 'background-color:var(--dss-whale-menu-lite);border-radius:var(--dss-whale-radius-panel);box-shadow:var(--dss-whale-elevation-panel);'
+  },
+  { part: 'account.notice.covered', css: 'visibility:hidden;' },
+  { part: 'limits.depth-label', css: 'box-sizing:border-box;inline-size:32px;padding-inline:8px;text-align:center;' },
+  { part: 'limits.depth-value', css: 'padding-inline-start:10px;' },
+
   // C3334–3338、C3382–3398：标准确认板与非输入栏主按钮。保留可用性、焦点和禁用弱化。
   { part: 'modal.panel', css: 'background:var(--dss-whale-menu); backdrop-filter:blur(14px);' },
   // 首启步骤和快捷键速查由内容区或底栏提供底距，外壳不再叠加留白。

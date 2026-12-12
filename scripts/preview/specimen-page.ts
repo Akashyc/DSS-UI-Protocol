@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 export const specimenGallery = new URL('../../native/gallery/', import.meta.url)
 export const layoutPages = ['primitives.html', 'product.html', 'product-shell.html', 'product-dock.html', 'product-panels.html', 'product-settings.html']
 
+const windowCards =
+  ':is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding, #desktop-onboarding-entry, #shortcuts-row, #account-notice-stack)'
 const specimenLayout = `<style>
 /* 限制卡片列的最小宽度，检索标本中的长行只在展示区内滚动。 */
 .section > .cards { grid-template-columns: minmax(0, 1fr); }
@@ -15,12 +17,14 @@ const specimenLayout = `<style>
 :is(#input-bar, #chat-view) > .card-head .src { overflow-wrap: anywhere; }
 :is(#input-bar, #chat-view) > .specs > .spec { inline-size: 100%; }
 :is(#input-bar, #chat-view) > .specs > .spec > .stage { display: block; }
-:is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding, #desktop-onboarding-entry) > .card-head .src { overflow-wrap: anywhere; }
+${windowCards} > .card-head .src { overflow-wrap: anywhere; }
 #platform-overlay > .specs > .spec { flex: 1 1 420px; }
 :is(#desktop-onboarding, #desktop-onboarding-entry) > .specs > .spec { inline-size: 100%; }
 @media (width <= 560px) {
-  :is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding, #desktop-onboarding-entry) { margin-inline: -16px; padding-inline: 12px; }
-  :is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding, #desktop-onboarding-entry) .stage { padding: 0; }
+  #account-notice-stack > .specs > .spec { inline-size: 100%; }
+  ${windowCards} { margin-inline: -16px; padding-inline: 12px; }
+  ${windowCards} .stage { padding: 0; }
+  #shortcuts-row .stage { padding-inline: 12px; }
 }
 .card > .specs figcaption {
   margin-block-end: 10px;
@@ -84,6 +88,19 @@ const windowLayouts: Readonly<Record<string, string>> = {
   // 返回栏占 48px，其余 240px 留给原生视图的加载或重试状态。
   'platform-overlay': `
 :host > .c0-overlay { inline-size: 100%; block-size: 288px; }`,
+  // 静态气泡在图鉴里是按钮的兄弟节点。右侧空间不足时另起一行，宿主浮层仍由宿主定位。
+  'shortcuts-row': `
+:host > div:has(> .c0-setting) { container-type: inline-size; min-inline-size: 0; max-inline-size: 100%; }
+@container (width < 480px) {
+  .c0-settingText { padding-inline-end: 0; }
+  .c0-setting:has(> .c1-bubble.snapshotStatic) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .c0-setting > .c1-bubble.snapshotStatic { grid-column: 1 / -1; justify-self: end; }
+}`,
+  'account-notice-stack': `
+@media (width <= 560px) {
+  :host > div:has(> .stack.snapshotStatic) { box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; padding-block: 24px 16px; }
+  .stack.snapshotStatic { max-inline-size: 100%; margin-inline: auto; }
+}`,
   'desktop-onboarding': onboardingLayout,
   'desktop-onboarding-entry': `${onboardingLayout}
 .c0-page[data-desktop-onboarding="loading"] { justify-content: center; }

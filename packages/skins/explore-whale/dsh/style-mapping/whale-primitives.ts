@@ -190,6 +190,8 @@ export const whaleHostScrollbars = `*:not(:where(.dss-terminal,.dss-terminal *,.
 const keyFrame = `${settingsBody} div[class*="_keyInput"]:has(> input[autocomplete="new-password"])`
 const toggleRow = `${settingsBody} [class*="_toggleRow"]:has(> button[role="switch"])${outsideLocal}`
 const fieldButton = `${settingsBody} ._field_181ew_3 button:is(._helpButton_181ew_41,._reset_181ew_94)${ordinary}`
+const depthLabel = `${settingsBody} [role="region"][id="plugin-config-subagent-depth-help"] table th[scope="row"]${outsideLocal}`
+const accountNotice = `aside[data-front][style*="--notice-depth"][style*="--notice-scale"]:has(> [role="status"] + button[aria-label])${outsideLocal}`
 const installOptions = `${modal} [class*="_optionsRow"]:has(> button[aria-haspopup="dialog"][aria-expanded])`
 const action = `:is(${fieldButton},${toggleRow},${pluginRow})`
 
@@ -222,6 +224,10 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'menu.item.pointer': `${item}:is(:hover,:active)`,
   ...whaleScrollbarBindings(whaleHostScrollbars),
   'host.scrollbar.inset': `[data-conversation-content] [data-conversation-scroll]${outsideLocal}`,
+  'account.notice': accountNotice,
+  'account.notice.covered': `${accountNotice}[data-front="false"][aria-hidden="true"] > :is([role="status"],button[aria-label])`,
+  'limits.depth-label': depthLabel,
+  'limits.depth-value': `${depthLabel} + td`,
   'modal.panel': modal,
   'modal.content-inset': `${onboardingPanel}, ${shortcutsPanel}:has(> div > footer > button)`,
   'modal.plane': `${modal}:not([data-shortcut-modal]), [role="presentation"] > [aria-hidden="true"] + ${dialogCard}:not([data-shortcut-modal])`,

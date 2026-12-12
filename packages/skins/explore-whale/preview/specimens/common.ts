@@ -786,7 +786,8 @@ export const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus': 'textarea.editor:focus-visible'
   },
   'shortcut-keys': {
-    'label.secondary': '.keys',
+    'label.secondary': '.keys:not(.tooltip)',
+    'tooltip.bubble': '.bubbleContext',
     'shortcut.key': '.keys:not(.tooltip) .key',
     'tooltip.tokens': ':scope'
   },
