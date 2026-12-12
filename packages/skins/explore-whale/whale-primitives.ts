@@ -207,6 +207,8 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'modal.panel', css: 'background:var(--dss-whale-menu); backdrop-filter:blur(14px);' },
   // 首启、预览版说明与快捷键的内容区自带底距。取消这三类外壳的整板淡入，仅播放外框入场。
   { part: 'modal.content-inset', css: 'padding-block-end:0;animation-name:none;' },
+  // 这两种确认框只撤销整板淡入，正文和底栏继续使用宿主的原始间距。
+  { part: 'modal.confirmation', css: 'animation-name:none;' },
   { part: 'modal.plane', css: whaleModalPlane() },
   // 快捷键弹窗的 30px 下移由原生定位保留。
   { part: 'modal.shortcut-plane', css: whaleModalPlane() },

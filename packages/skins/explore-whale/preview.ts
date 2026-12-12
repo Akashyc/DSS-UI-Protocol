@@ -11,6 +11,7 @@ import type { WhaleButtonVariant } from './index.ts'
 import { whaleToolBindings } from './motion/surfaces.ts'
 import { renderButtonPage } from './preview/button-page.ts'
 import { whaleShadowOverlay } from './preview/gallery-native-specimens.ts'
+import { confirmationFigure, modelFigure } from './preview/panel-samples.ts'
 import { toolFigure } from './preview/tool-feedback.ts'
 
 export const createPreview: SkinPreviewModule['createPreview'] = async ({ compiledSkinDirectory }) => {
@@ -242,7 +243,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
   const menuMotionCss = renderWhaleSurfaces(
     {
       'motion.palette': ':scope',
-      'motion.plane': '.menu-plane',
+      'motion.plane': '.menu-plane, .model-plane',
       'motion.menu.below': '.menu-plane',
       'motion.menu.edge-x': '.menu-edge-x',
       'motion.menu.edge-y': '.menu-edge-y'
@@ -408,7 +409,12 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
           const end = rendered.lastIndexOf('</figure>') + '</figure>'.length
           return rendered.slice(0, end) + supplement + interactionFigure('sidebar') + rendered.slice(end)
         }
+        if (id === 'session-archive-confirm-dialog' || id === 'task-detail') {
+          const supplement = confirmationFigure(rendered, id === 'task-detail', whaleButtonPropsText)
+          return rendered.replace('<figure class="spec">', (start) => supplement + start)
+        }
         if (id === 'model-select') {
+          const interactive = modelFigure(rendered, menuMotionCss)
           return rendered.replace(/<figure class="spec">[\s\S]*?<\/figure>/u, (figure) => {
             const trigger = figure.match(/<button\b[^>]*class="c0-trigger"[^>]*>[\s\S]*?<\/button>/u)?.[0]
             const check = figure.match(/<span class="c0-check">(<svg\b[\s\S]*?<\/svg>)<\/span>/u)?.[1]
@@ -439,7 +445,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
                 <div id="sample-models" class="c0-groups scrollable" role="menu" aria-label="模型"><section class="c2-group" role="group" data-menu-group=""><span aria-hidden="true" class="c2-start" data-menu-group-start=""></span><div class="c2-heading" data-menu-group-heading="">示例供应商</div>${options}</section></div>
                 </div></div></template>`
               )
-            return figure + supplement
+            return interactive + figure + supplement
           })
         }
         if (id === 'trajectory-toolbar') {

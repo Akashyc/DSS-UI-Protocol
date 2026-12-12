@@ -16,10 +16,11 @@ import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
 import { whaleActions, whaleProjection } from '../../explore-whale.ts'
 import { bindWhaleSidebar } from '../../motion/feedback.ts'
 import { watchWhaleSelection } from '../../motion/selection-group.ts'
-import { bindWhaleMenu, whaleMenuPortal } from '../menu-motion.ts'
+import { bindWhaleMenu, playWhaleModelEdges, whaleMenuPortal } from '../menu-motion.ts'
 import { watchWhaleTools } from '../tool-motion.ts'
 import { syncSettingsSelectionMenus } from './settings-menu-anchor.ts'
 import { dockTab } from './whale-conversation.ts'
+import { modelPane } from './whale-primitives.ts'
 
 // Desktop 0.2.2-rc.5, build 3f85d888. AppFrame.tsx:289–338：不匹配相邻产品的同名 class。
 const local = (key: string) => `:is([class*="_${key}_"],[class$="_${key}"],[class*="_${key} "])`
@@ -212,6 +213,11 @@ export function mountWhaleShellGeometry(): Dispose {
   glass()
   noGlass.addEventListener('change', glass)
   const menus = new Map<HTMLElement, ReturnType<typeof bindWhaleMenu>>()
+  const modelEdges = new Map<HTMLElement, Animation[]>()
+  function stopModelEdges(panel: HTMLElement) {
+    for (const effect of modelEdges.get(panel) ?? []) effect.cancel()
+    modelEdges.delete(panel)
+  }
   let navigation: ReturnType<typeof bindAction> | undefined
   let sidebar: ReturnType<typeof bindWhaleSidebar> | undefined
   let tools: ReturnType<typeof watchWhaleTools> | undefined
@@ -262,6 +268,7 @@ export function mountWhaleShellGeometry(): Dispose {
     stopHover()
     sidebar?.settle()
     tools?.settle()
+    for (const panel of modelEdges.keys()) stopModelEdges(panel)
     for (const selection of selections) selection.settle()
   }
   function sway(event: PointerEvent) {
@@ -386,7 +393,7 @@ export function mountWhaleShellGeometry(): Dispose {
       }
     }
   }
-  function bind() {
+  function bind(records: MutationRecord[] = []) {
     syncSettingsSelectionMenus(body)
     phases.disconnect()
     for (const [node, menu] of menus) {
@@ -444,6 +451,27 @@ export function mountWhaleShellGeometry(): Dispose {
       }
       watchPanels()
       measure()
+    }
+    // 只在本次新挂载时入场。更换皮肤、更新列表、切换轻量模式都不重播。
+    for (const panel of modelEdges.keys()) if (panel.parentElement !== body) stopModelEdges(panel)
+    if (
+      records.length &&
+      movable() &&
+      !holder?.hasAttribute('data-dragging') &&
+      typeof KeyframeEffect !== 'undefined' &&
+      'pseudoElement' in KeyframeEffect.prototype
+    ) {
+      for (const record of records) {
+        if (record.target !== body) continue
+        for (const node of record.addedNodes) {
+          if (!(node instanceof HTMLElement) || node.parentElement !== body || !node.matches(modelPane) || modelEdges.has(node)) continue
+          const edges = playWhaleModelEdges(node)
+          modelEdges.set(node, edges)
+          edges[0].onfinish = () => {
+            if (modelEdges.get(node) === edges) modelEdges.delete(node)
+          }
+        }
+      }
     }
     mounts.disconnect()
     if (!next) mounts.observe(body, { childList: true, subtree: true })

@@ -4,7 +4,7 @@ export type WhaleOverlay =
   | { kind: 'menu'; panel: HTMLElement; body?: HTMLElement; edgeX: HTMLElement; edgeY: HTMLElement }
   | { kind: 'dialog'; panel: HTMLElement; plane: HTMLElement; veil?: HTMLElement }
 
-function edgeFrames(axis: 'X' | 'Y', from: number, to: number) {
+export function whaleMenuEdgeFrames(axis: 'X' | 'Y', from: number, to: number) {
   const positions = [from, to]
   if (Math.min(from, to) < 0.45 && Math.max(from, to) > 0.45) positions.splice(1, 0, 0.45)
   return positions.map((value) => ({
@@ -88,7 +88,7 @@ export function bindWhaleOverlay(layers: WhaleOverlay, onExited?: () => void) {
     } as const
     const effects = [panel.animate({ opacity: [alpha, end] }, timing)]
     if (layers.kind === 'menu') {
-      effects.push(layers.edgeX.animate(edgeFrames('X', at, end), timing), layers.edgeY.animate(edgeFrames('Y', at, end), timing))
+      effects.push(layers.edgeX.animate(whaleMenuEdgeFrames('X', at, end), timing), layers.edgeY.animate(whaleMenuEdgeFrames('Y', at, end), timing))
       if (layers.body) effects.push(layers.body.animate({ opacity: [0.65 + 0.35 * at, 0.65 + 0.35 * end] }, timing))
     } else {
       if (veil) effects.push(veil.animate({ opacity: [at, end] }, timing))

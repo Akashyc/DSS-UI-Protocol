@@ -152,7 +152,15 @@ const toolbar = `${mainButton}[class*="_toolbar_1ulci_"]`
 const documentAction = `${settings} .yHUiNq_action > button`
 const modelCancel = `${editorFooter} > ${modelSecondary}`
 const danger = `${modal} ${primaryButton}[class*="_dangerButton"]`
-const archive = `${outline}[class*="_deleteAction"]`
+const archive = `${outline}${modelPart('deleteAction')}`
+// 只识别单项任务确认框。保留规则页的取消、保存和任务管理页的批量清理语义。
+const taskDialog = `${modal}${dialogCard}${modelPart('confirmDialog')}:has(> div${modelPart('confirmContent')} p:is(${modelPart('confirmPrompt')},${modelPart('confirmTitle')}))`
+const taskActions = `${taskDialog} > ${modelPart('footer')} > div${modelPart('confirmActions')}`
+const taskDelete = `${taskActions} > ${sharedButton}${modelPart('deleteButton')},
+  ${taskActions} > button[data-modal-autofocus]:first-child + ${sharedButton}:last-child`
+const archiveDialog = `${modal}${dialogCard}:has(ul${modelPart('archiveActivity')})`
+export const confirmationMask = `._mask_1ytzq_18:has(+ ${dialogCard} ul${modelPart('archiveActivity')},
+  + ${dialogCard}${modelPart('confirmDialog')} p:is(${modelPart('confirmPrompt')},${modelPart('confirmTitle')}))::after`
 
 export const whaleHostButtons = {
   button: `:is(${primaryButton},${ghost},${outline},${toolbar},${documentAction},${settingsShortcutButton},${settingsSaveButton},
@@ -161,7 +169,7 @@ export const whaleHostButtons = {
   primary: `:is(${primaryButton},${modelSubmit},${settingsSaveButton})`,
   outline: `:is(${outline},${documentAction},${settingsShortcutButton},${modelAdd},${providerAdd})`,
   toolbar,
-  danger: `:is(${danger},${modelRemove},${archive})`
+  danger: `:is(${danger},${modelRemove},${archive},${taskDelete})`
 }
 
 // 反馈类别仍是可选标签，不服从文字操作按钮的尺寸与描边。
@@ -170,9 +178,10 @@ const feedbackChip = `${modal} ._body_1ytzq_99 > [role="group"][class*="_categor
 // Menu / MenuSurface (70kcw, 1w4el)：独立打开的 portal 也在 body 作用域内；不推测其触发者，不挪 Darwin 的独立背板。
 const menu = `._surface_1w4el_1[data-menu-material]:not(._9r0rkG_menu)${outsideLocal}`
 // rc.5 ModelSelect portals directly to body, separately from MenuSurface's Darwin backing.
-const modelPane = 'div._surface_1w4el_1._9r0rkG_menu[data-menu-material="translucent"]:is(body > div):is([role="group"],[role="menu"])'
+export const modelPane = 'div._surface_1w4el_1._9r0rkG_menu[data-menu-material="translucent"]:is(body > div):is([role="group"],[role="menu"])'
+export const modelTrigger = '[data-composer-card] ._9r0rkG_root > button._9r0rkG_trigger[aria-haspopup="menu"]'
 export const whaleHostModelSelect = whaleModelSelectBindings(
-  '[data-composer-card] ._9r0rkG_root > button._9r0rkG_trigger[aria-haspopup="menu"]',
+  modelTrigger,
   modelPane,
   '_9r0rkG_',
   '_material_1w4el_21',
@@ -227,6 +236,7 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'limits.depth-label': depthLabel,
   'limits.depth-value': `${depthLabel} + td`,
   'modal.panel': modal,
+  'modal.confirmation': `${taskDialog}, ${archiveDialog}`,
   'modal.content-inset': `${onboardingPanel}, ${shortcutsPanel}:has(> div > footer > button)`,
   'modal.plane': `${modal}:not([data-shortcut-modal]), [role="presentation"] > [aria-hidden="true"] + ${dialogCard}:not([data-shortcut-modal])`,
   'modal.shortcut-plane': shortcutsPanel,

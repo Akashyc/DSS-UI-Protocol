@@ -1,9 +1,19 @@
 import { bindAction } from '../../../motion/dom.ts'
-import { whaleMenuAction, whaleMenuReplaceMs } from '../motion/timing.ts'
+import { whaleMenuEdgeFrames } from '../motion/overlay.ts'
+import { whaleEnterCurve, whaleMenuAction, whaleMenuReplaceMs } from '../motion/timing.ts'
 
 export { whaleMenuReplaceMs }
 const replace = { ...whaleMenuAction, exitDurationMs: whaleMenuReplaceMs }
 export const whaleMenuPortal = ':scope > ._surface_1w4el_1._list_70kcw_7._portal_70kcw_43[data-menu-material][role="menu"][data-menu-phase]'
+
+/** 模型菜单单独挂载，没有通用 Menu 的阶段信号。只移动两条伪元素，保留宿主的锚点、内容与关闭时机。 */
+export function playWhaleModelEdges(panel: HTMLElement) {
+  const timing = { duration: whaleMenuAction.durationMs, easing: whaleEnterCurve }
+  return [
+    panel.animate(whaleMenuEdgeFrames('X', 0, 1), { ...timing, pseudoElement: '::before' }),
+    panel.animate(whaleMenuEdgeFrames('Y', 0, 1), { ...timing, pseudoElement: '::after' })
+  ]
+}
 
 export function bindWhaleMenu(panel: HTMLElement, reduced: () => boolean) {
   const bound = bindAction(panel)

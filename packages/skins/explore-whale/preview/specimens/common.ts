@@ -202,6 +202,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'session-archive-confirm-dialog': {
     ...panelClose,
+    'modal.confirmation': confirmation,
     'dialog.scrim': `${modalMask}::after`,
     'label.primary': `${confirmation} :is(h2.c1-title,p.c1-description)`
   },
@@ -927,6 +928,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
   },
   'task-detail': {
     ...modalBindings,
+    'modal.confirmation': `${confirmation}.c0-confirmDialog`,
     'dialog.scrim': `${modalMask}::after`,
     ...navigationTabs('.c0-detailTabs[role="tablist"] > button.c0-detailTab[role="tab"]'),
     'field.select': '.c0-ruleIntervalStepper',

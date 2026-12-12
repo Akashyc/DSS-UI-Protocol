@@ -156,15 +156,20 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
 
 /** 模型菜单可独立挂载；宿主和标本分别提供精确的部件类名。 */
 export function whaleModelSelectBindings(trigger: string, menu: string, prefix: string, material: string, check: string): SurfaceBindings {
-  const cell = `${menu}[role="menu"] > button.${prefix}cell[role="menuitem"]`
+  const cell = `${menu}[role="menu"] button.${prefix}cell[role="menuitem"]`
   const radio = `${menu} button.${prefix}option[role="menuitemradio"]`
   const option = `:is(${radio},${cell})`
+  // 只让一个候选项拥有导航高亮。已选项由宿主绘制的尾勾表示。
+  const keyboard = `${menu}:has(button:focus-visible)`
+  const current = `:is([data-highlighted],.${prefix}optionActive)`
+  const active = `${option}:enabled:focus-visible, ${option}:enabled${current}:not(${keyboard} *)`
   const plate = `${menu} > div.${material}[aria-hidden="true"]`
   const heading = `${menu} [data-menu-group] > [data-menu-group-heading]`
   const searchRow = `${menu} > .${prefix}searchRow`
   const search = `${searchRow} > span.${prefix}search`
   const input = `${search} > input[type="text"][role="searchbox"]`
   const clear = `${searchRow} > button.${prefix}searchClear`
+  const focus = `${trigger}:focus-visible:not([data-selection-focus]), ${option}:focus-visible, ${clear}:focus-visible`
   return {
     'control.palette': `${trigger}, ${menu}`,
     'control.edge': `${trigger}, ${option}`,
@@ -187,12 +192,13 @@ export function whaleModelSelectBindings(trigger: string, menu: string, prefix: 
     'menu.group.heading': heading,
     'menu.group.stuck': `${heading}[data-stuck]`,
     'choice.option': option,
-    'choice.option.hover': `${radio}:enabled:is([data-highlighted],.${prefix}optionActive,:focus-visible), ${cell}:enabled:is(:hover,:focus-visible), ${radio}:enabled:not(.${prefix}modelOption):hover`,
-    'choice.option.selected': `${radio}[aria-checked="true"]`,
+    'choice.option.hover': `${option}:enabled:hover:not(${keyboard} *, ${menu}:has(button${current}) *)`,
+    'choice.option.selected': active,
     'menu.item.selected.check': `${radio}[aria-checked="true"] > .${prefix}check > ${check}`,
     'label.secondary': `${cell} > .${prefix}cellValue, ${trigger} > .${prefix}triggerEffort`,
     'icon.ink': `${trigger} > .${prefix}chevron, ${cell} > .${prefix}cellChevron`,
-    'control.focus.inset': `${trigger}:focus-visible:not([data-selection-focus]), ${option}:focus-visible, ${clear}:focus-visible`,
+    'control.focus.inset': focus,
+    'field.system-focus': focus,
     'control.disabled': `${trigger}:disabled, ${option}:disabled, ${clear}:disabled`
   }
 }
