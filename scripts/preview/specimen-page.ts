@@ -146,9 +146,17 @@ function formatDescriptions(html: string) {
   )
 }
 
+/** 冻结图鉴未附带鲸尾 APNG。只移除引用该遮罩的增强分支，沿用标本内嵌的静态 SVG。 */
+function useStaticWhaleTail(html: string) {
+  return html.replace(/^@supports \(mask-mode: alpha\) and \(mask-image: url\(''\)\) \{[^<]*?^\}/gmu, (block) =>
+    /mask: url\('\.\/running-whale@2x\.(?:c[02]-)?png'\)/u.test(block) ? '' : block
+  )
+}
+
 export async function readSpecimenPage(name: string) {
   const html = await readFile(new URL(name, specimenGallery), 'utf8')
   if (!layoutPages.includes(name)) return html
-  const page = name === 'product-settings.html' || name === 'product-dock.html' ? fitWindowSpecimens(html) : html
+  let page = name === 'product.html' || name === 'product-settings.html' ? useStaticWhaleTail(html) : html
+  if (name === 'product-settings.html' || name === 'product-dock.html') page = fitWindowSpecimens(page)
   return formatDescriptions(page).replace('</head>', `${specimenLayout}\n</head>`)
 }

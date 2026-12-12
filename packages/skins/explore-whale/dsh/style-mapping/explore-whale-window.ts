@@ -1,12 +1,13 @@
 import { renderSurfaceRules, type SurfaceBindings } from '../../../../ui/index.ts'
 import { whalePaint, type ExploreWhaleMaterial } from '../../explore-whale.ts'
-import { renderWhaleSelectionStyles } from '../../motion/surfaces.ts'
+import { renderWhaleSelectionStyles, whaleMotionRules, whaleToolBindings } from '../../motion/surfaces.ts'
 import { renderWhaleButtonStyles } from '../../whale-button.ts'
 import { whaleControlRules } from '../../whale-controls.ts'
 import { whaleConversationRules } from '../../whale-conversation.ts'
 import { whalePrimitiveRules } from '../../whale-primitives.ts'
 import { whaleShellRules } from '../../whale-shell.ts'
 import { renderWhaleSurfaceBindings, whaleSurfaceRules } from '../../whale-surfaces.ts'
+import { staticToolTitles } from '../tool-motion.ts'
 import { settingsFieldBindings, settingsMenuAnchorStyles } from './settings-menu-anchor.ts'
 import { whaleCompactToolbarBindings, whaleConversationBindings, whaleConversationProjection } from './whale-conversation.ts'
 import { whaleHostButtons, whaleHostModelSelect, whaleNativeSwitchBindings, whalePrimitiveBindings, whalePrimitiveProjection } from './whale-primitives.ts'
@@ -27,6 +28,7 @@ let hostSurfaces: string | undefined
 
 // 单独渲染控件族，避免把终端 settings.panel 混入宿主同名窗口部位。
 const selections = renderWhaleSelectionStyles(hostBindings, scopes)
+const tools = renderSurfaceRules(whaleMotionRules, whaleToolBindings, scopes) + staticToolTitles(`${base} [data-chat-flow]`)
 const compactToolbar = renderWhaleSurfaceBindings(whaleCompactToolbarBindings, scopes)
 const modelSelect = renderSurfaceRules(whaleSurfaceRules, whaleHostModelSelect, scopes)
 const settingsFields = renderWhaleSurfaceBindings(settingsFieldBindings, scopes)
@@ -43,7 +45,6 @@ const dragRelief = [
   `${drag} [data-step-process-content] [data-chat-node-key] {anchor-scope:none;}`,
   `${drag} [data-step-process-content] [data-subcalls] {anchor-name:none;}`
 ].join('\n')
-const toolRunKeyframes = `@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {@keyframes dss-whale-tool-run {from {background-position:-40% 0;} to {background-position:140% 0;}}}`
 
 /** 额外绑定只来自消费端源码，不接受用户偏好中的选择器。 */
 export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBindings?: SurfaceBindings) {
@@ -51,5 +52,5 @@ export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBi
     ? renderSurfaceRules(rules, { ...extraBindings, ...hostBindings }, scopes)
     : (hostSurfaces ??= renderSurfaceRules(rules, hostBindings, scopes))
   const paint = (mode: 'light' | 'dark') => `${scopes[mode]} {${whalePaint(material, mode)}}`
-  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${toolRunKeyframes}\n${surfaces}\n${selections}\n${menuPhases}\n${dragRelief}\n${settingsMenuAnchorStyles}\n${settingsFields}\n${buttons}\n${switches}\n${modelSelect}\n${compactToolbar}`
+  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${surfaces}\n${selections}\n${tools}\n${menuPhases}\n${dragRelief}\n${settingsMenuAnchorStyles}\n${settingsFields}\n${buttons}\n${switches}\n${modelSelect}\n${compactToolbar}`
 }

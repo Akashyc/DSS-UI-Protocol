@@ -17,6 +17,7 @@ import { whaleActions, whaleProjection } from '../../explore-whale.ts'
 import { bindWhaleSidebar } from '../../motion/feedback.ts'
 import { watchWhaleSelection } from '../../motion/selection-group.ts'
 import { bindWhaleMenu, whaleMenuPortal } from '../menu-motion.ts'
+import { watchWhaleTools } from '../tool-motion.ts'
 import { syncSettingsSelectionMenus } from './settings-menu-anchor.ts'
 import { dockTab } from './whale-conversation.ts'
 
@@ -213,6 +214,7 @@ export function mountWhaleShellGeometry(): Dispose {
   const menus = new Map<HTMLElement, ReturnType<typeof bindWhaleMenu>>()
   let navigation: ReturnType<typeof bindAction> | undefined
   let sidebar: ReturnType<typeof bindWhaleSidebar> | undefined
+  let tools: ReturnType<typeof watchWhaleTools> | undefined
   const selections: ReturnType<typeof watchWhaleSelection>[] = []
   let tail: { node: SVGElement; action: ReturnType<typeof bindAction> } | undefined
   const movable = () => !document.hidden && !reduce.matches && !forced.matches && !body.hasAttribute('data-dss-hud-lite')
@@ -259,6 +261,7 @@ export function mountWhaleShellGeometry(): Dispose {
     navigation = undefined
     stopHover()
     sidebar?.settle()
+    tools?.settle()
     for (const selection of selections) selection.settle()
   }
   function sway(event: PointerEvent) {
@@ -275,6 +278,7 @@ export function mountWhaleShellGeometry(): Dispose {
   }
 
   let holder: HTMLElement | null = null
+  let centerNode: HTMLElement | null = null
   let leftNode: HTMLElement | null = null,
     rightNode: HTMLElement | null = null
   let measuredPanel: HTMLElement | undefined
@@ -330,6 +334,8 @@ export function mountWhaleShellGeometry(): Dispose {
     stopFeedback()
     sidebar?.dispose()
     sidebar = undefined
+    tools?.dispose()
+    tools = undefined
     for (const selection of selections.splice(0)) selection.dispose()
     cancelAnimationFrame(raf)
     raf = 0
@@ -403,10 +409,12 @@ export function mountWhaleShellGeometry(): Dispose {
     const next = document.querySelector<HTMLElement>(frame)
     const l = next?.querySelector<HTMLElement>(`:scope > ${leftCol}`) ?? null
     const r = next?.querySelector<HTMLElement>(`:scope > ${rightCol}`) ?? null
-    if (next !== holder || l !== leftNode || r !== rightNode) {
+    const middle = next?.querySelector<HTMLElement>(`:scope > ${centerCol}`) ?? null
+    if (next !== holder || l !== leftNode || r !== rightNode || middle !== centerNode) {
       clear()
       flags.disconnect()
       holder = next
+      centerNode = middle
       leftNode = l
       rightNode = r
       if (next) {
@@ -425,6 +433,7 @@ export function mountWhaleShellGeometry(): Dispose {
       }
       bindSidebar()
       const reduced = () => !movable() || Boolean(holder?.hasAttribute('data-dragging'))
+      if (middle) tools = watchWhaleTools(middle, reduced)
       if (l) {
         sizes.observe(l)
         selections.push(watchWhaleSelection(l, sessionItem, '[role="tree"]', reduced))

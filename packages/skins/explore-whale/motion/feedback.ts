@@ -65,7 +65,7 @@ export function bindWhaleToolFeedback() {
   }
 
   return {
-    foreground(line: HTMLElement | null, reduced = false) {
+    foreground(line: HTMLElement | null, reduced = false, finished?: () => void) {
       if (disposed) return
       const changed = front !== line
       front = line
@@ -85,17 +85,21 @@ export function bindWhaleToolFeedback() {
       )
       sweep = animation
       animation.onfinish = () => {
-        if (sweep === animation) sweep = undefined
+        if (sweep !== animation) return
+        sweep = undefined
+        finished?.()
       }
     },
-    success(pins: HTMLElement, reduced = false) {
+    success(pins: HTMLElement, reduced = false, finished?: () => void) {
       if (disposed) return
       if (reduced) return settle()
       if (pulses.has(pins) || pins.ownerDocument.hidden) return
       const animation = pins.animate([{ opacity: 0 }, { opacity: 1, offset: 0.24 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' })
       pulses.set(pins, animation)
       animation.onfinish = () => {
-        if (pulses.get(pins) === animation) pulses.delete(pins)
+        if (pulses.get(pins) !== animation) return
+        pulses.delete(pins)
+        finished?.()
       }
     },
     settle,

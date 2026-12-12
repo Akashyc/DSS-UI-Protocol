@@ -3,6 +3,7 @@ import { bindWhaleOverlay } from '../motion/overlay.ts'
 import { mountWhaleScrollbars } from '../motion/scrollbars.ts'
 import { whaleReducedMedia } from '../motion/timing.ts'
 import { bindSelectionExample } from './selection.ts'
+import { bindToolExample } from './tool-feedback.ts'
 
 const { window, document } = globalThis
 const scrollSamples: ShadowRoot[] = []
@@ -15,6 +16,8 @@ window.addEventListener('pagehide', (event) => {
 })
 
 for (const figure of document.querySelectorAll<HTMLElement>('[data-whale-selection]')) bindSelectionExample(figure)
+const toolExample = document.getElementById('whale-tool-motion')
+if (toolExample) bindToolExample(toolExample)
 
 for (const figure of document.querySelectorAll('[data-skin-supplement="menu-motion"], [data-skin-supplement="sidebar-motion"]')) {
   const stage = figure.querySelector<HTMLElement>('.stage')!

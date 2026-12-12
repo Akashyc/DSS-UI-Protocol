@@ -18,6 +18,7 @@ export const whaleMotionRules: readonly SurfaceRule[] = [
   { part: 'motion.menu.below', css: 'transform-origin:center;transform:scale(var(--dss-whale-menu-direction,1),-1);' },
   { part: 'motion.menu.edge-x', css: `${edge}top:auto;height:2px;background:linear-gradient(to right,${spark},${signal} 11%,transparent 94%);` },
   { part: 'motion.menu.edge-y', css: `${edge}left:auto;width:2px;background:linear-gradient(to bottom,${spark},${signal} 11%,transparent 94%);` },
+  { part: 'motion.tool.title', css: 'position:relative;' },
   { part: 'motion.tool.track', css: `${track}height:2px;` },
   {
     part: 'motion.tool.line',
@@ -29,6 +30,14 @@ export const whaleMotionRules: readonly SurfaceRule[] = [
     background:var(--pin) left top / 3px 3px no-repeat,var(--pin) right bottom / 3px 3px no-repeat;`
   }
 ]
+
+const toolMark = '[data-dss-whale-tool]'
+export const whaleToolBindings: SurfaceBindings = {
+  'motion.tool.title': `[data-disclosure-header]:has(> ${toolMark})`,
+  'motion.tool.track': '[data-dss-whale-tool="sweep"]',
+  'motion.tool.line': '[data-dss-whale-tool="sweep"] > span',
+  'motion.tool.pins': '[data-dss-whale-tool="pins"]'
+}
 
 const trackSelector = '[data-dss-whale-signal]'
 const itemRules: readonly SurfaceRule[] = [

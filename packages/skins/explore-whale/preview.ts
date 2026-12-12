@@ -5,10 +5,13 @@ import { build } from 'esbuild'
 
 import type { SkinPreviewModule } from '../../../scripts/preview/gallery-types.ts'
 import { specimenGallery } from '../../../scripts/preview/specimen-page.ts'
+import { staticToolTitles } from './dsh/tool-motion.ts'
 import type * as ExploreWhale from './index.ts'
 import type { WhaleButtonVariant } from './index.ts'
+import { whaleToolBindings } from './motion/surfaces.ts'
 import { renderButtonPage } from './preview/button-page.ts'
 import { whaleShadowOverlay } from './preview/gallery-native-specimens.ts'
+import { toolFigure } from './preview/tool-feedback.ts'
 
 export const createPreview: SkinPreviewModule['createPreview'] = async ({ compiledSkinDirectory }) => {
   const api = (await import(new URL('index.js', compiledSkinDirectory).href)) as typeof ExploreWhale
@@ -306,6 +309,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
             const renderedBody = replaceSwitches(withInputs)
             const sheets = [
               overlay,
+              renderedBody.includes('data-shimmer="true"') && (renderedBody.includes('data-tool=') || id === 'bash-row') ? staticToolTitles(':host') : '',
               Object.hasOwn(specimenScroll, id)
                 ? renderWhaleSurfaces({ 'material.palette': ':scope', ...whaleScrollbarBindings(specimenScroll[id]) }, scopes)
                 : '',
@@ -321,6 +325,22 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
           }
         )
         if (row.samples) coverage.push(row)
+        if (id === 'tool-row') {
+          const css = renderWhaleSurfaces({ 'material.palette': ':scope', ...whaleToolBindings }, scopes)
+          return rendered
+            .replace('失败 / 中断 / 运行中：颜色与扫光，版式不变', '失败、中断和运行中的工具行')
+            .replace('运行态的行内扫光为静态近似（真实动画 1.5s 无限循环）', '静态标本保留运行标记。上方演示可以查看单次扫光与完成提示。')
+            .replace('里（运行态扫光），示例保留该包裹层，扫光以静态近似呈现（真实动画 1.5s 无限循环）；', '里。鲸影保留标题文字，隐藏重复的扫光层。')
+            .replace('<figure class="spec">', (start) => toolFigure(`${paint}\n${css}`) + start)
+        }
+        if (id === 'bash-row') {
+          return rendered
+            .replace('运行中：字形交叉淡入 + 行内扫光（描述取自流式参数）', '命令运行中，描述随参数更新')
+            .replace(
+              '悬停与扫光均为静态近似：真实规则是 .root:hover .iconIdle / .chevronHover，真实动画 1.5s 无限循环',
+              '静态标本展示运行标记，悬停时的图标切换沿用宿主规则。'
+            )
+        }
         if (id === 'button') {
           return rendered
             .replace(

@@ -105,7 +105,7 @@ export const whaleConversationBindings = {
   'chat.answer-cursor': `${liveAnswer} > ${answerBody} > ${local('markdown')}:last-child > p:last-child::after`,
   'chat.reasoning': `${thinking}[data-expanded] ${local('thinkBody')}`,
   'chat.reasoning-active': `${liveThinking}${outsideProcess} [data-disclosure-header]`,
-  'chat.tool-running': `${tool}[data-state="running"]${outsideProcess}`,
+  'chat.tool-running': `${tool}[data-state="running"] > [data-disclosure-header], ${tool}[data-state="running"] > * > [data-disclosure-header]`,
   'chat.code-block': `${fence} pre, ${markdown} pre:not(.md-code-block *)`,
   'chat.code-text': `${fence} pre code, ${markdown} pre:not(.md-code-block *) code`,
   'chat.inline-code': `${markdown} :not(pre) > code:not(pre *, .md-code-block *)`,
