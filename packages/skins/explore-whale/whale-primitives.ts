@@ -69,7 +69,7 @@ const palette = {
   'menu-heading': ['rgb(255 255 255 / 94%)', 'rgb(24 25 29 / 92%)'],
   'settings-card': ['rgb(255 255 255 / 26%)', 'rgb(31 33 38 / 30%)'],
   'settings-stroke': ['rgb(20 22 26 / 14%)', 'rgb(255 255 255 / 14%)'],
-  'scroll-thumb': ['color-mix(in srgb,var(--dss-whale-focus-ink) 94%,#000)', 'color-mix(in srgb,var(--dss-whale-focus-ink) 94%,#fff)'],
+  'scroll-thumb': [exploreWhaleColors.idle.light, exploreWhaleColors.idle.dark],
   'scroll-hover': ['color-mix(in srgb,var(--dss-whale-focus-ink) 88%,#000)', 'color-mix(in srgb,var(--dss-whale-focus-ink) 88%,#fff)'],
   'scroll-active': ['color-mix(in srgb,var(--dss-whale-focus-ink) 78%,#000)', 'color-mix(in srgb,var(--dss-whale-focus-ink) 78%,#fff)'],
   toast: ['rgb(255 255 255 / 97%)', 'rgb(24 25 29 / 96%)'],
@@ -142,6 +142,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   paletteFor('light'),
   paletteFor('dark'),
   { part: 'material.palette', when: 'dark', css: '--dss-whale-tertiary:#7c828b;' },
+  { part: 'material.palette', when: 'lite', css: '--dss-whale-frame-transition:none;' },
   { part: 'typography.prose', css: 'text-shadow:none;' },
   { part: 'typography.monospace', css: 'text-shadow:none;' }, // C1434–1441
 
@@ -166,25 +167,27 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'menu.item.focus', css: 'outline:2px solid var(--dss-whale-focus-ink);outline-offset:-2px;' },
   { part: 'menu.item.pointer', css: 'transform:none;' },
 
-  // 不给标准路径套透明空闲态：浏览器的浮动轨道没有可测的 DOM 命中区。
+  // 轨道尺寸由绑定决定。滑块仅绘制居中的细线，保留两侧透明部分的原生命中。
   {
     part: 'scrollbar.standard',
     css: `@supports selector(::-webkit-scrollbar) { scrollbar-width:auto; scrollbar-color:auto; }
     @supports not selector(::-webkit-scrollbar) { scrollbar-color:var(--dss-whale-scroll-thumb) transparent; }`
   },
-  { part: 'scrollbar.viewport', css: `--dss-whale-scroll-x:var(--dss-whale-scroll-idle,100%); --dss-whale-scroll-y:var(--dss-whale-scroll-idle,100%);` },
+  { part: 'scrollbar.viewport', css: '--dss-whale-scroll-stroke:3px; &:focus-visible {--dss-whale-scroll-stroke:var(--dss-whale-rail-size);}' },
   { part: 'scrollbar.size', css: 'width:var(--dss-whale-rail-size); height:var(--dss-whale-rail-size);' },
   { part: 'scrollbar.rail', css: 'background:transparent;' },
   { part: 'scrollbar.track', css: 'background:transparent;' },
   { part: 'scrollbar.corner', css: 'background:transparent;' },
-  { part: 'scrollbar.thumb', css: 'border-radius:0;background-color:var(--dss-whale-scroll-thumb);' },
-  ...(['x', 'y'] as const).map((axis) => ({
-    part: `scrollbar.thumb.${axis}`,
-    css: `border-radius:0; background-color:var(--dss-whale-scroll-thumb);
-    background-color:color-mix(in srgb,var(--dss-whale-scroll-thumb) var(--dss-whale-scroll-${axis}),transparent);`
+  {
+    part: 'scrollbar.thumb',
+    css: 'border-radius:0; background:linear-gradient(var(--dss-whale-scroll-thumb) 0 0) center no-repeat;'
+  },
+  { part: 'scrollbar.thumb.x', css: 'background-size:100% var(--dss-whale-scroll-stroke);' },
+  { part: 'scrollbar.thumb.y', css: 'background-size:var(--dss-whale-scroll-stroke) 100%;' },
+  ...(['hover', 'active'] as const).map((state) => ({
+    part: `scrollbar.thumb.${state}`,
+    css: `--dss-whale-scroll-stroke:var(--dss-whale-rail-size);background-image:linear-gradient(var(--dss-whale-scroll-${state}) 0 0);`
   })),
-  { part: 'scrollbar.thumb.hover', css: 'background-color:var(--dss-whale-scroll-hover);' },
-  { part: 'scrollbar.thumb.active', css: 'background-color:var(--dss-whale-scroll-active);' },
 
   // 账户通知保留后层的投影和位移。只有前层显示正文、图标和关闭操作。
   {
@@ -197,10 +200,11 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
 
   // C3334–3338、C3382–3398：标准确认板与非输入栏主按钮。保留可用性、焦点和禁用弱化。
   { part: 'modal.panel', css: 'background:var(--dss-whale-menu); backdrop-filter:blur(14px);' },
-  // 首启步骤和快捷键速查由内容区或底栏提供底距，外壳不再叠加留白。
-  { part: 'modal.content-inset', css: 'padding-block-end:0;' },
+  // 首启、预览版说明与快捷键的内容区自带底距。取消这三类外壳的整板淡入，仅播放外框入场。
+  { part: 'modal.content-inset', css: 'padding-block-end:0;animation-name:none;' },
   { part: 'modal.plane', css: whaleModalPlane() },
-  { part: 'modal.shortcut-plane', css: whaleModalPlane('translateY(30px)') },
+  // 快捷键弹窗的 30px 下移由原生定位保留。
+  { part: 'modal.shortcut-plane', css: whaleModalPlane() },
   { part: 'modal.panel', when: 'lite', css: 'background:var(--dss-whale-menu-lite);backdrop-filter:none;' },
   {
     part: 'button.primary.outline',

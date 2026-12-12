@@ -1,4 +1,4 @@
-import { whaleActions, whaleEnterCurve, whaleExitCurve, whaleMenuAction, whaleMenuReplaceMs } from './timing.ts'
+import { whaleActions, whaleDialogTransform, whaleEnterCurve, whaleExitCurve, whaleMenuAction, whaleMenuReplaceMs } from './timing.ts'
 
 export type WhaleOverlay =
   | { kind: 'menu'; panel: HTMLElement; body?: HTMLElement; edgeX: HTMLElement; edgeY: HTMLElement }
@@ -93,7 +93,7 @@ export function bindWhaleOverlay(layers: WhaleOverlay, onExited?: () => void) {
     } else {
       if (veil) effects.push(veil.animate({ opacity: [at, end] }, timing))
       if (panel.ownerDocument.defaultView?.matchMedia('(min-width: 761px)').matches) {
-        const frames = [at, end].map((value) => ({ transform: `translateY(${(1 - value) * 5}px) scale(${0.985 + 0.015 * value})` }))
+        const frames = [at, end].map((value) => ({ transform: whaleDialogTransform(value) }))
         effects.push(layers.plane.animate(frames, timing))
       }
     }

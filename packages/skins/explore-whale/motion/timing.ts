@@ -22,6 +22,8 @@ export const whaleActions = {
 export const whaleReducedMedia = '(prefers-reduced-motion: reduce), (forced-colors: active)'
 export const whaleMenuAction = { ...surface, durationMs: 140, exitDurationMs: 85 } as const
 export const whaleMenuReplaceMs = 60
+/** 自有确认框和窗口皮肤共用同一段外框行程，正文不继承位移。 */
+export const whaleDialogTransform = (progress: number) => `translateY(${(1 - progress) * 5}px) scale(${0.985 + 0.015 * progress})`
 export const whaleEnterCurve = `cubic-bezier(${enter.join(',')})`
 export const whaleExitCurve = `cubic-bezier(${exit.join(',')})`
 export const whaleSelectionMs = 160

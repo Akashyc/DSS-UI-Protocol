@@ -75,7 +75,6 @@ export const whalePrimitiveProjection: readonly SurfaceRule[] = [
   },
   { part: 'host.material.tokens', when: 'dark', css: '--dsw-alias-label-tertiary:var(--dss-whale-tertiary);' },
   { part: 'host.switch.thumb', css: 'display:none;' },
-  { part: 'host.scrollbar.inset', css: '--dss-whale-scroll-track-inset:1px;--dss-whale-scroll-idle:0%;' },
   // rc.5 在每个元素重新声明派生 elevation；保留菜单等部件自己的 stroke 色，不能从 body 传已求值的整条阴影。
   {
     part: 'material.elevation',
@@ -223,7 +222,6 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'menu.item.selected.fill': `${item}._selectedFill_70kcw_313${enabled}`,
   'menu.item.pointer': `${item}:is(:hover,:active)`,
   ...whaleScrollbarBindings(whaleHostScrollbars),
-  'host.scrollbar.inset': `[data-conversation-content] [data-conversation-scroll]${outsideLocal}`,
   'account.notice': accountNotice,
   'account.notice.covered': `${accountNotice}[data-front="false"][aria-hidden="true"] > :is([role="status"],button[aria-label])`,
   'limits.depth-label': depthLabel,
@@ -248,216 +246,57 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'form.row.corners': `${toggleRow}::before`
 }
 
-/** 只观察原生滚动条；不捕获指针、不重放滚动，也不增加命中层。图库内联同一个函数。 */
+/** 滚动时加宽灰色滑块。悬停和按下由原生伪元素处理，无需在指针移动时读取布局。 */
 export function mountWhaleScrollbars(root: HTMLElement, selector: string) {
-  const doc = root.ownerDocument
-  const owner = doc.defaultView
-  if (!owner?.CSS.supports('selector(::-webkit-scrollbar)') || !owner.CSS.supports('background-color', 'color-mix(in srgb, black, transparent)')) return
+  const owner = root.ownerDocument.defaultView
+  if (!owner?.CSS.supports('selector(::-webkit-scrollbar)')) return
   const view = owner
-
-  type Hit = { node: HTMLElement; axis: 0 | 1 }
-  const props = ['--dss-whale-scroll-x', '--dss-whale-scroll-y']
-  const idle = '--dss-whale-scroll-idle'
-  const scrollDelay = 700
-  const active = new Map<HTMLElement, Map<string, () => void>>()
-  const scrolling = new Map<HTMLElement, number>()
+  const forced = view.matchMedia('(forced-colors: active)')
   const controller = new view.AbortController()
   const options = { capture: true, passive: true, signal: controller.signal }
-  const forced = view.matchMedia('(forced-colors: active)')
-  let hovered: Hit | undefined
-  let pressed: Hit | undefined
-  let focused: HTMLElement | undefined
-  function override(node: HTMLElement, prop: string, value: string) {
-    const previous = node.style.getPropertyValue(prop)
-    const priority = node.style.getPropertyPriority(prop)
-    node.style.setProperty(prop, value, priority)
-    return () => node.style.setProperty(prop, previous, priority)
-  }
-  const restoreIdle = override(root, idle, '0%')
+  const prop = '--dss-whale-scroll-stroke'
+  const stroke = 'var(--dss-whale-rail-size)'
+  const active = new Map<HTMLElement, { previous: string; priority: string; timer?: number }>()
 
-  const scrollerFor = (target: EventTarget | null) =>
-    !forced.matches && target instanceof view.HTMLElement && target !== root && root.contains(target) && target.matches(selector) ? target : undefined
-
-  function hitTrack(node: HTMLElement | undefined, x: number, y: number): Hit | undefined {
-    if (!node) return
-    const { offsetWidth, offsetHeight, clientLeft, clientTop, clientWidth, clientHeight } = node
-    if (offsetWidth - clientWidth <= 1 && offsetHeight - clientHeight <= 1) return
-    const style = view.getComputedStyle(node)
-    const width = style.getPropertyValue('scrollbar-width')
-    const color = style.getPropertyValue('scrollbar-color')
-    if ((width && width !== 'auto') || (color && color !== 'auto')) return
-    const pixel = (value: string) => Math.round(Number.parseFloat(value)) || 0
-    const left = pixel(style.borderLeftWidth)
-    const right = offsetWidth - pixel(style.borderRightWidth),
-      bottom = offsetHeight - pixel(style.borderBottomWidth)
-    const clientRight = clientLeft + clientWidth,
-      clientBottom = clientTop + clientHeight
-    const leftGutter = clientLeft - left,
-      rightGutter = right - clientRight,
-      bottomGutter = bottom - clientBottom
-    if (Math.max(leftGutter, rightGutter, bottomGutter) <= 1) return
-    const rect = node.getBoundingClientRect()
-    const px = ((x - rect.left) * offsetWidth) / rect.width,
-      py = ((y - rect.top) * offsetHeight) / rect.height
-    const inset =
-      Number.parseFloat(style.getPropertyValue('--dss-whale-scroll-track-inset')) ||
-      Number.parseFloat(style.getPropertyValue('--dsh-scrollbar-track-margin')) ||
-      0
-    const overflows = (overflow: string, size: number, client: number) => overflow === 'scroll' || (overflow === 'auto' && size > client)
-    // 两侧都留 gutter 时，只有方向对应的一侧有真实滚动条。
-    const gutterOnLeft = clientLeft > left && (right <= clientRight || style.direction === 'rtl')
-    if (
-      overflows(style.overflowY, node.scrollHeight, clientHeight) &&
-      py >= clientTop + inset &&
-      py < clientBottom - inset &&
-      (gutterOnLeft ? px >= left && px < clientLeft : px >= clientRight && px < right)
-    )
-      return { node, axis: 1 }
-    if (overflows(style.overflowX, node.scrollWidth, clientWidth) && py >= clientBottom && py < bottom && px >= clientLeft + inset && px < clientRight - inset)
-      return { node, axis: 0 }
+  function stop(node: HTMLElement) {
+    const state = active.get(node)
+    if (!state) return
+    view.clearTimeout(state.timer)
+    if (node.style.getPropertyValue(prop) === stroke) node.style.setProperty(prop, state.previous, state.priority)
+    active.delete(node)
   }
 
-  function update(node?: HTMLElement) {
-    if (!node) return
-    const state = active.get(node) ?? new Map<string, () => void>()
-    props.forEach((prop, axis) => {
-      const reveal =
-        focused === node || scrolling.has(node) || (hovered?.node === node && hovered.axis === axis) || (pressed?.node === node && pressed.axis === axis)
-      if (state.has(prop) === reveal) return
-      if (reveal) state.set(prop, override(node, prop, '100%'))
-      else {
-        state.get(prop)?.()
-        state.delete(prop)
-      }
-    })
-    if (state.size) active.set(node, state)
-    else active.delete(node)
+  function clear() {
+    for (const node of active.keys()) stop(node)
   }
 
-  function setHover(next?: Hit) {
-    const previous = hovered
-    if (previous?.node === next?.node && previous?.axis === next?.axis) return
-    hovered = next
-    update(previous?.node)
-    update(next?.node)
-  }
-
-  function release() {
-    const previous = pressed
-    pressed = undefined
-    update(previous?.node)
-  }
-
-  function stopScroll(node: HTMLElement) {
-    view.clearTimeout(scrolling.get(node))
-    if (scrolling.delete(node)) update(node)
-  }
-
-  function trackMouse(event: PointerEvent) {
-    if (event.pointerType !== 'mouse') return
-    if (!(event.buttons & 1)) release()
-    setHover(hitTrack(scrollerFor(event.target), event.clientX, event.clientY))
-  }
-
-  function clearActivity() {
-    hovered = pressed = focused = undefined
-    for (const timer of scrolling.values()) view.clearTimeout(timer)
-    for (const state of active.values()) for (const restore of state.values()) restore()
-    scrolling.clear()
-    active.clear()
-  }
-
-  function syncFocus() {
-    const previous = focused
-    const next = scrollerFor(doc.activeElement)
-    focused = next?.matches(':focus-visible') ? next : undefined
-    update(previous)
-    update(focused)
-  }
-  doc.addEventListener('focusin', syncFocus, options)
-  doc.addEventListener(
-    'focusout',
-    () => {
-      const previous = focused
-      focused = undefined
-      update(previous)
-    },
-    options
-  )
-  syncFocus()
-  doc.addEventListener('pointermove', trackMouse, options)
-  doc.addEventListener('pointerover', trackMouse, options)
-  doc.addEventListener(
-    'pointerdown',
-    (event) => {
-      if (event.pointerType !== 'mouse' || event.button !== 0) return
-      pressed = hitTrack(scrollerFor(event.target), event.clientX, event.clientY)
-      update(pressed?.node)
-    },
-    options
-  )
-  doc.addEventListener(
-    'pointerup',
-    (event) => {
-      if (event.pointerType !== 'mouse' || event.button !== 0) return
-      if (pressed) setHover(hitTrack(scrollerFor(doc.elementFromPoint(event.clientX, event.clientY)), event.clientX, event.clientY))
-      release()
-    },
-    options
-  )
-  doc.addEventListener(
-    'pointerout',
-    (event) => {
-      if (event.pointerType === 'mouse' && !event.relatedTarget) setHover()
-    },
-    options
-  )
-  doc.addEventListener(
-    'pointercancel',
-    (event) => {
-      if (event.pointerType === 'mouse') {
-        setHover()
-        release()
-      }
-    },
-    options
-  )
-  view.addEventListener('blur', clearActivity, options)
-  view.addEventListener('focus', syncFocus, options)
-  forced.addEventListener(
-    'change',
-    () => {
-      clearActivity()
-      syncFocus()
-    },
-    options
-  )
-  doc.addEventListener(
+  root.addEventListener(
     'scroll',
-    (event) => {
-      const node = scrollerFor(event.target)
-      if (!node) return
-      view.clearTimeout(scrolling.get(node))
-      scrolling.set(
-        node,
-        view.setTimeout(() => stopScroll(node), scrollDelay)
-      )
-      update(node)
+    ({ target }) => {
+      if (forced.matches || !(target instanceof view.HTMLElement) || target === root || !target.matches(selector)) return
+      let state = active.get(target)
+      if (!state) {
+        state = { previous: target.style.getPropertyValue(prop), priority: target.style.getPropertyPriority(prop) }
+        active.set(target, state)
+        target.style.setProperty(prop, stroke, state.priority)
+      }
+      view.clearTimeout(state.timer)
+      state.timer = view.setTimeout(() => stop(target), 700)
     },
     options
   )
-  doc.addEventListener(
+  root.addEventListener(
     'scrollend',
-    (event) => {
-      const node = scrollerFor(event.target)
-      if (node) stopScroll(node)
+    ({ target }) => {
+      if (target instanceof view.HTMLElement) stop(target)
     },
     options
   )
+  view.addEventListener('blur', clear, options)
+  forced.addEventListener('change', clear, options)
 
   return () => {
     controller.abort()
-    clearActivity()
-    restoreIdle()
+    clear()
   }
 }

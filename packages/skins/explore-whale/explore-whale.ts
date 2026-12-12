@@ -1,17 +1,25 @@
 import { accentText, contrast, fromOklch, toOklch } from '../../ui/color.ts'
 import { defineSkin, type SkinDefinition } from '../../ui/index.ts'
-import { whaleActions } from './motion/timing.ts'
+import { whaleActions, whaleDialogTransform, whaleEnterCurve } from './motion/timing.ts'
 
 export { whaleActions }
 
 // 铰链放在近端，让宽面向内退，而不是将远角投出裁切边界。
 export const whaleProjection = { depth: 1000, side: 3.5, sideRake: 1.25, sideRise: 5, panel: 6.5, chat: 3.5 } as const
-export const whaleModalPlane = (offset = '') => `@media (min-width:761px) and (prefers-reduced-motion:no-preference) {
-  &:not(:has([aria-modal="true"]:not(dialog))) {
-    transform:${offset} perspective(${whaleProjection.depth}px) rotateY(-${whaleProjection.panel}deg) rotateX(1.6deg);
-    transform-origin:50% 45%;
+// 仅装饰层参与入场。外框始终留在原节点上，恢复动效或关闭子对话框时不重播。
+const frameTiming = `${whaleActions.panel.durationMs}ms ${whaleEnterCurve}`
+export const whaleModalPlane = (offset = '') => `
+  &::after {
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    box-shadow:inset 0 0 0 1px var(--dss-whale-line); opacity:0;
   }
-}`
+  @media (min-width:761px) and (prefers-reduced-motion:no-preference) {
+    ${offset ? `&:not(:has([aria-modal="true"]:not(dialog))) {transform:${offset};}` : ''}
+    &::after { transition:var(--dss-whale-frame-transition,transform ${frameTiming},opacity ${frameTiming}); }
+    @starting-style {
+      &:not(:has([aria-modal="true"]:not(dialog)))::after { transform:${whaleDialogTransform(0)}; opacity:.8; }
+    }
+  }`
 export const whalePlaneRim = `content:"";position:absolute;inset:2px;pointer-events:none;border-radius:inherit;
   box-shadow:inset 1px 1px rgb(255 255 255 / .14),inset -1px -1px rgb(12 14 20 / .14),inset 0 0 0 1px var(--dss-whale-edge-3);`
 
