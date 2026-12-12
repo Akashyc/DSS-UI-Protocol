@@ -8,22 +8,31 @@ export function bindAction(element: HTMLElement | SVGElement) {
   const previous = new Map<string, [string, string]>()
   let animation: ReturnType<typeof animateElement> | undefined
   let disposed = false
+  function play(target: ActionFrame, action: SkinAction, reduced = false) {
+    if (disposed) return
+    const instant = reduced || !action.durationMs
+    // stop 将当前画面交给下一段。直接切换或释放时取消旧动画，不让结束回调写回旧目标。
+    if (instant) animation?.cancel()
+    else animation?.stop()
+    for (const [name, value] of Object.entries(target)) {
+      const key = name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`)
+      if (!previous.has(key)) previous.set(key, [element.style.getPropertyValue(key), element.style.getPropertyPriority(key)])
+      if (instant) element.style.setProperty(key, typeof value === 'number' && (key === 'width' || key === 'height') ? `${value}px` : String(value))
+    }
+    animation = instant ? undefined : animateElement(element, target, { duration: action.durationMs / 1000, ease: action.ease })
+  }
   return {
-    play(target: ActionFrame, action: SkinAction, reduced = false) {
-      if (disposed) return
-      const instant = reduced || !action.durationMs
-      if (instant) animation?.cancel()
-      else animation?.stop()
-      for (const [name, value] of Object.entries(target)) {
-        const key = name.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`)
-        if (!previous.has(key)) previous.set(key, [element.style.getPropertyValue(key), element.style.getPropertyPriority(key)])
-        if (instant) element.style.setProperty(key, typeof value === 'number' && (key === 'width' || key === 'height') ? `${value}px` : String(value))
-      }
-      if (!instant) animation = animateElement(element, target, { duration: action.durationMs / 1000, ease: action.ease })
+    play,
+    playPhase(action: SkinAction, phase: 'enter' | 'exit', reduced = false) {
+      if (phase === 'enter') play(action.to, action, reduced)
+      else
+        play(action.exit ?? action.from, { ...action, durationMs: action.exitDurationMs ?? action.durationMs, ease: action.exitEase ?? action.ease }, reduced)
     },
     dispose() {
+      if (disposed) return
       disposed = true
       animation?.cancel()
+      animation = undefined
       for (const [key, [value, priority]] of previous) element.style.setProperty(key, value, priority)
       previous.clear()
     }

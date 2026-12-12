@@ -26,13 +26,15 @@ export type SkinRule =
       }>
     }[SingleColorPart]
 export type ActionFrame = Readonly<Partial<Record<'opacity' | 'transform' | 'width' | 'height' | 'backgroundColor' | 'borderColor' | 'color', string | number>>>
+type ActionEase = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | readonly [number, number, number, number]
 export type SkinAction = Readonly<{
   from: ActionFrame
   to: ActionFrame
   exit?: ActionFrame
   durationMs: number
   exitDurationMs?: number
-  ease?: 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | readonly [number, number, number, number]
+  ease?: ActionEase
+  exitEase?: ActionEase
 }>
 export type SkinActions = Readonly<Partial<Record<'feedback' | 'panel' | 'layout', SkinAction>>>
 export type SkinDefinition = Readonly<{ rules: readonly SkinRule[]; actions?: SkinActions }>
@@ -94,27 +96,33 @@ function readFrame(value: unknown): ActionFrame {
   return Object.freeze({ ...value })
 }
 
+/** 进入与退出共用曲线校验，复制控制点，避免声明随调用方数组变化。 */
+function readEase(value: unknown): ActionEase {
+  if (value === 'linear' || value === 'easeIn' || value === 'easeOut' || value === 'easeInOut') return value
+  if (Array.isArray(value) && value.length === 4) {
+    const [x1, y1, x2, y2] = value
+    if ([x1, y1, x2, y2].every(Number.isFinite) && x1 >= 0 && x1 <= 1 && x2 >= 0 && x2 <= 1) return Object.freeze([x1, y1, x2, y2] as const)
+  }
+  throw new TypeError('未知的动作曲线')
+}
+
+/** 只保留已声明的动作字段，缺省的退出时长和曲线由执行端继承进入参数。 */
 function readActions(value: unknown): SkinActions {
   if (!record(value) || !hasOnly(value, ['feedback', 'panel', 'layout'])) throw new TypeError('未知的动作类别')
   const result: Partial<Record<keyof SkinActions, SkinAction>> = {}
   for (const [key, item] of Object.entries(value)) {
-    if (!record(item) || !hasOnly(item, ['from', 'to', 'exit', 'durationMs', 'exitDurationMs', 'ease'])) throw new TypeError('动作描述无效')
-    const { durationMs, exitDurationMs, ease } = item
+    if (!record(item) || !hasOnly(item, ['from', 'to', 'exit', 'durationMs', 'exitDurationMs', 'ease', 'exitEase'])) throw new TypeError('动作描述无效')
+    const { durationMs, exitDurationMs, ease, exitEase } = item
     const duration = (ms: unknown): ms is number => typeof ms === 'number' && Number.isFinite(ms) && ms >= 0
     if (!duration(durationMs) || (exitDurationMs !== undefined && !duration(exitDurationMs))) throw new TypeError('动作时长必须是非负毫秒数')
-    if (
-      ease !== undefined &&
-      !(typeof ease === 'string' && ['linear', 'easeIn', 'easeOut', 'easeInOut'].includes(ease)) &&
-      !(Array.isArray(ease) && ease.length === 4 && ease.every(Number.isFinite) && [ease[0], ease[2]].every((x) => x >= 0 && x <= 1))
-    )
-      throw new TypeError('未知的动作曲线')
     result[key as keyof SkinActions] = Object.freeze({
       from: readFrame(item.from),
       to: readFrame(item.to),
       durationMs,
       ...(item.exit === undefined ? {} : { exit: readFrame(item.exit) }),
       ...(exitDurationMs === undefined ? {} : { exitDurationMs }),
-      ...(ease === undefined ? {} : { ease: (Array.isArray(ease) ? Object.freeze([...ease]) : ease) as SkinAction['ease'] })
+      ...(ease === undefined ? {} : { ease: readEase(ease) }),
+      ...(exitEase === undefined ? {} : { exitEase: readEase(exitEase) })
     })
   }
   return Object.freeze(result)

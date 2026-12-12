@@ -84,15 +84,28 @@ test('只复制产物和宿主 React 即可严格编译和执行双入口', asyn
   assert.throws(() => createRequire(join(dir, 'package.json')).resolve('motion'), { code: 'MODULE_NOT_FOUND' })
   await writeFile(
     join(dir, 'consumer.tsx'),
-    `import {actionProps, AnimatePresence, motion, useIsPresent} from './motion/react.js'; import {bindAction, animate} from './motion/dom.js';\nexport const Panel=()=> <AnimatePresence><motion.section {...actionProps({from:{opacity:0},to:{opacity:1},durationMs:250})}>{String(useIsPresent())}</motion.section></AnimatePresence>; export {bindAction,animate};`
+    `import {actionProps, AnimatePresence, motion, useIsPresent} from './motion/react.js'; import {bindAction, animate} from './motion/dom.js';\nexport const Panel=()=> <AnimatePresence><motion.section {...actionProps({from:{opacity:0},to:{opacity:1},durationMs:250,exitEase:[0.4,0,0.8,0.45]})}>{String(useIsPresent())}</motion.section></AnimatePresence>; export {bindAction,animate};`
   )
   run(dir, require.resolve('typescript/bin/tsc'), '--noEmit', '--strict', '--target', 'ES2022', '--module', 'NodeNext', '--jsx', 'react-jsx', 'consumer.tsx')
   const { actionProps } = await import(pathToFileURL(join(dir, 'motion/react.js')).href)
   const { bindAction, animate } = await import(pathToFileURL(join(dir, 'motion/dom.js')).href)
-  const panel = { from: { opacity: 0 }, to: { opacity: 1 }, durationMs: 250, exitDurationMs: 120 }
-  assert.equal(actionProps(panel).transition.duration, 0.25)
-  assert.equal(actionProps(panel).exit.transition.duration, 0.12)
-  assert.deepEqual(actionProps(panel, true).animate, panel.to)
+  const panel = { from: { opacity: 0 }, to: { opacity: 1 }, durationMs: 250, exitDurationMs: 120, ease: 'easeOut' }
+  assert.deepEqual(actionProps(panel).transition, { duration: 0.25, ease: panel.ease })
+  assert.deepEqual(actionProps(panel).exit.transition, { duration: 0.12, ease: panel.ease })
+  const exitEase = [0.4, 0, 0.8, 0.45]
+  const separate = actionProps({ ...panel, exitEase })
+  assert.equal(separate.transition.ease, panel.ease)
+  assert.deepEqual(separate.exit.transition.ease, exitEase)
+  const instant = actionProps({ ...panel, durationMs: 0 })
+  assert.equal(instant.initial, false)
+  assert.deepEqual(instant.animate, panel.to)
+  assert.equal(instant.exit.transition.duration, 0.12)
+  assert.equal(actionProps({ ...panel, exitDurationMs: 0 }).exit.transition.duration, 0)
+  const reduced = actionProps(panel, true)
+  assert.equal(reduced.initial, false)
+  assert.equal(reduced.transition.duration, 0)
+  assert.deepEqual(reduced.animate, panel.to)
+  assert.deepEqual(reduced.exit, panel.to)
   assert.deepEqual(actionProps(), { initial: false })
   assert.equal(typeof animate, 'function')
   let opacity = '.7'
@@ -107,6 +120,14 @@ test('只复制产物和宿主 React 即可严格编译和执行双入口', asyn
   })
   binding.play(panel.to, panel, true)
   assert.equal(opacity, '1')
+  binding.playPhase(panel, 'exit', true)
+  assert.equal(opacity, '0')
+  binding.playPhase({ ...panel, exit: { opacity: 0.4 }, exitDurationMs: 0 }, 'exit')
+  assert.equal(opacity, '0.4')
+  binding.playPhase(panel, 'enter', true)
+  assert.equal(opacity, '1')
+  binding.dispose()
+  binding.playPhase(panel, 'exit', true)
   binding.dispose()
   assert.equal(opacity, '.7')
   for (const file of await readdir(join(dir, 'motion'), { recursive: true })) {

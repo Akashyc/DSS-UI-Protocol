@@ -1,12 +1,8 @@
 import { accentText, contrast, fromOklch, toOklch } from '../../ui/color.ts'
 import { defineSkin, type SkinDefinition } from '../../ui/index.ts'
+import { whaleActions } from './motion/timing.ts'
 
-const ease = [0.22, 0.88, 0.24, 1] as const
-export const whaleActions = {
-  feedback: { from: { opacity: 0.65 }, to: { opacity: 1 }, durationMs: 150, ease },
-  panel: { from: { opacity: 0 }, to: { opacity: 1 }, exit: { opacity: 0 }, durationMs: 150, exitDurationMs: 90, ease },
-  layout: { from: {}, to: {}, durationMs: 200, ease }
-} as const
+export { whaleActions }
 
 // 铰链放在近端，让宽面向内退，而不是将远角投出裁切边界。
 export const whaleProjection = { depth: 1000, side: 3.5, sideRake: 1.25, sideRise: 5, panel: 6.5, chat: 3.5 } as const

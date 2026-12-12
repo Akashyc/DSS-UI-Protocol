@@ -17,6 +17,7 @@
 
 ```text
 packages/ui/                 公共部位契约、颜色工具与样式渲染函数
+packages/motion/             可选的 DOM 与 React 动效入口
 packages/skins/<skin-id>/    各皮肤的样式库及按需提供的图鉴、DSH 适配和插件入口
 native/                      冻结的 DSH-UIUX 基线、派生标本及插件接入证据
 scripts/                     编译样式库、生成图鉴和索引、打包插件
@@ -88,12 +89,13 @@ pnpm run preview:native              # 只生成原生图鉴
 
 ### 可选 Motion
 
-基础协议只描述动作，不导入引擎或 React。皮肤的 `actions` 可省略；`feedback`、`panel` 和 `layout` 各自可省略。每项声明 `from`、`to`、可选 `exit`、`durationMs`、可选 `exitDurationMs` 和 `ease`；关闭动效不改变业务状态。静态皮肤只复制前述目录及根 `LICENSE`，不需要 `motion/`。
+基础协议只描述动作，不导入引擎或 React。皮肤可以省略 `actions`，也可以单独声明 `feedback`、`panel`、`layout`。每项必填 `from`、`to`、`durationMs`，进入曲线 `ease` 可选。退出可独立指定 `exit`、`exitDurationMs` 与 `exitEase`，省略时分别沿用 `from`、`durationMs` 和 `ease`。两条曲线接受相同的具名缓动或四个三次贝塞尔控制点数值。静态皮肤只复制前述目录及根 `LICENSE`，不需要 `motion/`。
 
 选择 Motion 的皮肤源码从 `../../motion/react.ts` 或 `../../motion/dom.ts` 引入，路径随文件层级调整。构建器按实际导入决定是否生成动效目录；可选的 `react.tsx` 独立入口可供页面使用而不让皮肤主入口依赖 React。也可单独执行 `pnpm run build:motion`。复制到消费仓时应保留 `ui/`、**完整** `motion/`（包括共享分块、声明及 `THIRD-PARTY-NOTICES.txt`），保持相对路径。客户端构建将 React、ReactDOM 及其子路径设为 external；自行将库打进插件时，也须将第三方许可随插件交付。独立插件打包命令按实际导入自动附带许可。
 
-- `motion/react.js` 导出 `motion`、`AnimatePresence`、`useIsPresent` 和 `actionProps(action, reduced)`。把 `AnimatePresence` 放在条件节点外，对 `motion.section` 等展开 `actionProps`。预设时长为毫秒，转换器内部换算为秒；直接用引擎原语时仍按其原生单位。减少动态时传 `true`，直接采用目标态。
-- `motion/dom.js` 导出原生 `animate` 和 `bindAction(element)`。绑定的 `play(target, action, reduced)` 从当前值转至目标；销毁或换肤调用 `dispose()`，撤销绑定及它改过的内联样式。
+- `motion/react.js` 导出 `motion`、`AnimatePresence`、`useIsPresent`、`useMotionValue` 和 `actionProps(action, reduced)`。把 `AnimatePresence` 放在条件节点外，对 `motion.section` 等展开 `actionProps`。预设时长为毫秒，转换器内部换算为秒。减少动态时传 `true`，直接采用目标态。播放中切换偏好时，可用组件持有的 Motion 值调用 `jump` 结束插值，见[鲸影面板](packages/skins/explore-whale/react.tsx)。
+- `motion/dom.js` 导出原生 `animate` 和 `bindAction(element)`。绑定的 `play(target, action, reduced)` 从当前值转至目标。`playPhase(action, 'enter' | 'exit', reduced)` 按阶段选择目标、时长和曲线。销毁或换肤调用 `dispose()`，撤销绑定及它改过的内联样式。
+- 探索鲸影的[动效与系统例外](design/探索鲸影/探索鲸影设计规范.md#6-动效与系统例外)列出自有装饰层和宿主原生节点的控制边界。独立装饰层的样式随 `whaleMotionRules` 导出，由消费方按部位绑定。
 - `pnpm run test:motion` 用临时工程验证纯 CSS 库与插件，以及只复制产物和 React 的双入口消费者；`dist/motion-metafile.json` 可检查分块来源，不是消费附件。
 
 ## 使用皮肤组件库

@@ -1,5 +1,5 @@
 import { bindWhaleMenu } from '../dsh/menu-motion.ts'
-import { whaleActions } from '../explore-whale.ts'
+import { whaleMenuAction } from '../motion/timing.ts'
 
 const { window, document } = globalThis
 for (const figure of document.querySelectorAll('[data-skin-supplement="menu-motion"], [data-skin-supplement="sidebar-motion"]')) {
@@ -39,7 +39,7 @@ for (const figure of document.querySelectorAll('[data-skin-supplement="menu-moti
     else binding = bindWhaleMenu(menu, reduced)
     if (open) items[index].focus()
     else if (reduced()) hide()
-    else hideTimer = window.setTimeout(hide, whaleActions.panel.exitDurationMs)
+    else hideTimer = window.setTimeout(hide, whaleMenuAction.exitDurationMs)
   }
   const isOpen = () => trigger.getAttribute('aria-expanded') === 'true'
   function close() {
