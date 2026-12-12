@@ -1,6 +1,8 @@
+import { bindWhaleSidebar } from '../motion/feedback.ts'
 import { bindWhaleOverlay } from '../motion/overlay.ts'
 import { mountWhaleScrollbars } from '../motion/scrollbars.ts'
 import { whaleReducedMedia } from '../motion/timing.ts'
+import { bindSelectionExample } from './selection.ts'
 
 const { window, document } = globalThis
 const scrollSamples: ShadowRoot[] = []
@@ -12,25 +14,54 @@ window.addEventListener('pagehide', (event) => {
   if (!event.persisted) releaseScrollbars?.()
 })
 
+for (const figure of document.querySelectorAll<HTMLElement>('[data-whale-selection]')) bindSelectionExample(figure)
+
 for (const figure of document.querySelectorAll('[data-skin-supplement="menu-motion"], [data-skin-supplement="sidebar-motion"]')) {
   const stage = figure.querySelector<HTMLElement>('.stage')!
   const root = stage.shadowRoot!
   const trigger = root.querySelector<HTMLButtonElement>('[data-trigger]')!
   const lite = root.querySelector<HTMLInputElement>('[data-lite]')!
   const menu = root.querySelector<HTMLElement>('[role="menu"]')
-  lite.onchange = () => stage.toggleAttribute('data-dss-hud-lite', lite.checked)
+  const media = window.matchMedia(whaleReducedMedia)
+  const reduced = () => lite.checked || media.matches || document.hidden
   if (!menu) {
     const sidebar = root.querySelector<HTMLElement>('aside')!
+    const layout = root.querySelector<HTMLElement>('.layout')!
+    const fin = sidebar.querySelector<SVGElement>('svg g')!
+    const narrow = window.matchMedia('(max-width:760px)')
+    let motion: ReturnType<typeof bindWhaleSidebar>
+    /** 模拟窗口按宽度切换网格与抽屉，正式皮肤读取 AppFrame 的布局标记。 */
+    function setLayout() {
+      motion?.dispose()
+      layout.toggleAttribute('data-drawer', narrow.matches)
+      motion = narrow.matches ? bindWhaleSidebar(sidebar, fin, 'transform') : bindWhaleSidebar(layout, fin, 'grid-template-columns')
+    }
+    /** 在交互过程中切换轻量或系统策略时直接恢复静态徽标。 */
+    function refresh() {
+      stage.toggleAttribute('data-dss-hud-lite', lite.checked)
+      if (reduced()) motion.settle()
+    }
+    setLayout()
+    lite.onchange = refresh
+    narrow.addEventListener('change', setLayout)
+    media.addEventListener('change', refresh)
+    document.addEventListener('visibilitychange', refresh)
     trigger.onclick = () => {
       sidebar.inert = !sidebar.inert
+      motion.change(!sidebar.inert, reduced())
       trigger.setAttribute('aria-expanded', String(!sidebar.inert))
       trigger.textContent = sidebar.inert ? '展开侧栏' : '收起侧栏'
     }
+    window.addEventListener('pagehide', (event) => {
+      if (event.persisted) return
+      narrow.removeEventListener('change', setLayout)
+      media.removeEventListener('change', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+      motion.dispose()
+    })
     continue
   }
 
-  const media = window.matchMedia(whaleReducedMedia)
-  const reduced = () => lite.checked || media.matches || document.hidden
   const binding = bindWhaleOverlay({
     kind: 'menu',
     panel: menu,

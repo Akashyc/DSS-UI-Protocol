@@ -14,8 +14,11 @@ import { bindAction } from '../../../../motion/dom.ts'
  */
 import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
 import { whaleActions, whaleProjection } from '../../explore-whale.ts'
+import { bindWhaleSidebar } from '../../motion/feedback.ts'
+import { watchWhaleSelection } from '../../motion/selection-group.ts'
 import { bindWhaleMenu, whaleMenuPortal } from '../menu-motion.ts'
 import { syncSettingsSelectionMenus } from './settings-menu-anchor.ts'
+import { dockTab } from './whale-conversation.ts'
 
 // Desktop 0.2.2-rc.5, build 3f85d888. AppFrame.tsx:289–338：不匹配相邻产品的同名 class。
 const local = (key: string) => `:is([class*="_${key}_"],[class$="_${key}"],[class*="_${key} "])`
@@ -40,6 +43,9 @@ const safePlane =
   ':not(:has([role="menu"],[role="dialog"],[role="tooltip"],[data-dockkit-float]:not([hidden]),[data-dockkit-dock-scrim],[style*="position: fixed"],[style*="position:fixed"]))'
 const inner = `div${local('root')}:has(> [data-window-drag]):has(> ${local('scrollRegion')} > ${local('scrollArea')})`
 const win = ':scope:is(html[data-windows-titlebar] body)'
+const drawer = `${frame}[data-sidebar-drawer]:not([data-sidebar-instant],[data-dragging])`
+const sideRoot = `${side} ${inner}`
+const enteringRail = `${sideRoot}${local('railIn')}`
 const captionLeft = `${win} ${wide} > ${leftCol}`
 const captionContent = `${win} ${wide}:not([data-dragging]) > ${leftCol}${safePlane} ${inner}:not(${local('collapsed')})`
 const dock = pushPanel
@@ -61,7 +67,9 @@ const bodyFace = `${dockPane} > ${tabBody} :is(${bodyParts.join(',')})`
 const full = `[data-sidebar-right-panel="fullscreen"][data-sidebar-right-open]${surface} > :is([data-dockkit-host="dock"]:not([hidden]),[data-dockkit-empty]) > [data-dockkit-pane]`
 // SidebarRoot、Rows、AccountMenu：只声明视觉状态；不触碰 unpin、拖放、账户数据或快捷键。
 const workspace = '[role="treeitem"][data-row-key^="workspace:"][aria-expanded]'
-const session = `${side} [role="treeitem"][data-row-key^="session:"][aria-selected]`
+const sessionItem = '[role="treeitem"][data-row-key^="session:"][aria-selected]'
+const session = `${side} ${sessionItem}`
+const searchRow = `${side} ${local('searchTree')}[role="tree"] ${local('searchResultRow')}[role="treeitem"][aria-selected]`
 const panelNav = `[data-sidebar-scrollport] > nav${local('panelList')}`
 const nav = `${side} ${panelNav} button${local('panelRow')}`
 const newSession = `${left} ${local('newSessionRow')} button${local('newSession')}`
@@ -73,7 +81,7 @@ const launcherRow = `${left} ${local('settingsArea')} ${local('triggerRow')}:has
 // rc.5 仅已退出账户的 portal 获得可明确归属的 signedOutMenu；已登录时保留宿主锚定。
 const accountMenu =
   ':scope[data-dss-whale-account-room]:has(button[data-signed-out="true"][data-collapsed="false"]) > [role="menu"][class*="_signedOutMenu_"][data-menu-phase]'
-const rows = [session, nav, newSession, account]
+const rows = [session, searchRow, nav, newSession, account]
 const states = (targets: readonly string[], suffix: string) => targets.map((target) => target + suffix).join(',')
 const settings = '[role="dialog"][data-shortcut-modal="settings"]'
 const navChoice = `${settings} > nav > div > button`
@@ -88,7 +96,16 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.frame-wide': wide,
   'shell.caption-inset': `${win} ${wide}`,
   'shell.caption-band': `${win} ${frame}::before`,
-  'shell.instant-tracks': `${wide}[data-animating] > [data-side]`,
+  'shell.instant-tracks': `${wide}[data-animating] > [data-side],${frame}[data-sidebar-drawer][data-animating],${sideRoot}`,
+  'shell.drawer': `${drawer} > ${leftCol}`,
+  'shell.drawer-closed': `${drawer}[data-sidebar-collapsed] > ${leftCol}`,
+  'shell.drawer-mask': `${drawer} > [data-sidebar-mask]`,
+  'shell.lite-content': [
+    `${sideRoot} ${local('wide')}`,
+    `${sideRoot}${local('fading')} > *`,
+    `${enteringRail} :is(${local('iconButton')},${local('panelList')},${local('regionArea')},${local('footArea')})`,
+    `${enteringRail} ${local('newSessionRow')} > [data-slot="sidebar.session.action"] > *`
+  ].join(','),
   'shell.track-timing': `${wide}[data-animating]:not([data-dragging])`,
   'shell.left-handle': `${openLeft} > [data-side="sidebar"]`,
   'shell.right-handle': `${openRight} > [data-side="rightbar"]`,
@@ -133,7 +150,8 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.edge-lit': `${left}[data-dss-whale-moving]::after,${right}[data-dss-whale-moving] ${dock}::before`,
   'shell.workspace': `${side} ${workspace}`,
   'shell.workspace-rail': `${frame}[data-sidebar-collapsed]:not([data-sidebar-drawer]) > ${leftCol} ${workspace}`,
-  'shell.session': session,
+  'shell.session': `${session},${searchRow}`,
+  'shell.session-title-current': `${session}[aria-selected="true"] > ${local('title')},${searchRow}[aria-selected="true"] ${local('searchResultTitle')}`,
   'shell.navigation': nav,
   'shell.new-session': newSession,
   'shell.account': account,
@@ -141,8 +159,8 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.account-anchor': left,
   'overlay.account-menu': accountMenu,
   'overlay.account-marks': `${accountMenu}::before`,
-  'shell.row-hover': states(rows, ':is(:hover,:focus-visible)'),
-  'shell.row-current': `${session}[aria-selected="true"],${nav}:is([aria-current="page"],[aria-expanded="true"]),${account}[aria-expanded="true"]`,
+  'shell.row-hover': `${states(rows, ':hover')},${nav}[aria-expanded="true"],${account}[aria-expanded="true"]`,
+  'shell.row-current': `${session}[aria-selected="true"],${searchRow}[aria-selected="true"],${nav}[aria-current="page"]`,
   'shell.dock-content-in': `${bodyFace}:is(${dock}[data-sidebar-right-opening] *)`,
   'overlay.dock-float': '[data-sidebar-right-panel] [data-dockkit-float]',
   'overlay.dock-float-active': '[data-sidebar-right-panel] [data-dockkit-float][data-dockkit-float-active]',
@@ -194,30 +212,61 @@ export function mountWhaleShellGeometry(): Dispose {
   noGlass.addEventListener('change', glass)
   const menus = new Map<HTMLElement, ReturnType<typeof bindWhaleMenu>>()
   let navigation: ReturnType<typeof bindAction> | undefined
+  let sidebar: ReturnType<typeof bindWhaleSidebar> | undefined
+  const selections: ReturnType<typeof watchWhaleSelection>[] = []
   let tail: { node: SVGElement; action: ReturnType<typeof bindAction> } | undefined
   const movable = () => !document.hidden && !reduce.matches && !forced.matches && !body.hasAttribute('data-dss-hud-lite')
   const anchored = typeof CSS !== 'undefined' && CSS.supports('left', 'anchor(--dss-whale-account-column right)')
+  /** 视口变化时更换布局所有者。只在展开落位后取侧栏内的品牌位。 */
+  function bindSidebar() {
+    sidebar?.dispose()
+    sidebar = undefined
+    if (!holder || !leftNode) return
+    const overlay = holder.hasAttribute('data-sidebar-drawer')
+    const column = leftNode
+    const fin = () => column.querySelector<SVGElement>('[data-dss-whale-brand="mark"] [data-dss-whale-brand="tail"]')
+    sidebar = bindWhaleSidebar(overlay ? column : holder, fin, overlay ? 'transform' : 'grid-template-columns')
+  }
+
+  /** 收展和悬停不能同时控制尾鳍。 */
+  function stopHover() {
+    tail?.action.dispose()
+    tail = undefined
+  }
+
+  /** 宿主决定布局目标和能否过渡，点缀不延迟实际开合。 */
   function feedback() {
     navigation?.dispose()
     navigation = undefined
+    stopHover()
+    if (!holder || !movable() || holder.matches('[data-dragging],[data-sidebar-instant],[data-rightbar-fullscreen]')) return sidebar?.settle()
+    const overlay = holder.hasAttribute('data-sidebar-drawer')
+    if (!overlay && !holder.hasAttribute('data-animating')) return sidebar?.settle()
+    const open = !holder.hasAttribute('data-sidebar-collapsed')
+    sidebar?.change(open)
+    if (!open || overlay) return
     const content = leftNode?.querySelector<HTMLElement>(panelNav)
-    if (!content || !movable() || !holder?.matches('[data-animating]:not([data-sidebar-collapsed],[data-dragging],[data-sidebar-drawer])')) return
+    if (!content) return
     const action = whaleActions.feedback
     navigation = bindAction(content)
     navigation.play(action.from, action, true)
     navigation.play(action.to, action)
   }
+
+  /** 减少动态、拖动和切肤时同步交还显示状态。 */
   function stopFeedback() {
     navigation?.dispose()
     navigation = undefined
-    tail?.action.dispose()
-    tail = undefined
+    stopHover()
+    sidebar?.settle()
+    for (const selection of selections) selection.settle()
   }
   function sway(event: PointerEvent) {
     const mark = event.target instanceof Element ? event.target.closest('[data-dss-whale-brand="mark"]') : null
     if (!mark || (event.relatedTarget instanceof Node && mark.contains(event.relatedTarget)) || !movable() || event.pointerType === 'touch') return
     const fin = mark.querySelector<SVGElement>('[data-dss-whale-brand="tail"]')
     if (!fin) return
+    if (leftNode?.contains(fin)) sidebar?.settle()
     if (tail?.node !== fin) {
       tail?.action.dispose()
       tail = { node: fin, action: bindAction(fin) }
@@ -279,6 +328,9 @@ export function mountWhaleShellGeometry(): Dispose {
     sizes.disconnect()
     measuredPanel = undefined
     stopFeedback()
+    sidebar?.dispose()
+    sidebar = undefined
+    for (const selection of selections.splice(0)) selection.dispose()
     cancelAnimationFrame(raf)
     raf = 0
     body.removeAttribute('data-dss-whale-account-room')
@@ -291,7 +343,11 @@ export function mountWhaleShellGeometry(): Dispose {
   // 外壳重挂时才换观察对象。平时只观察 frame 与祖先的直接子节点，不监听聊天消息子树。
   const mounts = new MutationObserver(bind)
   const flags = new MutationObserver((records) => {
-    if (records.some(({ attributeName }) => attributeName === 'data-sidebar-collapsed')) feedback()
+    if (records.some(({ attributeName }) => attributeName === 'data-sidebar-drawer')) {
+      stopFeedback()
+      bindSidebar()
+    } else if (holder?.hasAttribute('data-dragging')) stopFeedback()
+    else if (records.some(({ attributeName }) => attributeName === 'data-sidebar-collapsed')) feedback()
     enqueue()
   })
   const phases = new MutationObserver((records) => {
@@ -367,8 +423,16 @@ export function mountWhaleShellGeometry(): Dispose {
         })
         sizes.observe(next)
       }
-      if (l) sizes.observe(l)
-      if (r) sizes.observe(r)
+      bindSidebar()
+      const reduced = () => !movable() || Boolean(holder?.hasAttribute('data-dragging'))
+      if (l) {
+        sizes.observe(l)
+        selections.push(watchWhaleSelection(l, sessionItem, '[role="tree"]', reduced))
+      }
+      if (r) {
+        sizes.observe(r)
+        selections.push(watchWhaleSelection(r, dockTab, '[data-dockkit-strip]', reduced))
+      }
       watchPanels()
       measure()
     }

@@ -1,5 +1,6 @@
 import { renderSurfaceRules, type SurfaceBindings } from '../../../../ui/index.ts'
 import { whalePaint, type ExploreWhaleMaterial } from '../../explore-whale.ts'
+import { renderWhaleSelectionStyles } from '../../motion/surfaces.ts'
 import { renderWhaleButtonStyles } from '../../whale-button.ts'
 import { whaleControlRules } from '../../whale-controls.ts'
 import { whaleConversationRules } from '../../whale-conversation.ts'
@@ -25,6 +26,7 @@ const hostBindings = { ...whalePrimitiveBindings, ...whaleShellBindings, ...whal
 let hostSurfaces: string | undefined
 
 // 单独渲染控件族，避免把终端 settings.panel 混入宿主同名窗口部位。
+const selections = renderWhaleSelectionStyles(hostBindings, scopes)
 const compactToolbar = renderWhaleSurfaceBindings(whaleCompactToolbarBindings, scopes)
 const modelSelect = renderSurfaceRules(whaleSurfaceRules, whaleHostModelSelect, scopes)
 const settingsFields = renderWhaleSurfaceBindings(settingsFieldBindings, scopes)
@@ -49,5 +51,5 @@ export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBi
     ? renderSurfaceRules(rules, { ...extraBindings, ...hostBindings }, scopes)
     : (hostSurfaces ??= renderSurfaceRules(rules, hostBindings, scopes))
   const paint = (mode: 'light' | 'dark') => `${scopes[mode]} {${whalePaint(material, mode)}}`
-  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${toolRunKeyframes}\n${surfaces}\n${menuPhases}\n${dragRelief}\n${settingsMenuAnchorStyles}\n${settingsFields}\n${buttons}\n${switches}\n${modelSelect}\n${compactToolbar}`
+  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${toolRunKeyframes}\n${surfaces}\n${selections}\n${menuPhases}\n${dragRelief}\n${settingsMenuAnchorStyles}\n${settingsFields}\n${buttons}\n${switches}\n${modelSelect}\n${compactToolbar}`
 }

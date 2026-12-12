@@ -61,8 +61,8 @@ export const whaleCompactToolbarBindings: SurfaceBindings = {
 const actualActivity = `${content}:has([data-chat-flow] :is(div[data-streaming], [data-tool][data-state="running"], [data-variant="think"][data-state="running"]))`
 const suggestions = '[data-composer-overlay] [data-menu-material]:is([role="listbox"], :has([role="listbox"]))'
 const option = '[data-composer-overlay] [role="listbox"] [role="option"]'
-const dockTab = `[data-dockkit-strip] [data-dockkit-tab]:not(${local('tabQuiet')})`
-const dockActive = `:is([aria-selected="true"], ${local('tabActive')})`
+export const dockTab = `[data-dockkit-strip] [data-dockkit-tab][role="tab"]:not([data-dockkit-tab-quiet],${local('tabQuiet')})`
+const dockActive = `:is([aria-selected="true"], :not([aria-selected])${local('tabActive')})`
 const guideRoot = '[data-sidebar-right-guide]'
 const guideCell = `${guideRoot} > div${local('entryCell')}`
 const moreAnchor = `${guideRoot} > span${local('moreAnchor')}`
@@ -137,9 +137,10 @@ export const whaleConversationBindings = {
 
   // TabPanel's quiet lone chip and its slot/insertion caret are not navigation buttons to decorate.
   'dock.tab': dockTab,
-  'dock.tab-hover': `${dockTab}:is(:hover, :focus-visible)`,
+  'dock.tab-hover': `${dockTab}:hover:not(${dockActive})`,
   'dock.tab-active': `${dockTab}${dockActive}`,
-  'dock.tab-line': `${dockTab}:is(:hover, :focus-visible, ${dockActive})::after`,
+  'dock.tab-title-active': `${dockTab}${dockActive} > :is([data-dockkit-tab-title],${local('tabTitle')})`,
+  'dock.tab-line': `${dockTab}${dockActive}::after`,
   'dock.guide-entry': guideParts(guideCards),
   'dock.guide-corners': guideParts(guideCards, '::before'),
   'dock.guide-hover': guideParts(activeGuideCards),

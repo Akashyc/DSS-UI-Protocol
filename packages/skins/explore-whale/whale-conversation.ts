@@ -196,10 +196,12 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.option-active', css: selected },
   { part: 'chat.option-line', css: `${topLine} height:2px;` },
 
-  { part: 'dock.tab', css: `${plate} color:var(--dss-chat-muted);` },
-  { part: 'dock.tab-hover', css: 'background-color:var(--dss-chat-raised); color:var(--dss-chat-ink);' },
-  { part: 'dock.tab-active', css: 'background-color:var(--dss-chat-raised); color:var(--dss-chat-ink);' },
-  { part: 'dock.tab-line', css: `${topLine} height:3px;` },
+  { part: 'dock.tab', css: `${plate} color:var(--dss-chat-ink);` },
+  { part: 'dock.tab-hover', css: 'background-color:var(--dss-whale-control-hover);' },
+  { part: 'dock.tab-active', css: 'background-color:var(--dss-whale-control-selected);' },
+  // 页签按内容确定宽度。描粗字形但保持字宽，关闭键和拖放槽不随选中态平移。
+  { part: 'dock.tab-title-active', css: '-webkit-text-stroke:.025em currentColor;' },
+  { part: 'dock.tab-line', css: `${topLine} height:3px;background:var(--dss-whale-rest-line,var(--dss-whale-line));` },
   { part: 'dock.guide-entry', css: `${plate} position:relative;` },
   { part: 'dock.guide-entry', when: 'motion', css: 'perspective:900px; perspective-origin:100% 50%;' },
   {

@@ -75,6 +75,19 @@ export const panelClose = {
 
 export const session = '.c1-sessionRow[role="treeitem"]'
 
+/** 同一轨只有已选页签画顶线，内部关闭按钮沿用自己的焦点。 */
+export function dockTabBindings(selector: string) {
+  const tab = `${selector}:not(.tabQuiet,.c0-tabQuiet,.c1-tabQuiet,.c2-tabQuiet,[data-dockkit-tab-quiet])`
+  const current = `${tab}[aria-selected="true"]`
+  return {
+    'dock.tab': tab,
+    'dock.tab-hover': `${tab}[aria-selected="false"]:hover`,
+    'dock.tab-active': current,
+    'dock.tab-title-active': `${current} > :is([data-dockkit-tab-title],.tabTitle,.c0-tabTitle,.c1-tabTitle,.c2-tabTitle)`,
+    'dock.tab-line': `${current}::after`
+  }
+}
+
 export const markdownTable = (scroll: string): SurfaceBindings => ({
   'table.heading': `${scroll} thead th`,
   'table.heading-rule': `${scroll} thead th`,

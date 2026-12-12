@@ -1,11 +1,7 @@
 import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
-import { compact, shellIcon, nativeShellScroll, menu, toolSeparator, outputToolbar, documentLoading, markdownTable } from './selectors.ts'
+import { compact, dockTabBindings, shellIcon, nativeShellScroll, menu, toolSeparator, outputToolbar, documentLoading, markdownTable } from './selectors.ts'
 
 // 窗口框架、停靠区和文件视图的标本绑定。
-const rightbarTab = '.c0-tab[data-dockkit-tab][role="tab"]'
-
-const rightbarTabActive = `${rightbarTab}[aria-selected="true"]`
-
 const fileTreeRow = '.c2-body li.c2-item > button.c2-row'
 
 const imageButton = 'button:is(.frame,.error)[data-variant]'
@@ -45,11 +41,7 @@ export const shellSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = 
     'shell.right': '.c1-panel[data-sidebar-right-panel="push"]',
     'shell.right-plane': '.c1-panel[data-sidebar-right-panel="push"]',
     'shell.dock-clear': '.c1-panel[data-sidebar-right-panel="push"] [data-dockkit-host="dock"] > section[data-dockkit-pane]',
-    'dock.tab': rightbarTab,
-    'dock.tab-hover': `${rightbarTab}:is(:hover,:focus-visible)`,
-    'dock.tab-active': rightbarTabActive,
-    'dock.tab-line': `${rightbarTab}:is(:hover,:focus-visible,[aria-selected="true"])::after`,
-    'control.focus': `${rightbarTab}:focus-visible, button:is(.c0-tabClose,.c0-addTab,.c1-iconButton):focus-visible`,
+    ...dockTabBindings('.c0-tab[data-dockkit-tab][role="tab"]'),
     'label.secondary': '.c1-tabBody > p.c1-unavailable'
   },
   'files-body': {
@@ -107,22 +99,14 @@ export const shellSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = 
 }
 
 export const dockBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
-  const tab = '[data-dockkit-tab][role="tab"]:not(.tabQuiet,.c1-tabQuiet,[data-dockkit-tab-quiet])'
-  const activeTab = `${tab}[aria-selected="true"]`
+  const tabs = dockTabBindings('[data-dockkit-tab][role="tab"]')
   const frozenHoverTab = '.tab[data-dockkit-tab="tab-review"]:last-child'
   const stripAction = 'button:is([data-dockkit-tab-close],[data-dockkit-add-tab])'
   const floatTitle = '[data-dockkit-float-title]'
   const chrome =
     'button:is([data-dockkit-tab-close],[data-dockkit-add-tab],[data-dockkit-split-button],[data-dockkit-float-dock],[data-dockkit-float-close],[data-dockkit-strip-chrome] > .iconButton,[data-sidebar-right-mode],[data-sidebar-right-toggle])'
   const controls = shellIcon(chrome)
-  const tabChrome = {
-    ...controls,
-    'dock.tab': tab,
-    'dock.tab-hover': `${tab}:is(:hover,:focus-within)`,
-    'dock.tab-active': activeTab,
-    'dock.tab-line': `${tab}:is(:hover,:focus-within,[aria-selected="true"])::after`,
-    'control.focus': `${controls['control.focus']}, ${tab}:focus-visible`
-  }
+  const tabChrome = { ...controls, ...tabs }
   const floatHeader = {
     ...controls,
     'shell.separator': '[data-dockkit-float-grip]',
@@ -190,13 +174,11 @@ export const dockBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
     'pane-drop-hints': { ...panes, ...drop },
     'tab-panel': { ...panes, ...drop },
     'tab-strip': {
-      'dock.tab': tab,
-      'dock.tab-active': activeTab,
-      'dock.tab-hover': `${tabChrome['dock.tab-hover']}, ${frozenHoverTab}`,
-      'dock.tab-line': `${tabChrome['dock.tab-line']}, ${frozenHoverTab}::after`,
+      ...tabs,
+      'dock.tab-hover': `${tabs['dock.tab-hover']}, ${frozenHoverTab}[aria-selected="false"]`,
       'control.icon-action': stripAction,
       'control.icon-action.hover': `${stripAction}:enabled:is(:hover,:focus-visible)`,
-      'control.focus': `${stripAction}:focus-visible, ${tab}:focus-visible`,
+      'control.focus': `${stripAction}:focus-visible`,
       'progress.fill': '[data-dockkit-caret]::before'
     },
     'tab-title': tabChrome,
@@ -206,7 +188,7 @@ export const dockBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
       'shell.sidebar-paint': rightbar,
       'shell.right': rightbar,
       'shell.right-plane': rightbar,
-      'control.focus': `${tabChrome['control.focus']}, [data-sidebar-right-guide] button[data-sidebar-right-guide-entry]:focus-visible`
+      'control.focus': `${controls['control.focus']}, [data-sidebar-right-guide] button[data-sidebar-right-guide-entry]:focus-visible`
     },
     'guide-body': { ...guide('c0-', 'c1-'), 'dock.guide-placeholder': 'svg.c0-placeholderInk' },
     'terminal-guide': {

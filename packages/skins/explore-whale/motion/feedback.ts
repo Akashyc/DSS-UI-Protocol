@@ -1,7 +1,7 @@
 import { whaleEnterCurve } from './timing.ts'
 
 /** 布局只由网格或抽屉的 CSS 过渡负责。尾鳍只响应未被打断的展开。 */
-export function bindWhaleSidebar(owner: HTMLElement, fin: SVGElement, property: 'grid-template-columns' | 'transform') {
+export function bindWhaleSidebar(owner: HTMLElement, fin: SVGElement | (() => SVGElement | null), property: 'grid-template-columns' | 'transform') {
   let pending: 'expand' | 'skip' | undefined
   let swing: Animation | undefined
   let disposed = false
@@ -17,7 +17,10 @@ export function bindWhaleSidebar(owner: HTMLElement, fin: SVGElement, property: 
     const play = pending === 'expand' && event.type === 'transitionend'
     pending = undefined
     if (!play || owner.ownerDocument.hidden) return
-    const animation = fin.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(-4deg)', offset: 0.42 }, { transform: 'rotate(0deg)' }], {
+    // 宿主在窄轨与展开态之间会替换徽标，实际落位时再找当前节点。
+    const target = typeof fin === 'function' ? fin() : fin
+    if (!target) return
+    const animation = target.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(-4deg)', offset: 0.42 }, { transform: 'rotate(0deg)' }], {
       duration: 230,
       easing: 'ease-in-out'
     })

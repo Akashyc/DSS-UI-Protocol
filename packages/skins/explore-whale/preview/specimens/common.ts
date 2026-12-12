@@ -707,7 +707,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'shell.left-plane': ':scope > div:has(> .c1-sessionRow)',
     'shell.session': '.c1-sessionRow',
     'shell.row-hover': '.c1-sessionRow:is(:hover,.hoverRow)',
-    'shell.row-current': '.c1-sessionRow.c1-selected',
+    'shell.row-current': '.c1-sessionRow[aria-selected="true"]',
     'label.primary': '.c1-sessionRow',
     'label.secondary': '.c1-sessionRow :is(.c1-time,.c1-slot)',
     'icon.ink': '.c1-sessionRow .c1-pinIndicator'
@@ -716,7 +716,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'shell.left-plane': ':scope > div:has(> .c1-searchResultRow)',
     'shell.session': '.c1-searchResultRow',
     'shell.row-hover': '.c1-searchResultRow:hover',
-    'shell.row-current': '.c1-searchResultRow.c1-selected',
+    'shell.row-current': '.c1-searchResultRow[aria-selected="true"]',
     'label.primary': '.c1-searchResultRow',
     'label.secondary': '.c1-searchResultRow :is(.c1-searchResultWorkspace,.c1-searchResultSnippet,.c1-slot)'
   },

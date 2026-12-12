@@ -1,5 +1,5 @@
 import { renderSurfaceRules, type SurfaceBindings, type SurfaceRule, type SurfaceScopes } from '../../ui/component-surfaces.ts'
-import { whaleMotionRules } from './motion/surfaces.ts'
+import { renderWhaleSelectionStyles, whaleMotionRules } from './motion/surfaces.ts'
 import { renderSelectionPickerCss } from './selection-menu.ts'
 import { whaleControlRules } from './whale-controls.ts'
 import { whaleConversationRules } from './whale-conversation.ts'
@@ -213,7 +213,11 @@ export function renderWhaleSurfaceBindings(bindings: SurfaceBindings, scopes: Su
   const touch = [bindings['size.control'], bindings['size.touch']].filter(Boolean).join(',')
   const systemTouch = touch ? `@media (forced-colors:active) and (pointer:coarse) {${scopes.base} :is(${touch}) {box-sizing:border-box;${touchTarget}}}` : ''
   return (
-    renderSurfaceRules(whaleSurfaceRules, bindings, scopes) + (picker ? renderSelectionPickerCss(`${scopes.base} ${picker}`) : '') + systemFocus + systemTouch
+    renderSurfaceRules(whaleSurfaceRules, bindings, scopes) +
+    renderWhaleSelectionStyles(bindings, scopes) +
+    (picker ? renderSelectionPickerCss(`${scopes.base} ${picker}`) : '') +
+    systemFocus +
+    systemTouch
   )
 }
 

@@ -1,9 +1,10 @@
-import { copyFile, writeFile } from 'node:fs/promises'
+import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 import { build } from 'esbuild'
 
 import type { SkinPreviewModule } from '../../../scripts/preview/gallery-types.ts'
+import { specimenGallery } from '../../../scripts/preview/specimen-page.ts'
 import type * as ExploreWhale from './index.ts'
 import type { WhaleButtonVariant } from './index.ts'
 import { renderButtonPage } from './preview/button-page.ts'
@@ -190,6 +191,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
       ${galleryThumb}:hover {background:var(--dss-whale-scroll-hover);}
       ${galleryThumb}:active {background:var(--dss-whale-scroll-active);}
     }`,
+    '.whale-options{display:flex;align-items:center;gap:16px;margin-top:8px}.whale-options label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.whale-options input{margin:0;accent-color:var(--dss-whale-line)}.whale-options button{font:inherit;min-height:28px;padding:4px 12px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:2px;cursor:pointer}.whale-options button:disabled{opacity:.65;cursor:default}',
     '.whale-samples {display:flex;flex-wrap:wrap;gap:10px;margin-block:12px 18px;} .whale-samples a {padding:7px 14px;border:1px solid var(--dss-whale-edge-3);border-radius:2px;color:var(--dss-whale-accent-text);font-size:14px;text-decoration:none;} .whale-samples a:hover {background:var(--dss-whale-hover-accent);}'
   ].join('\n')
   const tokenScope = '#whale-tokens'
@@ -219,7 +221,21 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     if (id === 'plan-chip' && !/<button\b/iu.test(body)) return 'not-rendered'
   }
 
-  const layoutCss = renderWhaleSurfaces({ 'shell.track-timing': '.layout' }, { ...scopes, motion: ':host(:not([data-dss-hud-lite]))' })
+  // 仅取冻结图鉴已有的尾鳍轮廓，侧栏交互示例不读取消费方的品牌资源。
+  const gallery = await readFile(new URL('product.html', specimenGallery), 'utf8')
+  const outline = gallery.match(/<svg class="runningWhaleStill"[^>]*><path d="([\d., MC-]+)"/u)?.[1]
+  if (!outline) throw new Error('运行图标缺少尾鳍轮廓')
+  const layoutCss = renderWhaleSurfaces(
+    {
+      'material.palette': ':scope',
+      'shell.track-timing': '.layout:not([data-drawer])',
+      'shell.drawer': '.layout[data-drawer] aside',
+      'shell.drawer-closed': '.layout[data-drawer] aside[inert]',
+      'shell.brand-mark': '.layout svg',
+      'shell.brand-tail': '.layout svg g'
+    },
+    { ...scopes, motion: ':host(:not([data-dss-hud-lite]))' }
+  )
   const menuMotionCss = renderWhaleSurfaces(
     {
       'motion.palette': ':scope',
@@ -241,12 +257,20 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
            <div class="c1-viewport">${['展开详情', '收起详情'].map((label) => `<button type="button" class="c1-item" tabindex="-1" role="menuitem"><span class="c1-itemLabel">${label}</span></button>`).join('')}</div>
          </div><output aria-live="polite"></output>`
       : `<button ${whaleButtonPropsText} data-trigger type="button" aria-expanded="true" aria-controls="navigation">收起侧栏</button>
-         <div class="layout"><aside id="navigation" aria-label="示例侧栏"><strong>导航</strong><div>会话列表</div></aside><div>会话内容</div></div>`
-    return `<figure class="spec" data-skin-supplement="${kind}-motion"><figcaption>交互补充：${title}<span class="spec-note">${menu ? '可连续点击反向开合；方向键选择，Esc 关闭。' : '连续切换可观察反向收展。'}合成示例，不计入冻结样本。</span></figcaption><div class="stage" data-pad="md"><template shadowrootmode="open"><style>
+         <div class="layout"><aside id="navigation" aria-label="示例侧栏">
+           <strong><svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" fill="none"><g><path d="${outline}" stroke="currentColor"/></g></svg>导航</strong>
+           <div>会话列表</div>
+         </aside><div>会话内容</div></div>`
+    return `<figure class="spec" id="whale-${kind}-motion" data-skin-supplement="${kind}-motion"><figcaption>交互补充：${title}<span class="spec-note">${menu ? '可连续点击反向开合；方向键选择，Esc 关闭。' : '连续点击可反向收展。正常展开后，尾鳍轻摆一次。'}合成示例，不计入冻结样本。</span></figcaption><div class="stage" data-pad="md"><template shadowrootmode="open"><style>
       ${paint}\n${buttonCss}\n${menu ? whaleShadowOverlay('menu-surface', renderWhaleSurfaces) + menuMotionCss : layoutCss}
       .demo{position:relative;display:grid;gap:${menu ? selectionMenuGapPx : 10}px;justify-items:start;width:min(100%,420px)}.demo label{display:flex;gap:6px;align-items:center}
       [hidden]{display:none!important}#options{--dss-whale-menu-direction:-1;position:relative;inset:auto;width:min(100%,220px);padding:4px;isolation:isolate}#options button{display:block;position:relative;width:100%;text-align:start;padding:8px 10px;font:inherit;color:inherit}.c0-material{position:absolute;inset:0;pointer-events:none}
-      .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);transition-property:grid-template-columns;width:100%}.layout:has(aside[inert]){grid-template-columns:minmax(0,0fr) minmax(0,1fr)}.layout>div,.layout aside{box-sizing:border-box;min-width:0;min-height:76px;overflow:hidden;white-space:nowrap;background:var(--dss-whale-layer-2);border-block:1px solid var(--dss-whale-edge-3)}.layout aside>*{margin-inline:8px}.layout>div{padding:8px;border-inline-start:1px solid var(--dss-whale-edge-3)}
+      .layout{display:grid;position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;overflow:hidden}
+      .layout:not([data-drawer]):has(aside[inert]){grid-template-columns:minmax(0,0fr) minmax(0,1fr)}
+      .layout>div,.layout aside{box-sizing:border-box;min-width:0;min-height:84px;overflow:hidden;white-space:nowrap;background:var(--dss-whale-layer-2);border-block:1px solid var(--dss-whale-edge-3)}
+      .layout aside>*{margin:10px 14px}.layout strong{display:flex;gap:6px;align-items:center}.layout>div{padding:12px 14px;border-inline-start:1px solid var(--dss-whale-edge-3)}
+      .layout[data-drawer]{display:block}.layout[data-drawer] aside{position:absolute;inset:0 auto 0 0;width:58%;background:var(--dss-whale-disabled-surface);transform:translateX(0)}
+      .layout[data-drawer] aside[inert]{transform:translateX(-100%);visibility:hidden}.layout[data-drawer]>div{text-align:end}
     </style><div class="demo"><label><input type="checkbox" data-lite>轻量模式</label>${content}</div></template></div></figure>`
   }
   const whaleButtonPropsText = Object.entries(whaleButtonProps('outline', 'sm'))
@@ -307,6 +331,33 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
             .replace(/<p class="notes">.*?<\/p>/u, '<p class="notes">悬停和按下时边框与底色一起变化。键盘焦点显示内框，禁用按钮保留浅边框并隐藏方钉。</p>')
             .replace('视觉族，各自对应一组 --dsw-alias-button-* 填充变量。', '主操作、次要、描边和工具条。危险操作由皮肤单独标记。')
             .replace('md = 36px 高 / 12px 圆角；sm = 28px 高 / 8px 圆角。', '常规 36px 高、14px 字，紧凑 28px 高、13px 字，圆角均为 2px。')
+        }
+        if (id === 'session-node-item' || id === 'dock-surface') {
+          const dock = id === 'dock-surface'
+          const hint = dock ? '点击或用左右键切换，Tab 可移到关闭键。加号与分栏键仅展示。' : '点击会话，或用上下键移动焦点，再按回车选择。'
+          const examples = rendered.match(/<figure class="spec">[\s\S]*?<\/figure>/gu)?.slice(0, dock ? 2 : 1)
+          if (!examples?.length) throw new Error(`缺少交互标本 ${id}`)
+          // Tab 从行移入操作键时会先失焦。保留操作键的键盘顺序，空闲时只收起占位和鼠标命中区。
+          const states = dock
+            ? '[hidden]{display:none!important}'
+            : `.c1-sessionRow .c1-rowActions{display:inline-flex}
+               .c1-sessionRow:not(:hover,:focus-visible,:has(button:focus-visible)) .c1-rowActions{width:0;opacity:0;pointer-events:none}
+               .c1-sessionRow:is(:focus-visible,:has(button:focus-visible)) :is(.c1-time,.c1-pinIndicator){display:none}`
+          const kind = dock ? 'dock' : 'session'
+          const supplements = examples.map((figure, i) => {
+            const title = dock ? (i ? '分栏独立切换' : '停靠页签切换') : '会话切换'
+            return figure
+              .replace('</style>', `${states}</style>`)
+              .replace(
+                '<figure class="spec">',
+                `<figure class="spec" id="whale-${kind}-motion${i ? '-split' : ''}" data-skin-supplement="${kind}-motion" data-whale-selection="${kind}">`
+              )
+              .replace(
+                /<figcaption>[\s\S]*?<\/figcaption>/u,
+                `<figcaption>交互补充 · ${title}<span class="spec-note">${hint}</span><span class="whale-options"><label><input type="checkbox" data-lite>轻量模式</label>${dock ? '<button type="button" data-restore disabled>还原页签</button>' : ''}</span></figcaption>`
+              )
+          })
+          return rendered.replace('<figure class="spec">', () => `${supplements.join('')}<figure class="spec">`)
         }
         if (id === 'menu-surface') return rendered.replace('</figure>', (end) => end + interactionFigure('menu'))
         if (id === 'sidebar-root') {

@@ -27,25 +27,22 @@ const grad = (color: string) => `linear-gradient(${color},${color})`
 const corners = ['left', 'right'].flatMap((x) => ['top', 'bottom'].map((y) => `${x} 6px ${y} 6px`))
 const ticks = corners.flatMap((p) => ['18px 1px', '1px 18px'].map((size) => `${grad('var(--dss-whale-bracket)')} ${p}/${size} no-repeat`)).join(',')
 const nodes = corners.map((p) => `radial-gradient(circle,var(--dss-whale-node) 0 1.2px,transparent 1.9px) ${p}/4px 4px no-repeat`).join(',')
-// 方钉在顶线之上；顶线两端留出方钉宽度和空隙，不占宿主树行的拖放伪元素。
-const rowPaint = (studs: boolean, inset: number) =>
-  `${grad(line)} ${studs ? `${inset}px 0/max(0px,calc(var(--dss-whale-bar-width,0%) - ${2 * inset}px))` : 'left top/var(--dss-whale-bar-width,0%)'} var(--dss-whale-bar-height,2px) no-repeat`
-const rowSurface = (studs: boolean, inset = 7) =>
-  `background:${studs ? `${whaleStuds},` : ''}${rowPaint(studs, inset)},var(--dss-whale-row-fill,${opacityWash});border-radius:2px;`
-const row = (height: number, studs: boolean, inset?: number) => `--dss-whale-bar-width:0%;--dss-whale-bar-height:${height}px;${rowSurface(studs, inset)}`
-const rowHover = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 255 / .13);color:${ink};`
-const rowActive = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 255 / .10);color:${ink};box-shadow:none;`
-// 顶线表示当前位置。键盘焦点从线下 6px 起画，留出文字和图标的命中区。
+// 顶线不占宿主拖放伪元素。会话列表只保留组边界的装饰，独立操作仍有角钉。
+const row = (height: number, studs: boolean) => {
+  const bar = grad('var(--dss-whale-rest-line,var(--dss-whale-line))')
+  const span = studs ? '7px 0/max(0px,calc(var(--dss-whale-bar-width) - 14px))' : 'left top/var(--dss-whale-bar-width)'
+  return `--dss-whale-bar-width:0%;background:${studs ? whaleStuds : 'var(--dss-whale-row-marks,none)'},${bar} ${span} ${height}px no-repeat,var(--dss-whale-row-fill,${opacityWash});border-radius:2px;`
+}
+const rowHover = `--dss-whale-row-fill:var(--dss-whale-control-hover);color:${ink};`
+const rowActive = `--dss-whale-bar-width:100%;--dss-whale-row-fill:var(--dss-whale-control-selected);color:${ink};box-shadow:none;`
+// 背景上的左右括号避开拖放箭头。上端与 3px 顶线相隔 6px，下端留 7px。
 const currentRowFocus = `
   outline-color:transparent;
-  &::after {
-    --mark:${grad('var(--dss-whale-focus-ink)')};
-    position:absolute;inset:9px 3px 7px;content:"";pointer-events:none;
-    background:
-      var(--mark) left center/2px 100% no-repeat,var(--mark) right center/2px 100% no-repeat,
-      var(--mark) left top/6px 2px no-repeat,var(--mark) left bottom/6px 2px no-repeat,
-      var(--mark) right top/6px 2px no-repeat,var(--mark) right bottom/6px 2px no-repeat;
-  }`
+  --mark:${grad('var(--dss-whale-focus-ink)')};
+  --dss-whale-row-marks:
+    var(--mark) left 3px top 9px/2px calc(100% - 16px) no-repeat,var(--mark) right 3px top 9px/2px calc(100% - 16px) no-repeat,
+    var(--mark) left 3px top 9px/6px 2px no-repeat,var(--mark) left 3px bottom 7px/6px 2px no-repeat,
+    var(--mark) right 3px top 9px/6px 2px no-repeat,var(--mark) right 3px bottom 7px/6px 2px no-repeat;`
 // 设置项的临时反馈只改变底色，完整顶线留给当前项。
 const settingsChoice = `
   color:var(--dss-whale-host-ink,${ink});
@@ -54,6 +51,7 @@ const settingsChoice = `
     background-color:var(--dss-whale-disabled-surface);color:var(--dss-whale-disabled-text);
     box-shadow:none;opacity:1;cursor:not-allowed;
   }`
+const layout = `${whaleActions.layout.durationMs}ms cubic-bezier(${whaleActions.layout.ease.join(',')})`
 const shellShape = `border:0;border-radius:4px;box-shadow:${popShadow};`
 const sideHinge = (transform: string, origin: string) => `@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference) {
   transform:${transform};transform-origin:${origin} 50%;
@@ -87,12 +85,14 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.caption-inset', '--dss-whale-caption:var(--dsh-windows-titlebar-height,0px);'),
   rule('shell.caption-band', `background:var(--dss-whale-main-sheet);box-shadow:inset 0 -.5px ${edge};`),
   rule('shell.instant-tracks', 'transition:none;'),
-  rule(
-    'shell.track-timing',
-    `transition-duration:${whaleActions.layout.durationMs}ms;transition-timing-function:cubic-bezier(${whaleActions.layout.ease.join(',')});`,
-    'motion'
-  ),
-  rule('shell.track-timing', 'transition:none;', 'lite'),
+  rule('shell.track-timing', 'transition:none;'),
+  rule('shell.track-timing', `transition:grid-template-columns ${layout};`, 'motion'),
+  // 抽屉保留宿主的显隐与定位。关闭时等位移结束再隐藏，减少动态时同步切换。
+  rule('shell.drawer', 'transition:none;'),
+  rule('shell.drawer', `transition:transform ${layout};`, 'motion'),
+  rule('shell.drawer-closed', `transition:transform ${layout},visibility 0s linear ${whaleActions.layout.durationMs}ms;`, 'motion'),
+  rule('shell.drawer-mask', 'transition:none;'),
+  rule('shell.drawer-mask', `transition:opacity ${layout};`, 'motion'),
   // 绝对定位的 grid 列末线不能用 auto（会取外框 padding 边）；右柄从右列末线扣实际面板宽。
   rule('shell.left-handle', 'grid-column:1 / 2;left:100% !important;'),
   rule('shell.right-handle', 'grid-column:3 / 4;left:calc(100% - var(--dss-whale-dock-span,100%)) !important;'),
@@ -110,7 +110,9 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.left-face-plane', leftHinge),
   rule('shell.left-content-plane', leftHinge),
   rule('shell.caption-logo-fade', 'opacity:1;transition:none;'),
-  rule('shell.caption-brand-fade', 'opacity:0;transition:opacity 150ms var(--ds-ease-in-out);'),
+  rule('shell.caption-brand-fade', 'opacity:0;transition:none;'),
+  rule('shell.caption-brand-fade', 'transition:opacity 150ms var(--ds-ease-in-out);', 'motion'),
+  rule('shell.lite-content', 'transition:none;animation:none;', 'lite'),
   rule('shell.right-plane', rightHinge),
   rule('shell.left-inner', 'background:transparent;'),
   rule('shell.row-track', 'width:auto;margin-inline:var(--dsh-sidebar-paint-inset,3px);'),
@@ -185,7 +187,12 @@ export const whaleShellRules: readonly SurfaceRule[] = [
     `min-height:26px;border-bottom:.5px solid var(--dss-whale-edge-3);background:transparent;color:${muted};font-size:11px;letter-spacing:.08em;text-transform:uppercase;`
   ),
   rule('shell.workspace-rail', 'margin:2px;letter-spacing:.02em;text-transform:none;border-bottom:0;'),
-  rule('shell.session', `${row(3, true, 11)}min-height:32px;--dss-whale-row-fill:rgb(255 255 255 / .06);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .05);`),
+  rule(
+    'shell.session',
+    `${row(3, false)}min-height:32px;--dss-whale-row-fill:var(--dss-whale-layer-2);
+    &[aria-selected="true"]:focus-visible {outline:2px solid transparent;outline-offset:-2px;${currentRowFocus}}`
+  ),
+  rule('shell.session-title-current', 'font-weight:600;'),
   rule('shell.navigation', `${row(2, true)}min-height:30px;`),
   rule('shell.new-session', `${row(2, true)}border-radius:0;color:${ink};box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .06);`),
   rule('shell.account', row(2, true)),

@@ -1,7 +1,7 @@
 import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
 import { whaleScrollbarBindings } from '../../whale-primitives.ts'
 import { whaleModelSelectBindings } from '../../whale-surfaces.ts'
-import { compact, shellIcon, session, nativeShellScroll } from './selectors.ts'
+import { compact, dockTabBindings, shellIcon, session, nativeShellScroll } from './selectors.ts'
 
 // 任务、计划、交付物和工具面板的标本绑定。
 export const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
@@ -192,15 +192,10 @@ export const artifactAndTaskBindings: Readonly<Record<string, SurfaceBindings>> 
     const strip = `.${prefix}-tabStrip[role="tablist"]`
     const tab = `.${prefix}-tab[role="tab"][data-dockkit-tab]`
     const close = `${tab}[data-dockkit-tab="${key}"] > button.${prefix}-tabClose`
-    const active = `${tab}[aria-selected="true"]`
     return {
       ...shellIcon(`:is(${close})`),
       'shell.separator': strip,
-      'dock.tab': tab,
-      'dock.tab-hover': `${tab}:is(:hover,:focus-within)`,
-      'dock.tab-active': active,
-      'dock.tab-line': `${tab}:is(:hover,:focus-within,[aria-selected="true"])::after`,
-      'control.focus': `${tab}:focus-visible, ${close}:focus-visible`
+      ...dockTabBindings(tab)
     }
   }
   const scheduleHover = '.c2-card.snapshotStatic[role="button"]'

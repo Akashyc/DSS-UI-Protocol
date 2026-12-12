@@ -59,6 +59,8 @@ const bindingPriority = [
 export function whaleShadowOverlay(id: string, render: typeof renderWhaleSurfaces): string {
   const bindings = bindingPriority.find((group) => Object.hasOwn(group, id))
   const surface = modalCards.includes(id) ? { ...modalBindings, ...bindings?.[id] } : bindings?.[id]
+  const session = surface?.['shell.session']
+  const title = session && { 'shell.session-title-current': `:is(${session})[aria-selected="true"] :is(.c0-title,.c1-title,.c1-searchResultTitle)` }
   const status = Object.hasOwn(statusSpecimens, id) ? statusSpecimens[id] : undefined
   const toastSeat = '.toast[role="alert"]'
   const toast = (id === 'toast' || id.endsWith('-toast') || id === 'toast-entry' || id === 'quota-notice-host') && {
@@ -94,6 +96,6 @@ export function whaleShadowOverlay(id: string, render: typeof renderWhaleSurface
     ? { 'popover.plate': [surface?.['popover.plate'], nestedMenuPlates[id]].filter(Boolean).join(', ') }
     : undefined
   return surface || status || toast || tags || fields || checkbox || tooltip || plates
-    ? render({ ...palettes, ...surface, ...status, ...tags, ...fields, ...checkbox, ...tooltip, ...toast, ...plates }, scopes)
+    ? render({ ...palettes, ...surface, ...title, ...status, ...tags, ...fields, ...checkbox, ...tooltip, ...toast, ...plates }, scopes)
     : ''
 }

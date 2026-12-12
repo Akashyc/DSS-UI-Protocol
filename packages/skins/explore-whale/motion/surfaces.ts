@@ -1,4 +1,4 @@
-import type { SurfaceRule } from '../../../ui/index.ts'
+import { renderSurfaceRules, type SurfaceBindings, type SurfaceRule, type SurfaceScopes } from '../../../ui/component-surfaces.ts'
 
 const cover = 'position:absolute;inset:0;pointer-events:none;'
 const track = `${cover}bottom:auto;overflow:hidden;`
@@ -29,3 +29,41 @@ export const whaleMotionRules: readonly SurfaceRule[] = [
     background:var(--pin) left top / 3px 3px no-repeat,var(--pin) right bottom / 3px 3px no-repeat;`
   }
 ]
+
+const trackSelector = '[data-dss-whale-signal]'
+const itemRules: readonly SurfaceRule[] = [
+  ...whaleMotionRules,
+  {
+    part: 'selection.item',
+    css: `&:has(> ${trackSelector}) {position:relative;--dss-whale-rest-line:transparent;}
+      &:active:not(:has(button:active),[aria-disabled="true"],[inert]) {background-color:var(--dss-whale-control-pressed);}`
+  },
+  { part: 'selection.focus', css: 'outline:2px solid var(--dss-whale-focus-ink);outline-offset:-2px;' }
+]
+
+/** 宿主与标本共用临时信号层。焦点只属于实际命中的行、页签或内部按钮。 */
+export function renderWhaleSelectionStyles(bindings: SurfaceBindings, scopes: SurfaceScopes) {
+  const items = [bindings['shell.session'], bindings['dock.tab']].filter(Boolean).join(',')
+  if (!items) return ''
+  const item = `:is(${items})`
+  const focus = `${item}:focus-visible, ${item} button:focus-visible`
+  const track = `${item} > ${trackSelector}`
+  const styles = renderSurfaceRules(
+    itemRules,
+    {
+      'selection.item': item,
+      'selection.focus': `${item}:not([role="treeitem"][aria-selected="true"]):focus-visible, ${item} button:focus-visible`,
+      'motion.palette': ':scope',
+      'motion.signal.track': track,
+      'motion.signal.line': `${track} > span`,
+      'motion.signal.current': `${track}[data-dss-whale-signal="current"] > span`,
+      'motion.signal.tip': `${track} > span > span`
+    },
+    scopes
+  )
+  return `${styles}
+    @media (forced-colors:active) {
+      ${scopes.base} :is(${focus}) {outline:2px solid Highlight;outline-offset:-2px;}
+      ${scopes.base} ${item}[aria-selected="true"] {text-decoration:underline;}
+    }`
+}

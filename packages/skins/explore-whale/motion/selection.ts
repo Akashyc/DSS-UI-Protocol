@@ -3,8 +3,8 @@ import { whaleEnterCurve, whaleSelectionMs } from './timing.ts'
 export type WhaleSignal = Readonly<{ line: HTMLElement; tip: HTMLElement }>
 type Sweep = { line: Animation; tip?: Animation; from: number; to: number }
 
-/** 每个单选组持有一个绑定。先更新真实选中态，再交接装饰线。跨行远跳时不传原线。 */
-export function bindWhaleSelection() {
+/** 每个单选组持有一个绑定。先更新真实选中态，再交接装饰线。跨行远跳不传原线，动画自然落位后通知装饰层释放。 */
+export function bindWhaleSelection(onRest?: () => void) {
   const active = new Map<HTMLElement, Sweep>()
   let disposed = false
 
@@ -51,6 +51,7 @@ export function bindWhaleSelection() {
       active.delete(signal.line)
       line.cancel()
       tip?.cancel()
+      if (!active.size) onRest?.()
     }
   }
 
@@ -64,6 +65,7 @@ export function bindWhaleSelection() {
       stop()
       if (source) sweep(source, origin, Math.abs(origin) < 0.001 ? direction : Math.sign(origin))
       sweep(target, start, 0)
+      if (!active.size) onRest?.()
     },
     settle: stop,
     dispose() {
