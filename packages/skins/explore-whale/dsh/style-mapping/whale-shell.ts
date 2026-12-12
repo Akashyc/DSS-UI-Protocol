@@ -289,6 +289,7 @@ export function mountWhaleShellGeometry(): Dispose {
   let leftNode: HTMLElement | null = null,
     rightNode: HTMLElement | null = null
   let measuredPanel: HTMLElement | undefined
+  let measuredLeftWidth = -1
   const vars = ['--dss-whale-tilt-r', '--dss-whale-room-r', '--dss-whale-dock-span', '--dss-whale-rake-l', '--dss-whale-rake-r'] as const
   const priorGeometry = new Map<string, { value: string; priority: string }>()
   function measure() {
@@ -305,6 +306,7 @@ export function mountWhaleShellGeometry(): Dispose {
     }
     const l = leftNode.offsetWidth,
       r = panel?.offsetWidth ?? 0
+    measuredLeftWidth = l
     const leftRake = `${Math.min(whaleProjection.sideRake, (Math.atan2(whaleProjection.sideRise, l) * 180) / Math.PI).toFixed(2)}deg`
     const rp = projection(fixed ? 0 : r, rightNode.offsetHeight)
     // signedOutMenu 随包 max-width 280px，放不下完整菜单时继续使用宿主的碰撞避让。
@@ -325,19 +327,22 @@ export function mountWhaleShellGeometry(): Dispose {
   }
   const settling = () => Boolean(holder?.hasAttribute('data-animating') || holder?.hasAttribute('data-dragging'))
   let raf = 0
-  const enqueue = () => {
-    if (settling()) return
-    if (!raf)
-      raf = requestAnimationFrame(() => {
-        raf = 0
-        if (settling()) return
-        measure()
-      })
+  const enqueue = (entries?: ResizeObserverEntry[]) => {
+    if (raf || settling()) return
+    // 收展结束的标记可能已触发测量。仅左栏重复上报相同宽度时，跳过下一帧的整组读取。
+    const entry = entries?.length === 1 ? entries[0] : undefined
+    if (entry && entry.target === leftNode && entry.borderBoxSize?.[0]?.inlineSize === measuredLeftWidth) return
+    raf = requestAnimationFrame(() => {
+      raf = 0
+      if (settling()) return
+      measure()
+    })
   }
   const sizes = new ResizeObserver(enqueue)
   function clear() {
     sizes.disconnect()
     measuredPanel = undefined
+    measuredLeftWidth = -1
     stopFeedback()
     sidebar?.dispose()
     sidebar = undefined
