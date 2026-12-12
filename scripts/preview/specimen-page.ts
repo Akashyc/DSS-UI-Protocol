@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
 export const specimenGallery = new URL('../../native/gallery/', import.meta.url)
-export const layoutPages = ['primitives.html', 'product-settings.html', 'product.html']
+export const layoutPages = ['primitives.html', 'product.html', 'product-shell.html', 'product-dock.html', 'product-panels.html', 'product-settings.html']
 
 const specimenLayout = `<style>
 /* 限制卡片列的最小宽度，检索标本中的长行只在展示区内滚动。 */
@@ -15,13 +15,27 @@ const specimenLayout = `<style>
 :is(#input-bar, #chat-view) > .card-head .src { overflow-wrap: anywhere; }
 :is(#input-bar, #chat-view) > .specs > .spec { inline-size: 100%; }
 :is(#input-bar, #chat-view) > .specs > .spec > .stage { display: block; }
-:is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding) > .card-head .src { overflow-wrap: anywhere; }
+:is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding, #desktop-onboarding-entry) > .card-head .src { overflow-wrap: anywhere; }
 #platform-overlay > .specs > .spec { flex: 1 1 420px; }
-#desktop-onboarding > .specs > .spec { inline-size: 100%; }
+:is(#desktop-onboarding, #desktop-onboarding-entry) > .specs > .spec { inline-size: 100%; }
 @media (width <= 560px) {
-  :is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding) { margin-inline: -16px; padding-inline: 12px; }
-  :is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding) .stage { padding: 0; }
+  :is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding, #desktop-onboarding-entry) { margin-inline: -16px; padding-inline: 12px; }
+  :is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding, #desktop-onboarding-entry) .stage { padding: 0; }
 }
+.card > .specs figcaption {
+  margin-block-end: 10px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.card .spec-note { display: block; margin-block-start: 3px; font-weight: 400; }
+.card :is(.spec-note, .src, .notes, .toklabel, .tok, .props summary, .props th, .props td code.ty) {
+  color: var(--dsw-alias-label-secondary);
+  overflow-wrap: anywhere;
+}
+.card :is(figcaption, .notes, .props td:last-child) code { color: var(--dsw-alias-label-primary); overflow-wrap: anywhere; }
 </style>`
 
 // 在图鉴的 Shadow DOM 内模拟全窗口，原生与皮肤页使用同一份尺寸规则。
@@ -29,17 +43,8 @@ const modalLayout = `
 :host > div:has(> .snapshotStatic[role="presentation"]) { min-inline-size: 0; max-inline-size: 100%; }
 @media (width <= 560px) { .snapshotStatic[role="presentation"] { padding-inline: 8px; } }`
 
-const windowLayouts: Readonly<Record<string, string>> = {
-  'onboarding-modal': modalLayout,
-  'welcome-notice': modalLayout,
-  // 快捷键面板向下平移 30px，底部多留 60px 让上下各有 54px。
-  'shortcut-reference': `${modalLayout}
-.snapshotStatic[role="presentation"] { height: auto !important; padding-block: 24px 84px; }`,
-  // 返回栏占 48px，其余 240px 留给原生视图的加载或重试状态。
-  'platform-overlay': `
-:host > .c0-overlay { inline-size: 100%; block-size: 288px; }`,
-  // 冻结样例只给了外框 1000 × 720。让内层铺满宽度，正文、操作与导航按内容撑高，避免绝对定位相互遮挡。
-  'desktop-onboarding': `
+// 冻结样例只给了外框 1000 × 720。让内层铺满宽度，正文、操作与导航按内容撑高，避免绝对定位相互遮挡。
+const onboardingLayout = `
 :host > div:has(> .c1-onboardingOverlay.snapshotStatic) {
   container-type: inline-size;
   min-inline-size: 0;
@@ -69,18 +74,56 @@ const windowLayouts: Readonly<Record<string, string>> = {
   .c0-purpose, .c0-process { gap: 28px; }
   .c0-brand { white-space: normal; }
 }`
+
+const windowLayouts: Readonly<Record<string, string>> = {
+  'onboarding-modal': modalLayout,
+  'welcome-notice': modalLayout,
+  // 快捷键面板向下平移 30px，底部多留 60px 让上下各有 54px。
+  'shortcut-reference': `${modalLayout}
+.snapshotStatic[role="presentation"] { height: auto !important; padding-block: 24px 84px; }`,
+  // 返回栏占 48px，其余 240px 留给原生视图的加载或重试状态。
+  'platform-overlay': `
+:host > .c0-overlay { inline-size: 100%; block-size: 288px; }`,
+  'desktop-onboarding': onboardingLayout,
+  'desktop-onboarding-entry': `${onboardingLayout}
+.c0-page[data-desktop-onboarding="loading"] { justify-content: center; }
+.c0-page > .c0-status[role="alert"] {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: center;
+  max-inline-size: calc(100% - 2 * var(--page-padding));
+  text-align: center;
+  transform: none;
+}`
 }
 
 function fitWindowSpecimens(html: string) {
   return html.replace(/<article class="card" id="([^"]+)"[\s\S]*?<\/article>/gu, (card, id: string) => {
     if (!Object.hasOwn(windowLayouts, id)) return card
+    // 箭头的 SVG 属性和 url() 都使用单引号，只编码地址内部的引号，保留原路径。
+    if (id === 'desktop-onboarding' || id === 'desktop-onboarding-entry') {
+      card = card.replace(
+        /(class="c0-backIcon" style="mask-image:url\(')(data:image\/svg\+xml,[^"]+)('\)")/gu,
+        (_, start: string, image: string, end: string) => start + image.replaceAll("'", '%27') + end
+      )
+    }
     return card.replaceAll('</style>', `\n${windowLayouts[id]}\n</style>`)
   })
+}
+
+// 说明里只有成对的行内代码标签需要还原。跳过标本模板，保留代码内容及其他转义文本。
+function formatDescriptions(html: string) {
+  return html.replace(/<template shadowrootmode="open">[\s\S]*?<\/template>|<(figcaption|td)>[\s\S]*?<\/\1>/gu, (block, tag?: string) =>
+    tag ? block.replace(/&lt;code&gt;([^<]*?)&lt;\/code&gt;/gu, '<code>$1</code>') : block
+  )
 }
 
 export async function readSpecimenPage(name: string) {
   const html = await readFile(new URL(name, specimenGallery), 'utf8')
   if (!layoutPages.includes(name)) return html
   const page = name === 'product-settings.html' ? fitWindowSpecimens(html) : html
-  return page.replace('</head>', `${specimenLayout}\n</head>`)
+  return formatDescriptions(page).replace('</head>', `${specimenLayout}\n</head>`)
 }
