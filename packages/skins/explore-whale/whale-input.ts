@@ -27,14 +27,20 @@ ${renderSurfaceRules(
       css: 'border:0;outline:none;background:transparent;color:var(--dss-whale-host-ink,CanvasText);caret-color:var(--dss-whale-accent-text);'
     },
     { part: 'input.placeholder', css: 'color:var(--dss-whale-host-secondary,GrayText);opacity:1;' },
-    { part: 'input.focus', css: `border-color:${focus?.part === 'input.surface' ? focus.value : 'var(--dss-whale-focus-ink)'};` }
+    { part: 'input.focus', css: `border-color:var(--dss-whale-focus-ink,${focus?.part === 'input.surface' ? focus.value : 'Highlight'});` },
+    { part: 'input.keyboard', css: 'outline:2px solid var(--dss-whale-focus-ink);outline-offset:-2px;' },
+    { part: 'input.disabled', css: 'opacity:1;background-color:var(--dss-whale-disabled-surface);border-color:var(--dss-whale-edge-3);' },
+    { part: 'input.unavailable', css: 'opacity:1;color:var(--dss-whale-disabled-text);cursor:not-allowed;' }
   ],
   {
     'material.palette': ':scope',
     'input.frame': field,
     'input.text': input,
     'input.placeholder': `${input}::placeholder`,
-    'input.focus': `${field}:is(:focus-within,[${whaleInputProps.focusPreview}])`
+    'input.focus': `${field}:is(:focus-within,[${whaleInputProps.focusPreview}])`,
+    'input.keyboard': `${field}:has(${input}:focus-visible)`,
+    'input.disabled': `${field}:has(${input}:is(:disabled,[aria-disabled="true"]))`,
+    'input.unavailable': `${input}:is(:disabled,[aria-disabled="true"]), ${input}:is(:disabled,[aria-disabled="true"])::placeholder`
   },
   scopes
 )}`

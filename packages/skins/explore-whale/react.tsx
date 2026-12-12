@@ -2,14 +2,16 @@ import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'r
 
 import { actionProps, AnimatePresence, motion, useIsPresent, useMotionValue } from '../../motion/react.ts'
 import { whaleActions } from './explore-whale.ts'
+import { whaleReducedMedia } from './motion/timing.ts'
 
-const media = '(prefers-reduced-motion: reduce), (forced-colors: active)'
+export { WhaleMenuSurface } from './motion/menu.tsx'
+
 const subscribe = (notify: () => void) => {
-  const query = globalThis.matchMedia(media)
+  const query = globalThis.matchMedia(whaleReducedMedia)
   query.addEventListener('change', notify)
   return () => query.removeEventListener('change', notify)
 }
-const getReduced = () => globalThis.matchMedia(media).matches
+const getReduced = () => globalThis.matchMedia(whaleReducedMedia).matches
 
 function Panel({ reduced, children }: { reduced: boolean; children: ReactNode }) {
   const present = useIsPresent()

@@ -35,6 +35,25 @@ const rowSurface = (studs: boolean, inset = 7) =>
 const row = (height: number, studs: boolean, inset?: number) => `--dss-whale-bar-width:0%;--dss-whale-bar-height:${height}px;${rowSurface(studs, inset)}`
 const rowHover = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 255 / .13);color:${ink};`
 const rowActive = `--dss-whale-bar-width:100%;--dss-whale-row-fill:rgb(255 255 255 / .10);color:${ink};box-shadow:none;`
+// 顶线表示当前位置。键盘焦点从线下 6px 起画，留出文字和图标的命中区。
+const currentRowFocus = `
+  outline-color:transparent;
+  &::after {
+    --mark:${grad('var(--dss-whale-focus-ink)')};
+    position:absolute;inset:9px 3px 7px;content:"";pointer-events:none;
+    background:
+      var(--mark) left center/2px 100% no-repeat,var(--mark) right center/2px 100% no-repeat,
+      var(--mark) left top/6px 2px no-repeat,var(--mark) left bottom/6px 2px no-repeat,
+      var(--mark) right top/6px 2px no-repeat,var(--mark) right bottom/6px 2px no-repeat;
+  }`
+// 设置项的临时反馈只改变底色，完整顶线留给当前项。
+const settingsChoice = `
+  color:var(--dss-whale-host-ink,${ink});
+  &:active:not(:disabled,[aria-disabled="true"]) {--dss-whale-row-fill:var(--dss-whale-control-pressed);}
+  &:is(:disabled,[aria-disabled="true"]) {
+    background-color:var(--dss-whale-disabled-surface);color:var(--dss-whale-disabled-text);
+    box-shadow:none;opacity:1;cursor:not-allowed;
+  }`
 const shellShape = `border:0;border-radius:4px;box-shadow:${popShadow};`
 const sideHinge = (transform: string, origin: string) => `@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference) {
   transform:${transform};transform-origin:${origin} 50%;
@@ -205,19 +224,22 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('settings.header', `box-shadow:inset 3px 0 ${line};padding-inline-start:10px;`),
   rule(
     'settings.nav',
-    `${row(3, true)}--dss-whale-row-fill:rgb(255 255 255 / .07);min-height:30px;color:${ink};box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .06);`
+    `${row(3, false)}--dss-whale-row-fill:rgb(255 255 255 / .07);min-height:30px;box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .06);
+    position:relative;${settingsChoice}
+    &:focus-visible {outline:2px solid var(--dss-whale-focus-ink);outline-offset:-2px;}
+    &[aria-current="true"]:focus-visible {${currentRowFocus}}`
   ),
   rule('settings.nav', '--dss-whale-row-fill:rgb(20 22 26 / .04);box-shadow:inset 0 0 0 .5px rgb(20 22 26 / .08);', 'light'),
   rule('settings.nav-label', 'letter-spacing:.05em;'),
   rule(
     'settings.cube',
     `${row(2, false)}border-color:var(--dss-whale-edge-3);
+    ${settingsChoice}
     &[aria-pressed="true"] {border-color:${line};}
     &:focus-visible {outline:2px solid var(--dss-whale-focus-ink);outline-offset:2px;}`
   ),
-  rule('settings.choice-hover', rowHover),
-  rule('settings.choice-active', rowActive),
-  rule('settings.choice-highlight', '--dss-whale-row-fill:rgb(20 22 26 / .08);', 'light'),
+  rule('settings.choice-hover', '&:not(:active,:disabled,[aria-disabled="true"]) {--dss-whale-row-fill:var(--dss-whale-control-hover);}'),
+  rule('settings.choice-active', '--dss-whale-bar-width:100%;--dss-whale-row-fill:var(--dss-whale-control-selected);box-shadow:none;'),
   rule('shell.unblurred', noBlur),
   rule('shell.unshadowed', 'box-shadow:none;')
 ]

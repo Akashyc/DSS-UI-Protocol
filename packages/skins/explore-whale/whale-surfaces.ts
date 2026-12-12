@@ -1,4 +1,5 @@
 import { renderSurfaceRules, type SurfaceBindings, type SurfaceRule, type SurfaceScopes } from '../../ui/component-surfaces.ts'
+import { whaleMotionRules } from './motion/surfaces.ts'
 import { renderSelectionPickerCss } from './selection-menu.ts'
 import { whaleControlRules } from './whale-controls.ts'
 import { whaleConversationRules } from './whale-conversation.ts'
@@ -9,6 +10,7 @@ const touchTarget =
   'min-block-size:44px;&:is(button,input,select,[role="button"],[role="switch"],a[href]) {min-inline-size:max(44px,var(--dss-whale-context-min-inline,0px));}'
 
 export const whaleSurfaceRules: readonly SurfaceRule[] = [
+  ...whaleMotionRules,
   ...whalePrimitiveRules,
   ...whaleConversationRules,
   ...whaleShellRules,
@@ -122,7 +124,7 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
     &:checked:not(:indeterminate)::before {content:'';width:7px;height:4px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);}
     &:indeterminate::before {content:'';width:7px;border-top:2px solid currentColor;}
     &:focus-visible {outline:2px solid var(--dss-whale-focus-ink);outline-offset:2px;}
-    &:disabled {opacity:.65;cursor:not-allowed;}`
+    &:disabled {opacity:1;cursor:not-allowed;color:var(--dss-whale-disabled-text);border-color:var(--dss-whale-edge-3);background:var(--dss-whale-disabled-surface);}`
   },
   { part: 'choice.pill.hover', css: 'background-color:var(--dss-whale-hover);' },
   {
@@ -139,7 +141,7 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'label.tag.success', css: 'color:var(--dss-whale-host-success);' },
   { part: 'label.tag.info', css: 'color:var(--dss-whale-accent-text);' },
   { part: 'label.tag.warning', css: 'color:var(--dss-whale-host-warning);' },
-  { part: 'label.tag.danger', css: 'color:var(--dss-whale-host-danger);' },
+  { part: 'label.tag.danger', css: 'color:var(--dss-whale-danger-text);' },
   { part: 'progress.track', css: 'border-radius:0;background-color:var(--dss-whale-edge-3);' },
   { part: 'progress.fill', css: 'border-radius:0;background:var(--dss-whale-accent);' },
   { part: 'progress.native', css: 'appearance:none;border:0;border-radius:0;background-color:var(--dss-whale-edge-3);' },

@@ -19,6 +19,7 @@ export const whaleActions = {
 } as const satisfies SkinActions
 
 /** 皮肤专用节点的时间参数不增加通用协议的动作类别。 */
+export const whaleReducedMedia = '(prefers-reduced-motion: reduce), (forced-colors: active)'
 export const whaleMenuAction = { ...surface, durationMs: 140, exitDurationMs: 85 } as const
 export const whaleMenuReplaceMs = 60
 export const whaleEnterCurve = `cubic-bezier(${enter.join(',')})`

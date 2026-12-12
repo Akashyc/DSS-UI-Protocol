@@ -15,6 +15,7 @@ export const whaleMotionRules: readonly SurfaceRule[] = [
   { part: 'motion.signal.current', css: 'transform:translateX(0);' },
   { part: 'motion.signal.tip', css: `${edge}background:linear-gradient(90deg,transparent,${spark} 85%) right / 11px 100% no-repeat;` },
   { part: 'motion.plane', css: `${cover}overflow:hidden;border-radius:inherit;transform-origin:right bottom;` },
+  { part: 'motion.menu.below', css: 'transform-origin:center;transform:scale(var(--dss-whale-menu-direction,1),-1);' },
   { part: 'motion.menu.edge-x', css: `${edge}top:auto;height:2px;background:linear-gradient(to right,${spark},${signal} 11%,transparent 94%);` },
   { part: 'motion.menu.edge-y', css: `${edge}left:auto;width:2px;background:linear-gradient(to bottom,${spark},${signal} 11%,transparent 94%);` },
   { part: 'motion.tool.track', css: `${track}height:2px;` },

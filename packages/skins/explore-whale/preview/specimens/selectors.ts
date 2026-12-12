@@ -33,11 +33,8 @@ export const menu = (surface: string, prefix: string): SurfaceBindings => {
     'menu.viewport.scrollbar': `.${prefix}-viewport::-webkit-scrollbar`,
     'menu.item': item,
     'menu.item.idle': `${enabled}:not(:hover,:focus-visible,.forceHover,.${prefix}-selectedFill,[aria-haspopup="menu"][aria-expanded="true"])`,
-    'menu.item.hover': `${enabled}:is(:hover,:focus-visible,.forceHover,[aria-haspopup="menu"][aria-expanded="true"])`,
-    'menu.item.content': `${item} > .${prefix}-itemLabel`,
-    'menu.item.content.hover': `${enabled}:hover > .${prefix}-itemLabel`,
-    'menu.item.marker': `${enabled}::before`,
-    'menu.item.marker.hover': `${enabled}:is(:hover,:focus-visible,.forceHover)::before`,
+    'menu.item.hover': `${enabled}:is(:hover,.forceHover,[aria-haspopup="menu"][aria-expanded="true"]):not(:active,.${prefix}-selectedFill)`,
+    'menu.item.pressed': `${enabled}:active`,
     'menu.item.edge': item,
     'menu.item.icon': `${item} > .${prefix}-itemIcon`,
     'menu.item.danger': `${danger}, ${danger} > .${prefix}-itemIcon`,
@@ -53,7 +50,9 @@ export const navigationTabs = (tab: string): SurfaceBindings => {
   const selected = `${tab}[aria-selected="true"]`
   return {
     'navigation.tab': tab,
-    'navigation.tab.hover': `${tab}:enabled:not([aria-disabled="true"]):is(:hover,.forceHover)`,
+    'navigation.tab.hover': `${tab}:enabled:not(:active,[aria-disabled="true"],[aria-selected="true"]):is(:hover,.forceHover)`,
+    'action.button.pressed': `${tab}:enabled:not([aria-disabled="true"]):active`,
+    'control.disabled': `${tab}:is(:disabled,[aria-disabled="true"])`,
     'navigation.tab.selected': selected,
     'navigation.tab.marker': `${tab}::after`,
     'navigation.tab.marker.visible': `${selected}::after`

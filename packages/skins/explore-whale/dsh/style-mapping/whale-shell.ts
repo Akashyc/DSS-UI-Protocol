@@ -78,7 +78,7 @@ const states = (targets: readonly string[], suffix: string) => targets.map((targ
 const settings = '[role="dialog"][data-shortcut-modal="settings"]'
 const navChoice = `${settings} > nav > div > button`
 const cube = `${settings} button[class*="_themeCube_"][aria-pressed]`
-const choices = [navChoice, cube]
+const hoveredChoice = `${navChoice}:not([aria-current="true"]):hover,${cube}[aria-pressed="false"]:hover`
 const currentChoice = `${navChoice}[aria-current="true"],${cube}[aria-pressed="true"]`
 
 /** 精确到本版的 DSH 适配层；不把模块的 CSS、宿主行为或 class 名混入皮肤库。 */
@@ -154,9 +154,8 @@ export const whaleShellBindings: SurfaceBindings = {
   'settings.nav': navChoice,
   'settings.nav-label': `${navChoice} > span:last-child`,
   'settings.cube': cube,
-  'settings.choice-hover': states(choices, ':hover'),
+  'settings.choice-hover': hoveredChoice,
   'settings.choice-active': currentChoice,
-  'settings.choice-highlight': `${states(choices, ':hover')},${currentChoice}`,
   'shell.unblurred': `${win} ${settings},${win} ${full},:scope[data-dss-whale-no-glass] ${settings},:scope[data-dss-whale-no-glass] ${full}`,
   'shell.unshadowed': `${win} ${leftFace},${win} ${center},${win} ${right} ${dock}`,
   'settings.plane': `:scope:not(:has([data-sidebar-drawer])) ${settings}`,

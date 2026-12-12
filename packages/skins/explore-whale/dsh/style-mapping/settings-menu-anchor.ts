@@ -77,7 +77,8 @@ export const settingsFieldBindings: SurfaceBindings = {
   'label.secondary': `${font} > ._7qxJPq_unit`,
   'disclosure.trigger': fontActions,
   'disclosure.trigger.hover': `${fontActions}:enabled:hover, ${trigger}:enabled:is(:hover,[aria-expanded="true"])`,
-  'choice.option.hover': `${item}:enabled:is(:hover,:focus-visible)`,
+  'choice.option.hover': `${item}:enabled:not(._selected_70kcw_308,:active,[aria-disabled="true"]):hover`,
+  'action.button.pressed': `${item}:enabled:not([aria-disabled="true"]):active`,
   'choice.option.selected': `${item}._selected_70kcw_308`,
   'control.disabled': `${arrows}:disabled, ${item}:disabled`,
   'control.focus': `${face}:focus-visible, ${fontActions}:focus-visible, ${item}:focus-visible`

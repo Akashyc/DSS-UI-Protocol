@@ -446,7 +446,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'appearance-row': {
     'panel.border': 'div.group',
-    'label.primary': '.group > .title, button.themeCube[aria-pressed]:enabled',
+    'label.primary': '.group > .title',
     'settings.cube': 'button.themeCube[aria-pressed]',
     'settings.choice-hover': 'button.themeCube[aria-pressed="false"]:enabled:hover',
     'settings.choice-active': 'button.themeCube[aria-pressed="true"]'
@@ -552,15 +552,17 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   'segmented-control': {
     'preview.viewport': '.control[role="tablist"]',
     'parameter.choice': '.control[role="tablist"] > button.tab[role="tab"]',
-    'parameter.choice.hover': '.control > button.tab[role="tab"]:not(:disabled):is(:hover,.forceHover)',
+    'parameter.choice.hover': '.control > button.tab[role="tab"]:enabled:not(:active,[aria-selected="true"],[aria-disabled="true"]):is(:hover,.forceHover)',
+    'action.button.pressed': '.control > button.tab[role="tab"]:enabled:not([aria-disabled="true"]):active',
     'parameter.choice.selected': '.control > button.tab[role="tab"][aria-selected="true"]',
-    'control.focus': '.control > button.tab[role="tab"]:focus-visible',
+    'control.focus.inset': '.control > button.tab[role="tab"]:focus-visible',
+    'control.disabled': '.control > button.tab[role="tab"]:is(:disabled,[aria-disabled="true"])',
     'navigation.indicator.native': '.control > .indicator'
   },
   'segmented-tabs': {
     ...navigationTabs('.c1-tabs > button.c1-tab[role="tab"]'),
     'preview.viewport': '.c1-tabs[role="tablist"]',
-    'control.focus': '.c1-tabs > button.c1-tab[role="tab"]:focus-visible',
+    'control.focus.inset': '.c1-tabs > button.c1-tab[role="tab"]:focus-visible',
     'navigation.indicator.native': '.c1-tabs > .c1-indicator'
   },
   'code-block': { ...fence, 'chat.code-text': '.c1-content' },
@@ -671,32 +673,32 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'settings-root': {
     ...formSize('.c0-options .c3-row', 'button.c3-selector'),
-    'label.primary': '.c0-panel :is(.c0-navTitle,.c2-title,.c3-title,button.c0-navCell,button.c2-themeCube,button.c3-selector), button.c0-trigger',
+    'label.primary': '.c0-panel :is(.c0-navTitle,.c2-title,.c3-title,button.c3-selector), button.c0-trigger',
     'field.select': '.c0-panel button.c3-selector',
     'control.icon-action': '.c0-panel button.c0-close',
     'control.icon-action.hover': '.c0-panel button.c0-close:enabled:is(:hover,:focus-visible)',
-    'control.focus': 'button.c0-trigger:focus-visible, .c0-panel button:is(.c0-navCell,.c0-close,.c3-selector):focus-visible',
+    'control.focus': 'button.c0-trigger:focus-visible, .c0-panel button:is(.c0-close,.c3-selector):focus-visible',
     'panel.border': '.c2-group, .c3-row',
     'settings.panel': '.c0-panel',
     'settings.plane': '.c0-panel',
     'settings.header': '.c0-header',
     'disclosure.trigger.hover': 'button.c0-trigger:enabled:hover',
-    'settings.nav': '.c0-navCell',
+    'settings.nav': 'button.c0-navCell',
     'settings.nav-label': '.c0-navLabel',
     'settings.cube': 'button.c2-themeCube[aria-pressed]',
-    'settings.choice-hover': '.c0-navCell:hover, button.c2-themeCube:hover',
-    'settings.choice-active': '.c0-navCell.c0-active, button.c2-themeCube[aria-pressed="true"]'
+    'settings.choice-hover': 'button.c0-navCell:not([aria-current="true"]):hover, button.c2-themeCube[aria-pressed="false"]:hover',
+    'settings.choice-active': 'button.c0-navCell[aria-current="true"], button.c2-themeCube[aria-pressed="true"]'
   },
   'general-section': {
     ...formSize('.c2-row', 'button.c2-selector, .c3-stepper, button.c3-expander'),
     'panel.border': '.c2-row, .c1-group',
-    'label.primary': ':is(.c1-title,.c2-title,.c3-title,.c3-value,.c4-row), button:is(.c1-themeCube,.c2-selector)',
+    'label.primary': ':is(.c1-title,.c2-title,.c3-title,.c3-value,.c4-row), button.c2-selector',
     'label.secondary': '.c3-desc, .c3-unit',
     'field.select': 'button.c2-selector, .c3-stepper',
     'disclosure.trigger.hover': 'button.c2-selector:enabled:hover, button.c3-arrow:enabled:hover',
-    'settings.cube': '.c1-themeCube',
-    'settings.choice-hover': '.c1-themeCube:hover',
-    'settings.choice-active': '.c1-themeCube.c1-selected'
+    'settings.cube': 'button.c1-themeCube[aria-pressed]',
+    'settings.choice-hover': 'button.c1-themeCube[aria-pressed="false"]:hover',
+    'settings.choice-active': 'button.c1-themeCube[aria-pressed="true"]'
   },
   'session-node-item': {
     'shell.left-plane': ':scope > div:has(> .c1-sessionRow)',

@@ -12,7 +12,7 @@
  * IN THE SOFTWARE.
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
-import { exploreWhaleColors, whaleModalPlane } from './explore-whale.ts'
+import { controlPressed, exploreWhaleColors, whaleModalPlane } from './explore-whale.ts'
 
 const tint = (percent: number, other = 'transparent') => `color-mix(in srgb, var(--dss-whale-accent) ${percent}%, ${other})`
 // 分开内影和外影，适配端可在消费元素处插入它局部重绑的发丝线，而非继承 body 上已经求值的阴影。
@@ -51,6 +51,13 @@ const palette = {
   'nav-active': [tint(12), tint(18)],
   'nav-active-accent': [tint(20), tint(26)],
   hover: ['rgb(20 22 26 / 5%)', 'rgb(255 255 255 / 6%)'],
+  'control-hover': ['#e1e4ea', '#363941'],
+  'control-pressed': [controlPressed.light, controlPressed.dark],
+  'disabled-text': ['#646c79', '#a2a9b6'],
+  'disabled-surface': ['#ffffff', '#1b1c20'],
+  'danger-text': ['#b82a0a', '#ff785e'],
+  'danger-hover': ['#fbe5dd', '#392420'],
+  'danger-pressed': ['#f7dad0', '#452924'],
   active: [tint(14), tint(18)],
   'button-tint-hover': [tint(85, '#000'), tint(85, '#fff')],
   shimmer: [tint(45), tint(50)],
@@ -103,8 +110,6 @@ function paletteFor(when: 'light' | 'dark'): SurfaceRule {
   }
 }
 
-const topLine = `content:""; position:absolute; pointer-events:none; top:0; left:0; right:0; height:2px;
-  background:var(--dss-whale-line); opacity:0; transform-origin:left center;`
 const plate = 'background:rgb(255 255 255 / 5%); border-radius:2px;'
 const studInk = 'color-mix(in srgb,var(--dss-whale-stud-ink,var(--dsw-alias-label-secondary,var(--dss-whale-host-secondary,currentColor))) 45%,transparent)'
 
@@ -148,18 +153,17 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'menu.viewport.scrollbar', css: 'display:none; width:0; height:0;' },
   { part: 'menu.item', css: 'position:relative; padding-top:5px;' },
   { part: 'menu.item.idle', css: plate },
-  { part: 'menu.item.hover', css: 'background:rgb(255 255 255 / 8%); color:var(--dss-whale-host-ink);' },
+  { part: 'menu.item.hover', css: 'background-color:var(--dss-whale-control-hover); color:var(--dss-whale-host-ink);' },
+  { part: 'menu.item.pressed', css: 'background-color:var(--dss-whale-control-pressed);' },
   { part: 'menu.item.edge', css: 'border-radius:var(--dss-whale-radius-xs);corner-shape:round;' },
   { part: 'menu.item.icon', css: 'color:var(--dss-whale-host-secondary);' },
-  { part: 'menu.item.danger', css: 'color:var(--dss-whale-host-danger);' },
-  { part: 'menu.item.danger.hot', css: 'background-color:color-mix(in srgb,var(--dss-whale-host-danger) 10%,transparent);' },
-  { part: 'menu.item.disabled', css: 'background-color:transparent;color:var(--dss-whale-host-secondary);' },
-  { part: 'menu.item.selected.fill', css: 'background-color:var(--dss-whale-selection);box-shadow:inset 0 -1px var(--dss-whale-line);' },
+  { part: 'menu.item.danger', css: 'color:var(--dss-whale-danger-text);' },
+  { part: 'menu.item.danger.hot', css: 'background-color:var(--dss-whale-danger-hover);&:active{background-color:var(--dss-whale-danger-pressed);}' },
+  { part: 'menu.item.disabled', css: 'background-color:transparent;color:var(--dss-whale-disabled-text);opacity:1;' },
+  { part: 'menu.item.selected.fill', css: 'background-color:var(--dss-whale-control-selected);box-shadow:inset 0 -1px var(--dss-whale-line);' },
   { part: 'menu.item.selected.check', css: 'color:var(--dss-whale-accent-text);' },
   { part: 'menu.item.focus', css: 'outline:2px solid var(--dss-whale-focus-ink);outline-offset:-2px;' },
   { part: 'menu.item.pointer', css: 'transform:none;' },
-  { part: 'menu.item.marker', css: `${topLine} height:1px;` },
-  { part: 'menu.item.marker.hover', css: 'opacity:1;' },
 
   // 不给标准路径套透明空闲态：浏览器的浮动轨道没有可测的 DOM 命中区。
   {
@@ -191,14 +195,25 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
     css: `background:transparent; border-color:transparent; color:var(--dss-whale-button-ink,var(--dss-whale-accent-text));
     box-shadow:inset 0 0 0 var(--dss-whale-button-width,.5px) var(--dss-whale-button-edge,var(--dss-whale-edge-3));`
   },
-  { part: 'button.primary.outline.hover', css: 'background:var(--dss-whale-hover); color:var(--dss-whale-button-ink,var(--dss-whale-accent-text));' },
-  { part: 'button.danger.label', css: '--dss-whale-button-ink:var(--dss-whale-host-danger); color:var(--dss-whale-button-ink);' },
+  {
+    part: 'button.primary.outline.hover',
+    css: 'background-color:var(--dss-whale-control-hover); color:var(--dss-whale-button-ink,var(--dss-whale-accent-text));'
+  },
+  {
+    part: 'button.danger.label',
+    css: '--dss-whale-button-ink:var(--dss-whale-danger-text); --dss-whale-button-hover:var(--dss-whale-danger-hover); --dss-whale-button-pressed:var(--dss-whale-danger-pressed); color:var(--dss-whale-button-ink);'
+  },
+  { part: 'button.danger.hover', css: 'background-color:var(--dss-whale-danger-hover);&:active{background-color:var(--dss-whale-danger-pressed);}' },
+  {
+    part: 'button.disabled',
+    css: 'opacity:1;cursor:not-allowed;color:var(--dss-whale-disabled-text);border-color:var(--dss-whale-edge-3);background:var(--dss-whale-disabled-surface);box-shadow:none;'
+  },
   {
     part: 'button.studs',
     css: `background-image:${studCorners.map(() => stud).join(',')}; background-position:${studCorners.join(',')};
     background-size:3px 3px; background-repeat:no-repeat;`
   },
-  { part: 'button.studs.focus', css: 'outline:var(--dsw-focus-ring-width,2px) solid var(--dss-whale-focus); outline-offset:2px;' },
+  { part: 'button.studs.focus', css: 'outline:2px solid var(--dss-whale-focus-ink); outline-offset:-2px;' },
 
   // C2211–2218、C3399–3417：真搜索用点与模型设置密钥输入；不改值、显隐或键盘事件。
   { part: 'search.field', css: 'background:rgb(255 255 255 / 5%); border:.5px solid rgb(255 255 255 / 12%); border-radius:2px; box-shadow:none;' },
@@ -212,14 +227,8 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
 
   // C1178–1219、C2462–2592、C2713–2729：仅匹配已有结构的外层行／操作，不给子开关再画线。
   { part: 'form.action', css: 'position:relative;' },
-  { part: 'form.action.marker', css: topLine },
-  { part: 'form.action.marker.hover', css: 'opacity:1;' },
-  { part: 'form.action.press', css: 'background-color:var(--dss-whale-active);' },
+  { part: 'form.action.hover', css: 'background-color:var(--dss-whale-button-hover,var(--dss-whale-control-hover));' },
+  { part: 'form.action.press', css: 'background-color:var(--dss-whale-button-pressed,var(--dss-whale-control-pressed));' },
   { part: 'form.row.idle', css: plate },
-  { part: 'form.row.corners', css: `content:""; position:absolute; inset:0; pointer-events:none; background:${whaleStuds};` },
-  {
-    part: 'page.action.hover',
-    css: `background-image:linear-gradient(var(--dss-whale-line) 0 0); background-size:100% 1px;
-    background-position:0 0; background-repeat:no-repeat;`
-  }
+  { part: 'form.row.corners', css: `content:""; position:absolute; inset:0; pointer-events:none; background:${whaleStuds};` }
 ]

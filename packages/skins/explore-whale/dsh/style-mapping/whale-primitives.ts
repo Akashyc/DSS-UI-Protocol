@@ -114,10 +114,11 @@ export const whaleNativeSwitchBindings: SurfaceBindings = {
   'switch.face.studs': switchStuds,
   'switch.caption': `${nativeSwitch}::before`,
   'switch.caption.centered': `${generalSwitch}::before`,
-  'switch.face.hover': `${nativeSwitch}[aria-checked="false"]:hover${enabled}`,
+  'switch.face.hover': `${nativeSwitch}[aria-checked="false"]:hover:not(:active)${enabled}`,
+  'switch.face.pressed': `${nativeSwitch}:active${enabled}`,
   'switch.face.checked': `${nativeSwitch}[aria-checked="true"]`,
   'switch.face.checked.centered': `${generalSwitch}[aria-checked="true"]`,
-  'control.focus': `${nativeSwitch}:focus-visible`,
+  'control.focus.inset': `${nativeSwitch}:focus-visible`,
   'control.disabled': `${nativeSwitch}:is(:disabled,[aria-disabled="true"])`
 }
 const modal = '._mask_1ytzq_18 + ._dialog_1ytzq_33'
@@ -157,6 +158,7 @@ export const whaleHostModelSelect = whaleModelSelectBindings(
 )
 const item = `button._item_70kcw_173[role="menuitem"]${outsideLocal}`
 const hotItem = `${item}:hover${enabled}`
+const disabled = ':is(:disabled,[aria-disabled="true"])'
 const viewport = `:is(._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19)${outsideLocal}`
 // ChatView 的内滚动口只在独立挂载时持有 overflow；嵌入时由 conversation-scroll 接管。
 export const whaleHostScrollbars = `*:not(:where(.dss-terminal,.dss-terminal *,._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19))`
@@ -191,38 +193,38 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'menu.viewport.scrollbar': `${viewport}::-webkit-scrollbar`,
   'menu.item': item,
   'menu.item.idle': `${item}:not(:hover):not(:focus-visible):not(._danger_70kcw_318):not(._selectedFill_70kcw_313)`,
-  'menu.item.hover': `${hotItem}:not(._danger_70kcw_318)`,
+  'menu.item.hover': `${hotItem}:not(:active,._danger_70kcw_318,._selectedFill_70kcw_313)`,
+  'menu.item.pressed': `${item}:active${enabled}:not(._danger_70kcw_318)`,
+  'menu.item.focus': `${item}:focus-visible`,
+  'menu.item.danger': `${item}._danger_70kcw_318${enabled}`,
+  'menu.item.danger.hot': `${item}._danger_70kcw_318${enabled}:is(:hover,:focus-visible,:active)`,
+  'menu.item.disabled': `${item}${disabled}`,
+  'menu.item.selected.fill': `${item}._selectedFill_70kcw_313${enabled}`,
   'menu.item.pointer': `${item}:is(:hover,:active)`,
-  'menu.item.content': `${item} > *`,
-  'menu.item.content.hover': `${hotItem} > *`,
-  'menu.item.marker': `${item}::after`,
-  'menu.item.marker.hover': `${hotItem}::after`,
   ...whaleScrollbarBindings(whaleHostScrollbars),
   'host.scrollbar.inset': `[data-conversation-content] [data-conversation-scroll]${outsideLocal}`,
   'modal.panel': modal,
   'modal.plane': `${modal}:not([data-shortcut-modal]), [role="presentation"] > [aria-hidden="true"] + ${dialogCard}:not([data-shortcut-modal])`,
   'modal.shortcut-plane': `${dialogCard}[data-shortcut-modal="shortcuts"]`,
   'button.primary.outline': `${primary}, ${modelSubmit}`,
-  'button.primary.outline.hover': `${primary}:hover${enabled}, ${modelSubmit}:hover${enabled}`,
-  'button.danger.label': `${danger}, ${danger}:hover${enabled}, ${modelRemove}, ${modelRemove}:hover${enabled}`,
-  'button.studs': `${feedbackButtonStuds}, ${feedbackButtonStuds}:hover${enabled},
-    ${modelButtonStuds}, ${modelButtonStuds}:hover${enabled}`,
+  'button.primary.outline.hover': `${primary}:hover:not(:active)${enabled}, ${modelSubmit}:hover:not(:active)${enabled}`,
+  'button.danger.label': `${danger}${enabled}, ${modelRemove}${enabled}`,
+  'button.danger.hover': `${danger}:is(:hover,:active)${enabled}, ${modelRemove}:is(:hover,:active)${enabled}`,
+  'button.disabled': `:is(${mainButton},${feedbackButtonStuds},${modelButtonStuds},${primary},${modelRemove})${disabled}`,
+  'button.studs': `${feedbackButtonStuds}${enabled}, ${feedbackButtonStuds}:hover${enabled},
+    ${modelButtonStuds}${enabled}, ${modelButtonStuds}:hover${enabled}`,
   // 模型编辑主按钮的原焦点用 box-shadow，与鲸影描边冲突；只在此用点把可见环移到 outline。
-  'button.studs.focus': `${modelSubmit}:focus-visible`,
+  'button.studs.focus': `:is(${mainButton},${modelSubmit},${modelRemove},${feedbackButtonStuds}):focus-visible`,
   'search.field': `:is(input._input_14sgc_25[type="search"], ${settingsBody} label[class*="_search"] > input[type="search"],
     ${modal} input[class*="_candidateSearch"][type="search"])${ordinary}`,
   'credential.frame': keyFrame,
   'credential.field': `${keyFrame} > input[autocomplete="new-password"]`,
   'credential.reveal': `${keyFrame} > button[class*="_keyToggle"][aria-pressed]`,
   'form.action': action,
-  'form.action.marker': `${action}::after`,
-  'form.action.marker.hover': `${action}:hover${enabled}::after`,
-  'form.action.lift': `:is(${fieldButton},${pluginRow})`,
-  'form.action.lift.hover': `:is(${fieldButton},${pluginRow}):hover${enabled}`,
-  'form.action.press': `${fieldButton}:active${enabled}`,
+  'form.action.hover': `:is(${action},${mainButton}):hover:not(:active)${enabled}`,
+  'form.action.press': `:is(${fieldButton},${mainButton},${modelSubmit},${primary}):active${enabled}`,
   'form.row.idle': `:is(${toggleRow},${installOptions}):not(:hover)`,
-  'form.row.corners': `${toggleRow}::before`,
-  'page.action.hover': `${mainButton}:hover${enabled}`
+  'form.row.corners': `${toggleRow}::before`
 }
 
 /** 只观察原生滚动条；不捕获指针、不重放滚动，也不增加命中层。图库内联同一个函数。 */

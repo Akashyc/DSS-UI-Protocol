@@ -1,5 +1,5 @@
-import { bindWhaleMenu } from '../dsh/menu-motion.ts'
-import { whaleMenuAction } from '../motion/timing.ts'
+import { bindWhaleOverlay } from '../motion/overlay.ts'
+import { whaleReducedMedia } from '../motion/timing.ts'
 
 const { window, document } = globalThis
 for (const figure of document.querySelectorAll('[data-skin-supplement="menu-motion"], [data-skin-supplement="sidebar-motion"]')) {
@@ -19,43 +19,32 @@ for (const figure of document.querySelectorAll('[data-skin-supplement="menu-moti
     continue
   }
 
-  const media = window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)')
-  const reduced = () => lite.checked || media.matches
-  let binding: ReturnType<typeof bindWhaleMenu> | undefined
+  const media = window.matchMedia(whaleReducedMedia)
+  const reduced = () => lite.checked || media.matches || document.hidden
+  const binding = bindWhaleOverlay({
+    kind: 'menu',
+    panel: menu,
+    body: menu.querySelector<HTMLElement>('.c1-viewport')!,
+    edgeX: menu.querySelector<HTMLElement>('.menu-edge-x')!,
+    edgeY: menu.querySelector<HTMLElement>('.menu-edge-y')!
+  })
   const items = Array.from(menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'))
-  let hideTimer: number | undefined
-  const hide = () => {
-    binding?.dispose()
-    binding = undefined
-    menu.hidden = true
-  }
   const setOpen = (open: boolean, index = 0) => {
-    window.clearTimeout(hideTimer)
     trigger.setAttribute('aria-expanded', String(open))
-    menu.inert = !open
-    menu.hidden = false
-    menu.dataset.menuPhase = open ? 'enter' : 'dismiss'
-    if (binding) binding.update()
-    else binding = bindWhaleMenu(menu, reduced)
+    binding.setOpen(open, reduced(), trigger)
     if (open) items[index].focus()
-    else if (reduced()) hide()
-    else hideTimer = window.setTimeout(hide, whaleMenuAction.exitDurationMs)
   }
   const isOpen = () => trigger.getAttribute('aria-expanded') === 'true'
   function close() {
-    trigger.focus({ preventScroll: true })
     setOpen(false)
   }
   function refreshMotion() {
     stage.toggleAttribute('data-dss-hud-lite', lite.checked)
-    binding?.update()
-    if (reduced() && !isOpen()) {
-      window.clearTimeout(hideTimer)
-      hide()
-    }
+    if (reduced()) binding.settle()
   }
   lite.onchange = refreshMotion
   media.addEventListener('change', refreshMotion)
+  document.addEventListener('visibilitychange', refreshMotion)
   trigger.onclick = () => (isOpen() ? close() : setOpen(true))
   trigger.onkeydown = (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
@@ -84,8 +73,8 @@ for (const figure of document.querySelectorAll('[data-skin-supplement="menu-moti
   })
   window.addEventListener('pagehide', (event) => {
     if (event.persisted) return
-    window.clearTimeout(hideTimer)
+    document.removeEventListener('visibilitychange', refreshMotion)
     media.removeEventListener('change', refreshMotion)
-    binding?.dispose()
+    binding.dispose()
   })
 }

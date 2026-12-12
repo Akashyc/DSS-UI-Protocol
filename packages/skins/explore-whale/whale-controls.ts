@@ -66,7 +66,7 @@ export const whaleControlRules = [
     background: var(--dss-whale-tile); color: var(--dss-whale-muted); font-size: var(--dss-whale-control-size); line-height: 1.45;
   `
   },
-  { part: 'navigation.tab.hover', css: 'background: var(--dss-whale-hover); color: var(--dss-whale-label);' },
+  { part: 'navigation.tab.hover', css: 'background: var(--dss-whale-control-hover); color: var(--dss-whale-label);' },
   { part: 'navigation.tab.selected', css: 'background: var(--dss-whale-layer); color: var(--dss-whale-label); font-weight: 650;' },
   {
     part: 'navigation.tab.marker',
@@ -147,7 +147,7 @@ export const whaleControlRules = [
   },
   { part: 'settings.row', when: 'compact', css: 'grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.375rem), 1fr));' },
   { part: 'settings.row.copy', css: 'grid-template-columns: var(--dss-terminal-copy-columns);' },
-  { part: 'settings.row.hover', css: 'background: rgb(255 255 255 / 5%); box-shadow: inset 0 1px var(--dss-whale-line);' },
+  { part: 'settings.row.hover', css: 'background-color: var(--dss-whale-control-hover);' },
   { part: 'settings.row.label', css: 'color: var(--dss-whale-muted); font-size: var(--dss-whale-control-size); letter-spacing: .025em;' },
   {
     part: 'settings.hint',
@@ -180,10 +180,10 @@ export const whaleControlRules = [
   { part: 'field.focus', css: 'border-color: var(--dss-whale-focus-ink);' },
   {
     part: 'field.disabled',
-    css: 'border-color: var(--dss-whale-rule); background: var(--dss-whale-tile); color: var(--dss-whale-muted); cursor: not-allowed;'
+    css: 'border-color: var(--dss-whale-rule); background-color: var(--dss-whale-disabled-surface); color: var(--dss-whale-disabled-text); opacity: 1; cursor: not-allowed;'
   },
   { part: 'field.invalid', css: 'border-color: var(--dss-whale-error);' },
-  { part: 'field.error', css: 'color: var(--dss-whale-error);' },
+  { part: 'field.error', css: 'color: var(--dss-whale-danger-text);' },
 
   {
     part: 'parameter.group',
@@ -213,11 +213,11 @@ export const whaleControlRules = [
     ${studdedControl} color: var(--dss-whale-label); font-size: var(--dss-whale-control-size); line-height: 1.45; text-align: center;
   `
   },
-  { part: 'parameter.choice.hover', css: 'background-color: var(--dss-whale-hover);' },
+  { part: 'parameter.choice.hover', css: 'background-color: var(--dss-whale-control-hover);' },
   {
     part: 'parameter.choice.selected',
     css: `
-    border-color: var(--dss-whale-line); background-color: var(--dss-whale-selection); color: var(--dss-whale-accent-text);
+    border-color: var(--dss-whale-line); background-color: var(--dss-whale-control-selected); color: var(--dss-whale-accent-text);
     box-shadow: inset 0 2px var(--dss-whale-line); font-weight: 600;
   `
   },
@@ -258,15 +258,16 @@ export const whaleControlRules = [
   { part: 'switch.caption', css: `content: var(--dss-whale-switch-caption); content: var(--dss-whale-switch-caption) / ''; pointer-events: none;` },
   // 按字体度量裁去行盒余量；旧浏览器仍按原行盒居中，不用像素位移补偿。
   { part: 'switch.caption.centered', css: 'text-shadow: none; text-box: trim-both cap alphabetic;' },
-  { part: 'switch.face.hover', css: 'background-color: var(--dss-whale-hover);' },
+  { part: 'switch.face.hover', css: 'background-color: var(--dss-whale-control-hover);' },
   {
     part: 'switch.face.checked',
     css: `
     --dss-whale-switch-caption: '开 · On';
-    border-color: var(--dss-whale-line); background-color: var(--dss-whale-selection); color: var(--dss-whale-accent-text); box-shadow: inset 0 2px var(--dss-whale-line);
+    border-color: var(--dss-whale-line); background-color: var(--dss-whale-control-selected); color: var(--dss-whale-accent-text); box-shadow: inset 0 2px var(--dss-whale-line);
   `
   },
   { part: 'switch.face.checked.centered', css: 'box-shadow: none;' },
+  { part: 'switch.face.pressed', css: 'background-color: var(--dss-whale-control-pressed);' },
 
   { part: 'action.group', css: 'gap: .375rem;' },
   {
@@ -278,10 +279,16 @@ export const whaleControlRules = [
     color: var(--dss-whale-label); font-size: var(--dss-whale-control-size); line-height: 1;
   `
   },
-  { part: 'action.button.hover', css: 'border-color: var(--dss-whale-edge-3); background-color: var(--dss-whale-hover);' },
-  { part: 'action.button.pressed', css: 'background-color: color-mix(in srgb, currentColor 15%, transparent);' },
+  {
+    part: 'action.button.hover',
+    css: 'border-color: var(--dss-whale-edge-3); background-color: var(--dss-whale-button-hover, var(--dss-whale-control-hover));'
+  },
+  { part: 'action.button.pressed', css: 'background-color: var(--dss-whale-button-pressed, var(--dss-whale-control-pressed));' },
   { part: 'action.button.primary', css: 'color: var(--dss-whale-accent-text);' },
-  { part: 'action.button.danger', css: 'color: var(--dss-whale-error);' },
+  {
+    part: 'action.button.danger',
+    css: 'color:var(--dss-whale-danger-text);--dss-whale-button-hover:var(--dss-whale-danger-hover);--dss-whale-button-pressed:var(--dss-whale-danger-pressed);'
+  },
   {
     part: 'onboarding.secondary.paint',
     css: '--dsw-alias-onboarding-secondary-fill:var(--dss-whale-layer-2);--dsw-alias-interactive-bg-hover:var(--dss-whale-hover);'
@@ -312,14 +319,14 @@ export const whaleControlRules = [
   { part: 'panel.separator', css: 'background-color: var(--dss-whale-rule);' },
   { part: 'control.icon-action', css: 'color: var(--dss-whale-muted); background: transparent;' },
   { part: 'control.icon-action.hover', css: 'color: var(--dss-whale-label); background-color: var(--dss-whale-hover);' },
-  { part: 'control.danger-ink', css: 'color: var(--dss-whale-host-danger);' },
-  { part: 'control.danger-hover', css: 'background-color: color-mix(in srgb, var(--dss-whale-host-danger) 10%, transparent);' },
+  { part: 'control.danger-ink', css: 'color: var(--dss-whale-danger-text);' },
+  { part: 'control.danger-hover', css: 'background-color: var(--dss-whale-danger-hover); &:active {background-color:var(--dss-whale-danger-pressed);}' },
   { part: 'choice.option', css: 'color: var(--dss-whale-label); background-color: transparent;' },
-  { part: 'choice.option.hover', css: 'background-color: var(--dss-whale-hover);' },
+  { part: 'choice.option.hover', css: 'background-color: var(--dss-whale-control-hover);' },
   { part: 'choice.option.current', css: 'box-shadow: inset 0 0 0 1px var(--dss-whale-edge-3);' },
   {
     part: 'choice.option.selected',
-    css: 'color: var(--dss-whale-accent-text); background-color: var(--dss-whale-selection); box-shadow: inset 0 -1px var(--dss-whale-line);'
+    css: 'color: var(--dss-whale-accent-text); background-color: var(--dss-whale-control-selected); box-shadow: inset 0 -1px var(--dss-whale-line);'
   },
   { part: 'feedback.warning', css: 'color: var(--dss-whale-host-warning);' },
   { part: 'feedback.warning.surface', css: 'background-color: color-mix(in srgb, var(--dss-whale-host-warning) 12%, transparent);' },
@@ -344,7 +351,7 @@ export const whaleControlRules = [
   { part: 'control.focus.paint', css: '--dsw-focus-ring-color: var(--dss-whale-focus-ink);' },
   {
     part: 'control.disabled',
-    css: '--dss-whale-stud-ink: GrayText; border-color: var(--dss-whale-rule); background: var(--dss-whale-control-decoration, transparent); color: GrayText; box-shadow: none; cursor: not-allowed;'
+    css: '--dss-whale-control-decoration:none; border-color:var(--dss-whale-rule); background:var(--dss-whale-disabled-surface); color:var(--dss-whale-disabled-text); opacity:1; box-shadow:none; cursor:not-allowed;'
   },
   {
     part: 'diagnostic.palette',

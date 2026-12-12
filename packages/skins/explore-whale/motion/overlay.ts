@@ -1,7 +1,7 @@
 import { whaleActions, whaleEnterCurve, whaleExitCurve, whaleMenuAction, whaleMenuReplaceMs } from './timing.ts'
 
 export type WhaleOverlay =
-  | { kind: 'menu'; panel: HTMLElement; body: HTMLElement; edgeX: HTMLElement; edgeY: HTMLElement }
+  | { kind: 'menu'; panel: HTMLElement; body?: HTMLElement; edgeX: HTMLElement; edgeY: HTMLElement }
   | { kind: 'dialog'; panel: HTMLElement; plane: HTMLElement; veil?: HTMLElement }
 
 function edgeFrames(axis: 'X' | 'Y', from: number, to: number) {
@@ -15,7 +15,7 @@ function edgeFrames(axis: 'X' | 'Y', from: number, to: number) {
 }
 
 /** 只绑定自有浮层。调用方控制锚点、键盘导航和返焦目标，hidden 表示初始开关。 */
-export function bindWhaleOverlay(layers: WhaleOverlay) {
+export function bindWhaleOverlay(layers: WhaleOverlay, onExited?: () => void) {
   const { panel } = layers
   const veil = layers.kind === 'dialog' ? layers.veil : undefined
   const action = layers.kind === 'menu' ? whaleMenuAction : whaleActions.panel
@@ -45,10 +45,12 @@ export function bindWhaleOverlay(layers: WhaleOverlay) {
   }
 
   function finishPanel() {
+    const leaving = !open && !panel.hidden
     interrupt()
     panel.hidden = !open
     if (veil) veil.hidden = !open
     panel.inert = priorInert
+    if (leaving && !disposed) onExited?.()
   }
 
   function settle() {
@@ -87,7 +89,7 @@ export function bindWhaleOverlay(layers: WhaleOverlay) {
     const effects = [panel.animate({ opacity: [alpha, end] }, timing)]
     if (layers.kind === 'menu') {
       effects.push(layers.edgeX.animate(edgeFrames('X', at, end), timing), layers.edgeY.animate(edgeFrames('Y', at, end), timing))
-      effects.push(layers.body.animate({ opacity: [0.65 + 0.35 * at, 0.65 + 0.35 * end] }, timing))
+      if (layers.body) effects.push(layers.body.animate({ opacity: [0.65 + 0.35 * at, 0.65 + 0.35 * end] }, timing))
     } else {
       if (veil) effects.push(veil.animate({ opacity: [at, end] }, timing))
       if (panel.ownerDocument.defaultView?.matchMedia('(min-width: 761px)').matches) {
@@ -125,9 +127,9 @@ export function bindWhaleOverlay(layers: WhaleOverlay) {
     settle,
     dispose() {
       if (disposed) return
+      disposed = true
       if (run) finishPanel()
       stopSwap()
-      disposed = true
     }
   }
 }

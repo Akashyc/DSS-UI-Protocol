@@ -17,6 +17,7 @@ export const whalePlaneRim = `content:"";position:absolute;inset:2px;pointer-eve
 
 /** 旧终端静态背景的浅色与深色表面。 */
 export const staticSurfaces = { light: '#F2F3F6', dark: '#1B1C20' } as const
+export const controlPressed = { light: '#d1d6df', dark: '#42464f' } as const
 
 /** 旧色板只保留名称和设计色值；首项为皮肤默认色。 */
 export const exploreWhalePalette = [
@@ -55,22 +56,30 @@ export type ExploreWhaleMaterial = typeof exploreWhaleColors & {
   readonly onAccent: string
 }
 
-/** 旧基准：浅色上的线条只调到 3:1，深色上的线和色块保留种子本色。文字单独计算。 */
-function lightAccentLine(accent: string) {
-  let [l, c, h] = toOklch(accent)
-  if (c > 0.03) c = Math.max(0.12, c)
+/** 深海蓝沿用明暗对照稿，其他种子按色相派生，最深的浅色底和最亮的深色底都留足对比。 */
+function accentLine(accent: string, mode: 'light' | 'dark') {
+  if (accent === exploreWhalePalette[0].accent) return mode === 'light' ? '#435ff0' : '#849dff'
+  const light = mode === 'light'
+  const [l, c, h] = toOklch(accent)
+  const chroma = light && c > 0.03 ? Math.max(0.12, c) : c
+  let level = l
   let line = accent
-  while (l > 0 && contrast(line, staticSurfaces.light) < 3) {
-    l = Math.max(0, l - 0.01)
-    line = fromOklch(l, c, h)
+  while (contrast(line, controlPressed[mode]) < 3 && (light ? level > 0 : level < 1)) {
+    level = light ? Math.max(0, level - 0.01) : Math.min(1, level + 0.01)
+    line = fromOklch(level, chroma, h)
   }
   return line
 }
 
 /** 仅插入解析器生成的固定十六进制值，不将用户输入直接写入 CSS。 */
 export function whalePaint(material: ExploreWhaleMaterial, mode: 'light' | 'dark') {
-  const focus = contrast(material.line[mode], staticSurfaces[mode]) >= 3 ? material.line[mode] : material.text[mode]
-  return `--dss-whale-focus-ink:${focus};--dss-whale-accent:${material.accent};--dss-whale-line:${material.line[mode]};--dss-whale-accent-text:${material.text[mode]};--dss-whale-on-accent:${material.onAccent};`
+  const light = mode === 'light'
+  const standard = material.accent === exploreWhalePalette[0].accent
+  const [, c, h] = toOklch(material.accent)
+  const selected = standard ? (light ? '#e3e9ff' : '#2b3659') : fromOklch(light ? 0.935 : 0.34, Math.min(c, light ? 0.04 : 0.06), h)
+  const focus = standard ? (light ? '#354ece' : '#adbeff') : material.text[mode]
+  return `--dss-whale-focus-ink:${focus};--dss-whale-accent:${material.accent};--dss-whale-line:${material.line[mode]};
+    --dss-whale-control-selected:${selected};--dss-whale-accent-text:${material.text[mode]};--dss-whale-on-accent:${material.onAccent};`
 }
 
 type AccentResult = { ok: true; options: { accent: string } } | { ok: false; error: string }
@@ -116,7 +125,7 @@ export function createExploreWhaleSkin(input?: unknown):
 
   const { accent } = parsed.options
   // 旧 material.css:3382–3397 的最终覆盖：普通主按钮镂空，发送键是独立部位。
-  const text = { light: accentText(accent, 'light', staticSurfaces), dark: accentText(accent, 'dark', staticSurfaces) }
+  const text = { light: accentText(accent, 'light', controlPressed), dark: accentText(accent, 'dark', controlPressed) }
   const pair = (mode: 'light' | 'dark', background: string) => ({ foreground: text[mode], background })
   const skin = defineSkin({
     actions: whaleActions,
@@ -132,7 +141,7 @@ export function createExploreWhaleSkin(input?: unknown):
     brand: { light: text.light, dark: accent },
     accent,
     text,
-    line: { light: lightAccentLine(accent), dark: accent },
+    line: { light: accentLine(accent, 'light'), dark: accentLine(accent, 'dark') },
     onAccent: contrast(accent, '#ffffff') >= contrast(accent, '#14161a') ? '#ffffff' : '#14161a'
   }
   return { ...parsed, skin, material }

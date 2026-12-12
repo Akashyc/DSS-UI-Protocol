@@ -19,6 +19,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     whaleSwitchProps,
     renderWhaleSwitchStyles,
     renderWhaleSurfaces,
+    selectionMenuGapPx,
     whalePrimitiveRules,
     whaleScrollbarBindings
   } = (await import(new URL('index.js', compiledSkinDirectory).href)) as typeof ExploreWhale
@@ -165,18 +166,32 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
   }
 
   const layoutCss = renderWhaleSurfaces({ 'shell.track-timing': '.layout' }, { ...scopes, motion: ':host(:not([data-dss-hud-lite]))' })
+  const menuMotionCss = renderWhaleSurfaces(
+    {
+      'motion.palette': ':scope',
+      'motion.plane': '.menu-plane',
+      'motion.menu.below': '.menu-plane',
+      'motion.menu.edge-x': '.menu-edge-x',
+      'motion.menu.edge-y': '.menu-edge-y'
+    },
+    scopes
+  )
   function interactionFigure(kind: 'menu' | 'sidebar') {
     const menu = kind === 'menu'
     const title = menu ? '菜单开合' : '侧栏收展'
     const content = menu
       ? `<button ${whaleButtonPropsText} data-trigger type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="options">切换菜单</button>
-         <div id="options" role="menu" aria-label="示例动作" class="c0-surface c1-list snapshotStatic" data-menu-material="translucent" hidden><div class="c0-material" aria-hidden="true"></div><div class="c1-viewport">${['展开详情', '收起详情'].map((label) => `<button type="button" class="c1-item" tabindex="-1" role="menuitem"><span class="c1-itemLabel">${label}</span></button>`).join('')}</div></div><output aria-live="polite"></output>`
+         <div id="options" role="menu" aria-label="示例动作" class="c0-surface c1-list snapshotStatic" data-menu-material="translucent" hidden>
+           <div class="c0-material" aria-hidden="true"></div>
+           <div class="menu-plane" aria-hidden="true"><span class="menu-edge-x"></span><span class="menu-edge-y"></span></div>
+           <div class="c1-viewport">${['展开详情', '收起详情'].map((label) => `<button type="button" class="c1-item" tabindex="-1" role="menuitem"><span class="c1-itemLabel">${label}</span></button>`).join('')}</div>
+         </div><output aria-live="polite"></output>`
       : `<button ${whaleButtonPropsText} data-trigger type="button" aria-expanded="true" aria-controls="navigation">收起侧栏</button>
          <div class="layout"><aside id="navigation" aria-label="示例侧栏"><strong>导航</strong><div>会话列表</div></aside><div>会话内容</div></div>`
     return `<figure class="spec" data-skin-supplement="${kind}-motion"><figcaption>交互补充：${title}<span class="spec-note">${menu ? '可连续点击反向开合；方向键选择，Esc 关闭。' : '连续切换可观察反向收展。'}合成示例，不计入冻结样本。</span></figcaption><div class="stage" data-pad="md"><template shadowrootmode="open"><style>
-      ${paint}\n${buttonCss}\n${menu ? whaleShadowOverlay('menu-surface', renderWhaleSurfaces) : layoutCss}
-      .demo{position:relative;display:grid;gap:10px;justify-items:start;width:min(100%,420px)}.demo label{display:flex;gap:6px;align-items:center}
-      [hidden]{display:none!important}#options{position:relative;inset:auto;width:min(100%,220px);padding:4px;isolation:isolate}#options button{display:block;position:relative;width:100%;text-align:start;padding:6px 10px;font:inherit;color:inherit}.c0-material{position:absolute;inset:0;pointer-events:none}
+      ${paint}\n${buttonCss}\n${menu ? whaleShadowOverlay('menu-surface', renderWhaleSurfaces) + menuMotionCss : layoutCss}
+      .demo{position:relative;display:grid;gap:${menu ? selectionMenuGapPx : 10}px;justify-items:start;width:min(100%,420px)}.demo label{display:flex;gap:6px;align-items:center}
+      [hidden]{display:none!important}#options{--dss-whale-menu-direction:-1;position:relative;inset:auto;width:min(100%,220px);padding:4px;isolation:isolate}#options button{display:block;position:relative;width:100%;text-align:start;padding:8px 10px;font:inherit;color:inherit}.c0-material{position:absolute;inset:0;pointer-events:none}
       .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);transition-property:grid-template-columns;width:100%}.layout:has(aside[inert]){grid-template-columns:minmax(0,0fr) minmax(0,1fr)}.layout>div,.layout aside{box-sizing:border-box;min-width:0;min-height:76px;overflow:hidden;white-space:nowrap;background:var(--dss-whale-layer-2);border-block:1px solid var(--dss-whale-edge-3)}.layout aside>*{margin-inline:8px}.layout>div{padding:8px;border-inline-start:1px solid var(--dss-whale-edge-3)}
     </style><div class="demo"><label><input type="checkbox" data-lite>轻量模式</label>${content}</div></template></div></figure>`
   }
