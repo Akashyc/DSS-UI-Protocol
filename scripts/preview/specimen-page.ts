@@ -80,6 +80,14 @@ const onboardingLayout = `
 }`
 
 const windowLayouts: Readonly<Record<string, string>> = {
+  // 递归分栏的两条标签轨各留 84px 给内边距、间隔与工具键。右栏占 42%，容纳 210px 页签至少需 700px 总宽。
+  'dock-surface': `
+:host > div:has(> [data-dockkit-surface] > [data-dockkit-split]) {
+  --split-preview-width: 704px;
+  overflow-x: auto;
+  inline-size: var(--split-preview-width) !important;
+  & > [data-dockkit-surface] { min-inline-size: var(--split-preview-width); }
+}`,
   'onboarding-modal': modalLayout,
   'welcome-notice': modalLayout,
   // 快捷键面板向下平移 30px，底部多留 60px 让上下各有 54px。
@@ -141,6 +149,6 @@ function formatDescriptions(html: string) {
 export async function readSpecimenPage(name: string) {
   const html = await readFile(new URL(name, specimenGallery), 'utf8')
   if (!layoutPages.includes(name)) return html
-  const page = name === 'product-settings.html' ? fitWindowSpecimens(html) : html
+  const page = name === 'product-settings.html' || name === 'product-dock.html' ? fitWindowSpecimens(html) : html
   return formatDescriptions(page).replace('</head>', `${specimenLayout}\n</head>`)
 }
