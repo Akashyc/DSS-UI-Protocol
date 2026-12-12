@@ -59,7 +59,7 @@ pnpm install --frozen-lockfile
    pnpm run check
    ```
 
-3. **对照变化。** 核对组件、部位、词元和状态的增删。`preview:native` 检查来源提交格式及快照日期与组件清单是否一致，复制页面、资源、来源和上游许可证；生成的 `product.html` 还应用[输入栏与会话标本的布局修正](scripts/preview/specimen-page.ts)，不是逐字节上游副本。
+3. **对照变化。** 核对组件、部位、词元和状态的增删。[原生图鉴](scripts/build-native-preview.ts)和[皮肤图鉴](scripts/build-skin-preview.ts)共用[基线准备](scripts/preview/prepare-gallery.ts)，检查来源提交格式及快照日期与组件清单是否一致，复制页面、资源、来源和上游许可证。两种图鉴的 `product.html` 都应用[输入栏与会话标本的布局修正](scripts/preview/specimen-page.ts)。
 
 ## 使用 DSH 原生组件图鉴目录
 

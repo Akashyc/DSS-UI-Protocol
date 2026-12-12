@@ -12,7 +12,7 @@
     "build:plugin": "node scripts/build-skin-plugin.ts",
     "preview": "pnpm run preview:native && node scripts/preview-skin.ts",
     "preview:skin": "node scripts/preview-skin.ts",
-    "preview:native": "node scripts/build-dsh-preview.ts",
+    "preview:native": "node scripts/build-native-preview.ts",
     "preview:whale": "node scripts/preview-skin.ts explore-whale",
     "reference": "node scripts/build-native-reference.ts",
     "check": "oxfmt --check . && oxlint . && tsc --noEmit",

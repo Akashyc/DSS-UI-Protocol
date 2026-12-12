@@ -1,3 +1,3 @@
 import './build-protocol.ts'
 
-await import('./build-native-preview.ts')
+await import('./build-skin-preview.ts')
