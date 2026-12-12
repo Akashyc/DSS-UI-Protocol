@@ -15,28 +15,72 @@ const specimenLayout = `<style>
 :is(#input-bar, #chat-view) > .card-head .src { overflow-wrap: anywhere; }
 :is(#input-bar, #chat-view) > .specs > .spec { inline-size: 100%; }
 :is(#input-bar, #chat-view) > .specs > .spec > .stage { display: block; }
-:is(#onboarding-modal, #welcome-notice, #shortcut-reference) > .card-head .src { overflow-wrap: anywhere; }
+:is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding) > .card-head .src { overflow-wrap: anywhere; }
+#platform-overlay > .specs > .spec { flex: 1 1 420px; }
+#desktop-onboarding > .specs > .spec { inline-size: 100%; }
 @media (width <= 560px) {
-  :is(#onboarding-modal, #welcome-notice, #shortcut-reference) { margin-inline: -16px; padding-inline: 12px; }
-  :is(#onboarding-modal, #welcome-notice, #shortcut-reference) .stage { padding: 0; }
+  :is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding) { margin-inline: -16px; padding-inline: 12px; }
+  :is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding) .stage { padding: 0; }
 }
 </style>`
 
-// 只调整图鉴的模拟窗口。快捷键面板向下平移 30px，底部多留 60px 让上下各有 54px。
-function fitModalSpecimens(html: string) {
-  return html.replace(/<article class="card" id="(onboarding-modal|welcome-notice|shortcut-reference)"[\s\S]*?<\/article>/gu, (card, id: string) => {
-    const shortcuts = id === 'shortcut-reference'
-    const layout = `
+// 在图鉴的 Shadow DOM 内模拟全窗口，原生与皮肤页使用同一份尺寸规则。
+const modalLayout = `
 :host > div:has(> .snapshotStatic[role="presentation"]) { min-inline-size: 0; max-inline-size: 100%; }
-${shortcuts ? '.snapshotStatic[role="presentation"] { height: auto !important; padding-block: 24px 84px; }' : ''}
 @media (width <= 560px) { .snapshotStatic[role="presentation"] { padding-inline: 8px; } }`
-    return card.replaceAll('</style>', `\n${layout}\n</style>`)
+
+const windowLayouts: Readonly<Record<string, string>> = {
+  'onboarding-modal': modalLayout,
+  'welcome-notice': modalLayout,
+  // 快捷键面板向下平移 30px，底部多留 60px 让上下各有 54px。
+  'shortcut-reference': `${modalLayout}
+.snapshotStatic[role="presentation"] { height: auto !important; padding-block: 24px 84px; }`,
+  // 返回栏占 48px，其余 240px 留给原生视图的加载或重试状态。
+  'platform-overlay': `
+:host > .c0-overlay { inline-size: 100%; block-size: 288px; }`,
+  // 冻结样例只给了外框 1000 × 720。让内层铺满宽度，正文、操作与导航按内容撑高，避免绝对定位相互遮挡。
+  'desktop-onboarding': `
+:host > div:has(> .c1-onboardingOverlay.snapshotStatic) {
+  container-type: inline-size;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  block-size: auto !important;
+}
+.c1-onboardingOverlay.snapshotStatic { inline-size: 100%; block-size: auto; }
+.c0-page[data-desktop-onboarding] {
+  --page-padding: clamp(20px, 5cqi, 60px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  align-items: center;
+  block-size: auto;
+  min-block-size: clamp(480px, 72cqi, 720px);
+  padding-block: clamp(32px, 5cqi, 56px);
+}
+.c0-content, .c0-welcome .c0-copy, .c0-primaryAction, .c0-navigation { position: static; transform: none; }
+.c0-content { margin-block: auto; }
+.c0-welcome { block-size: auto; }
+.c0-welcome .c0-copy { max-inline-size: calc(100% - 2 * var(--page-padding)); margin-inline: auto; }
+.c0-start { max-inline-size: 100%; }
+.c0-primaryAction { margin-block-start: 0; }
+@container (width < 680px) {
+  .c0-purposeCards, .c0-processCards { grid-template-columns: minmax(0, 1fr); }
+  .c0-purpose, .c0-process { gap: 28px; }
+  .c0-brand { white-space: normal; }
+}`
+}
+
+function fitWindowSpecimens(html: string) {
+  return html.replace(/<article class="card" id="([^"]+)"[\s\S]*?<\/article>/gu, (card, id: string) => {
+    if (!Object.hasOwn(windowLayouts, id)) return card
+    return card.replaceAll('</style>', `\n${windowLayouts[id]}\n</style>`)
   })
 }
 
 export async function readSpecimenPage(name: string) {
   const html = await readFile(new URL(name, specimenGallery), 'utf8')
   if (!layoutPages.includes(name)) return html
-  const page = name === 'product-settings.html' ? fitModalSpecimens(html) : html
+  const page = name === 'product-settings.html' ? fitWindowSpecimens(html) : html
   return page.replace('</head>', `${specimenLayout}\n</head>`)
 }
