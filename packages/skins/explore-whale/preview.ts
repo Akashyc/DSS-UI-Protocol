@@ -431,17 +431,25 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
                   class="c0-option c0-modelOption${state}" title="${name}"><span class="c0-optionCopy"><span class="c0-modelName">${label(name)}</span></span><span class="c0-check">${i === 0 ? check : ''}</span></button>`
               })
               .join('')
+            // 冻结的两模型菜单没有输入框，补例需要单独接入鲸影输入样式。搜索行只保留外框一处焦点。
+            const searchCss = `${inputCss}
+              #sample-menu .c0-search {display:flex;box-sizing:border-box;}
+              #sample-menu .c0-search:not(:focus-within) {border-color:var(--dss-whale-edge-3, GrayText);}
+              @media (forced-colors:active) {.c0-search .c3-input {border:0;outline:none;}}`
             const supplement = figure
-              .replace('<figure class="spec">', '<figure class="spec" data-skin-supplement="model-select-search">')
+              .replace('<figure class="spec">', '<figure class="spec" id="whale-model-search" data-skin-supplement="model-select-search">')
               .replace(
                 /<figcaption>[\s\S]*?<\/figcaption>/u,
                 '<figcaption>皮肤补充标本：五个模型时显示搜索框<span class="spec-note">合成数据，静态对照。sample-chat 的勾表示已选；sample-code 仅为键盘高亮。此例不计入冻结样本。</span></figcaption>'
               )
               .replace(
                 /<\/style>[\s\S]*?<\/template>/u,
-                () => `</style><div><div class="c0-root">${anchor}</div>
+                () => `${searchCss}</style><div><div class="c0-root">${anchor}</div>
                 <div id="sample-menu" class="c1-surface c0-menu snapshotStatic" role="group" aria-label="选择模型" aria-busy="false"><div aria-hidden="true" class="c1-material"></div>
-                <div class="c0-searchRow"><span class="c3-wrap c0-search"><input class="c3-input" type="text" role="searchbox" aria-label="搜索模型" placeholder="搜索模型" aria-controls="sample-models" aria-activedescendant="sample-model-1"></span></div>
+                <div class="c0-searchRow"><span class="c3-wrap c0-search" ${whaleInputProps.field}>
+                  <input class="c3-input" ${whaleInputProps.input} type="text" role="searchbox" aria-label="搜索模型"
+                    placeholder="搜索模型" aria-controls="sample-models" aria-activedescendant="sample-model-1">
+                </span></div>
                 <div id="sample-models" class="c0-groups scrollable" role="menu" aria-label="模型"><section class="c2-group" role="group" data-menu-group=""><span aria-hidden="true" class="c2-start" data-menu-group-start=""></span><div class="c2-heading" data-menu-group-heading="">示例供应商</div>${options}</section></div>
                 </div></div></template>`
               )
