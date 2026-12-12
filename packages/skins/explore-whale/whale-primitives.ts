@@ -167,27 +167,32 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'menu.item.focus', css: 'outline:2px solid var(--dss-whale-focus-ink);outline-offset:-2px;' },
   { part: 'menu.item.pointer', css: 'transform:none;' },
 
-  // 轨道尺寸由绑定决定。滑块仅绘制居中的细线，保留两侧透明部分的原生命中。
+  // 轨道保留原生命中宽度，滑块只在外沿绘制。每个滚动口重置颜色，避免嵌套区域跟随父层亮起。
   {
     part: 'scrollbar.standard',
     css: `@supports selector(::-webkit-scrollbar) { scrollbar-width:auto; scrollbar-color:auto; }
-    @supports not selector(::-webkit-scrollbar) { scrollbar-color:var(--dss-whale-scroll-thumb) transparent; }`
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-color:var(--dss-whale-scroll-ink) transparent;
+      &[data-dss-whale-rail] {scrollbar-color:var(--dss-whale-scroll-hover) transparent;}
+    }`
   },
-  { part: 'scrollbar.viewport', css: '--dss-whale-scroll-stroke:3px; &:focus-visible {--dss-whale-scroll-stroke:var(--dss-whale-rail-size);}' },
+  {
+    part: 'scrollbar.viewport',
+    css: `--dss-whale-scroll-ink:transparent;
+    --dss-whale-scroll-x:var(--dss-whale-scroll-ink); --dss-whale-scroll-y:var(--dss-whale-scroll-ink);
+    &[data-dss-whale-scrolling] {--dss-whale-scroll-ink:var(--dss-whale-scroll-thumb);}
+    &[data-dss-whale-rail="x"] {--dss-whale-scroll-x:var(--dss-whale-scroll-hover);}
+    &[data-dss-whale-rail="y"] {--dss-whale-scroll-y:var(--dss-whale-scroll-hover);}`
+  },
   { part: 'scrollbar.size', css: 'width:var(--dss-whale-rail-size); height:var(--dss-whale-rail-size);' },
   { part: 'scrollbar.rail', css: 'background:transparent;' },
   { part: 'scrollbar.track', css: 'background:transparent;' },
   { part: 'scrollbar.corner', css: 'background:transparent;' },
-  {
-    part: 'scrollbar.thumb',
-    css: 'border-radius:0; background:linear-gradient(var(--dss-whale-scroll-thumb) 0 0) center no-repeat;'
-  },
-  { part: 'scrollbar.thumb.x', css: 'background-size:100% var(--dss-whale-scroll-stroke);' },
-  { part: 'scrollbar.thumb.y', css: 'background-size:var(--dss-whale-scroll-stroke) 100%;' },
-  ...(['hover', 'active'] as const).map((state) => ({
-    part: `scrollbar.thumb.${state}`,
-    css: `--dss-whale-scroll-stroke:var(--dss-whale-rail-size);background-image:linear-gradient(var(--dss-whale-scroll-${state}) 0 0);`
-  })),
+  { part: 'scrollbar.thumb', css: 'border:0;border-radius:0;box-shadow:none;background:transparent right bottom no-repeat;' },
+  { part: 'scrollbar.thumb.x', css: 'background-image:linear-gradient(var(--dss-whale-scroll-x) 0 0);background-size:100% var(--dss-whale-rail-size);' },
+  { part: 'scrollbar.thumb.y', css: 'background-image:linear-gradient(var(--dss-whale-scroll-y) 0 0);background-size:var(--dss-whale-rail-size) 100%;' },
+  { part: 'scrollbar.thumb.hover', css: 'background-image:linear-gradient(var(--dss-whale-scroll-hover) 0 0);' },
+  { part: 'scrollbar.thumb.active', css: 'background-image:linear-gradient(var(--dss-whale-scroll-active) 0 0);' },
 
   // 账户通知保留后层的投影和位移。只有前层显示正文、图标和关闭操作。
   {

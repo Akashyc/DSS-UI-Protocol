@@ -169,11 +169,27 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
   function renderNestedScroll(selector: string): string {
     return renderWhaleSurfaces({ 'material.palette': ':scope', ...whaleScrollbarBindings(selector, false) }, scopes)
   }
+  // 图鉴的整页滚动状态在根元素上，Chromium 用 body 绘制滑块。整页和目录的滑块都填满 5px 轨道。
+  const galleryTrack = ':is(body,.rail)'
+  const galleryThumb = `:root ${galleryTrack}::-webkit-scrollbar-thumb`
   const galleryScroll = [
     '@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference){:is(#sidebar-root,#rightbar-seat,#rightbar-root) .stage{padding-block:36px; padding-inline:32px;}}',
     `:root {${whalePaint(material, 'light')}} ${galleryDark} {${whalePaint(material, 'dark')}}`,
-    renderWhaleSurfaces({ 'material.palette': ':scope', ...whaleScrollbarBindings(':scope') }, galleryScopes),
-    renderWhaleSurfaces(whaleScrollbarBindings('.rail'), galleryScopes),
+    renderWhaleSurfaces(
+      {
+        'material.palette': ':scope',
+        ...whaleScrollbarBindings(galleryTrack),
+        'scrollbar.standard': ':scope, .rail',
+        'scrollbar.viewport': ':scope, .rail'
+      },
+      galleryScopes
+    ),
+    `@media (forced-colors:none) {
+      ${galleryThumb} {background:var(--dss-whale-scroll-y);}
+      ${galleryThumb}:horizontal {background:var(--dss-whale-scroll-x);}
+      ${galleryThumb}:hover {background:var(--dss-whale-scroll-hover);}
+      ${galleryThumb}:active {background:var(--dss-whale-scroll-active);}
+    }`,
     '.whale-samples {display:flex;flex-wrap:wrap;gap:10px;margin-block:12px 18px;} .whale-samples a {padding:7px 14px;border:1px solid var(--dss-whale-edge-3);border-radius:2px;color:var(--dss-whale-accent-text);font-size:14px;text-decoration:none;} .whale-samples a:hover {background:var(--dss-whale-hover-accent);}'
   ].join('\n')
   const tokenScope = '#whale-tokens'
@@ -243,6 +259,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
       .replace(/(<section class="section" id="g-controls">\s*<h2>[^\n]*<\/h2>\s*<p class="lead">[^\n]*<\/p>)/u, `$1\n${links}`)
       .replace('<nav class="rail">', '<nav class="rail"><a class="leaf" href="./buttons.html">按钮方案对照</a>')
       .replace('</head>', `<style>${galleryScroll}</style>\n</head>`)
+      .replace('</body>', '<script src="./whale-interaction.js"></script></body>')
       .replace(/<title>([^<]+)<\/title>/u, '<title>$1 · 探索鲸影</title>')
       .replace(/<h1>([^<]+)<\/h1>/u, '<h1>$1 · 探索鲸影</h1>')
       .replace(/<article class="card" id="([^"]+)"[\s\S]*?(?=<article class="card" id="|$)/gu, (card, id: string) => {
@@ -275,7 +292,8 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
             ].filter(Boolean)
             if (!sheets.length) return specimen
             row.themed++
-            return `${css}\n/* DSS·探索鲸影 */\n${paint}\n${sheets.join('\n')}${end}${renderedBody}</template>`
+            const styles = sheets.some((sheet) => sheet.includes('::-webkit-scrollbar-thumb')) ? css.replace('<style>', '<style data-whale-scrollbars>') : css
+            return `${styles}\n/* DSS·探索鲸影 */\n${paint}\n${sheets.join('\n')}${end}${renderedBody}</template>`
           }
         )
         if (row.samples) coverage.push(row)
@@ -380,9 +398,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
         .replace('</nav>', '  <a class="leaf" href="#whale-tokens">探索鲸影词元</a>\n  </nav>')
         .replace('<main>', `<main><section class="section" id="whale-tokens"><h2>探索鲸影词元</h2><div class="swatches">${tokenSwatches}</div></section>`)
     }
-    return /data-skin-supplement="(?:menu|sidebar)-motion"/u.test(html)
-      ? html.replace('</body>', '<script src="./whale-interaction.js"></script></body>')
-      : html
+    return html
   }
 
   return {

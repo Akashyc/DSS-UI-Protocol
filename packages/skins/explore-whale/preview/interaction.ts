@@ -1,7 +1,17 @@
 import { bindWhaleOverlay } from '../motion/overlay.ts'
+import { mountWhaleScrollbars } from '../motion/scrollbars.ts'
 import { whaleReducedMedia } from '../motion/timing.ts'
 
 const { window, document } = globalThis
+const scrollSamples: ShadowRoot[] = []
+for (const stage of document.querySelectorAll('.stage')) {
+  if (stage.shadowRoot?.querySelector('style[data-whale-scrollbars]')) scrollSamples.push(stage.shadowRoot)
+}
+const releaseScrollbars = mountWhaleScrollbars(document.documentElement, '*', scrollSamples)
+window.addEventListener('pagehide', (event) => {
+  if (!event.persisted) releaseScrollbars?.()
+})
+
 for (const figure of document.querySelectorAll('[data-skin-supplement="menu-motion"], [data-skin-supplement="sidebar-motion"]')) {
   const stage = figure.querySelector<HTMLElement>('.stage')!
   const root = stage.shadowRoot!
