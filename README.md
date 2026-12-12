@@ -1,17 +1,16 @@
 # DSS·UI协议与皮肤库
 
-本仓面向 DeepSeek Harness（DSH）皮肤作者，提供公共部位契约、离线对照图鉴和随仓示例「探索鲸影」。作者可以把皮肤编译为供页面复用的样式库，也可以打包为供 DSH 用户安装的独立皮肤插件。样式库不提供一套替代 DSH 的 React 控件；真实控件、数据和交互由宿主或消费页面提供。
+本仓面向 DeepSeek Harness（DSH）皮肤作者，提供公共部位契约、离线对照图鉴和随仓皮肤「探索鲸影」。作者可以编译皮肤组件库，或打包供 DSH 用户安装的独立插件。宿主原生控件保留自己的行为。自有页面还可直接复用本仓的 React 表单控件，数据和保存由消费方管理。
 
-当前功能开发已完成，用户反馈测试未见其他问题。这是对已测试环境的反馈，不代表所有平台、宿主版本及控件状态均已验收。
-
-| 要做什么                    | 作者或用户的入口                                                                                                      |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| 浏览默认 DSH 外观           | 直接打开[冻结原生图鉴](native/gallery/index.html)；生成仓内对照版用 `pnpm run preview:native`                         |
-| 对照探索鲸影                | `pnpm run preview` 生成原生、鲸影两套图鉴，再打开 `dist/preview/native/index.html` 和 `dist/preview/whale/index.html` |
-| 在别的插件仓查 DSH 控件接入 | `pnpm run reference` 生成可单独复制的索引                                                                             |
-| 制作或复用皮肤组件库        | [设计皮肤](#设计并生成新的皮肤组件)，再[构建](#构建皮肤组件库)和[接入页面](#使用皮肤组件库)                           |
-| 交付或安装独立皮肤          | 作者[构建 DSH 皮肤插件](#构建-dsh-皮肤插件)；用户安装作者提供的 Bundle，不需要编译环境                                |
-| 查看版本变更                | 阅读[更新日志](CHANGELOG.md)（当前版本 `1.1.2`）                                                                      |
+| 要做什么                    | 作者或用户的入口                                                                                                        |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 浏览默认 DSH 外观           | 直接打开[冻结原生图鉴](native/gallery/index.html)；生成仓内对照版用 `pnpm run preview:native`                           |
+| 对照探索鲸影                | `pnpm run preview` 生成原生、鲸影两套图鉴，再打开 `dist/preview/native/index.html` 和 `dist/preview/whale/index.html`   |
+| 试用通用控件和比较按钮      | 在鲸影图鉴进入[通用控件](dist/preview/whale/controls.html)或[按钮样片](dist/preview/whale/buttons.html)，后者仅供评审。 |
+| 在别的插件仓查 DSH 控件接入 | `pnpm run reference` 生成可单独复制的索引                                                                               |
+| 制作或复用皮肤组件库        | [设计皮肤](#设计并生成新的皮肤组件)，再[构建](#构建皮肤组件库)和[接入页面](#使用皮肤组件库)                             |
+| 交付或安装独立皮肤          | 作者[构建 DSH 皮肤插件](#构建-dsh-皮肤插件)；用户安装作者提供的 Bundle，不需要编译环境                                  |
+| 查看版本变更                | 阅读[更新日志](CHANGELOG.md)（当前版本 `1.1.2`）                                                                        |
 
 ## 项目结构
 
@@ -31,7 +30,7 @@ design/                     按作品组织的皮肤设计规范与覆盖清单
 - **原生基线与图鉴**：基线是固定上游提交的组件清单、词元、样例页面等资料。原生图鉴用离线 HTML 和 CSS 展示基线外观，不是宿主运行时。
 - **Agent 索引**：可单独复制的 JSON 组件目录，区分已有插件源码接入证据和仅供查阅的条目；不是模块导出表。
 - **皮肤与设计规范**：皮肤决定外观；设计规范记录该作品的视觉、排版、状态与交互反馈约定，不是运行产物。
-- **皮肤组件库与图鉴**：组件库提供词元、部位绑定和样式生成函数；皮肤图鉴将它们应用到同版基线标本，与原生图鉴对照。
+- **皮肤组件库与图鉴**：组件库提供词元、部位绑定、样式生成函数和独立的 React 控件入口；皮肤图鉴将它们应用到同版基线标本，与原生图鉴对照。
 - **DSH 皮肤插件**：独立 Bundle，包含客户端接入代码和皮肤实现。用户安装并启用插件，不需另装组件库或手动注入 CSS。
 
 ## 准备环境
@@ -42,7 +41,7 @@ design/                     按作品组织的皮肤设计规范与覆盖清单
 pnpm install --frozen-lockfile
 ```
 
-只写 CSS 或自行动效的皮肤安装以上基础依赖即可。选择共享 Motion（含探索鲸影）时，再在协议仓运行 `pnpm --dir packages/motion install --frozen-lockfile`；已有完整 pnpm store 可追加 `--offline`。可选项目独立锁定依赖，React 和 ReactDOM 始终使用宿主实例。
+只写 CSS 或自行动效的皮肤安装以上基础依赖即可。选择共享 Motion（含探索鲸影）时，再在协议仓运行 `pnpm --dir packages/motion install --frozen-lockfile`；已有完整 pnpm store 可追加 `--offline`。可选项目独立锁定依赖，插件使用宿主提供的 React 和 ReactDOM。离线试用页由本仓的 React 18 和 ReactDOM 18 开发依赖独立打包。
 
 下列命令均从协议仓根目录运行。编译和生成图鉴不需要同级 DSH-UIUX、DSH 源码或文档仓。
 
@@ -104,7 +103,15 @@ DSH 原生与皮肤图鉴只由本仓生成。消费方用自己的页面和组�
 
 公共契约、部位渲染和颜色工具（`accentText`、`contrast`）从 `ui/index.js` 读取。探索鲸影的控件部位类型 `WhaleControlPart`、实底材质渲染 `renderWhaleSolidSurfaces` 和菜单间距 `selectionMenuGapPx` 由 `skins/explore-whale/index.js` 提供。需要指定实底色时，消费方在自身根节点设置 `--dss-whale-surface-base`，默认取系统 `Canvas`。
 
-React 下拉菜单可以只从 `skins/explore-whale/menu.js` 引入 `WhaleMenuSurface`，避免连带加载面板动效。菜单内容、选项值和键盘行为由使用方提供。`react.js` 仍提供菜单和面板入口，DSH 适配从 `dsh/index.js` 单独引入。
+鲸影的 [`controls.js`](packages/skins/explore-whale/controls.ts) 供 React 18 页面直接引用，路径为 `skins/explore-whale/controls.js`。它与 `menu.js` 均不加载面板动效。只需浮层时从 `menu.js` 取 `WhaleMenuSurface`，由调用方提供键盘操作与选项。需要面板动效时可从 `react.js` 统一引入控件、菜单和面板。DSH 适配由 `dsh/index.js` 单独提供。
+
+| 控件                                                                       | 页面负责                                                                                                                       | 组件负责                                                                      |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| [WhaleSwitch](packages/skins/explore-whale/controls/switch.tsx)            | 传入 `label`、`checked`、`onChange`，按需附加提示与禁用状态。                                                                  | 关联说明和可访问名称，直接使用原生勾选状态。                                  |
+| [WhaleSelect](packages/skins/explore-whale/controls/select.tsx)            | 提供标签、`value`、`options` 和 `onValueChange`，轻量时传 `animated={false}`。可通过 `onMenuOpen` 处理页面滚动。               | 展开与收起、方向键选择、跳过禁用项、外部点击判断与返焦。                      |
+| [WhaleColorPicker](packages/skins/explore-whale/controls/color-picker.tsx) | 提供 `value`、`customValue`、`presets` 和 `dark`。预设走 `onPreset`，自定义值走 `onCustom`，接受后返回 `true` 或对应 Promise。 | 保留草稿、转换 HEX 和 RGB、处理键盘与拖动、计算对比度。首个有效预设用于重置。 |
+
+控件页在自己的样式作用域内引入 `whaleControlLayout`，叠加下方的按钮、输入框、开关样式和 `renderWhaleFormStyles(scopes)`，再用 `whalePaint` 应用强调色。可参考[试用页样式](packages/skins/explore-whale/preview/sample-pages.ts)及[受控值示例](packages/skins/explore-whale/preview/form-samples.tsx)。在 [基础控件](dist/preview/whale/primitives.html#g-controls) 可分别进入试用页和按钮评审页。这两个独立页面不计入原生标本统计。
 
 - **插件自有界面**从 `skins/<skin-id>/index.js` 引入实现，公共契约从 `ui/index.js` 引入；编译入口旁提供 `.d.ts`。以[鲸影的公开导出](packages/skins/explore-whale/index.ts)为例：`createExploreWhaleSkin()` 成功后提供 `skin` 和 `material`；`whalePaint(material, mode)` 返回对应明暗的 CSS 变量声明。`whaleButtonProps(variant, size)` 返回可展开到真实按钮的属性对象；`whaleInputProps`、`whaleSwitchProps` 的值是要绑定到对应元素的**属性名**，不是可以整体展开的 React props。
 - **挂载样式**：`renderWhaleButtonStyles(scopes)`、`renderWhaleInputStyles(skin, scopes)` 和 `renderWhaleSwitchStyles(skin, scopes)` 返回 CSS 字符串，不自行挂载。`scopes` 必填 `base`、`light`、`dark`、`lite` 选择器，可另给 `motion`。图鉴把 CSS 放进标本的 Shadow Root，使用 `:host`；普通页面应换成自己容器的选择器。输入框、开关有直接匹配部位属性的基础规则，把 `<style>` 放在普通容器内并不能隔离它们。需要严格隔离时使用独立 Shadow Root；消费方负责主题切换、事件、禁用语义和停用时清理样式。

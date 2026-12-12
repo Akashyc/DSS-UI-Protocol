@@ -7,8 +7,10 @@ import type { SkinPreviewModule } from '../../../scripts/preview/gallery-types.t
 import type * as ExploreWhale from './index.ts'
 import type { WhaleButtonVariant } from './index.ts'
 import { whaleShadowOverlay } from './preview/gallery-native-specimens.ts'
+import { renderSamplePages } from './preview/sample-pages.ts'
 
 export const createPreview: SkinPreviewModule['createPreview'] = async ({ compiledSkinDirectory }) => {
+  const api = (await import(new URL('index.js', compiledSkinDirectory).href)) as typeof ExploreWhale
   const {
     createExploreWhaleSkin,
     whalePaint,
@@ -22,7 +24,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     selectionMenuGapPx,
     whalePrimitiveRules,
     whaleScrollbarBindings
-  } = (await import(new URL('index.js', compiledSkinDirectory).href)) as typeof ExploreWhale
+  } = api
   const preview = createExploreWhaleSkin()
   if (!preview.ok) throw new Error(preview.error)
   const scopes = {
@@ -136,7 +138,8 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     '@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference){:is(#sidebar-root,#rightbar-seat,#rightbar-root) .stage{padding-block:36px; padding-inline:32px;}}',
     `:root {${whalePaint(material, 'light')}} ${galleryDark} {${whalePaint(material, 'dark')}}`,
     renderWhaleSurfaces({ 'material.palette': ':scope', ...whaleScrollbarBindings(':scope') }, galleryScopes),
-    renderWhaleSurfaces(whaleScrollbarBindings('.rail'), galleryScopes)
+    renderWhaleSurfaces(whaleScrollbarBindings('.rail'), galleryScopes),
+    '.whale-samples {display:flex;flex-wrap:wrap;gap:10px;margin-block:12px 18px;} .whale-samples a {padding:7px 14px;border:1px solid var(--dss-whale-edge-3);border-radius:2px;color:var(--dss-whale-accent-text);font-size:14px;text-decoration:none;} .whale-samples a:hover {background:var(--dss-whale-hover-accent);}'
   ].join('\n')
   const tokenScope = '#whale-tokens'
   const tokenPalette = whalePrimitiveRules
@@ -200,7 +203,13 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     .join(' ')
 
   function renderPage(name: string, original: string) {
+    const links = '<div class="whale-samples"><a href="./controls.html">通用控件试用</a><a href="./buttons.html">按钮方案对照</a></div>'
     const html = original
+      .replace(/(<section class="section" id="g-controls">\s*<h2>[^\n]*<\/h2>\s*<p class="lead">[^\n]*<\/p>)/u, `$1\n${links}`)
+      .replace(
+        '<nav class="rail">',
+        '<nav class="rail"><a class="leaf" href="./controls.html">通用控件试用</a><a class="leaf" href="./buttons.html">按钮方案对照</a>'
+      )
       .replace('</head>', `<style>${galleryScroll}</style>\n</head>`)
       .replace(/<title>([^<]+)<\/title>/u, '<title>$1 · 探索鲸影</title>')
       .replace(/<h1>([^<]+)<\/h1>/u, '<h1>$1 · 探索鲸影</h1>')
@@ -336,9 +345,28 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
   return {
     renderPage,
     async finish(output) {
+      for (const [page, source] of Object.entries(renderSamplePages(api))) await writeFile(new URL(page, output), source, 'utf8')
+      const form = fileURLToPath(new URL('./preview/form-samples.tsx', import.meta.url))
       await build({
-        entryPoints: [fileURLToPath(new URL('./preview/interaction.ts', import.meta.url))],
-        outfile: fileURLToPath(new URL('whale-interaction.js', output)),
+        entryPoints: {
+          'whale-interaction': fileURLToPath(new URL('./preview/interaction.ts', import.meta.url)),
+          controls: form,
+          buttons: fileURLToPath(new URL('./preview/button-events.ts', import.meta.url))
+        },
+        outdir: fileURLToPath(output),
+        // 预览 React 示例使用刚编译的公开入口，缺少产物时直接中止生成。
+        plugins: [
+          {
+            name: 'compiled-controls',
+            setup(builder) {
+              builder.onResolve({ filter: /^\.\.\/(controls|index)\.ts$/ }, ({ importer, path }) => {
+                if (importer !== form) return
+                return { path: fileURLToPath(new URL(path === '../controls.ts' ? 'controls.js' : 'index.js', compiledSkinDirectory)) }
+              })
+            }
+          }
+        ],
+        define: { 'process.env.NODE_ENV': '"production"' },
         bundle: true,
         format: 'iife',
         target: 'es2022',
