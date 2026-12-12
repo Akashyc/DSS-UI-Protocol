@@ -103,7 +103,7 @@ export const whaleControlRules = [
     background: repeating-linear-gradient(90deg, var(--dss-whale-bracket) 0 1px, transparent 1px 5px); content: ''; pointer-events: none;
   `
   },
-  { part: 'settings.panel', when: 'lite', css: 'background: var(--dss-terminal-base, Canvas); backdrop-filter: none; box-shadow: none;' },
+  { part: 'settings.panel', when: 'lite', css: 'background: var(--dss-whale-surface-base, Canvas); backdrop-filter: none; box-shadow: none;' },
   { part: 'settings.card.surface', css: 'background-color: var(--dss-whale-layer); border-color: var(--dss-whale-edge-3);' },
   { part: 'settings.overlay.surface', css: 'background-color: var(--dss-whale-layer); color: var(--dss-whale-label);' },
   {
@@ -146,7 +146,6 @@ export const whaleControlRules = [
   `
   },
   { part: 'settings.row', when: 'compact', css: 'grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.375rem), 1fr));' },
-  { part: 'settings.row.copy', css: 'grid-template-columns: var(--dss-terminal-copy-columns);' },
   { part: 'settings.row.hover', css: 'background-color: var(--dss-whale-control-hover);' },
   { part: 'settings.row.label', css: 'color: var(--dss-whale-muted); font-size: var(--dss-whale-control-size); letter-spacing: .025em;' },
   {
@@ -307,7 +306,7 @@ export const whaleControlRules = [
     ${whaleModalPlane()}
   `
   },
-  { part: 'dialog.surface', when: 'lite', css: 'background: var(--dss-terminal-base, Canvas); box-shadow: none;' },
+  { part: 'dialog.surface', when: 'lite', css: 'background: var(--dss-whale-surface-base, Canvas); box-shadow: none;' },
   { part: 'dialog.title', css: 'font-size: 1rem; line-height: 1.4;' },
   { part: 'popover.plate', css: 'background: var(--dss-whale-menu); backdrop-filter: var(--dss-whale-menu-filter);' },
   { part: 'popover.plate', when: 'lite', css: 'background:var(--dss-whale-menu-lite);backdrop-filter:none;' },
@@ -387,6 +386,7 @@ export const whaleControlRules = [
   {
     part: 'diagnostic.object.key',
     css: 'color: var(--dss-whale-accent-text);'
-  },
-  { part: 'station.trace', when: 'lite', css: 'animation: none;' }
+  }
 ] as const satisfies readonly SurfaceRule[]
+
+export type WhaleControlPart = (typeof whaleControlRules)[number]['part']

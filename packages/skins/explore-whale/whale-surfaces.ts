@@ -197,6 +197,15 @@ export function whaleModelSelectBindings(trigger: string, menu: string, prefix: 
   }
 }
 
+const solidLayers = whaleControlRules.filter(
+  (rule) => 'when' in rule && rule.when === 'lite' && (rule.part === 'settings.panel' || rule.part === 'dialog.surface' || rule.part === 'popover.plate')
+)
+
+/** 仅输出面板、弹窗和浮层的实底规则。作用域和减少透明度的媒体条件由消费方指定。 */
+export function renderWhaleSolidSurfaces(bindings: SurfaceBindings, scopes: SurfaceScopes) {
+  return renderSurfaceRules(solidLayers, bindings, scopes)
+}
+
 export function renderWhaleSurfaceBindings(bindings: SurfaceBindings, scopes: SurfaceScopes) {
   const picker = bindings['field.picker']
   const focus = bindings['field.system-focus']

@@ -106,13 +106,6 @@ export function parseExploreWhaleAccent(input?: unknown): AccentResult {
   return { ok: false, error: '强调色须为 #RGB、#RRGGBB 或 0–255 的逗号分隔 RGB 整数三元组' }
 }
 
-/** 旧的一字段 DSS 偏好只有在生效色不是预设时，才有可保留的自定义值。 */
-export function readExploreWhaleCustomAccent(options?: Readonly<Record<string, unknown>>): string | undefined {
-  const { accent, customAccent } = options ?? {}
-  if (typeof customAccent === 'string') return customAccent
-  if (typeof accent === 'string' && !exploreWhalePalette.some((color) => color.accent === accent)) return accent
-}
-
 /** 离线生成稳定组件声明；不读取设置或挂载宿主，颜色非法时不生成皮肤。 */
 export function createExploreWhaleSkin(input?: unknown):
   | Extract<AccentResult, { ok: false }>

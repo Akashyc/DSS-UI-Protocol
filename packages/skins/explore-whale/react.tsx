@@ -4,7 +4,7 @@ import { actionProps, AnimatePresence, motion, useIsPresent, useMotionValue } fr
 import { whaleActions } from './explore-whale.ts'
 import { whaleReducedMedia } from './motion/timing.ts'
 
-export { WhaleMenuSurface } from './motion/menu.tsx'
+export { WhaleMenuSurface } from './menu.ts'
 
 const subscribe = (notify: () => void) => {
   const query = globalThis.matchMedia(whaleReducedMedia)

@@ -28,11 +28,13 @@ for (const file of program.getSourceFiles()) {
   const path = file.fileName.replaceAll('\\', '/')
   if (path.startsWith(skinRoot) && !path.startsWith(ownRoot)) throw new Error(`皮肤 ${id} 不应导入另一款皮肤：${path}`)
 }
-await rm(target, { recursive: true, force: true })
 const outputs: Array<[string, string]> = []
 const emitted = program.emit(undefined, (fileName, text) => outputs.push([fileName, text]))
 if (emitted.emitSkipped || emitted.diagnostics.length)
   throw new Error(ts.formatDiagnosticsWithColorAndContext(emitted.diagnostics, ts.createCompilerHost(options.options)))
+// 公共入口与选中皮肤按同一份依赖图重建，已移出的模块不能残留在交付目录中。
+await rm(new URL('ui/', out), { recursive: true, force: true })
+await rm(target, { recursive: true, force: true })
 await Promise.all(
   outputs.map(async ([fileName, text]) => {
     await mkdir(dirname(fileName), { recursive: true })

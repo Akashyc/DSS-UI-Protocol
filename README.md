@@ -85,7 +85,9 @@ pnpm run preview:skin explore-whale  # 编译选中皮肤并生成其离线图�
 pnpm run preview:native              # 只生成原生图鉴
 ```
 
-不传 ID 时默认构建探索鲸影。`dist/protocol/` 是已压缩的本地 ESM 产物（保留 `.d.ts` 声明与许可头），不是供用户安装的 DSH Bundle。消费方可将其复制到自己的 vendor 目录；只带所选皮肤时，保留 `skins/<skin-id>/`、`ui/` 和根 `package.json` 的相对结构。构建器会重建所选皮肤目录，不会删除其他皮肤的产物，也不会自动同步到消费仓。
+不传 ID 时默认构建探索鲸影。`dist/protocol/` 是带类型声明和许可的本地 ESM 组件库。每次构建重建公共 `ui/` 和所选 `skins/<skin-id>/`，保留其他皮肤，不自动写入消费仓。消费方同步时整份替换所用目录，保留根 `package.json` 和 `LICENSE`，使用 Motion 时还要携带下面列出的完整动效目录。
+
+DSH 原生与皮肤图鉴只由本仓生成。消费方用自己的页面和组件建立示例，直接引用本地组件库，独立管理业务配置、操作通知和挂载生命周期。图鉴 HTML、样例脚本与覆盖统计留在 `dist/preview/`。
 
 ### 可选 Motion
 
@@ -99,6 +101,10 @@ pnpm run preview:native              # 只生成原生图鉴
 - `pnpm run test:motion` 用临时工程验证纯 CSS 库与插件，以及只复制产物和 React 的双入口消费者；`dist/motion-metafile.json` 可检查分块来源，不是消费附件。
 
 ## 使用皮肤组件库
+
+公共契约、部位渲染和颜色工具（`accentText`、`contrast`）从 `ui/index.js` 读取。探索鲸影的控件部位类型 `WhaleControlPart`、实底材质渲染 `renderWhaleSolidSurfaces` 和菜单间距 `selectionMenuGapPx` 由 `skins/explore-whale/index.js` 提供。需要指定实底色时，消费方在自身根节点设置 `--dss-whale-surface-base`，默认取系统 `Canvas`。
+
+React 下拉菜单可以只从 `skins/explore-whale/menu.js` 引入 `WhaleMenuSurface`，避免连带加载面板动效。菜单内容、选项值和键盘行为由使用方提供。`react.js` 仍提供菜单和面板入口，DSH 适配从 `dsh/index.js` 单独引入。
 
 - **插件自有界面**从 `skins/<skin-id>/index.js` 引入实现，公共契约从 `ui/index.js` 引入；编译入口旁提供 `.d.ts`。以[鲸影的公开导出](packages/skins/explore-whale/index.ts)为例：`createExploreWhaleSkin()` 成功后提供 `skin` 和 `material`；`whalePaint(material, mode)` 返回对应明暗的 CSS 变量声明。`whaleButtonProps(variant, size)` 返回可展开到真实按钮的属性对象；`whaleInputProps`、`whaleSwitchProps` 的值是要绑定到对应元素的**属性名**，不是可以整体展开的 React props。
 - **挂载样式**：`renderWhaleButtonStyles(scopes)`、`renderWhaleInputStyles(skin, scopes)` 和 `renderWhaleSwitchStyles(skin, scopes)` 返回 CSS 字符串，不自行挂载。`scopes` 必填 `base`、`light`、`dark`、`lite` 选择器，可另给 `motion`。图鉴把 CSS 放进标本的 Shadow Root，使用 `:host`；普通页面应换成自己容器的选择器。输入框、开关有直接匹配部位属性的基础规则，把 `<style>` 放在普通容器内并不能隔离它们。需要严格隔离时使用独立 Shadow Root；消费方负责主题切换、事件、禁用语义和停用时清理样式。

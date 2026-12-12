@@ -7,6 +7,7 @@ export { whaleMenuAction, whaleMenuReplaceMs, whaleSelectionMs } from './motion/
 export { selectionMenuGapPx } from './selection-menu.ts'
 export { renderWhaleButtonStyles, whaleButtonProps } from './whale-button.ts'
 export type { WhaleButtonSize, WhaleButtonVariant } from './whale-button.ts'
+export type { WhaleControlPart } from './whale-controls.ts'
 export { renderWhaleInputStyles, whaleInputProps } from './whale-input.ts'
 export { renderWhaleSwitchStyles, whaleSwitchProps } from './whale-switch.ts'
-export { renderWhaleSurfaces, whalePrimitiveRules, whaleScrollbarBindings } from './whale-surfaces.ts'
+export { renderWhaleSolidSurfaces, renderWhaleSurfaces, whalePrimitiveRules, whaleScrollbarBindings } from './whale-surfaces.ts'
