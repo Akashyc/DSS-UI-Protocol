@@ -31,7 +31,7 @@ export function mountWhaleScrollbars(root: HTMLElement, selector: string, sample
       if (node.hasAttribute(scrolling)) return
       node.setAttribute(scrolling, '')
     }
-    // 单步滚动的 scrollend 可能与 scroll 同帧，末次移动后短暂保留灰色滑块。
+    // 单步滚动的 scrollend 可能与 scroll 同帧，末次移动后短暂保留滑块。
     view.clearTimeout(timers.get(node))
     timers.set(
       node,

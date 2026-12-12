@@ -69,7 +69,6 @@ const palette = {
   'menu-heading': ['rgb(255 255 255 / 94%)', 'rgb(24 25 29 / 92%)'],
   'settings-card': ['rgb(255 255 255 / 26%)', 'rgb(31 33 38 / 30%)'],
   'settings-stroke': ['rgb(20 22 26 / 14%)', 'rgb(255 255 255 / 14%)'],
-  'scroll-thumb': [exploreWhaleColors.idle.light, exploreWhaleColors.idle.dark],
   'scroll-hover': ['color-mix(in srgb,var(--dss-whale-focus-ink) 88%,#000)', 'color-mix(in srgb,var(--dss-whale-focus-ink) 88%,#fff)'],
   'scroll-active': ['color-mix(in srgb,var(--dss-whale-focus-ink) 78%,#000)', 'color-mix(in srgb,var(--dss-whale-focus-ink) 78%,#fff)'],
   toast: ['rgb(255 255 255 / 97%)', 'rgb(24 25 29 / 96%)'],
@@ -130,7 +129,8 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
     --dss-whale-radius-panel:4px; --dss-whale-radius-xl:6px; --dss-whale-radius-lg:6px;
     --dss-whale-radius-md:4px; --dss-whale-radius-sm:3px; --dss-whale-radius-xs:2px;
     --dss-whale-stroke-size:.5px; --dss-whale-elevation-stroke:0 0 0 var(--dss-whale-stroke-size) var(--dss-whale-elevation-ink);
-    --dss-whale-menu-filter:blur(14px) saturate(115%); --dss-whale-rail-size:5px;`
+    --dss-whale-menu-filter:blur(14px) saturate(115%);
+    --dss-whale-rail-size:5px; --dss-whale-scroll-thumb:var(--dss-whale-line);`
   },
   {
     part: 'material.elevation',
