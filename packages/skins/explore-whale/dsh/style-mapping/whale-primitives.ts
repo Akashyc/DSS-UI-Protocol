@@ -2,6 +2,7 @@ import type { SurfaceBindings, SurfaceRule } from '../../../../ui/component-surf
 // DSS-Operation-UI/src/material.css · MIT · Copyright (c) 2026 Paper Skin contributors; 2026 Yuu (Akashyc) (DSS-Operation-UI changes).
 import { whaleScrollbarBindings } from '../../whale-primitives.ts'
 import { whaleModelSelectBindings } from '../../whale-surfaces.ts'
+import { settingsSaveButton, settingsShortcutButton } from './settings-menu-anchor.ts'
 
 // rc.5 Win 3f85d888：私有变量取自随包 design-platform/base/gradient-shadow-text/scrollbar.css；公开的 14 色只读、不在这里重写。
 const privateTokens: Readonly<Record<string, string>> = {
@@ -60,7 +61,7 @@ const privateTokens: Readonly<Record<string, string>> = {
   'menu-backdrop-filter': 'menu-filter'
 }
 
-/** 只给宿主适配层：DSH 私有词元、公开颜色的只读别名、本地描边重绑；与皮肤层随同一 style 撤下。 */
+/** 只给宿主适配层：DSH 私有词元、公开颜色的只读别名、本地投影重绑；与皮肤层随同一 style 撤下。 */
 export const whalePrimitiveProjection: readonly SurfaceRule[] = [
   {
     part: 'host.material.tokens',
@@ -83,9 +84,8 @@ export const whalePrimitiveProjection: readonly SurfaceRule[] = [
     --dsw-elevation-prominent:var(--dss-whale-elevation-prominent); --dsw-elevation-soft:var(--dss-whale-elevation-soft);`
   },
   {
-    part: 'button.primary.outline',
-    css: `--dss-whale-button-width:var(--dsh-hairline-width,.5px);
-    --dss-whale-button-edge:var(--dsh-button-outline-color,var(--dsw-alias-border-l3));`
+    part: 'host.feedback.selected',
+    css: 'background-color:transparent;border-color:transparent;color:var(--dss-whale-accent-text);box-shadow:inset 0 0 0 var(--dsh-hairline-width,.5px) var(--dsh-button-outline-color,var(--dsw-alias-border-l3));'
   }
 ]
 
@@ -126,24 +126,47 @@ const dialogCard = ':is([role="dialog"],[role="alertdialog"])[aria-modal="true"]
 
 // 动态 Client 的模型类用「hash_部位」，同版的 Windows 与 npm 哈希也不同。用模型页独有的尾槽锁定部位。
 const modelPart = (part: string) => `:is([class*="_${part}_"],[class$="_${part}"],[class*="_${part} "])`
+// 只识别自带底距的首启步骤和快捷键主弹窗。普通确认框与行内编辑器沿用各自的间距。
+const stepBody = `> div${modelPart('content')} > h2[tabindex="-1"] + div${modelPart('body')}`
+const onboardingPanel = `${modal}${dialogCard}[aria-label]:not([data-shortcut-modal]):has(
+  ${stepBody} ${modelPart('editorActions')} > button${modelPart('primaryButton')},
+  ${stepBody} > div${modelPart('copy')} ~ div${modelPart('actions')} > button)`
+const shortcutsPanel = `${dialogCard}[data-shortcut-modal="shortcuts"]`
+
 const models = `${settings} [data-slot="settings.section"] > div:has(> [data-slot="settings.models.footer"])`
 const editorFooter = `${models} div${modelPart('editorActions')}:not(:where([data-slot^="settings.models."] *))`
 const providerRowActions = `${models} > ul > li > div > span${modelPart('rowActions')}`
 const modelSubmit = `${editorFooter} > button${modelPart('primaryButton')}${ordinary}`
 const modelRemove = `${providerRowActions} > button${modelPart('dangerButton')}${ordinary}`
 const modelSecondary = `button${modelPart('secondaryButton')}${ordinary}`
-const modelButtonStuds = `:is(${modelSubmit},${editorFooter} > ${modelSecondary},${providerRowActions} > ${modelSecondary},${modelRemove})`
+const modelEdit = `${providerRowActions} > ${modelSecondary}`
+const modelAdd = `${models} ${modelPart('modelCatalog')}:not(:where([data-slot^="settings.models."] *)) > button${modelPart('addModelButton')}${ordinary}`
+const providerAdd = `${models} > button${modelPart('addButton')}${ordinary}`
 
-// 1ulci（主包 Button）及 FeedbackDialog 中有真实状态的用点。不能选全体 [aria-pressed]。
-const primaryButton = 'button._button_1ulci_2._primary_1ulci_36'
-const primary = `:is(${primaryButton},
-  ${modal} [role="group"][class*="_categories"] > button[class*="_chipActive"][aria-pressed="true"])${ordinary}`
-const danger = `${modal} ${primaryButton}[class*="_dangerButton"]${ordinary}`
+// rc.5 主包 Button。限定真实变体，排除图标操作、选择控件和插件自有区域。带图标的文字按钮仍可命中。
+const sharedButton = `button._button_1ulci_2${ordinary}:not([role],[aria-checked],[data-plugin-row] *,[class*="_guideClose"],:is([aria-label],[title]):has(> :is(svg,[class*="_icon_1ulci_"]):only-child))`
+const mainButton = `:is(${modal},${dialogCard},[data-slot="main"]) ${sharedButton}:not(:is(button,[role="button"]) *)`
+const primaryButton = `${sharedButton}._primary_1ulci_36`
+const ghost = `${mainButton}[class*="_ghost_1ulci_"]`
+const outline = `${mainButton}[class*="_outline_1ulci_"]`
+const toolbar = `${mainButton}[class*="_toolbar_1ulci_"]`
+const documentAction = `${settings} .yHUiNq_action > button`
+const modelCancel = `${editorFooter} > ${modelSecondary}`
+const danger = `${modal} ${primaryButton}[class*="_dangerButton"]`
+const archive = `${outline}[class*="_deleteAction"]`
 
-// 只给有源码证据的文字面加钉；共用 Button class 不是第一方或文字按钮的证明。
-const feedbackCategories = '[role="group"][class*="_categories_"]'
-const feedbackButtonStuds = `:is(${modal} ._body_1ytzq_99 > ${feedbackCategories} > button[class*="_chip_"][aria-pressed],
-  ${modal}:has(._body_1ytzq_99 > ${feedbackCategories}) ._footer_1ytzq_141 > ${primaryButton}[class*="_submit_"])${ordinary}`
+export const whaleHostButtons = {
+  button: `:is(${primaryButton},${ghost},${outline},${toolbar},${documentAction},${settingsShortcutButton},${settingsSaveButton},
+    ${modelSubmit},${modelCancel},${modelEdit},${modelRemove},${modelAdd},${providerAdd})`,
+  compact: `:is(${mainButton}[class*="_sm_1ulci_"],${documentAction},${modelEdit},${modelRemove},${modelAdd})`,
+  primary: `:is(${primaryButton},${modelSubmit},${settingsSaveButton})`,
+  outline: `:is(${outline},${documentAction},${settingsShortcutButton},${modelAdd},${providerAdd})`,
+  toolbar,
+  danger: `:is(${danger},${modelRemove},${archive})`
+}
+
+// 反馈类别仍是可选标签，不服从文字操作按钮的尺寸与描边。
+const feedbackChip = `${modal} ._body_1ytzq_99 > [role="group"][class*="_categories_"] > button[class*="_chip_"][aria-pressed]${ordinary}`
 
 // Menu / MenuSurface (70kcw, 1w4el)：独立打开的 portal 也在 body 作用域内；不推测其触发者，不挪 Darwin 的独立背板。
 const menu = `._surface_1w4el_1[data-menu-material]:not(._9r0rkG_menu)${outsideLocal}`
@@ -166,13 +189,9 @@ export const whaleHostScrollbars = `*:not(:where(.dss-terminal,.dss-terminal *,.
 // 设置正文，不跨到设置导航、外观分段、共享 Modal 按钮或系统弹出的 <option>。
 const keyFrame = `${settingsBody} div[class*="_keyInput"]:has(> input[autocomplete="new-password"])`
 const toggleRow = `${settingsBody} [class*="_toggleRow"]:has(> button[role="switch"])${outsideLocal}`
-const fieldButton = `:is(${settingsBody} ._field_181ew_3 button:is(._helpButton_181ew_41,._reset_181ew_94),
-  ${settingsBody} [class*="_editorActions"] > button, ${settingsBody} [class*="_rowActions"] > button)${ordinary}`
+const fieldButton = `${settingsBody} ._field_181ew_3 button:is(._helpButton_181ew_41,._reset_181ew_94)${ordinary}`
 const installOptions = `${modal} [class*="_optionsRow"]:has(> button[aria-haspopup="dialog"][aria-expanded])`
 const action = `:is(${fieldButton},${toggleRow},${pluginRow})`
-const mainButton =
-  `[data-slot="main"] button._button_1ulci_2${ordinary}:not([aria-checked]):not([role="switch"]):not([data-plugin-row] *)` +
-  `:not(:is(button,[role="button"]) *):not(:where(${feedbackButtonStuds},${modelButtonStuds}))`
 
 const contextBreakdown = `div[role="dialog"]${modelPart('panel')}:has(> dl${modelPart('rows')} dt > span${modelPart('colorSystem')}) > div${modelPart('bar')}`
 const fileProgress = `div[title]${modelPart('card')} > span[aria-hidden="true"]${modelPart('progressTrack')}:has(> span${modelPart('progressBar')})`
@@ -204,25 +223,21 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   ...whaleScrollbarBindings(whaleHostScrollbars),
   'host.scrollbar.inset': `[data-conversation-content] [data-conversation-scroll]${outsideLocal}`,
   'modal.panel': modal,
+  'modal.content-inset': `${onboardingPanel}, ${shortcutsPanel}:has(> div > footer > button)`,
   'modal.plane': `${modal}:not([data-shortcut-modal]), [role="presentation"] > [aria-hidden="true"] + ${dialogCard}:not([data-shortcut-modal])`,
-  'modal.shortcut-plane': `${dialogCard}[data-shortcut-modal="shortcuts"]`,
-  'button.primary.outline': `${primary}, ${modelSubmit}`,
-  'button.primary.outline.hover': `${primary}:hover:not(:active)${enabled}, ${modelSubmit}:hover:not(:active)${enabled}`,
-  'button.danger.label': `${danger}${enabled}, ${modelRemove}${enabled}`,
-  'button.danger.hover': `${danger}:is(:hover,:active)${enabled}, ${modelRemove}:is(:hover,:active)${enabled}`,
-  'button.disabled': `:is(${mainButton},${feedbackButtonStuds},${modelButtonStuds},${primary},${modelRemove})${disabled}`,
-  'button.studs': `${feedbackButtonStuds}${enabled}, ${feedbackButtonStuds}:hover${enabled},
-    ${modelButtonStuds}${enabled}, ${modelButtonStuds}:hover${enabled}`,
-  // 模型编辑主按钮的原焦点用 box-shadow，与鲸影描边冲突；只在此用点把可见环移到 outline。
-  'button.studs.focus': `:is(${mainButton},${modelSubmit},${modelRemove},${feedbackButtonStuds}):focus-visible`,
+  'modal.shortcut-plane': shortcutsPanel,
+  'host.feedback.selected': `${feedbackChip}[aria-pressed="true"]`,
+  'button.disabled': `${feedbackChip}${disabled}`,
+  'button.studs': `${feedbackChip}${enabled}, ${feedbackChip}:hover${enabled}`,
+  'button.studs.focus': `${feedbackChip}:focus-visible`,
   'search.field': `:is(input._input_14sgc_25[type="search"], ${settingsBody} label[class*="_search"] > input[type="search"],
     ${modal} input[class*="_candidateSearch"][type="search"])${ordinary}`,
   'credential.frame': keyFrame,
   'credential.field': `${keyFrame} > input[autocomplete="new-password"]`,
   'credential.reveal': `${keyFrame} > button[class*="_keyToggle"][aria-pressed]`,
   'form.action': action,
-  'form.action.hover': `:is(${action},${mainButton}):hover:not(:active)${enabled}`,
-  'form.action.press': `:is(${fieldButton},${mainButton},${modelSubmit},${primary}):active${enabled}`,
+  'form.action.hover': `${action}:hover:not(:active)${enabled}`,
+  'form.action.press': `${fieldButton}:active${enabled}`,
   'form.row.idle': `:is(${toggleRow},${installOptions}):not(:hover)`,
   'form.row.corners': `${toggleRow}::before`
 }

@@ -53,6 +53,7 @@ const palette = {
   hover: ['rgb(20 22 26 / 5%)', 'rgb(255 255 255 / 6%)'],
   'control-hover': ['#e1e4ea', '#363941'],
   'control-pressed': [controlPressed.light, controlPressed.dark],
+  'button-tone': [exploreWhaleColors.label.light, exploreWhaleColors.label.dark],
   'disabled-text': ['#646c79', '#a2a9b6'],
   'disabled-surface': ['#ffffff', '#1b1c20'],
   'danger-text': ['#b82a0a', '#ff785e'],
@@ -187,26 +188,24 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
 
   // C3334–3338、C3382–3398：标准确认板与非输入栏主按钮。保留可用性、焦点和禁用弱化。
   { part: 'modal.panel', css: 'background:var(--dss-whale-menu); backdrop-filter:blur(14px);' },
+  // 首启步骤和快捷键速查由内容区或底栏提供底距，外壳不再叠加留白。
+  { part: 'modal.content-inset', css: 'padding-block-end:0;' },
   { part: 'modal.plane', css: whaleModalPlane() },
   { part: 'modal.shortcut-plane', css: whaleModalPlane('translateY(30px)') },
   { part: 'modal.panel', when: 'lite', css: 'background:var(--dss-whale-menu-lite);backdrop-filter:none;' },
   {
     part: 'button.primary.outline',
-    css: `background:transparent; border-color:transparent; color:var(--dss-whale-button-ink,var(--dss-whale-accent-text));
-    box-shadow:inset 0 0 0 var(--dss-whale-button-width,.5px) var(--dss-whale-button-edge,var(--dss-whale-edge-3));`
-  },
-  {
-    part: 'button.primary.outline.hover',
-    css: 'background-color:var(--dss-whale-control-hover); color:var(--dss-whale-button-ink,var(--dss-whale-accent-text));'
+    css: '--dss-whale-button-ink:var(--dss-whale-accent-text);--dss-whale-button-edge:78%;--dss-whale-button-stud:100%;'
   },
   {
     part: 'button.danger.label',
-    css: '--dss-whale-button-ink:var(--dss-whale-danger-text); --dss-whale-button-hover:var(--dss-whale-danger-hover); --dss-whale-button-pressed:var(--dss-whale-danger-pressed); color:var(--dss-whale-button-ink);'
+    css: '--dss-whale-button-ink:var(--dss-whale-danger-text);--dss-whale-button-edge:64%;--dss-whale-button-stud:100%;'
   },
-  { part: 'button.danger.hover', css: 'background-color:var(--dss-whale-danger-hover);&:active{background-color:var(--dss-whale-danger-pressed);}' },
   {
     part: 'button.disabled',
-    css: 'opacity:1;cursor:not-allowed;color:var(--dss-whale-disabled-text);border-color:var(--dss-whale-edge-3);background:var(--dss-whale-disabled-surface);box-shadow:none;'
+    css: `opacity:1;cursor:not-allowed;color:var(--dss-whale-disabled-text);box-shadow:none;transition:none;
+    border-color:color-mix(in srgb,var(--dss-whale-button-tone) 15%,transparent);
+    background:color-mix(in srgb,var(--dss-whale-button-tone) 3%,var(--dss-whale-disabled-surface));`
   },
   {
     part: 'button.studs',

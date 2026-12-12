@@ -2,7 +2,7 @@ import type * as Whale from '../index.ts'
 import { whaleStuds } from '../whale-primitives.ts'
 
 const proposals = [
-  ['a', '清晰描边', '完整细框，用边线区分主次。'],
+  ['a', '清晰描边', '已采用。用完整细框区分主次。'],
   ['b', '微填充', '浅底细框，保留四角方钉。'],
   ['c', '四角刻线', '悬停时，短线沿边展开。']
 ] as const
@@ -67,7 +67,7 @@ export function buttonComparison(api: typeof Whale, material: Whale.ExploreWhale
     <div class="sheet">${variants}</div>
     <footer>
       <p>常规 36 px　紧凑 28 px</p>
-      <output aria-live="polite">样片仅供评审，正式按钮保持原样。</output>
+      <output aria-live="polite">正式按钮采用 A「清晰描边」。</output>
     </footer>`
 
   const { durationMs, exitDurationMs } = api.whaleActions.feedback

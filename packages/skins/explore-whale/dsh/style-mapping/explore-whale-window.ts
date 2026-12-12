@@ -8,7 +8,7 @@ import { whaleShellRules } from '../../whale-shell.ts'
 import { renderWhaleSurfaceBindings, whaleSurfaceRules } from '../../whale-surfaces.ts'
 import { settingsFieldBindings, settingsMenuAnchorStyles } from './settings-menu-anchor.ts'
 import { whaleCompactToolbarBindings, whaleConversationBindings, whaleConversationProjection } from './whale-conversation.ts'
-import { whaleHostModelSelect, whaleNativeSwitchBindings, whalePrimitiveBindings, whalePrimitiveProjection } from './whale-primitives.ts'
+import { whaleHostButtons, whaleHostModelSelect, whaleNativeSwitchBindings, whalePrimitiveBindings, whalePrimitiveProjection } from './whale-primitives.ts'
 import { whaleShellBindings } from './whale-shell.ts'
 
 // 作用域仅随本引擎的有效皮肤存在。用 DSH 的实际明暗偏好，不以 OS 媒体查询覆盖手动选择。
@@ -28,7 +28,7 @@ let hostSurfaces: string | undefined
 const compactToolbar = renderWhaleSurfaceBindings(whaleCompactToolbarBindings, scopes)
 const modelSelect = renderSurfaceRules(whaleSurfaceRules, whaleHostModelSelect, scopes)
 const settingsFields = renderWhaleSurfaceBindings(settingsFieldBindings, scopes)
-const documentAction = renderWhaleButtonStyles(scopes, '[role="dialog"][data-shortcut-modal="settings"] .yHUiNq_action > button')
+const buttons = renderWhaleButtonStyles(scopes, whaleHostButtons)
 const switches = renderSurfaceRules(whaleControlRules, whaleNativeSwitchBindings, scopes)
 const menuPhases = `${base} > ._surface_1w4el_1[data-dss-whale-menu-motion][data-menu-phase] > * {animation-name:none;}`
 const drag = `${base} [data-dragging]`
@@ -49,5 +49,5 @@ export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBi
     ? renderSurfaceRules(rules, { ...extraBindings, ...hostBindings }, scopes)
     : (hostSurfaces ??= renderSurfaceRules(rules, hostBindings, scopes))
   const paint = (mode: 'light' | 'dark') => `${scopes[mode]} {${whalePaint(material, mode)}}`
-  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${toolRunKeyframes}\n${surfaces}\n${menuPhases}\n${dragRelief}\n${settingsMenuAnchorStyles}\n${settingsFields}\n${documentAction}\n${switches}\n${modelSelect}\n${compactToolbar}`
+  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${toolRunKeyframes}\n${surfaces}\n${menuPhases}\n${dragRelief}\n${settingsMenuAnchorStyles}\n${settingsFields}\n${buttons}\n${switches}\n${modelSelect}\n${compactToolbar}`
 }

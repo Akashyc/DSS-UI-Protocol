@@ -48,6 +48,8 @@ const searchLabel = `${body} [data-slot="settings.plugins.tab"] .qgYWUG_catalog 
 const catalogSearch = `${searchLabel} > input[type="search"]`
 const shortcuts = `${general} > div${cssPart('setting')}:has(> button[aria-keyshortcuts])`
 const saveFooter = `${body} div${cssPart('form')} > div${cssPart('footer')}`
+export const settingsShortcutButton = `${shortcuts} > button[aria-keyshortcuts]`
+export const settingsSaveButton = `${saveFooter} > button${cssPart('save')}`
 const modelActions = `${body} :is(div${cssPart('editorActions')},span${cssPart('rowActions')})`
 const toggleRow = `${body} :is(div${cssPart('row')},div${cssPart('toggleRow')},div${cssPart('modelReasoningHead')}):has(> button._switch_1ik0f_5[role="switch"])`
 const translation = `${body} div${cssPart('field')}:has(> select[id="cot-provider"])`
@@ -56,8 +58,8 @@ export const settingsFieldBindings: SurfaceBindings = {
     ${body} :is(label,div):has(> .jrmgQW_input), ${body} [data-voice-input-device], ${body} div${cssPart('preferences')}:has([data-voice-input-device]),
     ${body} [data-speech-provider] div${cssPart('sourceChoice')}, ${translation}, ${searchLabel}`,
   'size.control': `${catalogSearch}, ${trigger}, ${stepper}, ${font} > button._7qxJPq_expander, ${fontWrap}, ${fontInput}, ${toggleRow} > button._switch_1ik0f_5[role="switch"],
-    ${shortcuts} > button[aria-keyshortcuts], :is(${text}):not(textarea), ${select}, ${field} button:is(._helpButton_181ew_41,._reset_181ew_94),
-    ${body} ${config} > div${cssPart('head')} > button, ${saveFooter} > button${cssPart('save')}, ${modelActions} > button,
+    :is(${text}):not(textarea), ${select}, ${field} button:is(._helpButton_181ew_41,._reset_181ew_94),
+    ${body} ${config} > div${cssPart('head')} > button,
     ${translation} > select:not([multiple],[size]), ${translation} > div${cssPart('toolbar')} > button`,
   'search.native-clear': catalogSearch,
   'field.system-focus': `${fontWrap}:focus-within, ${catalogSearch}:focus-visible`,

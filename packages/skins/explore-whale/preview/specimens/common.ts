@@ -130,6 +130,7 @@ const terminalAction = '[data-terminal] button:is(.c3-copyButton,.c3-expand)'
 
 export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   'welcome-notice': {
+    'modal.content-inset': `${confirmation}.c1-dialog:has(> .c1-content)`,
     'dialog.scrim': `${modalMask}::after`,
     'label.primary': `${confirmation} :is(h2.c1-title,.c1-body)`,
     'field.error': `${confirmation} p.c0-error[role="alert"]`
@@ -266,6 +267,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.icon-action.hover': 'button.c1-helpButton:enabled:is(:hover,:focus-visible)'
   },
   'onboarding-modal': {
+    'modal.content-inset': `${confirmation}.c0-dialog:has(> .c0-content)`,
     'dialog.scrim': `${modalMask}::after`,
     'panel.border': 'button:is(.c3-helpButton,.c3-secondaryButton)',
     'label.primary': `${confirmation} h2.c0-title`,
@@ -287,6 +289,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.primary': `${confirmation} h2.c0-title`
   },
   'shortcut-reference': {
+    'modal.content-inset': `${confirmation}[data-shortcut-modal="shortcuts"]:has(> .c0-contents > footer.c0-footer)`,
     'dialog.scrim': `${modalMask}::after`,
     'label.primary': `${confirmation} h2.c0-title`,
     'panel.border': '.c0-searchField, footer.c0-footer, button.c0-recorder:not(.c0-invalid)',
@@ -893,13 +896,9 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
   'account-avatar': { 'icon.ink': 'svg[aria-hidden="true"]' },
   'logout-icon': { 'icon.ink': 'span[aria-hidden="true"]' },
   'settings-form': {
-    ...formSize('.footer', 'button.save'),
+    'size.form': '.footer',
     'label.secondary': 'p:is(.readOnly,.unavailable)[role="status"]',
-    'field.error': 'p.failed[role="status"]',
-    'action.button': 'button.save',
-    'action.button.hover': 'button.save:enabled:hover',
-    'control.disabled': 'button.save:disabled',
-    'control.focus': 'button.save:focus-visible'
+    'field.error': 'p.failed[role="status"]'
   },
   'settings-document-action': { 'field.error': '.c0-error[role="alert"]' },
   'preset-guide-dialog': {

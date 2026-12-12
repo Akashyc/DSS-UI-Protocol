@@ -6,8 +6,8 @@ import { build } from 'esbuild'
 import type { SkinPreviewModule } from '../../../scripts/preview/gallery-types.ts'
 import type * as ExploreWhale from './index.ts'
 import type { WhaleButtonVariant } from './index.ts'
+import { renderButtonPage } from './preview/button-page.ts'
 import { whaleShadowOverlay } from './preview/gallery-native-specimens.ts'
-import { renderSamplePages } from './preview/sample-pages.ts'
 
 export const createPreview: SkinPreviewModule['createPreview'] = async ({ compiledSkinDirectory }) => {
   const api = (await import(new URL('index.js', compiledSkinDirectory).href)) as typeof ExploreWhale
@@ -63,6 +63,26 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     }
     return html
   }
+  // 这些设置页自己实现文字按钮，未引用 ui-primitives 的 Button。仅在已知标本中补足皮肤部位。
+  const modelButtons: Readonly<Record<string, WhaleButtonVariant>> = {
+    primaryButton: 'primary',
+    secondaryButton: 'ghost',
+    dangerButton: 'danger',
+    addButton: 'outline',
+    addModelButton: 'outline'
+  }
+  const modelEditors = new Set([
+    'models-section',
+    'provider-editor',
+    'custom-provider-card',
+    'deepseek-models-editor',
+    'editor-footer',
+    'model-row',
+    'model-list-editor',
+    'deepseek-onboarding-dialog',
+    'onboarding-modal'
+  ])
+
   function replaceButtons(id: string, html: string, css: string) {
     const variants = ['primary', 'ghost', 'outline', 'toolbar'] as const
     const prefix = css.match(
@@ -73,14 +93,29 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
         .map(([key, value]) => `${key}="${value}"`)
         .join(' ')
 
-    if (id === 'settings-form') html = html.replaceAll("<button type='button' class='save'", `<button type='button' class='save' ${attrs('primary')}`)
-    if (prefix === undefined) return html
+    const modelEditor = modelEditors.has(id)
+    if (prefix === undefined && !modelEditor && id !== 'shortcuts-row' && id !== 'settings-form') return html
 
     return html.replace(
       /(<button\b[^>]*?\sclass=(["'])([^"']+)\2[^>]*>)([\s\S]*?)<\/button>/gu,
       (match, tag: string, _quote: string, value: string, body: string) => {
         const classes = value.split(/\s+/u)
-        if (!classes.includes(`${prefix}button`)) return match
+        if (/\srole=["']menuitem/u.test(tag) || !body.replace(/<svg\b[^]*?<\/svg>|<[^>]+>/gu, '').trim()) return match
+        const decorate = (variant: WhaleButtonVariant, size: 'md' | 'sm', extra = '', content = body) =>
+          `${tag.slice(0, -1)} ${attrs(variant, size)}${extra}>${content}</button>`
+        if (id === 'shortcuts-row' && classes.includes('c0-button') && tag.includes('aria-keyshortcuts=')) {
+          return decorate('outline', 'md', classes.includes('forceHover') ? ' data-dss-whale-button-hover' : '')
+        }
+        if (id === 'settings-form' && classes.includes('save')) return decorate('primary', 'md')
+        if (modelEditor) {
+          for (const name of classes) {
+            const part = name.replace(/^c\d+-/u, '')
+            if (!Object.hasOwn(modelButtons, part)) continue
+            const compact = part === 'addModelButton' || (id === 'models-section' && (part === 'secondaryButton' || part === 'dangerButton'))
+            return decorate(modelButtons[part]!, compact ? 'sm' : 'md')
+          }
+        }
+        if (prefix === undefined || !classes.includes(`${prefix}button`)) return match
         const variant = variants.find((name) => classes.includes(`${prefix}${name}`))
         if (!variant) return match
         const danger =
@@ -90,7 +125,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
         const icons = body.replace(/<span\b[^>]*?\sclass=(["'])([^"']+)\1[^>]*>/gu, (span, _iconQuote: string, names: string) =>
           names.split(/\s+/u).includes(`${prefix}icon`) ? `${span.slice(0, -1)} data-dss-whale-button-icon>` : span
         )
-        return `${tag.slice(0, -1)} ${attrs(danger ? 'danger' : variant, classes.includes(`${prefix}sm`) ? 'sm' : 'md')}>${icons}</button>`
+        return decorate(danger ? 'danger' : variant, classes.includes(`${prefix}sm`) ? 'sm' : 'md', '', icons)
       }
     )
   }
@@ -203,13 +238,10 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     .join(' ')
 
   function renderPage(name: string, original: string) {
-    const links = '<div class="whale-samples"><a href="./controls.html">通用控件试用</a><a href="./buttons.html">按钮方案对照</a></div>'
+    const links = '<div class="whale-samples"><a href="./buttons.html">按钮方案对照</a></div>'
     const html = original
       .replace(/(<section class="section" id="g-controls">\s*<h2>[^\n]*<\/h2>\s*<p class="lead">[^\n]*<\/p>)/u, `$1\n${links}`)
-      .replace(
-        '<nav class="rail">',
-        '<nav class="rail"><a class="leaf" href="./controls.html">通用控件试用</a><a class="leaf" href="./buttons.html">按钮方案对照</a>'
-      )
+      .replace('<nav class="rail">', '<nav class="rail"><a class="leaf" href="./buttons.html">按钮方案对照</a>')
       .replace('</head>', `<style>${galleryScroll}</style>\n</head>`)
       .replace(/<title>([^<]+)<\/title>/u, '<title>$1 · 探索鲸影</title>')
       .replace(/<h1>([^<]+)<\/h1>/u, '<h1>$1 · 探索鲸影</h1>')
@@ -247,6 +279,17 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
           }
         )
         if (row.samples) coverage.push(row)
+        if (id === 'button') {
+          return rendered
+            .replace(
+              /<p class="summary">.*?<\/p>/u,
+              '<p class="summary">鲸影采用 A「清晰描边」。主操作用强调色，次要、描边和工具条用不同深浅的中性边框。图标随文字变色。</p>'
+            )
+            .replace('size=sm（28px 高，8px 圆角）', 'size=sm（28px 高，2px 圆角）')
+            .replace(/<p class="notes">.*?<\/p>/u, '<p class="notes">悬停和按下时边框与底色一起变化。键盘焦点显示内框，禁用按钮保留浅边框并隐藏方钉。</p>')
+            .replace('视觉族，各自对应一组 --dsw-alias-button-* 填充变量。', '主操作、次要、描边和工具条。危险操作由皮肤单独标记。')
+            .replace('md = 36px 高 / 12px 圆角；sm = 28px 高 / 8px 圆角。', '常规 36px 高、14px 字，紧凑 28px 高、13px 字，圆角均为 2px。')
+        }
         if (id === 'menu-surface') return rendered.replace('</figure>', (end) => end + interactionFigure('menu'))
         if (id === 'sidebar-root') {
           const figure = rendered.match(/<figure class="spec">[\s\S]*?<\/figure>/u)?.[0]
@@ -345,28 +388,13 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
   return {
     renderPage,
     async finish(output) {
-      for (const [page, source] of Object.entries(renderSamplePages(api))) await writeFile(new URL(page, output), source, 'utf8')
-      const form = fileURLToPath(new URL('./preview/form-samples.tsx', import.meta.url))
+      await writeFile(new URL('buttons.html', output), renderButtonPage(api, material), 'utf8')
       await build({
         entryPoints: {
           'whale-interaction': fileURLToPath(new URL('./preview/interaction.ts', import.meta.url)),
-          controls: form,
           buttons: fileURLToPath(new URL('./preview/button-events.ts', import.meta.url))
         },
         outdir: fileURLToPath(output),
-        // 预览 React 示例使用刚编译的公开入口，缺少产物时直接中止生成。
-        plugins: [
-          {
-            name: 'compiled-controls',
-            setup(builder) {
-              builder.onResolve({ filter: /^\.\.\/(controls|index)\.ts$/ }, ({ importer, path }) => {
-                if (importer !== form) return
-                return { path: fileURLToPath(new URL(path === '../controls.ts' ? 'controls.js' : 'index.js', compiledSkinDirectory)) }
-              })
-            }
-          }
-        ],
-        define: { 'process.env.NODE_ENV': '"production"' },
         bundle: true,
         format: 'iife',
         target: 'es2022',

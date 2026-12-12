@@ -4,7 +4,6 @@ import { actionProps, AnimatePresence, motion, useIsPresent, useMotionValue } fr
 import { whaleActions } from './explore-whale.ts'
 import { whaleReducedMedia } from './motion/timing.ts'
 
-export * from './controls.ts'
 export { WhaleMenuSurface } from './menu.ts'
 
 const subscribe = (notify: () => void) => {

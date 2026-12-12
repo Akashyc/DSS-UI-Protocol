@@ -1,6 +1,4 @@
 export * from './explore-whale.ts'
-export { whaleControlLayout } from './controls/layout.ts'
-export { renderWhaleFormStyles } from './controls/styles.ts'
 export { bindWhaleSidebar, bindWhaleToolFeedback } from './motion/feedback.ts'
 export { bindWhaleOverlay, type WhaleOverlay } from './motion/overlay.ts'
 export { bindWhaleSelection, type WhaleSignal } from './motion/selection.ts'

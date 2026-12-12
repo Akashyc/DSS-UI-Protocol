@@ -67,12 +67,7 @@ export const appearanceSettingsBindings: Readonly<Record<string, SurfaceBindings
     'control.focus': 'label.c1-checkbox > input:focus-visible'
   },
   'shortcuts-row': {
-    ...formSize('.c0-setting', 'button.c0-button'),
     'panel.border': '.c0-setting',
-    'control.edge': 'button.c0-button',
-    'label.primary': 'button.c0-button',
-    'disclosure.trigger.hover': 'button.c0-button:is(:hover,.forceHover)',
-    'control.focus': 'button.c0-button:focus-visible',
     'tooltip.tokens': ':scope'
   }
 }
@@ -95,18 +90,16 @@ export const modelSettingsBindings: Readonly<Record<string, SurfaceBindings>> = 
   const provider = (prefix: string, checkbox = false, reasoningSwitch?: string) => {
     const input = `:is(input,select).${prefix}input`
     const select = `select.${prefix}selectInput`
-    const button = `button:is(.${prefix}primaryButton,.${prefix}secondaryButton,.${prefix}addButton,.${prefix}addModelButton,.${prefix}dangerButton)`
     const icon = `button:is(.${prefix}iconButton,.${prefix}keyToggle,.${prefix}helpButton,.${prefix}linkButton)`
     const summary = `details.${prefix}customized > summary.${prefix}customizedSummary`
     const check = 'label.c1-checkbox > input[type="checkbox"]'
     const toggle = `button.${reasoningSwitch}switch[role="switch"]`
-    const focus = [input, button, icon, summary, ...(checkbox ? [check] : []), ...(reasoningSwitch ? [toggle] : [])]
+    const focus = [input, icon, summary, ...(checkbox ? [check] : []), ...(reasoningSwitch ? [toggle] : [])]
     return {
       ...field(input),
-      ...action(button),
       ...formSize(
         `:is(.${prefix}field,.${prefix}modelRow,.${prefix}modelField,.${prefix}modelReasoningRow,.${prefix}modelReasoningHead,.${prefix}editorActions,.${prefix}rowActions)`,
-        `input.${prefix}input[type="text"]:not([autocomplete="new-password"]),${select}:not([multiple],[size]),.${prefix}editorActions > button,.${prefix}rowActions > button${reasoningSwitch ? `,${toggle}` : ''}`
+        `input.${prefix}input[type="text"]:not([autocomplete="new-password"]),${select}:not([multiple],[size])${reasoningSwitch ? `,${toggle}` : ''}`
       ),
       'field.text': `input.${prefix}input`,
       'field.select': select,
@@ -122,8 +115,6 @@ export const modelSettingsBindings: Readonly<Record<string, SurfaceBindings>> = 
       'label.secondary': `:is(.${prefix}intro,.${prefix}editorRoute,.${prefix}advancedHint,.${prefix}fieldLabel,.${prefix}modelFieldLabel,.${prefix}modelCatalogTitle,.${prefix}modelCatalogMeta,.${prefix}modelEmpty)`,
       'label.tag.success': `.${prefix}savedNotice`,
       'label.tag': `.${prefix}rowTag`,
-      'action.button.primary': `button.${prefix}primaryButton`,
-      'action.button.danger': `button.${prefix}dangerButton`,
       'control.edge': icon,
       'control.icon-action': icon,
       'control.icon-action.hover': `${icon}:enabled:hover, ${icon}[aria-expanded="true"]`,
@@ -132,7 +123,7 @@ export const modelSettingsBindings: Readonly<Record<string, SurfaceBindings>> = 
       'disclosure.trigger': summary,
       'disclosure.trigger.hover': `${summary}:hover`,
       'control.focus': focus.map((target) => `${target}:focus-visible`).join(', '),
-      'control.disabled': `${button}:disabled, ${icon}:disabled${reasoningSwitch ? `, ${toggle}:disabled` : ''}`,
+      'control.disabled': `${icon}:disabled${reasoningSwitch ? `, ${toggle}:disabled` : ''}`,
       ...(checkbox && { 'choice.checkbox': check })
     }
   }
@@ -178,11 +169,7 @@ export const modelSettingsBindings: Readonly<Record<string, SurfaceBindings>> = 
     },
     'custom-provider-card': provider('c0-', true),
     'deepseek-models-editor': provider('c0-', true),
-    'editor-footer': {
-      ...formSize('.editorActions', 'button.secondaryButton, button.primaryButton'),
-      ...action('.editorActions > button:is(.secondaryButton,.primaryButton)'),
-      'action.button.primary': '.editorActions > button.primaryButton'
-    },
+    'editor-footer': { 'size.form': '.editorActions' },
     'agent-loop-card': form('c1-', 'c0-', 'c2-'),
     'web-search-card': {
       ...search,
