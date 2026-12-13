@@ -39,7 +39,9 @@ const rightCol = '[data-rightbar-col]'
 const side = `${frame} > ${leftCol}`
 const left = `${openLeft} > ${leftCol}`
 const center = `${wide} > ${centerCol}`
-const conversation = `${local('root')}[data-phase]:has(> [data-conversation-content][data-content-phase])`
+const conversationContent = '[data-conversation-content][data-content-phase]'
+// 正文可直接挂载或由一层插槽包裹，避免嵌套会话让外层也画出角标。
+const conversation = `${local('root')}[data-phase]:has(> ${conversationContent}, > :where([data-slot-factory]) > ${conversationContent})`
 const right = `${openRight} > ${rightCol}`
 const leftFace = `${wide} > ${leftCol}:not(html[data-windows-titlebar] [data-sidebar-collapsed] > *)`
 const rail = `${leftFace} ${local('root')}${local('collapsed')}`
@@ -143,7 +145,7 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.caption-logo-fade': `${captionLeft} ${inner}${local('fading')} > ${local('logoRow')}[data-window-drag]`,
   'shell.caption-brand-fade': `${captionLeft} ${inner}${local('fading')} > ${local('logoRow')}[data-window-drag] > ${local('brand')}`,
   'shell.center': center,
-  'shell.corner-marks': `${center}:not(:has([data-conversation-content][data-content-phase]))::before,${center} ${conversation}:not([data-sidebar-right-panel] *)::after`,
+  'shell.corner-marks': `${center}:not(:has(${conversationContent}))::before,${center} ${conversation}:not([data-sidebar-right-panel] *)::after`,
   'shell.right': `${right} ${dock}`,
   'shell.right-plane': `${right}:not([data-dragging] *) ${dock}${safePlane}`,
   'shell.right-track': right,
