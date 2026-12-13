@@ -1,4 +1,6 @@
+import { mountWhaleProcessTree, treeAttributes } from './process-tree.ts'
 import { whaleDialogStyles, whaleNoticeStyles, whaleSettingsStyles } from './style-mapping/explore-whale-window.ts'
+import { treeEnabled } from './style-mapping/whale-conversation.ts'
 import { hostButtonAttribute, scrollPortAttribute, whaleHostButtons, whaleHostScrollbars } from './style-mapping/whale-primitives.ts'
 
 const buttonRoles = Object.entries(whaleHostButtons)
@@ -43,6 +45,7 @@ const attributes = [
   'data-front',
   'data-shortcut-modal',
   'data-dss-whale-settings-selection',
+  treeEnabled,
   ...portAttributes
 ]
 
@@ -74,6 +77,7 @@ export function watchWhaleHostControls(body: HTMLElement) {
   const layers = [dialogs, panelSheet(doc, settings, whaleSettingsStyles), panelSheet(doc, notice, whaleNoticeStyles)]
   const marked = new Map<Element, string>()
   const pending = new Set<Element>()
+  let tree: ReturnType<typeof mountWhaleProcessTree> | undefined
 
   /** 跳过已有的外部标记，撤销前核对最后写入的值。 */
   function mark(node: Element, value: string | undefined) {
@@ -126,11 +130,14 @@ export function watchWhaleHostControls(body: HTMLElement) {
   }
 
   const observer = new view.MutationObserver((records) => {
+    if (body.hasAttribute(treeEnabled) !== Boolean(tree)) syncTree()
+    else tree?.update(records)
     let prune = false
     const changedDialogs = new Set<Element>()
     for (const { target, type, addedNodes, removedNodes, attributeName } of records) {
       if (!(target instanceof view.Element)) continue
       if (type === 'attributes') {
+        if (attributeName === treeEnabled || (tree && treeAttributes.includes(attributeName!))) continue
         pending.add(target)
         if (attributeName === 'role' || attributeName === 'data-slot' || attributeName === 'data-composer-card' || attributeName === 'data-sidebar-scrollport')
           collect(target)
@@ -149,11 +156,19 @@ export function watchWhaleHostControls(body: HTMLElement) {
     for (const panel of changedDialogs) panel.querySelectorAll('button').forEach((button) => pending.add(button))
     flush(prune)
   })
+  /** 开关变化时才调整同一个观察器的过滤范围，初次挂载也读取当前开关。 */
+  function syncTree() {
+    tree?.dispose()
+    tree = body.hasAttribute(treeEnabled) ? mountWhaleProcessTree(body) : undefined
+    observer.observe(body, { subtree: true, childList: true, attributeFilter: tree ? [...attributes, ...treeAttributes] : attributes })
+  }
+
   collect(body)
   flush(false)
-  observer.observe(body, { subtree: true, childList: true, attributeFilter: attributes })
+  syncTree()
   return () => {
     observer.disconnect()
+    tree?.dispose()
     for (const node of marked.keys()) mark(node, undefined)
     for (const layer of layers) {
       layer.owners.clear()

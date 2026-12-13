@@ -9,7 +9,7 @@ import { whaleShellRules } from '../../whale-shell.ts'
 import { renderWhaleSurfaceBindings } from '../../whale-surfaces.ts'
 import { staticToolTitles } from '../tool-motion.ts'
 import { settingsFieldBindings, settingsMenuAnchorStyles } from './settings-menu-anchor.ts'
-import { whaleCompactToolbarBindings, whaleConversationBindings, whaleConversationProjection } from './whale-conversation.ts'
+import { whaleCompactToolbarBindings, whaleConversationBindings, whaleConversationProjection, whaleTreeEdgeBindings } from './whale-conversation.ts'
 import {
   confirmationMask,
   hostButtonAttribute,
@@ -37,6 +37,8 @@ const rules = allRules.filter(
   ({ part }) => !standardScroll(part) && !part.startsWith('account.notice') && !part.startsWith('modal.') && !part.startsWith('settings.')
 )
 const hostBindings = { ...whalePrimitiveBindings, ...whaleShellBindings, ...whaleConversationBindings }
+// 三条行序规则只随过程树挂载，关闭时不让它们参与窗口样式匹配。
+export const whaleTreeEdgeStyles = renderSurfaceRules(whaleConversationRules, whaleTreeEdgeBindings, scopes)
 // 先判定引擎，再匹配滚动区。Chromium 不需要将标准颜色回退的通配选择器加入会话节点的匹配。
 const scrollFallback = `@supports not selector(::-webkit-scrollbar) {${renderSurfaceRules(
   whalePrimitiveRules.filter(({ part }) => standardScroll(part)),

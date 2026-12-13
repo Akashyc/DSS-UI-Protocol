@@ -15,20 +15,39 @@ const liveAnswer = `${flow} div[data-streaming]:has(> ${answerBody} > ${local('m
 const thinking = `${flow} [data-variant="think"]`
 const liveThinking = `${thinking}[data-state="running"]`
 // ChatGroupSeat owns the process members; the group title, answer and Process Tree illustration are not rows.
-const processContent = '[data-step-process][data-chat-group-key] > [data-step-process-body] > [data-step-process-content]'
+const processGroup = '[data-step-process][data-chat-group-key]'
+const groupContent = '[data-step-process-body] > [data-step-process-content]'
+const processContent = `${processGroup} > ${groupContent}`
 const processRow = `:is(${processContent} > [data-chat-node-key][data-chat-flow-kind], ${processContent} [data-subcalls] > [data-chat-call-id]):not([hidden], [hidden] *):has(> :not([hidden]))`
 const outsideProcess = `:not(${processContent} *)`
 // The opt-in is independent of the sweep. Skip retained hidden seats and empty RC5 slot anchors.
-const treeScope = ':scope[data-dss-whale-process-tree]'
+export const treeEnabled = 'data-dss-whale-process-tree'
+export const treeEdge = 'data-dss-whale-tree-edge'
+const treeScope = `:scope[${treeEnabled}]`
 const treeVisible = ':not([hidden], [hidden] *)'
 const treeContent = `${processContent}:not(.dpt-host, .dpt-host *, [data-step-process][data-chat-group-key]:has(.dpt-host) *)`
 const treeRowBody = (prefix = '') => `:has(${prefix}> :not([hidden], [data-slot], [data-subcalls]), ${prefix}> [data-slot]:not([hidden]) > :not([hidden]))`
 const treeDirect = `[data-chat-node-key][data-chat-flow-kind]:not([data-chat-group-part="response"])${treeVisible}${treeRowBody()}`
-const treeCalls = `${treeContent} > ${treeDirect} [data-chat-call-id] > [data-subcalls]${treeVisible}`
+const subcalls = `[data-chat-call-id] > [data-subcalls]${treeVisible}`
+const treeCalls = `${treeContent} > ${treeDirect} ${subcalls}`
 const treeNested = `[data-chat-call-id]${treeVisible}${treeRowBody()}`
 const treeJunction = `${treeCalls}${treeRowBody('> [data-chat-call-id]:not([hidden]) ')}`
 const treeRows = (direct: string, nested: string) => `${treeScope} :is(${treeContent} > ${direct}, ${treeCalls} > ${nested})`
-const treeRailEnd = (nth: 'nth-child' | 'nth-last-child') => `${treeRows(`:${nth}(1 of ${treeDirect})`, `:${nth}(1 of ${treeNested})`)}::before`
+// 监听和绘制共用资格条件。每条支线只对自己的直接子行计序。
+export const treeSelectors = {
+  group: processGroup,
+  content: `:scope > ${groupContent}`,
+  eligible: treeContent,
+  direct: `:scope > ${treeDirect}`,
+  branches: `:scope > ${treeDirect} ${subcalls}`,
+  nested: `:scope > ${treeNested}`
+}
+const treeRail = treeRows(treeDirect, treeNested)
+export const whaleTreeEdgeBindings = {
+  'chat.process-tree.rail-first': `${treeRail}[${treeEdge}~="first"]::before`,
+  'chat.process-tree.rail-last': `${treeRail}[${treeEdge}~="last"]::before`,
+  'chat.process-tree.junction-first': `${treeScope} ${treeJunction} > ${treeNested}[${treeEdge}~="first"]::before`
+} as const satisfies SurfaceBindings
 const tool = `${flow} [data-tool][data-variant]`
 const header = 'header[data-window-drag]:has(> [data-conversation-header-leading])'
 const tab = '[data-conversation-tabs] > button[role="tab"]'
@@ -158,17 +177,14 @@ export const whaleConversationBindings = {
   'dock.file-current': `${file}:has(> button[aria-current="true"])`,
   'dock.file-line': `${file}:is(:hover, :focus-within, :has(> button[aria-current="true"]))::after`,
 
-  'chat.process-tree.row': treeRows(treeDirect, treeNested),
+  'chat.process-tree.row': treeRail,
   'chat.process-tree.direct': `${treeScope} ${treeContent} > ${treeDirect}`,
   'chat.process-tree.subcalls': `${treeScope} ${treeCalls}`,
-  'chat.process-tree.rail': `${treeRows(treeDirect, treeNested)}::before`,
-  'chat.process-tree.rail-first': treeRailEnd('nth-child'),
-  'chat.process-tree.rail-last': treeRailEnd('nth-last-child'),
+  'chat.process-tree.rail': `${treeRail}::before`,
   'chat.process-tree.echo': `${treeScope} ${treeContent} > ${treeDirect}::after`,
   'chat.process-tree.branch': `${treeScope} ${treeCalls} > ${treeNested}::after`,
   'chat.process-tree.junction': `${treeScope} ${treeJunction}`,
-  'chat.process-tree.junction-elbow': `${treeScope} ${treeJunction}::before`,
-  'chat.process-tree.junction-first': `${treeScope} ${treeJunction} > :nth-child(1 of ${treeNested})::before`
+  'chat.process-tree.junction-elbow': `${treeScope} ${treeJunction}::before`
 } as const satisfies SurfaceBindings
 
 // Only the adapter spells DSH's private variables. Keep button disabled opacity, sending spinner,
