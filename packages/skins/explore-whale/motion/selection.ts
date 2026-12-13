@@ -1,6 +1,7 @@
 import { whaleEnterCurve, whaleSelectionMs } from './timing.ts'
 
-export type WhaleSignal = Readonly<{ line: HTMLElement; tip: HTMLElement; key?: object }>
+/** 新线进入时，entryInset 表示已露出的宽度比例。折返直接沿用动画当前位置。 */
+export type WhaleSignal = Readonly<{ line: HTMLElement; tip: HTMLElement; key?: object; entryInset?: number }>
 type Sweep = { line: Animation; tip?: Animation; from: number; to: number }
 
 /** 每个单选组持有一个绑定。先更新真实选中态，再交接装饰线。跨行远跳不传原线，自然落位后交回静态顶线。 */
@@ -25,9 +26,11 @@ export function bindWhaleSelection(onRest?: () => void) {
     return sweep.from + (sweep.to - sweep.from) * progress
   }
 
-  function sweep(signal: WhaleSignal, from: number, to: number) {
-    const distance = Math.abs(to - from)
+  function sweep(signal: WhaleSignal, origin: number, to: number, entryInset = 0) {
+    const distance = Math.abs(to - origin)
     if (distance < 0.001) return
+    // 起点内移不缩短入场时长。记录实际起点，打断时可按缓动进度还原位置。
+    const from = origin * (1 - entryInset)
     const duration = whaleSelectionMs * Math.max(0.32, distance)
     const line = signal.line.animate(
       [from, to].map((value) => ({ transform: `translateX(${value * 100}%)` })),
@@ -62,10 +65,10 @@ export function bindWhaleSelection(onRest?: () => void) {
       if (reduced) return stop()
       if (source?.line === target.line) return
       const origin = source ? (position(source) ?? 0) : 0
-      const start = position(target) ?? -direction
+      const start = position(target)
       stop()
       if (source) sweep(source, origin, Math.abs(origin) < 0.001 ? direction : Math.sign(origin))
-      sweep(target, start, 0)
+      sweep(target, start ?? -direction, 0, start === undefined ? target.entryInset : 0)
       if (!active.size) onRest?.()
     },
     settle: stop,

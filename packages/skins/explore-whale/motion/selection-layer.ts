@@ -59,7 +59,8 @@ export function createSelectionLayer(host: HTMLElement, dock: boolean) {
     if (!current) return
     const clip = viewport && localBox(viewport, host)
     const boxes = tracks.map(({ item }) => item && localBox(item, host))
-    if ((dock && !clip) || !boxes[tracks.findIndex((track) => track.item === current)]) return settle()
+    const target = boxes[tracks.findIndex((track) => track.item === current)]
+    if ((dock && !clip) || !target) return settle()
     if (clip && viewport) {
       // 标签滚动区之外是加号和分栏键。裁切和渐隐均与宿主一致。
       const mask = view.getComputedStyle(viewport).maskImage
@@ -82,6 +83,7 @@ export function createSelectionLayer(host: HTMLElement, dock: boolean) {
       if (node.dataset.dssWhaleSignal !== role) node.dataset.dssWhaleSignal = role
     }
     if (!current.hasAttribute('data-dss-whale-selecting')) current.setAttribute('data-dss-whale-selecting', '')
+    return target.width
   }
 
   function onScroll(event: Event) {
@@ -98,7 +100,7 @@ export function createSelectionLayer(host: HTMLElement, dock: boolean) {
     if (viewport) resize.observe(viewport)
     for (const { item } of tracks) if (item) resize.observe(item)
     host.addEventListener('scroll', onScroll, true)
-    place()
+    return place()
   }
 
   /** 交接完成即交回静态顶线。隐藏的轨道不持有选中项、监听器或动画。 */
@@ -149,8 +151,10 @@ export function createSelectionLayer(host: HTMLElement, dock: boolean) {
       if (!from) source.item = undefined
       const start = from && assign(source, from)
       const end = assign(target, to)
-      follow(to)
-      if (current) binding.move(start, end, direction)
+      const width = follow(to)
+      if (!width) return
+      // 会话线起步时在裁切区内留 1 CSS px，让合成器能提前绘制。复用定位宽度，避免再读布局。
+      binding.move(start, !dock && width > 1 ? { ...end, entryInset: 1 / width } : end, direction)
     }
   }
 }
