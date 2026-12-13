@@ -31,7 +31,11 @@ const scopes = {
   lite: `${base}[data-dss-hud-lite="true"]`,
   motion: `${base}:not([data-dss-hud-lite="true"])`
 }
-const rules = [...whalePrimitiveRules, ...whalePrimitiveProjection, ...whaleShellRules, ...whaleConversationRules, ...whaleConversationProjection]
+// Chromium 只在滑块上计算两轴颜色，避免为会话中的每个节点重置继承变量。其他引擎保留标准颜色回退。
+const hostPrimitives = whalePrimitiveRules.map((rule) =>
+  rule.part === 'scrollbar.viewport' ? { ...rule, css: `@supports not selector(::-webkit-scrollbar) {${rule.css}}` } : rule
+)
+const rules = [...hostPrimitives, ...whalePrimitiveProjection, ...whaleShellRules, ...whaleConversationRules, ...whaleConversationProjection]
 const hostBindings = { ...whalePrimitiveBindings, ...whaleShellBindings, ...whaleConversationBindings }
 let hostSurfaces: string | undefined
 

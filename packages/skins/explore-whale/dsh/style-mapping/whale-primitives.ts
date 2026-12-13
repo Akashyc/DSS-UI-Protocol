@@ -75,6 +75,14 @@ export const whalePrimitiveProjection: readonly SurfaceRule[] = [
   },
   { part: 'host.material.tokens', when: 'dark', css: '--dsw-alias-label-tertiary:var(--dss-whale-tertiary);' },
   { part: 'host.switch.thumb', css: 'display:none;' },
+  // 每个滑块自行取色，嵌套滚动口不会继承父层状态。原生 :hover / :active 仍直接控制背景图。
+  { part: 'scrollbar.thumb', css: '--dss-whale-scroll-x:transparent;--dss-whale-scroll-y:transparent;' },
+  {
+    part: 'host.scrollbar.scrolling',
+    css: '--dss-whale-scroll-x:var(--dss-whale-scroll-thumb);--dss-whale-scroll-y:var(--dss-whale-scroll-thumb);'
+  },
+  { part: 'host.scrollbar.rail-x', css: '--dss-whale-scroll-x:var(--dss-whale-scroll-hover);' },
+  { part: 'host.scrollbar.rail-y', css: '--dss-whale-scroll-y:var(--dss-whale-scroll-hover);' },
   // rc.5 在每个元素重新声明派生 elevation；保留菜单等部件自己的 stroke 色，不能从 body 传已求值的整条阴影。
   {
     part: 'material.elevation',
@@ -146,7 +154,7 @@ const providerAdd = `${models} > button${modelPart('addButton')}${ordinary}`
 const sharedButton = `button._button_1ulci_2${ordinary}:not([role],[aria-checked],[data-plugin-row] *,[class*="_guideClose"],:is([aria-label],[title]):has(> :is(svg,[class*="_icon_1ulci_"]):only-child))`
 const mainButton = `:is(${modal},${dialogCard},[data-slot="main"]) ${sharedButton}:not(:is(button,[role="button"]) *)`
 const primaryButton = `${sharedButton}._primary_1ulci_36`
-const ghost = `${mainButton}[class*="_ghost_1ulci_"]`
+const secondary = `${mainButton}:is([class*="_ghost_1ulci_"],[class*="_outline_1ulci_"],[class*="_toolbar_1ulci_"])`
 const outline = `${mainButton}[class*="_outline_1ulci_"]`
 const toolbar = `${mainButton}[class*="_toolbar_1ulci_"]`
 const documentAction = `${settings} .yHUiNq_action > button`
@@ -162,14 +170,15 @@ const archiveDialog = `${modal}${dialogCard}:has(ul${modelPart('archiveActivity'
 export const confirmationMask = `._mask_1ytzq_18:has(+ ${dialogCard} ul${modelPart('archiveActivity')},
   + ${dialogCard}${modelPart('confirmDialog')} p:is(${modelPart('confirmPrompt')},${modelPart('confirmTitle')}))::after`
 
+// 先按标签过滤长会话中的普通节点，:where 不改变各变体、禁用态与焦点的优先级。
 export const whaleHostButtons = {
-  button: `:is(${primaryButton},${ghost},${outline},${toolbar},${documentAction},${settingsShortcutButton},${settingsSaveButton},
+  button: `:where(button):is(${primaryButton},${secondary},${documentAction},${settingsShortcutButton},${settingsSaveButton},
     ${modelSubmit},${modelCancel},${modelEdit},${modelRemove},${modelAdd},${providerAdd})`,
-  compact: `:is(${mainButton}[class*="_sm_1ulci_"],${documentAction},${modelEdit},${modelRemove},${modelAdd})`,
-  primary: `:is(${primaryButton},${modelSubmit},${settingsSaveButton})`,
-  outline: `:is(${outline},${documentAction},${settingsShortcutButton},${modelAdd},${providerAdd})`,
+  compact: `:where(button):is(${mainButton}[class*="_sm_1ulci_"],${documentAction},${modelEdit},${modelRemove},${modelAdd})`,
+  primary: `:where(button):is(${primaryButton},${modelSubmit},${settingsSaveButton})`,
+  outline: `:where(button):is(${outline},${documentAction},${settingsShortcutButton},${modelAdd},${providerAdd})`,
   toolbar,
-  danger: `:is(${danger},${modelRemove},${archive},${taskDelete})`
+  danger: `:where(button):is(${danger},${modelRemove},${archive},${taskDelete})`
 }
 
 // 反馈类别仍是可选标签，不服从文字操作按钮的尺寸与描边。
@@ -193,6 +202,7 @@ const disabled = ':is(:disabled,[aria-disabled="true"])'
 const viewport = `:is(._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19)${outsideLocal}`
 // ChatView 的内滚动口只在独立挂载时持有 overflow；嵌入时由 conversation-scroll 接管。
 export const whaleHostScrollbars = `*:not(:where(.dss-terminal,.dss-terminal *,._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19))`
+const scrollThumb = (state: string) => `${whaleHostScrollbars}[${state}]::-webkit-scrollbar-thumb`
 
 // 设置正文，不跨到设置导航、外观分段、共享 Modal 按钮或系统弹出的 <option>。
 const keyFrame = `${settingsBody} div[class*="_keyInput"]:has(> input[autocomplete="new-password"])`
@@ -231,6 +241,9 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'menu.item.selected.fill': `${item}._selectedFill_70kcw_313${enabled}`,
   'menu.item.pointer': `${item}:is(:hover,:active)`,
   ...whaleScrollbarBindings(whaleHostScrollbars),
+  'host.scrollbar.scrolling': scrollThumb('data-dss-whale-scrolling'),
+  'host.scrollbar.rail-x': scrollThumb('data-dss-whale-rail="x"'),
+  'host.scrollbar.rail-y': scrollThumb('data-dss-whale-rail="y"'),
   'account.notice': accountNotice,
   'account.notice.covered': `${accountNotice}[data-front="false"][aria-hidden="true"] > :is([role="status"],button[aria-label])`,
   'limits.depth-label': depthLabel,
