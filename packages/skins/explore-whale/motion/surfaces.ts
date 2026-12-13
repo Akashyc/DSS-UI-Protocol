@@ -42,24 +42,29 @@ export const whaleToolBindings: SurfaceBindings = {
 const trackSelector = '[data-dss-whale-signal]'
 const itemRules: readonly SurfaceRule[] = [
   ...whaleMotionRules,
+  { part: 'selection.host', css: 'position:relative;' },
+  { part: 'selection.layer', css: 'position:absolute;top:0;left:0;z-index:1;width:0;height:0;pointer-events:none;' },
   {
     part: 'selection.item',
-    css: `&:has(> ${trackSelector}) {position:relative;--dss-whale-rest-line:transparent;}
+    css: `&[data-dss-whale-selecting] {--dss-whale-rest-line:transparent;}
       &:active:not(:has(button:active),[aria-disabled="true"],[inert]) {background-color:var(--dss-whale-control-pressed);}`
   },
   { part: 'selection.focus', css: 'outline:2px solid var(--dss-whale-focus-ink);outline-offset:-2px;' }
 ]
 
-/** 宿主与标本共用临时信号层。焦点只属于实际命中的行、页签或内部按钮。 */
+/** 宿主与标本共用局部信号层。焦点只属于实际命中的行、页签或内部按钮。 */
 export function renderWhaleSelectionStyles(bindings: SurfaceBindings, scopes: SurfaceScopes) {
   const items = [bindings['shell.session'], bindings['dock.tab']].filter(Boolean).join(',')
   if (!items) return ''
   const item = `:is(${items})`
   const focus = `${item}:focus-visible, ${item} button:focus-visible`
-  const track = `${item} > ${trackSelector}`
+  const layer = '[data-dss-whale-selection-layer]'
+  const track = `${layer} > ${trackSelector}`
   const styles = renderSurfaceRules(
     itemRules,
     {
+      'selection.host': '[data-dss-whale-selection-host]',
+      'selection.layer': layer,
       'selection.item': item,
       'selection.focus': `${item}:not([role="treeitem"][aria-selected="true"]):focus-visible, ${item} button:focus-visible`,
       'motion.palette': ':scope',

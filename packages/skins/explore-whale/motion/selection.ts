@@ -1,11 +1,11 @@
 import { whaleEnterCurve, whaleSelectionMs } from './timing.ts'
 
-export type WhaleSignal = Readonly<{ line: HTMLElement; tip: HTMLElement }>
+export type WhaleSignal = Readonly<{ line: HTMLElement; tip: HTMLElement; key?: object }>
 type Sweep = { line: Animation; tip?: Animation; from: number; to: number }
 
-/** 每个单选组持有一个绑定。先更新真实选中态，再交接装饰线。跨行远跳不传原线，动画自然落位后通知装饰层释放。 */
+/** 每个单选组持有一个绑定。先更新真实选中态，再交接装饰线。跨行远跳不传原线，自然落位后交回静态顶线。 */
 export function bindWhaleSelection(onRest?: () => void) {
-  const active = new Map<HTMLElement, Sweep>()
+  const active = new Map<object, Sweep>()
   let disposed = false
 
   function stop() {
@@ -18,8 +18,8 @@ export function bindWhaleSelection(onRest?: () => void) {
   }
 
   // 位置以自身宽度计，曲线进度包含缓动，无需读取布局或重算像素。
-  function position(node: HTMLElement) {
-    const sweep = active.get(node)
+  function position(signal: WhaleSignal) {
+    const sweep = active.get(signal.key ?? signal.line)
     if (!sweep) return
     const progress = sweep.line.effect?.getComputedTiming().progress ?? 0
     return sweep.from + (sweep.to - sweep.from) * progress
@@ -45,10 +45,11 @@ export function bindWhaleSelection(onRest?: () => void) {
             duration
           )
         : undefined
-    active.set(signal.line, { line, tip, from, to })
+    const key = signal.key ?? signal.line
+    active.set(key, { line, tip, from, to })
     line.onfinish = () => {
-      if (active.get(signal.line)?.line !== line) return
-      active.delete(signal.line)
+      if (active.get(key)?.line !== line) return
+      active.delete(key)
       line.cancel()
       tip?.cancel()
       if (!active.size) onRest?.()
@@ -60,8 +61,8 @@ export function bindWhaleSelection(onRest?: () => void) {
       if (disposed) return
       if (reduced) return stop()
       if (source?.line === target.line) return
-      const origin = source ? (position(source.line) ?? 0) : 0
-      const start = position(target.line) ?? -direction
+      const origin = source ? (position(source) ?? 0) : 0
+      const start = position(target) ?? -direction
       stop()
       if (source) sweep(source, origin, Math.abs(origin) < 0.001 ? direction : Math.sign(origin))
       sweep(target, start, 0)
