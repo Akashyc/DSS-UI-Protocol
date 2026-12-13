@@ -1,4 +1,5 @@
 import type { SurfaceBindings, SurfaceRule } from '../../../../ui/component-surfaces.ts'
+import { whaleViewportFixed } from '../viewport-layers.ts'
 
 // Windows 0.2.2-rc.5 (3f85d888), package sources and pinned upstream 9c2670d.
 // Attribute *presence* only for identifiers; never interpolate the session, file, tool or reply value.
@@ -35,9 +36,11 @@ const content = '[data-conversation-content]'
 const main = `${content}:not(${local('embeddedBody')})[data-content-phase="active"]`
 const seat = '[data-composer-seat]'
 const card = '[data-composer-card]'
-// Match a fixed declaration in serialized CSSOM or compact markup, not a custom property ending in “-position”.
+const composerViewportOverlay = (fixed: string) =>
+  `${card}:has([data-composer-overlay] ${fixed}:not([hidden], [hidden] *, [popover], [popover] *, :modal, :modal *))`
+// 离线图鉴没有宿主监听，仍按完整声明边界匹配，避开以 -position 结尾的自定义属性。
 const inlineFixed = ':is([style^="position: fixed;"],[style*="; position: fixed;"],[style^="position:fixed;"],[style*=";position:fixed;"])'
-export const whaleComposerViewportOverlay = `${card}:has([data-composer-overlay] ${inlineFixed}:not([hidden], [hidden] *, [popover], [popover] *, :modal, :modal *))`
+export const whaleComposerViewportOverlay = composerViewportOverlay(inlineFixed)
 const editor = ':is([data-goal-bar] textarea, [data-slot="conversation.input.dock"] li textarea, [data-question-scroll] textarea)'
 const primary = `${card} button${local('primary')}`
 const toolRow = `${card} ${local('row')}`
@@ -113,7 +116,7 @@ export const whaleConversationBindings = {
 
   'chat.composer-seat': `${main} ${seat}:has(${card}):not(:has([data-conversation-composer-overlay]))`,
   'chat.composer': card,
-  'chat.composer-open': whaleComposerViewportOverlay,
+  'chat.composer-open': composerViewportOverlay(whaleViewportFixed),
   'chat.composer-picker': `${card}${local('cardWorkspaceTrigger')}`,
   'chat.composer-focus': `${card}:focus-within`,
   'chat.composer-active': `${actualActivity} ${card}, ${card}:has([data-sending])`,

@@ -18,6 +18,7 @@ import { bindWhaleSidebar } from '../../motion/feedback.ts'
 import { watchWhaleSelection } from '../../motion/selection-group.ts'
 import { bindWhaleMenu, playWhaleModelEdges, whaleMenuPortal } from '../menu-motion.ts'
 import { watchWhaleTools } from '../tool-motion.ts'
+import { watchWhaleViewportLayers, whaleViewportFixed } from '../viewport-layers.ts'
 import { syncSettingsSelectionMenus } from './settings-menu-anchor.ts'
 import { dockTab } from './whale-conversation.ts'
 import { modelPane } from './whale-primitives.ts'
@@ -41,8 +42,7 @@ const leftFace = `${wide} > ${leftCol}:not(html[data-windows-titlebar] [data-sid
 const rail = `${leftFace} ${local('root')}${local('collapsed')}`
 const railToggle = `${rail} button[data-sidebar-toggle]`
 // 非 portal 的浮层和拖放必须保留视口坐标；这些状态不投影其祖先。
-const safePlane =
-  ':not(:has([role="menu"],[role="dialog"],[role="tooltip"],[data-dockkit-float]:not([hidden]),[data-dockkit-dock-scrim],[style*="position: fixed"],[style*="position:fixed"]))'
+const safePlane = `:not(:has([role="menu"],[role="dialog"],[role="tooltip"],[data-dockkit-float]:not([hidden]),[data-dockkit-dock-scrim],${whaleViewportFixed}))`
 const inner = `div${local('root')}:has(> [data-window-drag]):has(> ${local('scrollRegion')} > ${local('scrollArea')})`
 const win = ':scope:is(html[data-windows-titlebar] body)'
 const drawer = `${frame}[data-sidebar-drawer]:not([data-sidebar-instant],[data-dragging])`
@@ -221,6 +221,7 @@ export function mountWhaleShellGeometry(): Dispose {
   let navigation: ReturnType<typeof bindAction> | undefined
   let sidebar: ReturnType<typeof bindWhaleSidebar> | undefined
   let tools: ReturnType<typeof watchWhaleTools> | undefined
+  let viewportLayers: Dispose | undefined
   const selections: ReturnType<typeof watchWhaleSelection>[] = []
   let tail: { node: SVGElement; action: ReturnType<typeof bindAction> } | undefined
   const movable = () => !document.hidden && !reduce.matches && !forced.matches && !body.hasAttribute('data-dss-hud-lite')
@@ -341,6 +342,8 @@ export function mountWhaleShellGeometry(): Dispose {
   const sizes = new ResizeObserver(enqueue)
   function clear() {
     sizes.disconnect()
+    viewportLayers?.()
+    viewportLayers = undefined
     measuredPanel = undefined
     measuredLeftWidth = -1
     stopFeedback()
@@ -422,13 +425,14 @@ export function mountWhaleShellGeometry(): Dispose {
     const l = next?.querySelector<HTMLElement>(`:scope > ${leftCol}`) ?? null
     const r = next?.querySelector<HTMLElement>(`:scope > ${rightCol}`) ?? null
     const middle = next?.querySelector<HTMLElement>(`:scope > ${centerCol}`) ?? null
-    if (next !== holder || l !== leftNode || r !== rightNode || middle !== centerNode) {
+    if (!viewportLayers || next !== holder || l !== leftNode || r !== rightNode || middle !== centerNode) {
       clear()
       flags.disconnect()
       holder = next
       centerNode = middle
       leftNode = l
       rightNode = r
+      viewportLayers = watchWhaleViewportLayers(body, l, pushPanel)
       if (next) {
         flags.observe(next, {
           attributes: true,
