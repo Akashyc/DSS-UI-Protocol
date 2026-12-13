@@ -75,6 +75,7 @@ export const whalePrimitiveProjection: readonly SurfaceRule[] = [
   },
   { part: 'host.material.tokens', when: 'dark', css: '--dsw-alias-label-tertiary:var(--dss-whale-tertiary);' },
   { part: 'host.switch.thumb', css: 'display:none;' },
+  { part: 'host.scrollbar.standard', css: '@supports selector(::-webkit-scrollbar) {scrollbar-width:auto;scrollbar-color:auto;}' },
   // 每个滑块自行取色，嵌套滚动口不会继承父层状态。原生 :hover / :active 仍直接控制背景图。
   { part: 'scrollbar.thumb', css: '--dss-whale-scroll-x:transparent;--dss-whale-scroll-y:transparent;' },
   {
@@ -166,11 +167,17 @@ const taskDialog = `${modal}${dialogCard}${modelPart('confirmDialog')}:has(> div
 const taskActions = `${taskDialog} > ${modelPart('footer')} > div${modelPart('confirmActions')}`
 const taskDelete = `${taskActions} > ${sharedButton}${modelPart('deleteButton')},
   ${taskActions} > button[data-modal-autofocus]:first-child + ${sharedButton}:last-child`
-const archiveDialog = `${modal}${dialogCard}:has(ul${modelPart('archiveActivity')})`
-export const confirmationMask = `._mask_1ytzq_18:has(+ ${dialogCard} ul${modelPart('archiveActivity')},
-  + ${dialogCard}${modelPart('confirmDialog')} p:is(${modelPart('confirmPrompt')},${modelPart('confirmTitle')}))::after`
+// 0.3.0-rc.1 的遮罩与面板类名改用哈希前缀。只在相邻模态框内有归档活动列表时接入。
+const archiveActivity = `ul${modelPart('archiveActivity')}`
+const archiveMask = `[role="presentation"] > [aria-hidden="true"]${modelPart('mask')}`
+const archiveCard = `${dialogCard}${modelPart('dialog')}:not([data-shortcut-modal])${outsideLocal}`
+const archiveDialog = `${archiveMask} + ${archiveCard}:has(${archiveActivity})`
+const rc5ConfirmationMask = `._mask_1ytzq_18:has(+ ${dialogCard} ${archiveActivity},
+  + ${dialogCard}${modelPart('confirmDialog')} p:is(${modelPart('confirmPrompt')},${modelPart('confirmTitle')}))`
+export const confirmationMask = `:is(${rc5ConfirmationMask}, ${archiveMask}:has(+ ${archiveCard} ${archiveActivity}))::after`
 
-// 先按标签过滤长会话中的普通节点，:where 不改变各变体、禁用态与焦点的优先级。
+// 宿主适配只在按钮挂入或结构变化时识别形态。悬停、按下、焦点、禁用仍交给 CSS。
+export const hostButtonAttribute = 'data-dss-whale-host-button'
 export const whaleHostButtons = {
   button: `:where(button):is(${primaryButton},${secondary},${documentAction},${settingsShortcutButton},${settingsSaveButton},
     ${modelSubmit},${modelCancel},${modelEdit},${modelRemove},${modelAdd},${providerAdd})`,
@@ -186,22 +193,31 @@ const feedbackChip = `${modal} ._body_1ytzq_99 > [role="group"][class*="_categor
 
 // Menu / MenuSurface (70kcw, 1w4el)：独立打开的 portal 也在 body 作用域内；不推测其触发者，不挪 Darwin 的独立背板。
 const menu = `._surface_1w4el_1[data-menu-material]:not(._9r0rkG_menu)${outsideLocal}`
-// rc.5 ModelSelect portals directly to body, separately from MenuSurface's Darwin backing.
-export const modelPane = 'div._surface_1w4el_1._9r0rkG_menu[data-menu-material="translucent"]:is(body > div):is([role="group"],[role="menu"])'
+// 0.3.0-rc.1 的两级菜单共用模型插件专属容器。保留直接挂入 body 的入口。
+export const modelPortal = 'div[data-document-portal][data-plugin="@deepseek-ai/dsh-client-ui-model-selection"]'
+const modelMenu = 'div._9r0rkG_menu[data-menu-material="translucent"]:is([role="group"],[role="menu"])'
+const modelSurface = `:where([data-model-menu])${modelPart('surface')}:is(body > div,body > :where(${modelPortal}) > div)`
+export const modelPane = `${modelMenu}:is(._surface_1w4el_1:is(body > div),${modelSurface})`
 export const modelTrigger = '[data-composer-card] ._9r0rkG_root > button._9r0rkG_trigger[aria-haspopup="menu"]'
-export const whaleHostModelSelect = whaleModelSelectBindings(
-  modelTrigger,
-  modelPane,
-  '_9r0rkG_',
-  '_material_1w4el_21',
-  'svg[data-icon="dsw-icon-check-outline-regular"]'
-)
+const modelBindings = whaleModelSelectBindings(modelTrigger, modelPane, '_9r0rkG_', '_material_1w4el_21', 'svg[data-icon="dsw-icon-check-outline-regular"]')
+export const whaleHostModelSelect: SurfaceBindings = {
+  ...modelBindings,
+  'popover.plate': `${modelBindings['popover.plate']}, ${modelMenu}${modelSurface} > div[aria-hidden="true"]${modelPart('material')}`
+}
 const item = `button._item_70kcw_173[role="menuitem"]${outsideLocal}`
 const hotItem = `${item}:hover${enabled}`
 const disabled = ':is(:disabled,[aria-disabled="true"])'
 const viewport = `:is(._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19)${outsideLocal}`
 // ChatView 的内滚动口只在独立挂载时持有 overflow；嵌入时由 conversation-scroll 接管。
 export const whaleHostScrollbars = `*:not(:where(.dss-terminal,.dss-terminal *,._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19))`
+// 静止时保留全部宿主轨道的占位和透明滑块。已标记滚动区直接取色，未知滚动区依赖滚动或指针命中标记。
+export const scrollPortAttribute = 'data-dss-whale-scrollport'
+const scrollTargets = [
+  `:where([${scrollPortAttribute}])`,
+  `${whaleHostScrollbars}:where([data-dss-whale-scrolling])`,
+  `${whaleHostScrollbars}:where([data-dss-whale-rail])`
+]
+const scrollFeedback = (suffix: string) => scrollTargets.map((target) => target + suffix).join(',')
 const scrollThumb = (state: string) => `${whaleHostScrollbars}[${state}]::-webkit-scrollbar-thumb`
 
 // 设置正文，不跨到设置导航、外观分段、共享 Modal 按钮或系统弹出的 <option>。
@@ -241,6 +257,9 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'menu.item.selected.fill': `${item}._selectedFill_70kcw_313${enabled}`,
   'menu.item.pointer': `${item}:is(:hover,:active)`,
   ...whaleScrollbarBindings(whaleHostScrollbars),
+  'scrollbar.thumb.x': scrollFeedback('::-webkit-scrollbar-thumb:horizontal'),
+  'scrollbar.thumb.y': scrollFeedback('::-webkit-scrollbar-thumb:vertical'),
+  'host.scrollbar.standard': scrollTargets.join(','),
   'host.scrollbar.scrolling': scrollThumb('data-dss-whale-scrolling'),
   'host.scrollbar.rail-x': scrollThumb('data-dss-whale-rail="x"'),
   'host.scrollbar.rail-y': scrollThumb('data-dss-whale-rail="y"'),
@@ -248,8 +267,8 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'account.notice.covered': `${accountNotice}[data-front="false"][aria-hidden="true"] > :is([role="status"],button[aria-label])`,
   'limits.depth-label': depthLabel,
   'limits.depth-value': `${depthLabel} + td`,
-  'modal.panel': modal,
-  'modal.confirmation': `${taskDialog}, ${archiveDialog}`,
+  'modal.panel': `${modal}, ${archiveDialog}`,
+  'modal.confirmation': `${taskDialog}, ${modal}${dialogCard}:has(${archiveActivity}), ${archiveDialog}`,
   'modal.content-inset': `${onboardingPanel}, ${shortcutsPanel}:has(> div > footer > button)`,
   'modal.plane': `${modal}:not([data-shortcut-modal]), [role="presentation"] > [aria-hidden="true"] + ${dialogCard}:not([data-shortcut-modal])`,
   'modal.shortcut-plane': shortcutsPanel,

@@ -1,3 +1,4 @@
+import { watchWhaleHostControls } from './host-controls.ts'
 import { mountWhaleScrollbars, whaleHostScrollbars } from './style-mapping/whale-primitives.ts'
 import { mountWhaleShellGeometry } from './style-mapping/whale-shell.ts'
 
@@ -13,7 +14,9 @@ export function installWhaleShellGeometry() {
   let layer = doc[geometryKey]
   if (!layer) {
     const geometry = mountWhaleShellGeometry()
+    let controls: (() => void) | undefined
     try {
+      controls = watchWhaleHostControls(doc.body)
       const scrollbars = mountWhaleScrollbars(doc.body, whaleHostScrollbars)
       layer = doc[geometryKey] = {
         count: 0,
@@ -21,11 +24,16 @@ export function installWhaleShellGeometry() {
           try {
             geometry()
           } finally {
-            scrollbars?.()
+            try {
+              controls?.()
+            } finally {
+              scrollbars?.()
+            }
           }
         }
       }
     } catch (error) {
+      controls?.()
       geometry()
       throw error
     }

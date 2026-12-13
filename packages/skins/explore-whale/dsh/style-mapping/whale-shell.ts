@@ -21,11 +21,14 @@ import { watchWhaleTools } from '../tool-motion.ts'
 import { watchWhaleViewportLayers, whaleViewportFixed } from '../viewport-layers.ts'
 import { syncSettingsSelectionMenus } from './settings-menu-anchor.ts'
 import { dockTab } from './whale-conversation.ts'
-import { modelPane } from './whale-primitives.ts'
+import { modelPane, modelPortal } from './whale-primitives.ts'
 
 // Desktop 0.2.2-rc.5, build 3f85d888. AppFrame.tsx:289–338：不匹配相邻产品的同名 class。
 const local = (key: string) => `:is([class*="_${key}_"],[class$="_${key}"],[class*="_${key} "])`
-const frame = 'div:has(> [data-shell-overlay]):has(> [data-rightbar-col])'
+// 宿主重挂时识别一次外框。样式只读标记，避免每条布局规则都向下查找两列。
+const frameStructure = 'div:has(> [data-shell-overlay]):has(> [data-rightbar-col])'
+const frameAttribute = 'data-dss-whale-frame'
+const frame = `div[${frameAttribute}]`
 const wide = `${frame}:not([data-sidebar-drawer]):not([data-rightbar-fullscreen])`
 const openLeft = `${wide}:not([data-sidebar-collapsed])`
 const pushPanel = '[data-sidebar-right-panel="push"][data-sidebar-right-open]'
@@ -214,6 +217,14 @@ export function mountWhaleShellGeometry(): Dispose {
   noGlass.addEventListener('change', glass)
   const menus = new Map<HTMLElement, ReturnType<typeof bindWhaleMenu>>()
   const modelEdges = new Map<HTMLElement, Animation[]>()
+  function startModelEdges(node: Node) {
+    if (!(node instanceof HTMLElement) || !node.matches(modelPane) || modelEdges.has(node)) return
+    const edges = playWhaleModelEdges(node)
+    modelEdges.set(node, edges)
+    edges[0].onfinish = () => {
+      if (modelEdges.get(node) === edges) modelEdges.delete(node)
+    }
+  }
   function stopModelEdges(panel: HTMLElement) {
     for (const effect of modelEdges.get(panel) ?? []) effect.cancel()
     modelEdges.delete(panel)
@@ -340,6 +351,17 @@ export function mountWhaleShellGeometry(): Dispose {
     })
   }
   const sizes = new ResizeObserver(enqueue)
+  let markedFrame: HTMLElement | undefined
+  /** 换壳或停用时仅撤下本层持有的标记。 */
+  function markFrame(next: HTMLElement | null) {
+    if (markedFrame === next && next?.hasAttribute(frameAttribute)) return
+    if (markedFrame?.getAttribute(frameAttribute) === '') markedFrame.removeAttribute(frameAttribute)
+    markedFrame = undefined
+    if (next && !next.hasAttribute(frameAttribute)) {
+      next.setAttribute(frameAttribute, '')
+      markedFrame = next
+    }
+  }
   function clear() {
     sizes.disconnect()
     viewportLayers?.()
@@ -361,7 +383,7 @@ export function mountWhaleShellGeometry(): Dispose {
     }
     priorGeometry.clear()
   }
-  // 外壳重挂时才换观察对象。平时只观察 frame 与祖先的直接子节点，不监听聊天消息子树。
+  // 挂载后只观察 frame、祖先和模型菜单专属容器的直接子节点，不监听聊天消息子树。
   const mounts = new MutationObserver(bind)
   const flags = new MutationObserver((records) => {
     if (records.some(({ attributeName }) => attributeName === 'data-sidebar-drawer')) {
@@ -421,7 +443,8 @@ export function mountWhaleShellGeometry(): Dispose {
       menu.update()
       phases.observe(node, { attributes: true, attributeFilter: ['data-menu-phase'] })
     }
-    const next = document.querySelector<HTMLElement>(frame)
+    const next = holder?.isConnected && holder.matches(frameStructure) ? holder : document.querySelector<HTMLElement>(frameStructure)
+    markFrame(next)
     const l = next?.querySelector<HTMLElement>(`:scope > ${leftCol}`) ?? null
     const r = next?.querySelector<HTMLElement>(`:scope > ${rightCol}`) ?? null
     const middle = next?.querySelector<HTMLElement>(`:scope > ${centerCol}`) ?? null
@@ -461,8 +484,9 @@ export function mountWhaleShellGeometry(): Dispose {
       watchPanels()
       measure()
     }
-    // 只在本次新挂载时入场。更换皮肤、更新列表、切换轻量模式都不重播。
-    for (const panel of modelEdges.keys()) if (panel.parentElement !== body) stopModelEdges(panel)
+    // 容器可整棵挂入，也可复用并替换面板。同一面板换页、刷新列表或切肤时不重播。
+    const modelPortals = new Set<Node>(body.querySelectorAll(`:scope > ${modelPortal}`))
+    for (const panel of modelEdges.keys()) if (!panel.isConnected || !panel.matches(modelPane)) stopModelEdges(panel)
     if (
       records.length &&
       movable() &&
@@ -471,20 +495,20 @@ export function mountWhaleShellGeometry(): Dispose {
       'pseudoElement' in KeyframeEffect.prototype
     ) {
       for (const record of records) {
-        if (record.target !== body) continue
+        if (record.target !== body && !modelPortals.has(record.target)) continue
         for (const node of record.addedNodes) {
-          if (!(node instanceof HTMLElement) || node.parentElement !== body || !node.matches(modelPane) || modelEdges.has(node)) continue
-          const edges = playWhaleModelEdges(node)
-          modelEdges.set(node, edges)
-          edges[0].onfinish = () => {
-            if (modelEdges.get(node) === edges) modelEdges.delete(node)
-          }
+          if (node.parentNode !== record.target) continue
+          if (modelPortals.has(node)) node.childNodes.forEach(startModelEdges)
+          else startModelEdges(node)
         }
       }
     }
     mounts.disconnect()
     if (!next) mounts.observe(body, { childList: true, subtree: true })
-    else for (let el: HTMLElement | null = next; el; el = el.parentElement) mounts.observe(el, { childList: true })
+    else {
+      for (let el: HTMLElement | null = next; el; el = el.parentElement) mounts.observe(el, { childList: true })
+      for (const portal of modelPortals) mounts.observe(portal, { childList: true })
+    }
   }
   bind()
   return () => {
@@ -502,6 +526,7 @@ export function mountWhaleShellGeometry(): Dispose {
     flags.disconnect()
     panels.disconnect()
     clear()
+    markFrame(null)
     noGlass.removeEventListener('change', glass)
     bodyFlags.forEach((key, i) => {
       const value = priorFlags[i]

@@ -107,7 +107,7 @@ DSH 原生与皮肤图鉴只由本仓生成。消费方用自己的页面和组�
 
 - **插件自有界面**从 `skins/<skin-id>/index.js` 引入实现，公共契约从 `ui/index.js` 引入；编译入口旁提供 `.d.ts`。以[鲸影的公开导出](packages/skins/explore-whale/index.ts)为例：`createExploreWhaleSkin()` 成功后提供 `skin` 和 `material`；`whalePaint(material, mode)` 返回对应明暗的 CSS 变量声明。`whaleButtonProps(variant, size)` 返回可展开到真实按钮的属性对象；`whaleInputProps`、`whaleSwitchProps` 的值是要绑定到对应元素的**属性名**，不是可以整体展开的 React props。
 - **挂载样式**：`renderWhaleButtonStyles(scopes)`、`renderWhaleInputStyles(skin, scopes)` 和 `renderWhaleSwitchStyles(skin, scopes)` 返回 CSS 字符串，不自行挂载。`scopes` 必填 `base`、`light`、`dark`、`lite` 选择器，可另给 `motion`。图鉴把 CSS 放进标本的 Shadow Root，使用 `:host`；普通页面应换成自己容器的选择器。输入框、开关有直接匹配部位属性的基础规则，把 `<style>` 放在普通容器内并不能隔离它们。需要严格隔离时使用独立 Shadow Root；消费方负责主题切换、事件、禁用语义和停用时清理样式。
-- **DSH 原生控件**来自有接入证据的宿主 Client 模块。需要为整个宿主窗口换肤时，使用皮肤可选的 `skins/<skin-id>/dsh/index.js`，而不是把窗口级样式贴进插件自有面板。[鲸影的 DSH 适配入口](packages/skins/explore-whale/dsh/index.ts)单独导出公开词元投影、窗口样式、外壳几何和滚动条接入函数。版本化映射里的私有选择器不是 DSH 的公共 API。
+- **DSH 原生控件**由各皮肤的 `skins/<skin-id>/dsh/index.js` 适配。使用[鲸影的 DSH 入口](packages/skins/explore-whale/dsh/index.ts)时，将 `exploreWhaleWindowStyles(material)` 写入窗口样式表，用 `mountWhaleScheme(document.body, mode)` 同步明暗主题，再调用 `installWhaleShellGeometry()` 跟踪窗口外框、按钮和滚动区。弹窗、设置页和账户通知按需加载各自的样式，同类浮层全部关闭后释放。停用时执行 `installWhaleShellGeometry()` 返回的清理函数，移除窗口样式表并调用主题层的 `dispose()`。宿主私有选择器随版本调整，插件自有面板使用上一项公共接口。
 
 ## 构建 DSH 皮肤插件
 

@@ -12,9 +12,9 @@ import { settingsFieldBindings, settingsMenuAnchorStyles } from './settings-menu
 import { whaleCompactToolbarBindings, whaleConversationBindings, whaleConversationProjection } from './whale-conversation.ts'
 import {
   confirmationMask,
+  hostButtonAttribute,
   modelPane,
   modelTrigger,
-  whaleHostButtons,
   whaleHostModelSelect,
   whaleNativeSwitchBindings,
   whalePrimitiveBindings,
@@ -31,12 +31,18 @@ const scopes = {
   lite: `${base}[data-dss-hud-lite="true"]`,
   motion: `${base}:not([data-dss-hud-lite="true"])`
 }
-// Chromium 只在滑块上计算两轴颜色，避免为会话中的每个节点重置继承变量。其他引擎保留标准颜色回退。
-const hostPrimitives = whalePrimitiveRules.map((rule) =>
-  rule.part === 'scrollbar.viewport' ? { ...rule, css: `@supports not selector(::-webkit-scrollbar) {${rule.css}}` } : rule
+const allRules = [...whalePrimitiveRules, ...whalePrimitiveProjection, ...whaleShellRules, ...whaleConversationRules, ...whaleConversationProjection]
+const standardScroll = (part: string) => part === 'scrollbar.viewport' || part === 'scrollbar.standard'
+const rules = allRules.filter(
+  ({ part }) => !standardScroll(part) && !part.startsWith('account.notice') && !part.startsWith('modal.') && !part.startsWith('settings.')
 )
-const rules = [...hostPrimitives, ...whalePrimitiveProjection, ...whaleShellRules, ...whaleConversationRules, ...whaleConversationProjection]
 const hostBindings = { ...whalePrimitiveBindings, ...whaleShellBindings, ...whaleConversationBindings }
+// 先判定引擎，再匹配滚动区。Chromium 不需要将标准颜色回退的通配选择器加入会话节点的匹配。
+const scrollFallback = `@supports not selector(::-webkit-scrollbar) {${renderSurfaceRules(
+  whalePrimitiveRules.filter(({ part }) => standardScroll(part)),
+  hostBindings,
+  scopes
+)}}`
 let hostSurfaces: string | undefined
 
 // 单独渲染控件族，避免把终端 settings.panel 混入宿主同名窗口部位。
@@ -62,8 +68,36 @@ const panelPolicy = `${quietPanels(scopes.lite)}
   @media (prefers-reduced-motion:reduce),(forced-colors:active){${quietPanels(base)}}
   @media (forced-colors:active){${base} :is(${whalePrimitiveBindings['modal.confirmation']}){animation-name:none;}}`
 const settingsFields = renderWhaleSurfaceBindings(settingsFieldBindings, scopes)
-const buttons = renderWhaleButtonStyles(scopes, whaleHostButtons)
+const hostButton = (role: string) => `button[${hostButtonAttribute}~="${role}"]`
+const buttons = renderWhaleButtonStyles(scopes, {
+  button: hostButton('button'),
+  compact: hostButton('compact'),
+  primary: hostButton('primary'),
+  outline: hostButton('outline'),
+  toolbar: hostButton('toolbar'),
+  danger: `${hostButton('danger')}[${hostButtonAttribute}~="button"]`
+})
 const switches = renderSurfaceRules(whaleControlRules, whaleNativeSwitchBindings, scopes)
+// 触发器留在主表，开关与模型菜单不依赖设置弹窗是否存在。
+export const whaleNoticeStyles = renderSurfaceRules(
+  whalePrimitiveRules.filter(({ part }) => part.startsWith('account.notice')),
+  hostBindings,
+  scopes
+)
+export const whaleDialogStyles = renderSurfaceRules(
+  allRules.filter(({ part }) => part.startsWith('modal.')),
+  hostBindings,
+  scopes
+)
+export const whaleSettingsStyles = [
+  renderSurfaceRules(
+    allRules.filter(({ part }) => part.startsWith('settings.')),
+    hostBindings,
+    scopes
+  ),
+  settingsMenuAnchorStyles,
+  settingsFields
+].join('\n')
 const menuPhases = `${base} > ._surface_1w4el_1[data-dss-whale-menu-motion][data-menu-phase] > * {animation-name:none;}`
 const drag = `${base} [data-dragging]`
 const dragRelief = [
@@ -82,5 +116,5 @@ export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBi
     ? renderSurfaceRules(rules, { ...extraBindings, ...hostBindings }, scopes)
     : (hostSurfaces ??= renderSurfaceRules(rules, hostBindings, scopes))
   const paint = (mode: 'light' | 'dark') => `${scopes[mode]} {${whalePaint(material, mode)}}`
-  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${surfaces}\n${selections}\n${tools}\n${menuPhases}\n${dragRelief}\n${settingsMenuAnchorStyles}\n${settingsFields}\n${buttons}\n${switches}\n${modelSelect}\n${modelEdges}\n${panelPolicy}\n${compactToolbar}`
+  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${surfaces}\n${scrollFallback}\n${selections}\n${tools}\n${menuPhases}\n${dragRelief}\n${buttons}\n${switches}\n${modelSelect}\n${modelEdges}\n${panelPolicy}\n${compactToolbar}`
 }

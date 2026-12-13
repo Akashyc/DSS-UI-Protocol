@@ -1,0 +1,163 @@
+import { whaleDialogStyles, whaleNoticeStyles, whaleSettingsStyles } from './style-mapping/explore-whale-window.ts'
+import { hostButtonAttribute, scrollPortAttribute, whaleHostButtons, whaleHostScrollbars } from './style-mapping/whale-primitives.ts'
+
+const buttonRoles = Object.entries(whaleHostButtons)
+const dialog = '[role="dialog"][aria-modal="true"],[role="alertdialog"][aria-modal="true"],._dialog_1ytzq_33,[data-shortcut-modal]'
+const settings = '[role="dialog"][data-shortcut-modal="settings"],[data-dss-whale-settings-selection]'
+// 仅当通知栈存在时才匹配层叠样式，不在长会话中监听任何元素的逐帧 style 变化。
+const notice = 'aside[data-front]'
+const portAttributes = [
+  'data-sidebar-scrollport',
+  'data-sidebar-list-area',
+  'data-conversation-scroll',
+  'data-step-process-body',
+  'data-input-scroll',
+  'data-dockkit-strip-tabs',
+  'data-dockkit-pane-body',
+  'data-files-body',
+  'data-shell-bottom',
+  'data-code-block'
+]
+const ports = [
+  'textarea',
+  'pre',
+  '.scrollable',
+  '[class*="_scrollBody"]',
+  '[class*="_scrollArea"]',
+  '[class*="_viewport_"]',
+  ...portAttributes.map((key) => `[${key}]`)
+].join(',')
+const candidates = `button,${ports},${dialog},${settings},${notice}`
+const attributes = [
+  'class',
+  'role',
+  'aria-checked',
+  'aria-label',
+  'aria-keyshortcuts',
+  'title',
+  'aria-modal',
+  'data-modal-autofocus',
+  'data-slot',
+  'data-plugin-row',
+  'data-composer-card',
+  'data-front',
+  'data-shortcut-modal',
+  'data-dss-whale-settings-selection',
+  ...portAttributes
+]
+
+/** 首次挂入前准备好样式。最后一个同类浮层移除后，样式表随之退出匹配。 */
+function panelSheet(doc: Document, selector: string, css: string) {
+  const owners = new Set<Element>()
+  let sheet: HTMLStyleElement | undefined
+  return {
+    selector,
+    owners,
+    sync() {
+      if (owners.size && !sheet?.isConnected) {
+        if (!sheet) {
+          sheet = doc.createElement('style')
+          sheet.textContent = css
+        }
+        doc.head.appendChild(sheet)
+      } else if (!owners.size && sheet?.isConnected) sheet.remove()
+    }
+  }
+}
+
+/** 仅识别宿主控件。一次变动先合并候选，再按最终归属写标记，不读布局或监听逐帧 style。 */
+export function watchWhaleHostControls(body: HTMLElement) {
+  const doc = body.ownerDocument
+  const view = doc.defaultView
+  if (!view?.MutationObserver) return
+  const dialogs = panelSheet(doc, dialog, whaleDialogStyles)
+  const layers = [dialogs, panelSheet(doc, settings, whaleSettingsStyles), panelSheet(doc, notice, whaleNoticeStyles)]
+  const marked = new Map<Element, string>()
+  const pending = new Set<Element>()
+
+  /** 跳过已有的外部标记，撤销前核对最后写入的值。 */
+  function mark(node: Element, value: string | undefined) {
+    const key = node.tagName === 'BUTTON' ? hostButtonAttribute : scrollPortAttribute
+    const previous = marked.get(node)
+    const actual = node.getAttribute(key)
+    if (actual !== null && actual !== previous) {
+      marked.delete(node)
+      return
+    }
+    if (value === undefined) {
+      if (previous !== undefined) node.removeAttribute(key)
+      marked.delete(node)
+    } else if (value !== actual) {
+      node.setAttribute(key, value)
+      marked.set(node, value)
+    }
+  }
+
+  /** 子树整体加入时只枚举一次，流式新增的纯文字无需扫描。 */
+  function collect(node: Element) {
+    if (node.matches(candidates)) pending.add(node)
+    if (node.firstElementChild) node.querySelectorAll(candidates).forEach((child) => pending.add(child))
+  }
+
+  /** 同批移除后又插回的节点按最终位置识别，浮层替换时不重挂样式。 */
+  function flush(prune: boolean) {
+    if (prune) {
+      for (const node of marked.keys()) if (!body.contains(node)) mark(node, undefined)
+      for (const layer of layers) {
+        for (const node of layer.owners) if (!body.contains(node)) layer.owners.delete(node)
+      }
+    }
+    for (const node of pending) {
+      if (!body.contains(node)) continue
+      if (node.tagName === 'BUTTON') {
+        const roles = buttonRoles.filter(([, selector]) => node.matches(selector)).map(([role]) => role)
+        mark(node, roles.length ? roles.join(' ') : undefined)
+        continue
+      }
+      for (const layer of layers) {
+        if (node.matches(layer.selector)) layer.owners.add(node)
+        else layer.owners.delete(node)
+      }
+      if (node.matches(ports) && node.matches(whaleHostScrollbars)) mark(node, '')
+      else if (marked.has(node)) mark(node, undefined)
+    }
+    pending.clear()
+    for (const layer of layers) layer.sync()
+  }
+
+  const observer = new view.MutationObserver((records) => {
+    let prune = false
+    const changedDialogs = new Set<Element>()
+    for (const { target, type, addedNodes, removedNodes, attributeName } of records) {
+      if (!(target instanceof view.Element)) continue
+      if (type === 'attributes') {
+        pending.add(target)
+        if (attributeName === 'role' || attributeName === 'data-slot' || attributeName === 'data-composer-card' || attributeName === 'data-sidebar-scrollport')
+          collect(target)
+      } else {
+        for (const node of addedNodes) if (node instanceof view.Element && node.parentElement === target) collect(node)
+        if (!prune) prune = [...removedNodes].some((node) => node instanceof view.Element)
+      }
+      if (target.tagName === 'BUTTON') pending.add(target)
+      if (target.parentElement?.tagName === 'BUTTON') pending.add(target.parentElement)
+      // 设置页的增删与归档提示会改变相邻按钮的用途，不能只看按钮自身的 class。
+      if (dialogs.owners.size) {
+        const panel = target.closest(dialog)
+        if (panel) changedDialogs.add(panel)
+      }
+    }
+    for (const panel of changedDialogs) panel.querySelectorAll('button').forEach((button) => pending.add(button))
+    flush(prune)
+  })
+  collect(body)
+  flush(false)
+  observer.observe(body, { subtree: true, childList: true, attributeFilter: attributes })
+  return () => {
+    observer.disconnect()
+    for (const node of marked.keys()) mark(node, undefined)
+    for (const layer of layers) {
+      layer.owners.clear()
+      layer.sync()
+    }
+  }
+}
