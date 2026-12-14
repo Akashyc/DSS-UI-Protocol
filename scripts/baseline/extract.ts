@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 
 import { extractClient } from './client.ts'
-import { extractComponents } from './components.ts'
+import { extractComponents, type InspectFile } from './components.ts'
 import { scanHost } from './inventory.ts'
 import { locateHost, openHost, type Source } from './source.ts'
 import { extractStyles, themeValues } from './styles.ts'
@@ -10,7 +10,7 @@ import { extractStyles, themeValues } from './styles.ts'
 const themePackage = '@deepseek-ai/dsh-client-ui-theme'
 
 /** 按包保留来源文件名。只处理本轮同一批已核对字节，不把上次扫描报告当作输入。 */
-export function extractHost(source: Source) {
+export function extractHost(source: Source, inspect?: (name: string) => InspectFile) {
   const verified = new Map<string, Buffer>()
   const scan = scanHost(source, (path, bytes) => verified.set(path, bytes))
   const issues = [...scan.issues]
@@ -26,7 +26,7 @@ export function extractHost(source: Source) {
       if (key.startsWith('src/') || key.startsWith('lib/')) files.set(key, bytes.toString('utf8'))
       verified.delete(file.path)
     }
-    const components = extractComponents(files, notes)
+    const components = extractComponents(files, notes, inspect?.(pkg.name))
     const client = extractClient(pkg.name, pkg.client, files, notes)
     const styles = extractStyles(files, client, notes)
     for (const component of components) {

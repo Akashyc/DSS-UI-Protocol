@@ -188,8 +188,10 @@ function references(body: ts.Node, css: Map<string, string>) {
   return { renders, styles: [...styles].sort(), styleReferences }
 }
 
-/** 提取一个已核对来源的宿主包。导出名以文件为界，行号从 1 开始，默认值保留源码表达式。 */
-export function extractComponents(files: ReadonlyMap<string, string>, issues: string[]) {
+export type InspectFile = (source: ts.SourceFile, index: ReturnType<typeof indexFile>) => void
+
+/** 提取一个已核对来源的宿主包。对照基线时复用同一棵语法树，保留未能确认渲染实现的导出证据。 */
+export function extractComponents(files: ReadonlyMap<string, string>, issues: string[], inspect?: InspectFile) {
   const components = []
   for (const file of [...files.keys()].sort()) {
     if (!file.startsWith('src/') || !/\.[cm]?[jt]sx?$/u.test(file) || /\.d\.[cm]?ts$/u.test(file)) continue
@@ -200,6 +202,7 @@ export function extractComponents(files: ReadonlyMap<string, string>, issues: st
       continue
     }
     const index = indexFile(source)
+    inspect?.(source, index)
     for (const [exportName, local] of index.exports) {
       if (exportName !== 'default' && !/^[A-Z]/u.test(exportName) && !/^[A-Z]/u.test(local)) continue
       const declaration = index.declarations.get(local)

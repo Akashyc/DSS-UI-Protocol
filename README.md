@@ -94,6 +94,17 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
 
 `review` 表示已生成报告，仍有静态解析缺口，见 `issues`、未展开的属性和变量。`incomplete` 表示输入文件不完整或与清单不符，`unavailable` 表示本次提取中止，两者都返回非零退出码。`ok` 也只表示本次静态提取范围内没有待核项。
 
+### 对照现用基线
+
+在协议仓运行 `pnpm run baseline:diff`，也可以像扫描命令一样指定 `--source`。工具在一次读取中核对安装包、提取控件并与 `native/` 对照。无需预先生成报告、参考索引或预览页面。它只写 `dist/baseline/diff.md` 和 `dist/baseline/diff.json`，不修改已采用的基线、图鉴、皮肤或插件。
+
+- 先看 `diff.md`。按钮和开关的类名对照采用探索鲸影的 Windows `0.2.2-rc.5` 映射，保留精确类和片段的区别。原生样式对照则使用仓内冻结图鉴，未给它指定发行版。组合按钮的主键、菜单键与单键分别列出，源码候选需在目标窗口复验。
+- 在 `diff.json` 查 `components`。例如 `client/ui-primitives/Button` 由包目录和导出名确定。原文件和候选文件分别定位，卡片通过 `materials.cards` 关联到中文说明和具体标本。`reference` 从 `native/` 起算，`#` 后是 JSON 指针。多个同名候选保留各自位置，不能据此迁移说明。
+- 按 `styles.previous` 或 `styles.current` 查 `modules`。模块由包和样式表名定位，部位再加局部类名。同名表无法唯一对应时保留歧义。`same-rules` 只说明可核对的选择器、条件和声明相同。两边都有确定的编译名并且规则一致时才能单列纯类名变化。`tokens` 比较默认明暗声明，客户端展开值另列。
+- `plugin` 仅保留已有的插件调用证据、守卫和目标入口查询结果。`export-found` 表示找到该直接导出，不能证明该版本能按原参数调用。源码控件数、卡片数和标本数分开计算。
+
+新增表示冻结清单中未收录。原文件或对应包缺失、导出仍在但渲染实现无法识别时，均留待核。只有证据能确认相应导出或局部类已消失时才列为移除，不能据此判断产品功能已下线。`review` 表示已输出差异或待核项，`incomplete` 与 `unavailable` 返回非零退出码。即使为 `ok` 也不自动采用候选。
+
 ### 维护冻结图鉴
 
 [来源记录](native/source.json)将上游固定为 [liuke101/dsh-UIUX](https://github.com/liuke101/dsh-UIUX) 的一个提交。`dshSourceDate` 是源码快照日期。`dshVersion` 目前为 `null`，不能据日期推定 DSH 发行版。`preview:native` 不下载上游，也不更新冻结基线。

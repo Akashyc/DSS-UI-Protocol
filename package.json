@@ -6,6 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "baseline:diff": "node scripts/baseline/diff.ts",
     "baseline:scan": "node scripts/baseline/scan.ts",
     "build": "node scripts/build-protocol.ts",
     "build:motion": "node scripts/build-motion.ts",
