@@ -345,6 +345,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'popup-select-view': {
     'chat.suggestions': '.c1-surface.c0-card > .c1-material',
+    'overlay.surface': '.c1-surface.c0-card > .c1-material',
     'chat.suggestion-scroll': '.c0-viewport[role="listbox"]',
     'chat.option': '.c0-row[role="option"]',
     'chat.option-idle': '.c0-row[role="option"][aria-selected="false"]',
@@ -537,6 +538,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'preview.skeleton': '[role="status"] .c0-skeletonBar',
     'feedback.motion': '.c0-skeletonBar',
     'chat.suggestions': '.c1-surface.c0-menu[data-trigger-menu] > .c1-material',
+    'overlay.surface': '.c1-surface.c0-menu[data-trigger-menu] > .c1-material',
     'chat.suggestion-scroll': '.c0-viewport[role="listbox"]',
     'chat.option': 'button.c0-item[role="option"]',
     'chat.option-idle': 'button.c0-item[role="option"][aria-selected="false"]',
@@ -873,7 +875,7 @@ export const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
 const pdfPreview = (placeholder: string, viewport = '[data-pdf-preview]'): SurfaceBindings => ({
   'preview.viewport': viewport,
   'preview.skeleton': `[data-pdf-preview] .${placeholder}`,
-  'settings.overlay.surface': '[data-document-zoom-controls][role="toolbar"]',
+  'overlay.surface': '[data-document-zoom-controls][role="toolbar"]',
   'material.elevation': '[data-document-zoom-controls][role="toolbar"]',
   'popover.elevation.panel': '[data-document-zoom-controls][role="toolbar"]',
   'panel.border': '[data-document-zoom-controls][role="toolbar"]'

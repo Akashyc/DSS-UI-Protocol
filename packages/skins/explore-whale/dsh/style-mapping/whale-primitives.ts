@@ -202,8 +202,7 @@ export const whaleHostButtons = {
 // 反馈类别仍是可选标签，不服从文字操作按钮的尺寸与描边。
 const feedbackChip = `${modal} ._body_1ytzq_99 > [role="group"][class*="_categories_"] > button[class*="_chip_"][aria-pressed]${ordinary}`
 
-// Menu / MenuSurface (70kcw, 1w4el)：独立打开的 portal 也在 body 作用域内；不推测其触发者，不挪 Darwin 的独立背板。
-const menu = `._surface_1w4el_1[data-menu-material]:not(._9r0rkG_menu)${outsideLocal}`
+// MenuSurface 由 whale-overlays 绑定实际背板。外壳只管理尺寸、阴影和操作。
 // 0.3.0-rc.1 的两级菜单共用模型插件专属容器。保留直接挂入 body 的入口。
 export const modelPortal = 'div[data-document-portal][data-plugin="@deepseek-ai/dsh-client-ui-model-selection"]'
 const modelMenu = 'div._9r0rkG_menu[data-menu-material="translucent"]:is([role="group"],[role="menu"])'
@@ -260,7 +259,6 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'material.elevation': ':scope',
   'typography.prose': ':scope',
   'typography.monospace': `:is(code,pre,kbd,samp)${outsideLocal}`,
-  'menu.surface': menu,
   'menu.viewport': viewport,
   'menu.viewport.scrollbar': `${viewport}::-webkit-scrollbar`,
   'menu.item': item,

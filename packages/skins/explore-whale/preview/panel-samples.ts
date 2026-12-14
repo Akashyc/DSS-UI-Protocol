@@ -100,9 +100,10 @@ export function confirmationFigure(card: string, task: boolean, triggerProps: st
     :host .confirm-example #confirmation{max-height:max(245px,calc(100dvh - 56px));isolation:isolate;overflow:visible;box-shadow:none;background:transparent;backdrop-filter:none}
     :host .confirm-example #confirmation::after{content:none}
     .confirm-example [role=presentation]>[aria-hidden]::after,.confirm-example #confirmation{animation:none}
+    /* 动画背板属于当前弹窗，继承它的材质。内容区内的子浮层仍用实色。 */
+    #confirmation > .dialog-plane{--dss-whale-overlay-bg:inherit;--dss-whale-overlay-filter:inherit}
     .dialog-plane{position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:var(--dss-whale-elevation-prominent);pointer-events:none;
-      background:var(--dss-whale-menu);backdrop-filter:blur(14px);transform-origin:center}
-    :host([data-dss-hud-lite]) .dialog-plane{background:var(--dss-whale-menu-lite);backdrop-filter:none}
+      background:var(--dss-whale-overlay-bg);backdrop-filter:var(--dss-whale-overlay-filter);transform-origin:center}
     @container (width < 408px){
       .confirm-example>[role=presentation].snapshotStatic{padding:12px}
       #confirmation [class$="-description"],#confirmation [class$="-body"],#confirmation [class$="-footer"]{padding-inline:14px}

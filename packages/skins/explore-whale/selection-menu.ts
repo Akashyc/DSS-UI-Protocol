@@ -21,10 +21,10 @@ export const renderSelectionPickerCss = (select: string) => `
       padding: 4px;
       border: 1px solid var(--dss-whale-edge-3);
       border-radius: var(--dss-whale-radius-lg, 2px);
-      background: var(--dss-whale-menu);
+      background: var(--dss-whale-overlay-bg);
       color: var(--dss-whale-label);
       box-shadow: var(--dss-whale-shadow-2, none);
-      backdrop-filter: var(--dss-whale-menu-filter, none);
+      backdrop-filter: var(--dss-whale-overlay-filter, none);
       font: inherit;
     }
     ${select} option { display: flex; align-items: center; column-gap: .5em; padding: .25rem .5rem; white-space: normal; overflow-wrap: anywhere; }

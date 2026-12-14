@@ -2,9 +2,9 @@
 
 为 DeepSeek Harness（DSH）制作皮肤，在离线图鉴里对照原生外观，再把结果交给其他插件使用，或构建成可安装的 DSH 皮肤插件。
 
-**当前版本 `1.2.0`** · [更新日志](CHANGELOG.md) · [从 1.1.x 升级](#从-11x-升级)
+**当前版本 `1.2.1`** · [更新日志](CHANGELOG.md) · [浮层背景](#浮层背景) · [从 1.1.x 升级](#从-11x-升级)
 
-随仓皮肤「探索鲸影」采用细描边和角钉。切换会话或停靠页签时，顶线跟随选中项，快速切回时可以中途折返。打开确认框时，正文和操作键从第一帧就能看清。并行工具按组提示运行与完成状态。
+随仓皮肤「探索鲸影」采用细描边和角钉。切换会话或停靠页签时，顶线跟随选中项，快速切回时可以中途折返。会话面板浮在消息上方时，使用与设置窗口相同的背景，避免聊天文字透到「环境」和「子智能体」下方。停靠后，面板恢复页面底色。
 
 | 我想做什么                 | 从这里开始                                                                                                |
 | -------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -55,7 +55,7 @@ pnpm run preview
 | `primitives.html`、`buttons.html`         | 看正式按钮的清晰描边，用 Tab 比较键盘焦点，再对照三种候选样式 |
 | `product-shell.html`、`product-dock.html` | 快速来回切换会话和页签，观察顶线折返、分栏切换与关闭键焦点    |
 | `product.html`                            | 触发并行工具，观察运行扫光和成功角钉                          |
-| `product-panels.html`                     | 打开两级模型菜单，用 Esc 逐级返回，试用归档与删除确认框       |
+| `product-panels.html`                     | 对照模型菜单、归档与删除确认框的明暗背景，用 Esc 逐级返回     |
 
 只看原生外观可直接打开[冻结图鉴](native/gallery/index.html)，或安装根依赖后执行 `pnpm run preview:native`。只用 CSS 或自行实现动效的皮肤可以跳过 Motion 依赖安装。已有完整 pnpm 缓存时，安装命令可追加 `--offline`。
 
@@ -165,7 +165,15 @@ export function SettingsActions({ mode, lite, onSave }: PageProps) {
 }
 ```
 
-`WhaleControlPart` 提供控件部位类型。实底面板可用 `renderWhaleSolidSurfaces`，通过 `--dss-whale-surface-base` 指定底色，默认取系统 `Canvas`。自有菜单可用 `selectionMenuGapPx` 设置触发器与面板的距离。菜单选项、键盘导航和选值由调用方管理。
+`WhaleControlPart` 提供控件部位类型。自有菜单可用 `selectionMenuGapPx` 设置触发器与面板的距离。菜单选项、键盘导航和选值由调用方管理。
+
+### 浮层背景
+
+探索鲸影的菜单、确认框、悬浮详情和浮动工具栏沿用[设置窗口的配色与材质](design/探索鲸影/探索鲸影设计规范.md#2-配色与材质)。浅色底为 `#F6F7FA`，不透明度 96%。深色底为 `#0C0E14`，不透明度 90%。磨砂使用 `blur(12px) saturate(110%)`。文字和图标保持原有对比度。
+
+- **只绘制一层背景。** 自有页面使用 `renderWhaleSurfaces` 时，将 `material.palette` 绑定到主题容器，将 `popover.plate` 绑定到实际遮挡正文的背板。菜单外壳只负责定位和投影。弹窗遮罩只负责压暗周围内容。
+- **按环境切换实底。** DSH 使用 Windows 自定义标题栏、开启轻量模式、系统要求减少透明度或浏览器不支持背景模糊时，保留顶部高光并关闭磨砂。嵌在面板内部的子浮层也使用实底。强制配色由系统接管。
+- **单独生成实底样式。** `renderWhaleSolidSurfaces` 为 `settings.panel`、`dialog.surface`、`popover.plate` 输出实底规则，作用域由 `scopes.lite` 指定。已绑定鲸影配色时沿用主题底色。独立使用时可通过 `--dss-whale-surface-base` 指定底色，省略时采用系统色 `Canvas`。
 
 ### 样式与交互的边界
 

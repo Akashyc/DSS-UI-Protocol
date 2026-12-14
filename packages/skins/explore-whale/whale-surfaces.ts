@@ -34,10 +34,8 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
     css: 'border-start-start-radius:0;border-end-start-radius:0;border-inline-start:.5px solid color-mix(in srgb,currentColor 30%,transparent);'
   },
   { part: 'panel.edge', css: 'border-radius:var(--dss-whale-radius-panel);corner-shape:round;' },
-  { part: 'menu.tokens', css: '--dsw-menu-surface-fill:var(--dss-whale-menu); --dsw-menu-backdrop-filter:var(--dss-whale-menu-filter);' },
-  { part: 'menu.tokens', when: 'lite', css: '--dsw-menu-surface-fill:var(--dss-whale-menu-lite);--dsw-menu-backdrop-filter:none;' },
-  { part: 'popover.tokens', css: '--dsw-specific-menu:var(--dss-whale-menu); --dsw-menu-backdrop-filter:var(--dss-whale-menu-filter);' },
-  { part: 'popover.tokens', when: 'lite', css: '--dsw-specific-menu:var(--dss-whale-menu-lite);--dsw-menu-backdrop-filter:none;' },
+  { part: 'menu.tokens', css: '--dsw-menu-surface-fill:var(--dss-whale-overlay-bg); --dsw-menu-backdrop-filter:var(--dss-whale-overlay-filter);' },
+  { part: 'popover.tokens', css: '--dsw-specific-menu:var(--dss-whale-overlay-fill); --dsw-menu-backdrop-filter:var(--dss-whale-overlay-filter);' },
   { part: 'image.scrim', when: 'lite', css: 'backdrop-filter:none;' },
   { part: 'toast.tokens', css: '--dsw-alias-toast-bg:var(--dss-whale-toast); --dsw-alias-toast-label:var(--dss-whale-toast-text);' },
   { part: 'toast.surface', css: 'border-radius:var(--dss-whale-radius-panel);box-shadow:var(--dss-whale-elevation-soft);' },

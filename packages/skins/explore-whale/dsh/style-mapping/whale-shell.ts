@@ -181,10 +181,9 @@ export const whaleShellBindings: SurfaceBindings = {
   'settings.cube': cube,
   'settings.choice-hover': hoveredChoice,
   'settings.choice-active': currentChoice,
-  'shell.unblurred': `${win} ${settings},${win} ${full},:scope[data-dss-whale-no-glass] ${settings},:scope[data-dss-whale-no-glass] ${full}`,
+  'overlay.solid': `${win},:scope[data-dss-whale-no-glass]`,
   'shell.unshadowed': `${win} ${leftFace},${win} ${center},${win} ${right} ${dock}`,
-  'settings.plane': `:scope:not(:has([data-sidebar-drawer])) ${settings}`,
-  'settings.solid': `${win} ${settings},:scope[data-dss-whale-no-glass] ${settings}`
+  'settings.plane': `:scope:not(:has([data-sidebar-drawer])) ${settings}`
 }
 
 type Dispose = () => void

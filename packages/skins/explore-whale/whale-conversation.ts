@@ -27,10 +27,12 @@ const square = 'linear-gradient(currentColor 0 0)'
 const selected = 'color:var(--dss-chat-ink); background-color:var(--dss-whale-active);'
 const plate = `background-color:var(--dss-chat-rest); border-radius:2px;`
 const bubble = `box-shadow:inset -1.5px 0 ${tint(45)};`
+// 常驻输入框和行内问题卡只覆盖海图，沿用会话自身底色。
+const composerFill = { light: 'rgba(255, 255, 255, 0.93)', dark: 'rgba(22, 23, 27, 0.90)' }
 const palette = (mode: 'light' | 'dark') => `
   --dss-chat-ink:${colors.label[mode]}; --dss-chat-muted:${colors.secondary[mode]};
   --dss-chat-link:${mode === 'dark' ? '#a3b5ff' : '#3558c6'};
-  --dss-chat-edge:${colors.edge1[mode]}; --dss-chat-overlay:${colors.overlay[mode]}; --dss-chat-frame:${staticSurfaces[mode]};
+  --dss-chat-edge:${colors.edge1[mode]}; --dss-chat-overlay:${composerFill[mode]}; --dss-chat-frame:${staticSurfaces[mode]};
   --dss-chat-rest:${mode === 'dark' ? 'rgb(255 255 255 / 5%)' : 'rgb(20 22 26 / 5%)'};
   --dss-chat-raised:${mode === 'dark' ? 'rgb(255 255 255 / 13%)' : 'rgb(20 22 26 / 10%)'};
   --dss-chat-code-fill:${mode === 'dark' ? 'rgb(6 7 9 / 72%)' : 'var(--dss-whale-code-block)'};
@@ -181,7 +183,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   // second selection. The separate check icon, retry actions, navigation controls and scroll stay native.
   {
     part: 'chat.suggestions',
-    css: `background-color:var(--dss-whale-menu); box-shadow:var(--dss-whale-prominent-inner),0 0 0 .5px ${edge},var(--dss-whale-prominent-outer);`
+    css: `box-shadow:var(--dss-whale-prominent-inner),0 0 0 .5px ${edge},var(--dss-whale-prominent-outer);`
   },
   { part: 'chat.suggestion-scroll', css: 'scrollbar-width:none;' },
   { part: 'chat.option', css: `${plate} position:relative;` },

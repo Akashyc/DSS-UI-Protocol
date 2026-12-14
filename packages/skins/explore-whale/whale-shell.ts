@@ -14,6 +14,7 @@
  */
 import { type SurfaceRule } from '../../ui/component-surfaces.ts'
 import { whaleActions, whaleModalPlane, whaleProjection } from './explore-whale.ts'
+import { whaleOverlayPanel, whaleSolidOverlaySurface } from './whale-overlay.ts'
 import { whaleStuds } from './whale-primitives.ts'
 
 const ink = 'var(--dsw-alias-label-primary)'
@@ -167,11 +168,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('preview.line-target', `background-color:var(--dss-whale-nav-active);box-shadow:inset 2px 0 ${line};`),
   rule('preview.image-error', `background-color:var(--dsw-alias-interactive-bg-hover-danger);color:var(--dss-whale-host-danger);border-color:currentColor;`),
   rule('preview.image-error-hover', 'background-color:color-mix(in srgb,currentColor 16%,var(--dss-whale-layer-2));'),
-  rule(
-    'shell.fullscreen-sheet',
-    'background:rgb(15 16 19 / .90);color:rgb(248 250 255 / .98);--dsw-alias-label-primary:rgb(248 250 255 / .98);--dsw-alias-label-secondary:rgb(232 238 246 / .82);box-shadow:0 12px 34px rgb(0 0 0 / .35);backdrop-filter:blur(8px) saturate(108%);'
-  ),
-  rule('shell.fullscreen-sheet', noBlur, 'lite'),
+  rule('shell.fullscreen-sheet', `${whaleOverlayPanel}color:${ink};box-shadow:0 12px 34px rgb(0 0 0 / .35);`),
   rule(
     'shell.moving-edge',
     `content:"";position:absolute;inset-block:0;width:2px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,rgb(255 255 255 / .55));box-shadow:0 0 26px color-mix(in srgb,var(--dss-whale-accent) 30%,transparent);`
@@ -199,32 +196,30 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.account-anchor', 'anchor-name:--dss-whale-account-column;'),
   rule(
     'overlay.account-menu',
-    `left:calc(anchor(--dss-whale-account-column right) + 8px);bottom:max(12px,calc(anchor(--dss-whale-account-column bottom) + 8px));align-self:end;border-top:.5px solid var(--dsw-alias-border-l2);border-radius:3px;padding:8px;background:${plate};box-shadow:${popShadow};`
+    `left:calc(anchor(--dss-whale-account-column right) + 8px);bottom:max(12px,calc(anchor(--dss-whale-account-column bottom) + 8px));align-self:end;border-top:.5px solid var(--dsw-alias-border-l2);border-radius:3px;padding:8px;box-shadow:${popShadow};`
   ),
   rule('overlay.account-marks', `content:"";position:absolute;inset:4px;pointer-events:none;background:${ticks.replaceAll('18px', '11px')};`),
   rule('shell.search', `background:rgb(255 255 255 / .05);border:.5px solid rgb(255 255 255 / .12);border-radius:2px;box-shadow:none;color:${ink};`),
   rule('shell.row-hover', rowHover),
   rule('shell.row-current', rowActive),
-  rule('overlay.dock-float', `background:var(--dss-whale-menu);color:${ink};border:.5px solid var(--dss-whale-edge-3);border-radius:4px;`),
+  rule('overlay.dock-float', `${whaleOverlayPanel}color:${ink};border:.5px solid var(--dss-whale-edge-3);border-radius:4px;`),
   rule('overlay.dock-float-active', 'border-color:var(--dss-whale-line);'),
   rule('settings.mask', `background:rgb(4 5 7 / .22);${noBlur}`),
   rule(
     'settings.panel',
-    `background:linear-gradient(180deg,rgb(255 255 255 / .035),transparent 42%),rgb(12 14 20 / .90);backdrop-filter:blur(12px) saturate(110%);box-shadow:inset 1px 0 rgb(255 255 255 / .10),inset -1px 0 rgb(0 0 0 / .35),inset 0 1px rgb(255 255 255 / .14),0 0 0 1px rgb(255 255 255 / .14),0 10px 26px rgb(0 0 0 / .34),0 34px 72px rgb(0 0 0 / .30);`
+    `${whaleOverlayPanel}box-shadow:inset 1px 0 rgb(255 255 255 / .10),inset -1px 0 rgb(0 0 0 / .35),inset 0 1px rgb(255 255 255 / .14),0 0 0 1px rgb(255 255 255 / .14),0 10px 26px rgb(0 0 0 / .34),0 34px 72px rgb(0 0 0 / .30);`
   ),
   rule(
     'settings.panel',
-    '--dss-whale-settings-solid:#0c0e14;--dsw-alias-label-primary:rgb(248 250 255 / .98);--dsw-alias-label-secondary:rgb(232 238 246 / .82);--dsw-alias-label-tertiary:rgb(214 222 232 / .74);text-shadow:0 1px 2px rgb(0 0 0 / .65);',
+    '--dsw-alias-label-primary:rgb(248 250 255 / .98);--dsw-alias-label-secondary:rgb(232 238 246 / .82);--dsw-alias-label-tertiary:rgb(214 222 232 / .74);text-shadow:0 1px 2px rgb(0 0 0 / .65);',
     'dark'
   ),
   rule(
     'settings.panel',
-    '--dss-whale-settings-solid:#f6f7fa;background:linear-gradient(180deg,rgb(255 255 255 / .5),transparent 42%),rgb(246 247 250 / .96);text-shadow:none;box-shadow:inset 0 1px rgb(255 255 255 / .90),0 0 0 1px rgb(20 22 26 / .12),0 10px 26px rgb(15 18 24 / .16),0 34px 72px rgb(15 18 24 / .14);',
+    'text-shadow:none;box-shadow:inset 0 1px rgb(255 255 255 / .90),0 0 0 1px rgb(20 22 26 / .12),0 10px 26px rgb(15 18 24 / .16),0 34px 72px rgb(15 18 24 / .14);',
     'light'
   ),
-  // 无法采样后景时只把底漆做实，保留上层高光、棱边和投影，避免正文穿字。
-  rule('settings.panel', 'background-color:var(--dss-whale-settings-solid);backdrop-filter:none;-webkit-backdrop-filter:none;', 'lite'),
-  rule('settings.solid', 'background-color:var(--dss-whale-settings-solid);'),
+  rule('settings.panel', whaleSolidOverlaySurface, 'lite'),
   rule('settings.plane', whaleModalPlane()),
   rule('settings.clear', `background:transparent;${noBlur}`),
   rule('settings.title', 'letter-spacing:.14em;text-transform:uppercase;'),
@@ -247,6 +242,5 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   ),
   rule('settings.choice-hover', '&:not(:active,:disabled,[aria-disabled="true"]) {--dss-whale-row-fill:var(--dss-whale-control-hover);}'),
   rule('settings.choice-active', '--dss-whale-bar-width:100%;--dss-whale-row-fill:var(--dss-whale-control-selected);box-shadow:none;'),
-  rule('shell.unblurred', noBlur),
   rule('shell.unshadowed', 'box-shadow:none;')
 ]

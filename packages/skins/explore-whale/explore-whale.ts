@@ -43,7 +43,7 @@ export const exploreWhaleColors = {
   base: { light: 'rgba(223, 225, 229, 0)', dark: 'rgba(13, 14, 16, 0)' },
   layer1: { light: 'rgba(255, 255, 255, 0.58)', dark: 'rgba(27, 28, 32, 0.52)' },
   layer2: { light: 'rgba(242, 243, 246, 0.52)', dark: 'rgba(35, 37, 42, 0.46)' },
-  overlay: { light: 'rgba(255, 255, 255, 0.93)', dark: 'rgba(22, 23, 27, 0.90)' },
+  overlay: { light: 'rgba(246, 247, 250, 0.96)', dark: 'rgba(12, 14, 20, 0.90)' },
   edge1: { light: 'rgba(20, 22, 26, 0.10)', dark: 'rgba(255, 255, 255, 0.07)' },
   edge2: { light: 'rgba(20, 22, 26, 0.17)', dark: 'rgba(255, 255, 255, 0.13)' },
   label: { light: '#14181b', dark: '#f2f4f7' },

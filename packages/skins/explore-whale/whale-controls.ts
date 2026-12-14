@@ -22,6 +22,7 @@
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
 import { exploreWhaleColors as colors, whaleModalPlane, whalePlaneRim } from './explore-whale.ts'
+import { whaleOverlayPanel, whaleOverlaySurface, whaleSolidOverlaySurface } from './whale-overlay.ts'
 import { whaleStuds } from './whale-primitives.ts'
 
 const fieldChrome = 'border: 1px solid var(--dss-whale-edge-3); border-radius: 2px; color: var(--dss-whale-label);'
@@ -34,8 +35,8 @@ export const whaleControlRules = [
     css: `
     --dss-whale-label: ${colors.label.light}; --dss-whale-muted: ${colors.secondary.light};
     --dss-whale-rule: ${colors.edge2.light}; --dss-whale-layer: ${colors.layer1.light}; --dss-whale-tile: ${colors.layer2.light};
-    --dss-whale-dialog: ${colors.overlay.light}; --dss-whale-error: ${colors.error.light};
-    --dss-whale-panel: rgb(255 255 255 / 68%); --dss-whale-bracket: rgb(20 22 26 / 22%);
+    --dss-whale-dialog: var(--dss-whale-overlay-fill); --dss-whale-error: ${colors.error.light};
+    --dss-whale-panel: var(--dss-whale-overlay-fill); --dss-whale-bracket: rgb(20 22 26 / 22%);
     --dss-whale-depth: inset 0 1px rgb(255 255 255 / 90%), inset 0 -1px rgb(15 18 24 / 8%), 4px 8px 18px rgb(15 18 24 / 12%);
     --dss-whale-mark: linear-gradient(var(--dss-whale-bracket) 0 0);
     --dss-whale-row-height: 2.5rem; --dss-whale-control-height: 1.75rem; --dss-whale-control-size: .75rem;
@@ -47,8 +48,8 @@ export const whaleControlRules = [
     css: `
     --dss-whale-label: ${colors.label.dark}; --dss-whale-muted: ${colors.secondary.dark};
     --dss-whale-rule: ${colors.edge2.dark}; --dss-whale-layer: ${colors.layer1.dark}; --dss-whale-tile: ${colors.layer2.dark};
-    --dss-whale-dialog: ${colors.overlay.dark}; --dss-whale-error: ${colors.error.dark};
-    --dss-whale-panel: rgb(16 17 20 / 62%); --dss-whale-bracket: rgb(255 255 255 / 18%);
+    --dss-whale-dialog: var(--dss-whale-overlay-fill); --dss-whale-error: ${colors.error.dark};
+    --dss-whale-panel: var(--dss-whale-overlay-fill); --dss-whale-bracket: rgb(255 255 255 / 18%);
     --dss-whale-depth: inset 0 1px rgb(255 255 255 / 8%), inset 0 -1px rgb(0 0 0 / 45%), 4px 8px 18px rgb(0 0 0 / 35%);
   `
   },
@@ -82,8 +83,8 @@ export const whaleControlRules = [
     part: 'settings.panel',
     css: `
     position: relative; box-sizing: border-box; gap: .25rem; padding: clamp(.875rem, 2.5%, 1.25rem);
-    border: 1px solid var(--dss-whale-bracket); border-radius: 2px; background: var(--dss-whale-panel);
-    color: var(--dss-whale-label); box-shadow: var(--dss-whale-depth); backdrop-filter: blur(8px);
+    border: 1px solid var(--dss-whale-bracket); border-radius: 2px; ${whaleOverlayPanel}
+    color: var(--dss-whale-label); box-shadow: var(--dss-whale-depth);
   `
   },
   {
@@ -103,7 +104,7 @@ export const whaleControlRules = [
     background: repeating-linear-gradient(90deg, var(--dss-whale-bracket) 0 1px, transparent 1px 5px); content: ''; pointer-events: none;
   `
   },
-  { part: 'settings.panel', when: 'lite', css: 'background: var(--dss-whale-surface-base, Canvas); backdrop-filter: none; box-shadow: none;' },
+  { part: 'settings.panel', when: 'lite', css: `${whaleSolidOverlaySurface}box-shadow:none;` },
   { part: 'settings.card.surface', css: 'background-color: var(--dss-whale-layer); border-color: var(--dss-whale-edge-3);' },
   { part: 'settings.overlay.surface', css: 'background-color: var(--dss-whale-layer); color: var(--dss-whale-label);' },
   {
@@ -175,7 +176,11 @@ export const whaleControlRules = [
     }
   `
   },
-  { part: 'field.picker', when: 'lite', css: '--dss-whale-menu-filter:none;--dss-whale-menu:var(--dss-whale-menu-lite);' },
+  {
+    part: 'field.picker',
+    when: 'lite',
+    css: '--dss-whale-overlay-filter:none;--dss-whale-overlay-bg:var(--dss-whale-overlay-sheen),var(--dss-whale-overlay-solid);'
+  },
   { part: 'field.focus', css: 'border-color: var(--dss-whale-focus-ink);' },
   {
     part: 'field.disabled',
@@ -302,14 +307,14 @@ export const whaleControlRules = [
     part: 'dialog.surface',
     css: `
     gap: .625rem; padding: clamp(.875rem, 3%, 1.25rem); border: 1px solid var(--dss-whale-bracket); border-block-start: 2px solid var(--dss-whale-line);
-    border-radius: 2px; background: var(--dss-whale-dialog); color: var(--dss-whale-label); box-shadow: var(--dss-whale-depth); text-shadow: none;
+    border-radius: 2px; ${whaleOverlayPanel} color: var(--dss-whale-label); box-shadow: var(--dss-whale-depth); text-shadow: none;
     ${whaleModalPlane()}
   `
   },
-  { part: 'dialog.surface', when: 'lite', css: 'background: var(--dss-whale-surface-base, Canvas); box-shadow: none;' },
+  { part: 'dialog.surface', when: 'lite', css: `${whaleSolidOverlaySurface}box-shadow:none;` },
   { part: 'dialog.title', css: 'font-size: 1rem; line-height: 1.4;' },
-  { part: 'popover.plate', css: 'background: var(--dss-whale-menu); backdrop-filter: var(--dss-whale-menu-filter);' },
-  { part: 'popover.plate', when: 'lite', css: 'background:var(--dss-whale-menu-lite);backdrop-filter:none;' },
+  { part: 'popover.plate', css: whaleOverlaySurface },
+  { part: 'popover.plate', when: 'lite', css: whaleSolidOverlaySurface },
   { part: 'popover.elevation', css: 'box-shadow: var(--dss-whale-elevation-prominent);' },
   { part: 'popover.elevation.panel', css: 'box-shadow: var(--dss-whale-elevation-panel);' },
   { part: 'popover.elevation.compact', css: 'box-shadow: var(--dss-whale-shadow-3);' },

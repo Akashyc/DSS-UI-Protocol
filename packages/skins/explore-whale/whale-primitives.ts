@@ -13,6 +13,7 @@
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
 import { controlPressed, exploreWhaleColors, whaleModalPlane } from './explore-whale.ts'
+import { whaleOverlayPanel, whaleOverlayRules, whaleOverlaySurface, whaleSolidOverlaySurface } from './whale-overlay.ts'
 
 const tint = (percent: number, other = 'transparent') => `color-mix(in srgb, var(--dss-whale-accent) ${percent}%, ${other})`
 // 分开内影和外影，适配端可在消费元素处插入它局部重绑的发丝线，而非继承 body 上已经求值的阴影。
@@ -44,7 +45,6 @@ const palette = {
   'input-major': ['rgb(255 255 255 / 62%)', 'rgb(31 33 38 / 55%)'],
   bubble: ['rgb(232 234 238 / 56%)', 'rgb(42 44 50 / 50%)'],
   'bubble-highlight': [tint(14), tint(20)],
-  menu: ['rgb(255 255 255 / 93%)', 'rgb(20 21 25 / 90%)'],
   'menu-lite': ['#ffffff', '#141519'],
   tip: ['rgb(250 250 251 / 97%)', 'rgb(28 29 34 / 95%)'],
   selector: ['rgb(240 241 244 / 80%)', 'rgb(47 49 55 / 78%)'],
@@ -121,6 +121,7 @@ export const whaleStuds = studCorners.map((p) => `${stud} ${p} / 3px 3px no-repe
 
 /** 旧操作终端的基础材质与通用控件终态；部位名称可单独绑定，CSS 仅含声明。 */
 export const whalePrimitiveRules: readonly SurfaceRule[] = [
+  ...whaleOverlayRules,
   { part: 'progress.grid', css: 'block-size:4px;border-radius:0;mask-image:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px);' },
   { part: 'progress.breakdown', css: 'gap:0;& > * {min-inline-size:0;border-radius:0;}' },
   {
@@ -129,7 +130,6 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
     --dss-whale-radius-panel:4px; --dss-whale-radius-xl:6px; --dss-whale-radius-lg:6px;
     --dss-whale-radius-md:4px; --dss-whale-radius-sm:3px; --dss-whale-radius-xs:2px;
     --dss-whale-stroke-size:.5px; --dss-whale-elevation-stroke:0 0 0 var(--dss-whale-stroke-size) var(--dss-whale-elevation-ink);
-    --dss-whale-menu-filter:blur(14px) saturate(115%);
     --dss-whale-rail-size:5px; --dss-whale-scroll-thumb:var(--dss-whale-line);`
   },
   {
@@ -147,8 +147,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'typography.monospace', css: 'text-shadow:none;' }, // C1434–1441
 
   // C717–738、C565–606、C2411–2459、C2593–2635。命中行和子菜单锚点不动。
-  { part: 'menu.surface', css: 'background:var(--dss-whale-menu);' },
-  { part: 'menu.surface', when: 'lite', css: 'background:var(--dss-whale-menu-lite);backdrop-filter:none;' },
+  { part: 'menu.surface', css: whaleOverlaySurface },
   { part: 'menu.group.heading', css: 'color:var(--dss-whale-muted);' },
   { part: 'menu.group.stuck', css: 'background-color:var(--dss-whale-menu-heading);border-radius:var(--dss-whale-radius-xs);' },
   { part: 'menu.viewport', css: 'scrollbar-width:none;' },
@@ -204,7 +203,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'limits.depth-value', css: 'padding-inline-start:10px;' },
 
   // C3334–3338、C3382–3398：标准确认板与非输入栏主按钮。保留可用性、焦点和禁用弱化。
-  { part: 'modal.panel', css: 'background:var(--dss-whale-menu); backdrop-filter:blur(14px);' },
+  { part: 'modal.panel', css: whaleOverlayPanel },
   // 首启、预览版说明与快捷键的内容区自带底距。取消这三类外壳的整板淡入，仅播放外框入场。
   { part: 'modal.content-inset', css: 'padding-block-end:0;animation-name:none;' },
   // 这两种确认框只撤销整板淡入，正文和底栏继续使用宿主的原始间距。
@@ -212,7 +211,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'modal.plane', css: whaleModalPlane() },
   // 快捷键弹窗的 30px 下移由原生定位保留。
   { part: 'modal.shortcut-plane', css: whaleModalPlane() },
-  { part: 'modal.panel', when: 'lite', css: 'background:var(--dss-whale-menu-lite);backdrop-filter:none;' },
+  { part: 'modal.panel', when: 'lite', css: whaleSolidOverlaySurface },
   {
     part: 'button.primary.outline',
     css: '--dss-whale-button-ink:var(--dss-whale-accent-text);--dss-whale-button-edge:78%;--dss-whale-button-stud:100%;'
