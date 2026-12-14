@@ -105,6 +105,7 @@ const enabled = ':not(:disabled):not([aria-disabled="true"])'
 const settings = '[role="dialog"][data-shortcut-modal="settings"]'
 const settingsBody = `${settings} > [class*="_options"]`
 const pluginRow = '[data-slot="main"] [data-plugin-rows] > ul > li[data-plugin-row]'
+const subagentConfig = '[data-slot="main"] [data-plugin-item-detail="subagent"] [data-plugin-config] [data-slot="plugins.item"]'
 // rc.5 共用 Switch（1ik0f）：不占用 ::after，团队模式用它把宿主点击区延伸至整行。
 const switchThumb = 'span._thumb_1ik0f_33'
 const nativeSwitch = `button._switch_1ik0f_5[role="switch"]:is([aria-checked="false"],[aria-checked="true"]):has(> ${switchThumb})${outsideLocal}`
@@ -112,8 +113,7 @@ const nativeSwitch = `button._switch_1ik0f_5[role="switch"]:is([aria-checked="fa
 const generalSwitch = `${settings} [data-slot="settings.general.item"] > :is(.uYSObG_row,.jxYm2G_row,.Pt1bsG_row,.gi5gtW_row) > ${nativeSwitch}`
 const switchStuds = `:is(${generalSwitch},
   ${settingsBody} [class*="_modelReasoningHead_"] > ${nativeSwitch},
-  [data-slot="main"] [data-plugin-item-detail="subagent"] [data-plugin-config] [data-slot="plugins.item"]
-    [class*="_toggleRow_"]:has(> [class*="_toggleLabel_"]) > ${nativeSwitch},
+  ${subagentConfig} [class*="_toggleRow_"]:has(> [class*="_toggleLabel_"]) > ${nativeSwitch},
   ${pluginRow} ${nativeSwitch},
   [data-slot="main"] :is([data-plugin-package], [data-plugin-detail]) span[class*="_bundleToggle_"] > ${nativeSwitch})`
 export const whaleNativeSwitchBindings: SurfaceBindings = {
@@ -134,22 +134,34 @@ const dialogCard = ':is([role="dialog"],[role="alertdialog"])[aria-modal="true"]
 
 // 动态 Client 的模型类用「hash_部位」，同版的 Windows 与 npm 哈希也不同。用模型页独有的尾槽锁定部位。
 const modelPart = (part: string) => `:is([class*="_${part}_"],[class$="_${part}"],[class*="_${part} "])`
-// 只识别自带底距的首启步骤和快捷键主弹窗。普通确认框与行内编辑器沿用各自的间距。
-const stepBody = `> div${modelPart('content')} > h2[tabindex="-1"] + div${modelPart('body')}`
-const onboardingPanel = `${modal}${dialogCard}[aria-label]:not([data-shortcut-modal]):has(
-  ${stepBody} ${modelPart('editorActions')} > button${modelPart('primaryButton')},
-  ${stepBody} > div${modelPart('copy')} ~ div${modelPart('actions')} > button)`
+// 0.3.0-rc.1 的遮罩和面板改用哈希前缀。只给相邻的宿主面板按内容识别部位，排除第三方插件容器。
+const modalMask = `[role="presentation"] > [aria-hidden="true"]${modelPart('mask')}`
+const hostStep = `${outsideLocal}:not(:where([data-plugin]:not([data-plugin^="@deepseek-ai/"]) *))`
+const stepPanel = `${modalMask} + ${modelPart('dialog')}`
+// 手动首启聚焦输入框，只有预览版说明要求标题能接收焦点。
+const stepTitle = `> div${modelPart('content')} > h2`
+const stepBody = `+ div${modelPart('body')}`
+const onboardingPanel = `:is(${modal}, ${stepPanel})${dialogCard}[aria-label]:not([data-shortcut-modal])${hostStep}:has(
+  ${stepTitle} ${stepBody} ${modelPart('editorActions')} > button${modelPart('primaryButton')},
+  ${stepTitle}[tabindex="-1"] ${stepBody} > div${modelPart('copy')} ~ div${modelPart('actions')} > button)`
 const shortcutsPanel = `${dialogCard}[data-shortcut-modal="shortcuts"]`
+const shortcutReference = `${shortcutsPanel}${hostStep}:has(> div > footer > button)`
 
-const models = `${settings} [data-slot="settings.section"] > div:has(> [data-slot="settings.models.footer"])`
+// 模型页可直接挂在设置插槽下，也可由宿主包一层。两种结构都用模型页自己的尾槽确认归属。
+const section = `${settings} [data-slot="settings.section"] > div`
+const modelSection = `${section}[data-plugin="@deepseek-ai/dsh-client-ui-settings-models"] > div${modelPart('section')}`
+const models = `:is(${section},${modelSection}):has(> [data-slot="settings.models.footer"])`
 const editorFooter = `${models} div${modelPart('editorActions')}:not(:where([data-slot^="settings.models."] *))`
 const providerRowActions = `${models} > ul > li > div > span${modelPart('rowActions')}`
 const modelSubmit = `${editorFooter} > button${modelPart('primaryButton')}${ordinary}`
 const modelRemove = `${providerRowActions} > button${modelPart('dangerButton')}${ordinary}`
 const modelSecondary = `button${modelPart('secondaryButton')}${ordinary}`
 const modelEdit = `${providerRowActions} > ${modelSecondary}`
-const modelAdd = `${models} ${modelPart('modelCatalog')}:not(:where([data-slot^="settings.models."] *)) > button${modelPart('addModelButton')}${ordinary}`
-const providerAdd = `${models} > button${modelPart('addButton')}${ordinary}`
+const modelFold = `div${modelPart('editor')} > section${modelPart('fold')} > div${modelPart('foldBody')}`
+const modelAdd = `${models} :is(${modelPart('modelCatalog')},${modelFold}):not(:where([data-slot^="settings.models."] *))
+  > button${modelPart('addModelButton')}${ordinary}`
+const providerActions = `${models} > div${modelPart('addBlock')} > div${modelPart('addActions')}`
+const providerAdd = `:is(${models},${providerActions}) > button${modelPart('addButton')}${ordinary}`
 
 // rc.5 主包 Button。限定真实变体，排除图标操作、选择控件和插件自有区域。带图标的文字按钮仍可命中。
 const sharedButton = `button._button_1ulci_2${ordinary}:not([role],[aria-checked],[data-plugin-row] *,[class*="_guideClose"],:is([aria-label],[title]):has(> :is(svg,[class*="_icon_1ulci_"]):only-child))`
@@ -167,14 +179,13 @@ const taskDialog = `${modal}${dialogCard}${modelPart('confirmDialog')}:has(> div
 const taskActions = `${taskDialog} > ${modelPart('footer')} > div${modelPart('confirmActions')}`
 const taskDelete = `${taskActions} > ${sharedButton}${modelPart('deleteButton')},
   ${taskActions} > button[data-modal-autofocus]:first-child + ${sharedButton}:last-child`
-// 0.3.0-rc.1 的遮罩与面板类名改用哈希前缀。只在相邻模态框内有归档活动列表时接入。
+// 只在相邻模态框内有归档活动列表时接入。
 const archiveActivity = `ul${modelPart('archiveActivity')}`
-const archiveMask = `[role="presentation"] > [aria-hidden="true"]${modelPart('mask')}`
 const archiveCard = `${dialogCard}${modelPart('dialog')}:not([data-shortcut-modal])${outsideLocal}`
-const archiveDialog = `${archiveMask} + ${archiveCard}:has(${archiveActivity})`
+const archiveDialog = `${modalMask} + ${archiveCard}:has(${archiveActivity})`
 const rc5ConfirmationMask = `._mask_1ytzq_18:has(+ ${dialogCard} ${archiveActivity},
   + ${dialogCard}${modelPart('confirmDialog')} p:is(${modelPart('confirmPrompt')},${modelPart('confirmTitle')}))`
-export const confirmationMask = `:is(${rc5ConfirmationMask}, ${archiveMask}:has(+ ${archiveCard} ${archiveActivity}))::after`
+export const confirmationMask = `:is(${rc5ConfirmationMask}, ${modalMask}:has(+ ${archiveCard} ${archiveActivity}))::after`
 
 // 宿主适配只在按钮挂入或结构变化时识别形态。悬停、按下、焦点、禁用仍交给 CSS。
 export const hostButtonAttribute = 'data-dss-whale-host-button'
@@ -223,9 +234,15 @@ const scrollThumb = (state: string) => `${whaleHostScrollbars}[${state}]::-webki
 // 设置正文，不跨到设置导航、外观分段、共享 Modal 按钮或系统弹出的 <option>。
 const keyFrame = `${settingsBody} div[class*="_keyInput"]:has(> input[autocomplete="new-password"])`
 const toggleRow = `${settingsBody} [class*="_toggleRow"]:has(> button[role="switch"])${outsideLocal}`
-const fieldButton = `${settingsBody} ._field_181ew_3 button:is(._helpButton_181ew_41,._reset_181ew_94)${ordinary}`
-const depthLabel = `${settingsBody} [role="region"][id="plugin-config-subagent-depth-help"] table th[scope="row"]${outsideLocal}`
-const accountNotice = `aside[data-front][style*="--notice-depth"][style*="--notice-scale"]:has(> [role="status"] + button[aria-label])${outsideLocal}`
+// 0.3.0-rc.1 将运行限制放在子智能体插件详情。保留设置面板入口，不扩展到其他插件的表单。
+const limitsField = `${subagentConfig} ${modelPart('limits')} > ${modelPart('limit')} > ${modelPart('field')}`
+const fieldButton = `:is(${settingsBody} ._field_181ew_3 button:is(._helpButton_181ew_41,._reset_181ew_94),
+  ${limitsField} button:is(${modelPart('helpButton')},${modelPart('reset')}))${ordinary}`
+const depthLabel = `:is(${settingsBody},${subagentConfig}) [role="region"][id="plugin-config-subagent-depth-help"] table th[scope="row"]${outsideLocal}`
+// 账户通知的可选操作区与正文同层，后层卡片只保留外壳。
+const noticeActions = `div${modelPart('actions')}`
+const accountNotice = `aside[data-front][style*="--notice-depth"][style*="--notice-scale"]:has(
+  > [role="status"] + button[aria-label], > [role="status"] + ${noticeActions} + button[aria-label])${outsideLocal}`
 const installOptions = `${modal} [class*="_optionsRow"]:has(> button[aria-haspopup="dialog"][aria-expanded])`
 const action = `:is(${fieldButton},${toggleRow},${pluginRow})`
 
@@ -264,12 +281,12 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'host.scrollbar.rail-x': scrollThumb('data-dss-whale-rail="x"'),
   'host.scrollbar.rail-y': scrollThumb('data-dss-whale-rail="y"'),
   'account.notice': accountNotice,
-  'account.notice.covered': `${accountNotice}[data-front="false"][aria-hidden="true"] > :is([role="status"],button[aria-label])`,
+  'account.notice.covered': `${accountNotice}[data-front="false"][aria-hidden="true"] > :is([role="status"],${noticeActions},button[aria-label])`,
   'limits.depth-label': depthLabel,
   'limits.depth-value': `${depthLabel} + td`,
-  'modal.panel': `${modal}, ${archiveDialog}`,
+  'modal.panel': `${modal}, ${archiveDialog}, ${onboardingPanel}, ${stepPanel}${shortcutReference}`,
   'modal.confirmation': `${taskDialog}, ${modal}${dialogCard}:has(${archiveActivity}), ${archiveDialog}`,
-  'modal.content-inset': `${onboardingPanel}, ${shortcutsPanel}:has(> div > footer > button)`,
+  'modal.content-inset': `${onboardingPanel}, ${shortcutReference}`,
   'modal.plane': `${modal}:not([data-shortcut-modal]), [role="presentation"] > [aria-hidden="true"] + ${dialogCard}:not([data-shortcut-modal])`,
   'modal.shortcut-plane': shortcutsPanel,
   'host.feedback.selected': `${feedbackChip}[aria-pressed="true"]`,

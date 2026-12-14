@@ -68,7 +68,7 @@ const quietPanels = (scope: string) => `
   ${scope} ${confirmationMask} {animation-name:none;}`
 const panelPolicy = `${quietPanels(scopes.lite)}
   @media (prefers-reduced-motion:reduce),(forced-colors:active){${quietPanels(base)}}
-  @media (forced-colors:active){${base} :is(${whalePrimitiveBindings['modal.confirmation']}){animation-name:none;}}`
+  @media (forced-colors:active){${base} :is(${whalePrimitiveBindings['modal.confirmation']},${whalePrimitiveBindings['modal.content-inset']}){animation-name:none;}}`
 const settingsFields = renderWhaleSurfaceBindings(settingsFieldBindings, scopes)
 const hostButton = (role: string) => `button[${hostButtonAttribute}~="${role}"]`
 const buttons = renderWhaleButtonStyles(scopes, {

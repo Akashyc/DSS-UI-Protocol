@@ -7,7 +7,8 @@ const nativeGapPx = 4
 const extension = selectionMenuGapPx - nativeGapPx
 // 功能包的 CSS Module 名可为 _row_hash 或 scope_row；Menu 本身沿用本版公共组件哈希。
 const cssPart = (name: string) => `:is([class*="_${name}_"],[class$="_${name}"],[class*="_${name} "])`
-const body = '[role="dialog"][data-shortcut-modal="settings"] > div[class*="_options"] > [data-slot="settings.section"]'
+const options = '[role="dialog"][data-shortcut-modal="settings"] > div[class*="_options"]'
+const body = `${options} > [data-slot="settings.section"]`
 const general = `${body} [data-slot="settings.general.item"]`
 const row = `${general} > div${cssPart('row')}`
 const anchor = `${row} > span._root_70kcw_1`
@@ -46,7 +47,9 @@ export function syncSettingsSelectionMenus(root: HTMLElement, clear = false) {
 
 const searchLabel = `${body} [data-slot="settings.plugins.tab"] .qgYWUG_catalog > label.qgYWUG_search`
 const catalogSearch = `${searchLabel} > input[type="search"]`
-const shortcuts = `${general} > div${cssPart('setting')}:has(> button[aria-keyshortcuts])`
+// 0.3.0-rc.1 在设置区与交互分组内都增加了插件容器。只认领快捷键插件提供的设置行。
+const interaction = `${options} [data-slot="settings.general.group.interaction.item"] > [data-plugin="@deepseek-ai/dsh-client-ui-shortcuts"]`
+const shortcuts = `:is(${general},${interaction}) > div${cssPart('setting')}:has(> button[aria-keyshortcuts])`
 const saveFooter = `${body} div${cssPart('form')} > div${cssPart('footer')}`
 export const settingsShortcutButton = `${shortcuts} > button[aria-keyshortcuts]`
 export const settingsSaveButton = `${saveFooter} > button${cssPart('save')}`
