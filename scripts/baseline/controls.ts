@@ -88,6 +88,7 @@ export function compareControls(frozen: Frozen, host: Extraction, proofs: Map<st
         ? {
             ...location(target),
             id: componentId(directory ?? '', target.exportName),
+            structure: target.structure,
             props: target.props,
             unresolvedProps: target.unresolvedProps,
             styleReferences: target.styleReferences

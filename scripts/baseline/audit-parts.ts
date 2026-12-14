@@ -70,7 +70,12 @@ export function auditParts(host: Extraction, diff: Comparison) {
       const rows = sources.flatMap((source) => source.classes.filter((entry) => entry.local === item.local))
       const candidates = unique(rows.flatMap((row) => row.candidates.map((entry) => entry.className)))
       const aliases = diff.dss07.bindings.find((entry) => entry.id === item.id)?.refs ?? []
-      const previous = unique([...(item.previous ? [item.previous] : []), ...aliases.filter((ref) => ref.kind === 'exact').map((ref) => ref.value)])
+      const recorded = 'aliases' in item && Array.isArray(item.aliases) ? item.aliases : []
+      const previous = unique([
+        ...recorded,
+        ...(item.previous ? [item.previous] : []),
+        ...aliases.filter((ref) => ref.kind === 'exact').map((ref) => ref.value)
+      ])
       const current = sheet?.compiled.length === 1 && sheet.selectors.length ? item.current : null
       const ambiguous = item.status === 'ambiguous' || rows.length > 1 || candidates.length > 1
       const before: AuditPart['previousStates'] = item.status === 'state' && 'before' in item && Array.isArray(item.before) ? item.before : undefined

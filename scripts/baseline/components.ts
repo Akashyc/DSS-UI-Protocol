@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { posix } from 'node:path'
 
 import ts from 'typescript'
@@ -190,6 +191,26 @@ function references(body: ts.Node, css: Map<string, string>) {
 
 export type InspectFile = (source: ts.SourceFile, index: ReturnType<typeof indexFile>) => void
 
+/** 保留标签、嵌套、条件及事件声明的指纹。单个按钮拆为多个操作目标时，即使仍引用原类名也要复核。 */
+function renderSignature(body: ts.ConciseBody) {
+  const hash = createHash('sha256')
+  const printer = ts.createPrinter({ removeComments: true })
+  const source = body.getSourceFile()
+  function visit(node: ts.Node) {
+    if (
+      ts.isJsxOpeningElement(node) ||
+      ts.isJsxClosingElement(node) ||
+      ts.isJsxSelfClosingElement(node) ||
+      (ts.isCallExpression(node) && /^(?:React\.)?(?:createElement|createPortal)$/u.test(node.expression.getText()))
+    ) {
+      hash.update(printer.printNode(ts.EmitHint.Unspecified, node, source)).update('\n')
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(body)
+  return hash.digest('hex')
+}
+
 /** 提取一个已核对来源的宿主包。对照基线时复用同一棵语法树，保留未能确认渲染实现的导出证据。 */
 export function extractComponents(files: ReadonlyMap<string, string>, issues: string[], inspect?: InspectFile) {
   const components = []
@@ -210,7 +231,7 @@ export function extractComponents(files: ReadonlyMap<string, string>, issues: st
       const line = source.getLineAndCharacterOfPosition(declaration.getStart()).line + 1
       const { fn, wrappers, propsType } = resolveRenderer(declaration, index)
       const refs = fn?.body && references(fn.body, index.css)
-      if (!fn || !refs?.renders) {
+      if (!fn?.body || !refs?.renders) {
         if (wrappers.length || propsType) issues.push(`${file}:${line} 无法确认 ${exportName} 的渲染实现`)
         continue
       }
@@ -221,6 +242,7 @@ export function extractComponents(files: ReadonlyMap<string, string>, issues: st
         file,
         line,
         wrappers,
+        structure: renderSignature(fn.body),
         ...properties(fn, propsType, index.types),
         styles: refs.styles,
         styleReferences: refs.styleReferences

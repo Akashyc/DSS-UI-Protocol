@@ -12,6 +12,8 @@ export type FrozenComponent = {
   id: string
   package: string
   file: string
+  materialFile?: string
+  structure?: string
   line: number
   name: string
   exportName: string
@@ -21,14 +23,30 @@ export type FrozenComponent = {
   cssClasses: string[]
   tokens: string[]
 }
-type Origin = { source: string; commit: string; dshSourceDate: string; dshVersion: string | null; license: string }
+export type Origin = {
+  source: string
+  commit: string
+  dshSourceDate: string
+  dshVersion: string | null
+  license: string
+  host?: Extraction['build']
+}
 type Token = { name: string; light?: string; dark?: string }
 export type StyleModule = {
   package: string
   file: string
-  classes: { local: string; className: string | null; ambiguous?: boolean }[]
+  classes: { local: string; className: string | null; ambiguous?: boolean; aliases?: string[] }[]
   rules: StyleRule[] | null
   compiled: boolean
+}
+
+/** 只取已采用构建的部位与编译名。图鉴模板只证明标本来源，不能推断某个安装包的散列。 */
+function adoptedModules(read: (path: string) => string, source: Origin) {
+  const record = JSON.parse(read('data/host-mappings.json')) as { schemaVersion: number; fingerprint: string; modules: StyleModule[] }
+  if (record.schemaVersion !== 1 || !record.fingerprint || record.fingerprint !== source.host?.fingerprint || !Array.isArray(record.modules)) {
+    throw new Error('已采用的构建与部位映射不一致')
+  }
+  return record.modules
 }
 
 /** 保留冻结清单的控件 ID 约定。行号、目录层级和编译散列只做证据，不进入控件标识。 */
@@ -45,16 +63,30 @@ export function moduleId(directory: string, file: string) {
 export function readFrozen(root = new URL('../../native/', import.meta.url)) {
   const read = (path: string) => readFileSync(new URL(path, root), 'utf8')
   const source = JSON.parse(read('source.json')) as Origin
-  const inventory = JSON.parse(read('data/components.json')) as { sourceDate: string; totals: { components: number }; components: FrozenComponent[] }
+  const inventory = JSON.parse(read('data/components.json')) as {
+    sourceDate: string
+    hostFingerprint?: string
+    totals: { components: number }
+    components: FrozenComponent[]
+  }
   const { components } = inventory
-  if (!/^[a-f0-9]{40}$/u.test(source.commit) || !source.dshSourceDate || source.dshSourceDate !== inventory.sourceDate || !read('DSH-UIUX-LICENSE').trim()) {
+  if (
+    !/^[a-f0-9]{40}$/u.test(source.commit) ||
+    !source.dshSourceDate ||
+    source.dshSourceDate !== inventory.sourceDate ||
+    source.license !== 'DSH-UIUX-LICENSE' ||
+    !read('DSH-UIUX-LICENSE').trim()
+  ) {
     throw new Error('无法核对冻结清单的来源、快照日期或许可')
   }
   if (!components.length || components.length !== inventory.totals.components || new Set(components.map((item) => item.id)).size !== components.length) {
     throw new Error('冻结控件清单缺项或标识重复')
   }
   if (components.some((item) => !item.id || !item.package || !item.exportName || !item.file)) throw new Error('冻结控件缺少标识、包、导出或文件名')
-  const { groups } = JSON.parse(read('data/tokens.json')) as { groups: Record<string, { tokens: Token[] }> }
+  const { groups, hostFingerprint } = JSON.parse(read('data/tokens.json')) as { hostFingerprint?: string; groups: Record<string, { tokens: Token[] }> }
+  if (source.host?.fingerprint !== inventory.hostFingerprint || source.host?.fingerprint !== hostFingerprint) {
+    throw new Error('原生来源、组件或主题记录来自不同构建')
+  }
   const tokens = Object.values(groups).flatMap((group) => group.tokens)
   const materials = readMaterials(components, root)
   const styles = readFrozenStyles(root)
@@ -84,7 +116,8 @@ export function readFrozen(root = new URL('../../native/', import.meta.url)) {
     }
     modules.set(file, sheet)
   }
-  return { source, components, modules: [...modules.values()], tokens, materials, issues: [...materials.issues, ...styles.issues] }
+  const current = source.host ? adoptedModules(read, source) : [...modules.values()]
+  return { source, components, modules: current, tokens, materials, issues: [...materials.issues, ...styles.issues] }
 }
 
 /** 同一次提取中的源码与编译证据。缺表或不能解析时保留 null，不能把空数组当作整表删除。 */

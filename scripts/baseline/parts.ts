@@ -48,6 +48,7 @@ function compareLocal(key: string, local: string, before: StyleModule, after: St
     local,
     status,
     previous: old?.className ?? null,
+    ...(old?.aliases?.length && { aliases: old.aliases }),
     current: next?.className ?? null,
     classChange,
     stateChange,

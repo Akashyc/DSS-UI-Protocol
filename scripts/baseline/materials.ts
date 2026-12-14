@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 
 import { layoutPages } from '../preview/specimen-page.ts'
 
-type Component = { id: string; package: string; file: string; exportName: string }
+type Component = { id: string; package: string; file: string; materialFile?: string; exportName: string }
 export type Entry = {
   id: string
   name: string
@@ -61,7 +61,7 @@ function componentIds(components: readonly Component[], names: string[], where: 
 /** 以资料引用的源文件和导出关联清单，多成员条目逐项保留缺口。 */
 export function linkEntry(components: readonly Component[], entry: Entry | undefined, where: string, issues: string[]) {
   const file = entry?.source.replace(/#L\d+(?:-L?\d+)?$/u, '')
-  const candidates = components.filter((component) => component.file === file)
+  const candidates = components.filter((component) => (component.materialFile ?? component.file) === file)
   const members = entry ? exportNames(entry.exportName) : []
   return { members, componentIds: componentIds(candidates, members, where, issues) }
 }

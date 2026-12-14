@@ -68,6 +68,31 @@ pnpm run preview
 
 ## 更新 DSH 原生基线
 
+### 一键更新
+
+DSH 升级后，在装好依赖的协议仓根目录运行 `pnpm run baseline:update`。命令用同一份安装包完成识别、提取、差异对照、图鉴生成与皮肤覆盖核对。无需下载第三方图鉴、提前构建组件库或启动 DSH。只读安装文件，不执行宿主脚本，不访问用户配置。
+
+首次核对或有多个安装位置时，建议先演练。第二条命令示范如何明确选择来源。
+
+```sh
+pnpm run baseline:update --dry-run
+pnpm run baseline:update --source "C:/Apps/DeepSeek Harness/resources/app.asar" --dry-run
+```
+
+先看 `dist/baseline/update.md`，程序可读取同目录的 `update.json`。按报告中的版本与指纹核对目标构建。每轮完整候选放在 `dist/baseline/candidate/`，其中 `diff.md` 列出受影响的控件与部位，`audit.md` 对照皮肤绑定，`dist/preview/native/index.html` 和 `dist/preview/whale/index.html` 可离线打开。
+
+| 结果                                  | 含义与处理                                                                                             |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `ready`                               | 候选满足采用条件。演练只写候选和报告，保留同一来源去掉 `--dry-run` 即可重新核对并采用。                |
+| `updated`                             | 已整组更新现用文件。报告列出实际变更路径。                                                             |
+| `unchanged`                           | 现用文件与本次结果一致。相同输入连续运行会保留上次采用时的差异报告，控制台显示本次无变化。             |
+| `review`                              | 需要人工核对。按报告检查缺失或有歧义的部位、结构与状态变化、标本关联和许可依据，现用文件保持原样。     |
+| `incomplete`、`unavailable`、`failed` | 安装包不完整、来源不可用或生成与写入中止。命令以非零状态退出。按本轮报告或控制台排除原因，再重新运行。 |
+
+通过核对后，更新 `native/source.json`、`native/data/` 下的 `components.json`、`tokens.json` 与 `host-mappings.json`、`packages/ui/foundation-tokens.ts`、`dist/reference/dsh-native-components.json` 及两份 `dist/preview/` 图鉴。先在独立目录生成完整结果，写入异常时按相反顺序恢复本轮已写入的文件。缺少完整候选时以本轮中止记录为准。
+
+只改变编译名且能唯一对应到原控件、部位与状态时，构建映射记录新名称及可追溯的旧名。新增控件缺少标本或皮肤绑定时会列出缺口。中文说明、交互样例、来源许可及人工编写的皮肤选择器仍由作者维护。命令不会改主仓副本、提交或发布。图鉴和映射核对不能代替实际宿主验收。
+
 ### 识别本机宿主构建
 
 在协议仓运行 `pnpm run baseline:scan`，从 Windows 的当前用户和系统程序目录查找 DeepSeek Harness。发现多个候选时会列出位置并停止。也可以直接指定安装目录、`resources/app.asar` 文件或包含 `package.json` 和 `dsh/` 的已解包应用根目录。
@@ -119,7 +144,7 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
 
 ### 维护冻结图鉴
 
-[来源记录](native/source.json)将上游固定为 [liuke101/dsh-UIUX](https://github.com/liuke101/dsh-UIUX) 的一个提交。`dshSourceDate` 是源码快照日期。`dshVersion` 目前为 `null`，不能据日期推定 DSH 发行版。`preview:native` 不下载上游，也不更新冻结基线。
+[来源记录](native/source.json)保留 [liuke101/dsh-UIUX](https://github.com/liuke101/dsh-UIUX) 的固定提交和标本快照日期 `dshSourceDate`。尚未采用本机数据时 `dshVersion` 为 `null`，不能据日期推定 DSH 发行版。采用后由 `host` 另记安装包版本、构建提交和指纹。`preview:native` 只读取仓内资料。
 
 1. **认清输入。** [基线数据](native/data/)提供组件清单、主题变量、中文说明和状态样例。[图鉴快照](native/gallery/)保留页面框架、分区顺序、局部样式表、静态资源与原始标本位置。生成时核对来源提交、源码快照日期及许可，无需本机 DSH、第三方仓库或上次生成的页面。
 2. **更新派生数据。** 核对[插件接入证据](native/plugin-components.json)的模块、导出、实际使用的 Props 和代码位置。以下命令依次生成公共词元表、索引和两套图鉴，最后执行静态检查。
