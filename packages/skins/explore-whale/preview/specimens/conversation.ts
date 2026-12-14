@@ -350,9 +350,11 @@ export const conversationLayoutBindings: Readonly<Record<string, SurfaceBindings
       'label.secondary': '.c0-column > .c0-hint',
       'shell.notice-error': '.c0-column > .c0-openError',
       'chat.navigation-accent': navCurrent('c1-'),
+      'control.edge': 'button.c0-toBottom[aria-label]',
       'shell.icon-button-float': 'button.c0-toBottom[aria-label]',
       'shell.icon-button-hover': 'button.c0-toBottom[aria-label]:hover',
-      'control.focus': 'button.c0-toBottom:focus-visible'
+      'control.focus': 'button.c0-toBottom:focus-visible',
+      'control.focus.inset': '.c0-scroll:focus-visible'
     },
     'draft-editor': {
       ...inputScroll,

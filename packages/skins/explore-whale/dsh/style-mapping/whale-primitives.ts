@@ -202,7 +202,8 @@ const splitStart = `:is(${createStart}:has(+ span > ${createEnd}),${addStart}:ha
 
 // 自动化任务用次要按钮承载整张推荐卡和任务行，图标、说明与时间共同决定高度。
 const taskItem = '[data-testid="task-manager-page"] :is(.olCj9W_recommendation,.olCj9W_row)'
-const buttonScope = `button${ordinary}${outsidePlugin}:not([role],[aria-checked],[data-plugin-row] *,[class*="_guideClose"],${taskItem},:is(button,[role="button"]) *)`
+// 会话面板入口内还有隐藏说明与状态层，保留它和相邻图标同样的工具栏尺寸。
+const buttonScope = `button${ordinary}${outsidePlugin}:not([role],[aria-checked],[data-session-panel-toggle],[data-plugin-row] *,[class*="_guideClose"],${taskItem},:is(button,[role="button"]) *)`
 const mainButton = `:is(${modal},${dialogCard},[data-slot="main"]) ${buttonScope}`
 // 两个构建的共用 Button 各自配对基类与变体，纯图标由挂载时的节点检查排除。
 const buttonPart = (rc5: string, rc1: string) => `:is(._button_1ulci_2${rc5},.O0EOaW_button${rc1})`

@@ -42,8 +42,8 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'toast.action', css: 'color:var(--dss-whale-accent-text);border-radius:var(--dss-whale-radius-xs);' },
   { part: 'toast.action.hot', css: 'text-decoration:underline;opacity:1;' },
   { part: 'tooltip.tokens', css: '--dsw-alias-tooltip-bg:var(--dss-whale-tooltip); --dsw-alias-tooltip-key-bg:var(--dss-whale-tooltip-key);' },
-  { part: 'tooltip.bubble', css: 'border-radius:var(--dss-whale-radius-xs);color:#f2f4f7;' },
-  { part: 'tooltip.key.edge', css: 'border-radius:var(--dss-whale-radius-xs);' },
+  { part: 'tooltip.bubble', css: 'padding:5px 8px;border-radius:var(--dss-whale-radius-xs);color:#f2f4f7;' },
+  { part: 'tooltip.key.edge', css: 'height:18px;padding-inline:4px;border-radius:var(--dss-whale-radius-xs);' },
   { part: 'attachment.remove', css: 'border-radius:var(--dss-whale-radius-xs);background:var(--dss-whale-tooltip);color:#f2f4f7;' },
   { part: 'attachment.remove.active', css: 'background:color-mix(in srgb,var(--dss-whale-error) 45%,#181a1e);' },
   { part: 'attachment.retry.hot', css: 'text-decoration:underline;' },
@@ -92,6 +92,7 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'label.primary', css: 'color:var(--dss-whale-host-ink);' },
   { part: 'label.secondary', css: 'color:var(--dss-whale-host-secondary);' },
   { part: 'shortcut.key', css: 'border-radius:var(--dss-whale-radius-xs);background-color:var(--dss-whale-layer-3);' },
+  { part: 'shortcut.plain', css: 'min-width:18px;height:18px;padding-inline:4px;' },
   { part: 'image.frame', css: 'background-color:var(--dss-whale-layer-3);box-shadow:inset 0 0 0 .5px var(--dss-whale-edge-3);' },
   { part: 'image.scrim', css: 'background-color:rgb(13 14 16 / 78%);' },
   { part: 'image.lightbox-picture', css: 'background-color:var(--dss-whale-input-major);box-shadow:var(--dss-whale-elevation-prominent);' },
@@ -170,9 +171,8 @@ export function whaleModelSelectBindings(trigger: string, menu: string, prefix: 
   const focus = `${trigger}:focus-visible:not([data-selection-focus]), ${option}:focus-visible, ${clear}:focus-visible`
   return {
     'control.palette': `${trigger}, ${menu}`,
-    'control.edge': `${trigger}, ${option}`,
-    'button.studs': trigger,
-    'shell.icon-button': trigger,
+    // 入口沿用输入栏的透明底、圆角和前景，只在交互时绘制反馈。
+    'control.edge': option,
     'shell.icon-button-hover': `${trigger}:enabled:hover`,
     'shell.icon-button-pressed': `${trigger}[aria-expanded="true"]`,
     'menu.tokens': menu,

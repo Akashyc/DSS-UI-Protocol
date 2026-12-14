@@ -94,15 +94,23 @@ export const markdownTable = (scroll: string): SurfaceBindings => ({
   'table.cell-rule': `${scroll} tbody td`
 })
 
-export function outputToolbar(prefix: string, action = `[data-code-block-banner] .${prefix}actions > button.${prefix}action`): SurfaceBindings {
-  const banner = '[data-code-block-banner]'
+/** 自带顶边的代码卡只复用操作键，保留换行选中线和键盘焦点。 */
+export function outputActions(action: string): SurfaceBindings {
   return {
-    'chat.output-banner': banner,
-    'chat.output-metadata': `${banner} :is(.${prefix}language,.${prefix}title,.${prefix}status)`,
     'chat.output-action': action,
     'chat.output-action-hover': `${action}:enabled:is(:hover,.forceHover)`,
     'chat.output-action-pressed': `${action}[aria-pressed="true"]`,
     'control.focus': `${action}:focus-visible`
+  }
+}
+
+/** 独立工具栏由标题绘制顶边。 */
+export function outputToolbar(prefix: string, action = `[data-code-block-banner] .${prefix}actions > button.${prefix}action`): SurfaceBindings {
+  const banner = '[data-code-block-banner]'
+  return {
+    ...outputActions(action),
+    'chat.output-banner': banner,
+    'chat.output-metadata': `${banner} :is(.${prefix}language,.${prefix}title,.${prefix}status)`
   }
 }
 

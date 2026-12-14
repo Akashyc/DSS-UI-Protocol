@@ -2,11 +2,13 @@ import { bindWhaleSidebar } from '../motion/feedback.ts'
 import { bindWhaleOverlay } from '../motion/overlay.ts'
 import { mountWhaleScrollbars } from '../motion/scrollbars.ts'
 import { whaleReducedMedia } from '../motion/timing.ts'
+import { bindChatView } from './chat-view.ts'
 import { bindPanelExample } from './panel-interaction.ts'
 import { bindSelectionExample } from './selection.ts'
 import { bindToolExample } from './tool-feedback.ts'
 
 const { window, document } = globalThis
+for (const stage of document.querySelectorAll<HTMLElement>('#chat-view .stage')) bindChatView(stage)
 const scrollSamples: ShadowRoot[] = []
 for (const stage of document.querySelectorAll('.stage')) {
   if (stage.shadowRoot?.querySelector('style[data-whale-scrollbars]')) scrollSamples.push(stage.shadowRoot)

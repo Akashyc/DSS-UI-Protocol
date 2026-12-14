@@ -107,6 +107,8 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
       (match, tag: string, _quote: string, value: string, body: string) => {
         const classes = value.split(/\s+/u)
         if (/\srole=["']menuitem/u.test(tag) || !body.replace(/<svg\b[^]*?<\/svg>|<[^>]+>/gu, '').trim()) return match
+        // 与宿主保持一致，整行任务和推荐卡片的高度由多行内容决定。
+        if (id === 'task-manager-page' && classes.some((name) => name === 'c2-row' || name === 'c2-recommendation')) return match
         const decorate = (variant: WhaleButtonVariant, size: 'md' | 'sm', extra = '', content = body) =>
           `${tag.slice(0, -1)} ${attrs(variant, size)}${extra}>${content}</button>`
         if (id === 'shortcuts-row' && classes.includes('c0-button') && tag.includes('aria-keyshortcuts=')) {
@@ -126,6 +128,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
         if (!variant) return match
         const danger =
           (variant === 'primary' && (id === 'risk-confirmation' || id === 'sign-out-dialog')) ||
+          (variant === 'outline' && id === 'modal' && body.trim() === '确认删除') ||
           (variant === 'outline' && id === 'session-archive-confirm-dialog' && classes.includes('c2-deleteAction')) ||
           (variant === 'ghost' && id === 'task-detail' && classes.includes('c0-deleteButton'))
         const icons = body.replace(/<span\b[^>]*?\sclass=(["'])([^"']+)\1[^>]*>/gu, (span, _iconQuote: string, names: string) =>

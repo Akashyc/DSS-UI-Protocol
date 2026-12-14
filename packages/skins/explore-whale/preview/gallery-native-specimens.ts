@@ -8,6 +8,7 @@ import {
   composerAndPreferenceBindings,
   contextAndToolBindings
 } from './specimens/conversation.ts'
+import { specimenLayouts } from './specimens/layout.ts'
 import {
   modalCards,
   modalBindings,
@@ -77,7 +78,7 @@ export function whaleShadowOverlay(id: string, render: typeof renderWhaleSurface
   const tooltip = bubble && {
     'tooltip.tokens': bubble,
     'tooltip.bubble': bubble,
-    'tooltip.key.edge': `${bubble} :is(.c1-joined,.c2-joined,kbd.c1-key,kbd.c2-key)`
+    'tooltip.key.edge': `${bubble} :is(.c1-joined,.c2-joined,:not(.c1-joined,.c2-joined) > :is(kbd.c1-key,kbd.c2-key))`
   }
   const tag = Object.hasOwn(compositeTags, id) ? compositeTags[id] : undefined
   const tags = tag && { 'label.tag': `${tag}[data-tone]`, ...Object.fromEntries(tagTones.map((tone) => [`label.tag.${tone}`, `${tag}[data-tone="${tone}"]`])) }
@@ -95,7 +96,7 @@ export function whaleShadowOverlay(id: string, render: typeof renderWhaleSurface
   const plates = Object.hasOwn(nestedMenuPlates, id)
     ? { 'popover.plate': [surface?.['popover.plate'], nestedMenuPlates[id]].filter(Boolean).join(', ') }
     : undefined
-  return surface || status || toast || tags || fields || checkbox || tooltip || plates
-    ? render({ ...palettes, ...surface, ...title, ...status, ...tags, ...fields, ...checkbox, ...tooltip, ...toast, ...plates }, scopes)
-    : ''
+  if (!surface && !status && !toast && !tags && !fields && !checkbox && !tooltip && !plates) return ''
+  const styles = render({ ...palettes, ...surface, ...title, ...status, ...tags, ...fields, ...checkbox, ...tooltip, ...toast, ...plates }, scopes)
+  return Object.hasOwn(specimenLayouts, id) ? `${styles}${specimenLayouts[id]}` : styles
 }

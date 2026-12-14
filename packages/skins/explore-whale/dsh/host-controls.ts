@@ -42,6 +42,7 @@ const attributes = [
   'aria-modal',
   'data-modal-autofocus',
   'data-slot',
+  'data-session-panel-toggle',
   'data-plugin-row',
   'data-plugin-item-detail',
   'data-composer-card',

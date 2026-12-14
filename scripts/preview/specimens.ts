@@ -5,6 +5,26 @@ type Specimen = Entry['specimens'][number]
 type Sheet = { css: string; classes: Map<string, string[]> }
 const reset = 'button, input, select, textarea { font-family: inherit; }'
 const demo = '/* 状态演示附加样式 */'
+// 读取模块类名和处理演示样式时都跳过注释、字符串和无引号的资源地址。
+const localClass = /\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|url\((?:\\.|[^"'()\\])*\)|\.([a-zA-Z_][\w-]*)/gu
+const svg = 'http://www.w3.org/2000/svg'
+const literals = new Map([
+  ['packages/client/ui-conversation/src/client/skeleton/InputBar.module.css', [svg]],
+  ['packages/client/ui-settings-models/src/client/ModelsSection.module.css', [svg]],
+  ['packages/client/ui-chat/src/client/chat/ChatView.module.css', ['conversation.chat.flow', 'conversation.chat.node']],
+  ['packages/client/ui-conversation/src/client/skeleton/ConversationRoot.module.css', ['conversation.session']],
+  ['packages/client/ui-settings-general/src/client/GeneralSection.module.css', ['settings.general.item']]
+])
+
+/** 冻结模板曾给字符串里的点也加上局部类前缀。仅还原已核实模块中与表序号一致的完整属性值。 */
+function restoreLiterals(css: string, path: string, index: number) {
+  for (const value of literals.get(path) ?? []) {
+    const attr = value === svg ? 'data:image/svg+xml,%3Csvg xmlns=' : '[data-slot='
+    const prefixed = value.replaceAll('.', `.c${index}-`)
+    for (const quote of ['"', "'"]) css = css.replaceAll(`${attr}${quote}${prefixed}${quote}`, `${attr}${quote}${value}${quote}`)
+  }
+  return css
+}
 
 /** 从标本模板取回按表隔离的本地样式。只复用来源及顺序完全相同的模块组合，状态按资料重新生成。 */
 export function specimenSheets(templates: ReadonlyMap<string, string>) {
@@ -12,16 +32,22 @@ export function specimenSheets(templates: ReadonlyMap<string, string>) {
   sheets.set('[]', { css: reset, classes: new Map() })
   for (const html of templates.values()) {
     for (const [, style] of html.matchAll(/<template shadowrootmode="open"><style>([\s\S]*?)<\/style>/gu)) {
-      const css = style.split(demo, 1)[0].trim()
-      if (!css.startsWith(reset)) continue
-      const paths = [...css.matchAll(/^\/\* (packages\/[^\r\n]*?\.module\.css) \*\/$/gmu)].map((match) => match[1])
+      const parts = style
+        .split(demo, 1)[0]
+        .trim()
+        .split(/^\/\* (packages\/[^\r\n]*?\.module\.css) \*\/$/mu)
+      if (!parts[0].startsWith(reset)) continue
+      const paths = parts.filter((_, i) => i % 2 === 1)
       const key = JSON.stringify(paths)
       if (!paths.length || sheets.has(key)) continue
+      const modules = paths.map((path, index) => `/* ${path} */${restoreLiterals(parts[2 * index + 2], path, index)}`)
+      const css = [parts[0], ...modules].join('')
       const classes = new Map<string, string[]>()
       if (paths.length > 1) {
-        for (const [, index, local] of css.matchAll(/\.c(\d+)-([\w-]+)/gu)) {
+        for (const [, name] of css.matchAll(localClass)) {
+          const local = name?.match(/^c\d+-([\w-]+)$/u)?.[1]
+          if (!local) continue
           const names = classes.get(local) ?? []
-          const name = `c${index}-${local}`
           if (!names.includes(name)) names.push(name)
           classes.set(local, names)
         }
@@ -32,16 +58,31 @@ export function specimenSheets(templates: ReadonlyMap<string, string>) {
   return sheets
 }
 
+/** 逐个读取起始标签的完整属性，兼容前一属性引号后缺空格的标本。注释、正文和其他属性值不参与类名替换。 */
+function scopeMarkup(html: string, classes: Sheet['classes']) {
+  // 只有等号后才能开始带引号的属性值。ReadBlock 行号的孤立引号不能把下一行也吞进来。
+  const tags = /<!--[\s\S]*?-->|(<[a-z][\w:.-]*)((?:[^<>=]|=(?:\s*"[^"<]*"|\s*'[^'<]*')?)*)>/giu
+  const attributes = /(\s*)([^\s"'<>/=]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'=<>\x60]+))?/gu
+  return html.replace(tags, (tag, start: string, attrs: string) => {
+    if (!attrs) return tag
+    const scoped = attrs.replace(attributes, (attr, space: string, name: string, equal?: string, value?: string) => {
+      if (name.toLowerCase() === 'autofocus') return ''
+      if (name.toLowerCase() !== 'class' || !value) return space ? attr : ` ${attr}`
+      const quote = value[0] === '"' || value[0] === "'" ? value[0] : ''
+      const names = quote ? value.slice(1, -1) : value
+      const mapped = names.replace(/\S+/gu, (local) => classes.get(local)?.join(' ') ?? local)
+      const delimiter = quote || '"'
+      return `${space || ' '}${name}${equal}${delimiter}${mapped}${delimiter}`
+    })
+    return `${start}${scoped}>`
+  })
+}
+
 /** 同名部位保留每一张表的前缀。手写的 cN- 引用保持原样，不改 SVG 和样式中的路径。 */
 function scopeSample(sample: Specimen, sheet: Sheet) {
   const classes = sheet.classes
-  const body = sample.html
-    .replace(/\sautofocus(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?(?=[\s/>])/giu, '')
-    .replace(/(\sclass=)(["'])([^"']*)\2/gu, (_, attr: string, quote: string, names: string) => {
-      const scoped = names.replace(/\S+/gu, (local) => classes.get(local)?.join(' ') ?? local)
-      return `${attr}${quote}${scoped}${quote}`
-    })
-  const extra = sample.css?.replace(/\/\*[\s\S]*?\*\/|"[^"]*"|'[^']*'|\.([a-zA-Z_][\w-]*)/gu, (match, local?: string) => {
+  const body = scopeMarkup(sample.html, classes)
+  const extra = sample.css?.replace(localClass, (match, local?: string) => {
     const names = local && classes.get(local)
     if (!names) return match
     return names.length === 1 ? `.${names[0]}` : `:is(.${names.join(', .')})`
@@ -56,10 +97,10 @@ export function renderSamples(entry: Entry, reference: string, sheets: ReadonlyM
   const specimens = entry.specimens.map((sample, index) => {
     const record = { sample: index + 1, reference: `${reference}/specimens/${index}`, label: sample.label }
     if (!sheet || !sample.html?.trim()) return { ...record, status: 'missing' as const, reason: sheet ? '缺少标本内容' : '缺少对应的样式模板' }
-    if (/<\/?(?:script|template|style)\b|\son[a-z]+\s*=/iu.test(sample.html) || /<\/style\b/iu.test(sample.css ?? '')) {
+    const { body, css } = scopeSample(sample, sheet)
+    if (/<\/?(?:script|template|style)\b|\son[a-z]+\s*=/iu.test(body) || /<\/style\b/iu.test(sample.css ?? '')) {
       throw new Error(`${record.reference} 不能嵌入脚本、事件或额外的模板和样式标签`)
     }
-    const { body, css } = scopeSample(sample, sheet)
     const note = sample.note ? ` <span class="spec-note">${description(sample.note)}</span>` : ''
     figures.push(`<figure class="spec">
   <figcaption>${description(sample.label)}${note}</figcaption>

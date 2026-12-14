@@ -5,7 +5,7 @@ import {
   session,
   modalMask,
   confirmation,
-  outputToolbar,
+  outputActions,
   modalElevation,
   nativeShellScroll,
   panelClose,
@@ -118,7 +118,7 @@ const noticeDialog: SurfaceBindings = {
 const fenceAction = '[data-code-block-banner] :is(.c0-actions > button.c0-action,.c1-action > button.c1-copyButton)'
 
 const fence: SurfaceBindings = {
-  ...outputToolbar('c0-', fenceAction),
+  ...outputActions(fenceAction),
   'chat.code-block': '.c1-block',
   'chat.code-body': '.c1-block pre.c1-plain',
   'control.icon-action': '[data-code-block-banner] .c1-action:has(> button.c1-copyButton)',
@@ -791,7 +791,9 @@ export const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
   'shortcut-keys': {
     'label.secondary': '.keys:not(.tooltip)',
     'tooltip.bubble': '.bubbleContext',
+    'tooltip.key.edge': '.keys.joined, .keys.tooltip:not(.joined) .key',
     'shortcut.key': '.keys:not(.tooltip) .key',
+    'shortcut.plain': '.keys:not(.tooltip) .key',
     'tooltip.tokens': ':scope'
   },
   'connection-indicator': {

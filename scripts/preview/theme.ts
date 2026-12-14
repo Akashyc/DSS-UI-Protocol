@@ -77,6 +77,8 @@ function renderSheet(css: string, tokens: Token[], tokenPage: boolean) {
   for (const mode of ['light', 'dark'] as const) {
     const missing = tokens
       .filter(({ name }) => !slots.get(name)?.modes.has(mode))
+      // 提取结果包含从普通作用域继承的深色值。重复写到深色 body 会压过图鉴字体和平台覆盖。
+      .filter((token) => mode !== 'dark' || token.dark !== token.light)
       .map((token) => declaration(token.name, token[mode]))
       .join('')
     const scope = mode === 'dark' ? '[data-ds-dark-theme]' : ''

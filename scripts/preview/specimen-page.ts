@@ -8,7 +8,7 @@ const specimenLayout = `<style>
 #search-block > .specs > .spec > .stage { overflow-x: auto; }
 /* 产品面板的定宽标本从起点起滚动，避免居中时左侧内容落到可滚范围之外。 */
 :is(#g-panels, #g-overlays) :is(.stage, .props[open]) { overflow-x: auto; }
-:is(#g-panels, #g-overlays) .stage:not([data-align="start"]) { justify-content: safe center; }
+:is(#g-panels, #g-overlays, #search-block) .stage:not([data-align="start"]) { justify-content: safe center; }
 /* The frozen page has 32px outer gutters and a 248px rail with a 32px gap above 1080px. */
 :is(#input-bar, #chat-view) { box-sizing: border-box; max-inline-size: calc(100vw - 2 * 32px); }
 @media (width > 1080px) {
@@ -88,6 +88,9 @@ const windowLayouts: Readonly<Record<string, string>> = {
   inline-size: var(--split-preview-width) !important;
   & > [data-dockkit-surface] { min-inline-size: var(--split-preview-width); }
 }`,
+  // 上方落点只占内容区的 40%。给展示窗格留足高度，避免图标挤掉「上分栏」的文字。
+  'pane-drop-hints': `
+:host > div:has(> [data-dockkit-drop-zones="edges"] [data-dockkit-dock-zone="top"]) { min-block-size: 280px; }`,
   'onboarding-modal': modalLayout,
   'welcome-notice': modalLayout,
   // 快捷键面板向下平移 30px，底部多留 60px 让上下各有 54px。
