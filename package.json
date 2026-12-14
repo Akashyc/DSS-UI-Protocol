@@ -6,6 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "baseline:scan": "node scripts/baseline/scan.ts",
     "build": "node scripts/build-protocol.ts",
     "build:motion": "node scripts/build-motion.ts",
     "test:motion": "node --test tests/motion.test.ts tests/motion-consumer.test.ts tests/whale-host-layers.test.ts",

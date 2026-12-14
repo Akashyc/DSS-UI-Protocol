@@ -68,6 +68,34 @@ pnpm run preview
 
 ## 更新 DSH 原生基线
 
+### 识别本机宿主构建
+
+在协议仓运行 `pnpm run baseline:scan`，从 Windows 的当前用户和系统程序目录查找 DeepSeek Harness。发现多个候选时会列出位置并停止。也可以直接指定安装目录、`resources/app.asar` 文件或包含 `package.json` 和 `dsh/` 的已解包应用根目录。
+
+```sh
+pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
+```
+
+扫描只读宿主文件，不启动 DSH，不执行包内脚本，不访问用户配置。报告写入 `dist/baseline/scan.json`，不改 `native/`、图鉴、皮肤规则或主仓副本。
+
+- `build` 记录版本、平台、架构、宿主协议、桌面构建提交及扫描指纹。指纹由实际读取的文件相对路径、大小和 SHA-256 生成，可区分同版本的不同构建。它不代表整份安装包的签名。
+- `clientUi` 单列 `@deepseek-ai/dsh-client-ui-*`。`totals` 还包括随宿主提供、在 `src/` 下含 JSX、TSX 或 CSS 的其他 `@deepseek-ai/dsh-*` 包。`packages` 列出各包的源码目录、客户端入口和文件摘要。统计的是文件与入口，不能由此推算组件覆盖率。
+- `status` 为 `incomplete` 时按 `issues` 处理缺失或不一致的文件。`matchesManifest` 为 `false` 的文件不计入可用文件数，`null` 表示只有实测摘要。未选定来源或无法读取安装包时，报告标为 `unavailable`。只有 `ok` 才返回退出码 0。
+
+### 提取控件和样式
+
+在协议仓运行 `node scripts/baseline/extract.ts`。这是开发阶段的独立入口，支持与扫描相同的 `--source`。它直接解析本次核对过摘要的字节，不需要预先运行扫描，也不执行宿主 JavaScript。结果保存在 `dist/baseline/extract.json`，不会替换已采用的基线。
+
+在报告里查某个按钮时，先选定 `packages[].name`。例如 `@deepseek-ai/dsh-client-ui-primitives` 和上下文菜单包都有 `Button.tsx`，不能按文件名合并。
+
+1. 查 `components` 的文件内导出、行号、属性、默认值和样式引用。`css[variant]` 这样的动态下标保留表达式，对照属性的 `values` 查看已知取值。外部继承及复杂类型记入 `unresolvedProps`。`clientExports` 只记录客户端入口的直接导出，插件接入仍查独立的使用证据。
+2. 用引用的相对路径查 `modules`。`rules` 保留源码选择器、声明和媒体条件，`selectors` 列出客户端实际选择器。只有局部类名、编译器的 CSS 模块映射和同路径资源中的选择器唯一对应，`classes[].className` 才有值。缺少证据或出现歧义时保留 `candidates`，不猜测类名。选择器中的转义字符只在配对时解码。`@position-try` 作为定位声明保留，`compiled[].assetUrls` 记录分析选择器时跳过的动态素材地址数量。
+3. 按规则中的变量名查 `theme.tokens`。`light`、`dark` 保留来源、原值和展开别名后的值，`compiled` 单列客户端的明暗值。平台、媒体及焦点等条件覆盖单列在 `theme.conditional`。这里没有应用皮肤，也不模拟浏览器计算或运行时设置。
+
+`review` 表示已生成报告，仍有静态解析缺口，见 `issues`、未展开的属性和变量。`incomplete` 表示输入文件不完整或与清单不符，`unavailable` 表示本次提取中止，两者都返回非零退出码。`ok` 也只表示本次静态提取范围内没有待核项。
+
+### 维护冻结图鉴
+
 [来源记录](native/source.json)将上游固定为 [liuke101/dsh-UIUX](https://github.com/liuke101/dsh-UIUX) 的一个提交。`dshSourceDate` 是源码快照日期。`dshVersion` 目前为 `null`，不能据日期推定 DSH 发行版。`preview:native` 不下载上游，也不更新冻结基线。
 
 1. **固定来源。** 更新时记录完整提交 SHA 和快照日期，用同一提交的页面、资源和数据替换[图鉴快照](native/gallery/)与[基线数据](native/data/)。保留上游许可证及署名。有发行版依据才填 `dshVersion`。
