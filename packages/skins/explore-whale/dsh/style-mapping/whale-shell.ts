@@ -77,6 +77,8 @@ const workspace = '[role="treeitem"][data-row-key^="workspace:"][aria-expanded]'
 const sessionItem = '[role="treeitem"][data-row-key^="session:"][aria-selected]'
 const session = `${side} ${sessionItem}`
 const searchRow = `${side} ${local('searchTree')}[role="tree"] ${local('searchResultRow')}[role="treeitem"][aria-selected]`
+// 0.3.0-rc.2 的搜索框由展开外壳描边，保留内部输入框的显隐和焦点处理。
+const search = `${side} [data-sidebar-scrollport] :is(input[class*="_searchInput_"],div.GAkraW_search.GAkraW_searchExpanded)`
 const panelNav = `[data-sidebar-scrollport] > nav${local('panelList')}`
 const nav = `${side} ${panelNav} button${local('panelRow')}`
 const newSession = `${left} ${local('newSessionRow')} button${local('newSession')}`
@@ -85,14 +87,15 @@ const expandedNav = `${left} ${panelNav}`
 const brandRow = `${left} ${local('logoRow')}[data-window-drag]`
 const signedOut = 'button[data-signed-out="true"][data-collapsed="false"][aria-haspopup="menu"]'
 const launcherRow = `${left} ${local('settingsArea')} ${local('triggerRow')}:has(${signedOut})`
-// rc.5 仅已退出账户的 portal 获得可明确归属的 signedOutMenu；已登录时保留宿主锚定。
-const accountMenu =
-  ':scope[data-dss-whale-account-room]:has(button[data-signed-out="true"][data-collapsed="false"]) > [role="menu"][class*="_signedOutMenu_"][data-menu-phase]'
+// 0.3.0-rc.2 的未登录账户菜单没有阶段标记。仅在侧栏展开且空间允许时接管其顶部菜单。
+const accountScope = ':scope[data-dss-whale-account-room]:has(button[data-signed-out="true"][data-collapsed="false"])'
+const signedOutPortal = 'div._5Qcc8a_signedOutMenu[data-menu-material="translucent"][data-anchor-side="top"]'
+const accountMenu = `${accountScope} > [role="menu"]:is([class*="_signedOutMenu_"][data-menu-phase],${signedOutPortal})`
 const rows = [session, searchRow, nav, newSession, account]
 const states = (targets: readonly string[], suffix: string) => targets.map((target) => target + suffix).join(',')
 const settings = '[role="dialog"][data-shortcut-modal="settings"]'
 const navChoice = `${settings} > nav > div > button`
-const cube = `${settings} button[class*="_themeCube_"][aria-pressed]`
+const cube = `${settings} button:is([class*="_themeCube_"],.Iwzhua_themeCube)[aria-pressed]`
 const hoveredChoice = `${navChoice}:not([aria-current="true"]):hover,${cube}[aria-pressed="false"]:hover`
 const currentChoice = `${navChoice}[aria-current="true"],${cube}[aria-pressed="true"]`
 
@@ -162,7 +165,7 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.navigation': nav,
   'shell.new-session': newSession,
   'shell.account': account,
-  'shell.search': `${side} [data-sidebar-scrollport] input[class*="_searchInput_"]`,
+  'shell.search': search,
   'shell.account-anchor': left,
   'overlay.account-menu': accountMenu,
   'overlay.account-marks': `${accountMenu}::before`,

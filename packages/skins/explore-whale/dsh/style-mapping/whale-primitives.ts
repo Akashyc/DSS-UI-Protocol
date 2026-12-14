@@ -254,7 +254,12 @@ export const whaleHostButtons = {
 }
 
 // 反馈类别仍是可选标签，不服从文字操作按钮的尺寸与描边。
-const feedbackChip = `${modal} ._body_1ytzq_99 > [role="group"][class*="_categories_"] > button[class*="_chip_"][aria-pressed]${ordinary}`
+const rc5FeedbackChip = `${modal} ._body_1ytzq_99 > [role="group"][class*="_categories_"] > button[class*="_chip_"]`
+// rc.2 由通用弹窗承载反馈正文。外壳只约束结构，避免提高旧分支的选择器权重。
+const rc2FeedbackContent = `:where(div.YND1Ca_root[role="presentation"] > div.YND1Ca_mask[aria-hidden="true"]
+  + div.YND1Ca_dialog.cS6V_W_dialog[role="dialog"][aria-modal="true"] > div.YND1Ca_content)`
+const rc2FeedbackChip = `${rc2FeedbackContent} > div.YND1Ca_body > div.cS6V_W_categories[role="group"] > button.cS6V_W_chip[type="button"]${outsidePlugin}`
+const feedbackChip = `:is(${rc5FeedbackChip},${rc2FeedbackChip})[aria-pressed]${ordinary}`
 
 // MenuSurface 由 whale-overlays 绑定实际背板。外壳只管理尺寸、阴影和操作。
 // 0.3.0-rc.1 的两级菜单共用模型插件专属容器。保留直接挂入 body 的入口。

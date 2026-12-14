@@ -5,7 +5,8 @@ import { hostButtonAttribute, isHostIconButton, scrollPortAttribute, whaleHostBu
 
 const buttonRoles = Object.entries(whaleHostButtons)
 const dialog = '[role="dialog"][aria-modal="true"],[role="alertdialog"][aria-modal="true"],._dialog_1ytzq_33,[data-shortcut-modal]'
-const settings = '[role="dialog"][data-shortcut-modal="settings"],[data-dss-whale-settings-selection]'
+// 子智能体设置在插件详情中独立挂载，帮助按钮仍需设置字段的触控尺寸。
+const settings = '[role="dialog"][data-shortcut-modal="settings"],[data-dss-whale-settings-selection],[data-plugin-item-detail="subagent"]'
 // 仅当通知栈存在时才匹配层叠样式，不在长会话中监听任何元素的逐帧 style 变化。
 const notice = 'aside[data-front]'
 const portAttributes = [
@@ -42,6 +43,7 @@ const attributes = [
   'data-modal-autofocus',
   'data-slot',
   'data-plugin-row',
+  'data-plugin-item-detail',
   'data-composer-card',
   'data-front',
   'data-shortcut-modal',
