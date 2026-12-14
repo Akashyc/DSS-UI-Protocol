@@ -1,15 +1,24 @@
 import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
 import { whaleScrollbarBindings } from '../../whale-primitives.ts'
-import { whaleModelSelectBindings } from '../../whale-surfaces.ts'
+import { whaleModelSelectBindings, whalePickerBindings } from '../../whale-surfaces.ts'
 import { compact, dockTabBindings, shellIcon, session, nativeShellScroll } from './selectors.ts'
 
 // 任务、计划、交付物和工具面板的标本绑定。
 export const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
   const scroll = whaleScrollbarBindings
-  const clock = '.c1-panel.c0-clock[role="dialog"]'
-  const calendar = '.c1-panel.c0-calendar[role="dialog"]'
-  const clockOption = '.c0-column[role="listbox"] > .c0-option[role="option"]'
-  const calendarCell = '.c0-grid[role="grid"] .c0-cell[role="gridcell"][aria-selected]'
+  // 同一日期或时钟在独立卡与 PickerPopover 内的样式前缀不同，按面板与可选项的语义共用状态。
+  const calendar = ':is(.c1-panel.c0-calendar,.c0-panel.c1-calendar)[role="dialog"]'
+  const clock = ':is(.c1-panel.c0-clock,.c0-panel.c2-clock)[role="dialog"]'
+  const pickerPanel = `${calendar}, ${clock}`
+  const pager = `${calendar} button:is(.c0-nav,.c1-nav)`
+  const picker = {
+    ...whalePickerBindings(calendar, clock, pager, true),
+    'material.elevation': pickerPanel,
+    'popover.elevation': pickerPanel,
+    'popover.plate': pickerPanel,
+    'label.primary': `${calendar} :is(.c0-title,.c1-title)`,
+    ...scroll(`${clock} [role="listbox"]`)
+  }
   const goal = '[data-goal-bar] > .c0-bar'
   const goalButton = `${goal} .c0-actions > button.c0-iconBtn`
   const goalBindings = {
@@ -36,34 +45,9 @@ export const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = 
   const cordisAction = `${cordis} button.c0-actionButton`
   const cordisVersion = `${cordis} .c0-versionPicker > select`
   return {
-    'clock-picker': {
-      'material.elevation': clock,
-      'popover.elevation': clock,
-      'popover.plate': clock,
-      'panel.edge': clock,
-      'control.edge': clockOption,
-      'choice.option': clockOption,
-      'choice.option.hover': `${clockOption}:hover`,
-      'choice.option.selected': `${clockOption}[aria-selected="true"]`,
-      'control.focus': `${clockOption}:focus-visible`,
-      ...scroll(`${clock} .c0-column[role="listbox"]`)
-    },
-    'date-picker': {
-      'material.elevation': calendar,
-      'popover.elevation': calendar,
-      'popover.plate': calendar,
-      'panel.edge': calendar,
-      'label.primary': `${calendar} .c0-title`,
-      'label.secondary': `${calendar} .c0-weekday[role="columnheader"]`,
-      'control.edge': `${calendarCell}, ${calendar} button.c0-nav`,
-      'control.icon-action': `${calendar} button.c0-nav`,
-      'control.icon-action.hover': `${calendar} button.c0-nav:is(:hover,.forceHover)`,
-      'choice.option': calendarCell,
-      'choice.option.hover': `${calendarCell}:is(:hover,.forceHover)`,
-      'choice.option.current': `${calendarCell}[aria-current="date"]`,
-      'choice.option.selected': `${calendarCell}[aria-selected="true"]`,
-      'control.focus': `${calendarCell}:is(:focus-visible,.forceFocus), ${calendar} button.c0-nav:focus-visible`
-    },
+    'clock-picker': picker,
+    'date-picker': picker,
+    'picker-popover': picker,
     'goal-bar': {
       ...goalBindings,
       'field.surface': `${goal} textarea.c1-editor`,
@@ -129,7 +113,7 @@ export const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = 
       'choice.option.hover': `${reminders} .rowTask:not(.rowOverdue):hover`,
       'action.button': `${reminders} .row:not(.rowTask) > button`,
       'action.button.hover': `${reminders} .row:not(.rowTask) > button:enabled:hover`,
-      'control.edge': `${reminderTrigger}, ${reminders} button.deleteButton`,
+      'control.edge': `${reminderTrigger}, ${reminders} .row, ${reminders} button.openButton::after, ${reminders} button.deleteButton`,
       'control.icon-action': `${reminderTrigger}, ${reminders} button.deleteButton`,
       'control.icon-action.hover': `${reminderTrigger}:is(:hover,.forceHover), ${reminders} button.deleteButton:enabled:hover`,
       'choice.option.selected': `${reminderTrigger}[aria-expanded="true"]`,
@@ -241,6 +225,7 @@ export const artifactAndTaskBindings: Readonly<Record<string, SurfaceBindings>> 
   }
   const cordisAction = '[data-tool^="cordis_"]'
   const runTool = '[data-tool="cordis_run"]'
+  const runRow = cordis(runTool)
   const defineTool = '[data-tool="cordis_define"]'
   const define = `${defineTool}.c0-card`
   const defineRow = cordis(defineTool, 'button.c0-inspectButton')
@@ -390,7 +375,8 @@ export const artifactAndTaskBindings: Readonly<Record<string, SurfaceBindings>> 
     },
     'cordis-action-row': { ...cordis(cordisAction), ...preparing(cordisAction) },
     'cordis-run-row': {
-      ...cordis(runTool),
+      ...runRow,
+      'panel.edge': `${runRow['panel.edge']}, ${runTool} :is(.c0-business,.c0-message)`,
       'panel.border': `${runTool} .c0-business`,
       'label.tag.success': `${runTool}[data-cordis-status="running"] .c0-status`,
       'label.tag.warning': `${runTool}[data-cordis-status="awaiting-approval"] .c0-status`,

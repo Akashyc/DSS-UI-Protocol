@@ -146,7 +146,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.icon-button-float', `background-color:var(--dss-whale-menu);color:${ink};box-shadow:inset 0 0 0 .5px ${edge},${popShadow};`),
   rule('shell.icon-button-hover', `background-color:var(--dss-whale-hover);color:${ink};`),
   rule('shell.icon-button-pressed', `background-color:var(--dss-whale-nav-active);color:var(--dss-whale-accent-text);box-shadow:inset 0 -2px ${line};`),
-  rule('shell.notice-error', 'color:var(--dss-whale-host-danger);'),
+  rule('shell.notice-error', 'color:var(--dss-whale-danger-text);'),
   rule('shell.notice-panel', `background-color:var(--dss-whale-toast);color:var(--dss-whale-toast-text);border-color:${edge};box-shadow:${popShadow};`),
   rule('dock.divider', `--dsw-alias-border-l4:${edge};--dsw-alias-label-caption:${line};`),
   rule('dock.drop-scrim', 'background-color:color-mix(in srgb,var(--dss-whale-menu) 72%,transparent);'),
@@ -166,7 +166,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('preview.viewport', 'background-color:var(--dss-whale-layer-2);'),
   rule('preview.metadata', `background-color:var(--dss-whale-layer-2);border-color:${edge};`),
   rule('preview.line-target', `background-color:var(--dss-whale-nav-active);box-shadow:inset 2px 0 ${line};`),
-  rule('preview.image-error', `background-color:var(--dsw-alias-interactive-bg-hover-danger);color:var(--dss-whale-host-danger);border-color:currentColor;`),
+  rule('preview.image-error', `background-color:var(--dsw-alias-interactive-bg-hover-danger);color:var(--dss-whale-danger-text);border-color:currentColor;`),
   rule('preview.image-error-hover', 'background-color:color-mix(in srgb,currentColor 16%,var(--dss-whale-layer-2));'),
   rule('shell.fullscreen-sheet', `${whaleOverlayPanel}color:${ink};box-shadow:0 12px 34px rgb(0 0 0 / .35);`),
   rule(

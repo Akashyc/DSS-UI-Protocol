@@ -28,10 +28,15 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
     css: ['xs', 'sm', 'md', 'lg', 'xl', 'panel'].map((size) => `--dsw-radius-${size}:var(--dss-whale-radius-${size});`).join('')
   },
   { part: 'control.edge', css: 'border-radius:var(--dss-whale-radius-xs);corner-shape:round;' },
-  { part: 'button.split.start', css: 'border-start-end-radius:0;border-end-end-radius:0;' },
+  // 两段共用主键的末端边框，只绘制外侧方钉。每段仍有独立的键盘焦点。
+  {
+    part: 'button.split.start',
+    css: 'border-start-end-radius:0;border-end-end-radius:0;&[data-dss-whale-button]{background-size:3px 3px,3px 3px,0 0,0 0;}'
+  },
   {
     part: 'button.split.end',
-    css: 'border-start-start-radius:0;border-end-start-radius:0;border-inline-start:.5px solid color-mix(in srgb,currentColor 30%,transparent);'
+    css: `border-start-start-radius:0;border-end-start-radius:0;
+      &[data-dss-whale-button]{padding-inline:0;border-inline-start-width:0;background-size:0 0,0 0,3px 3px,3px 3px;}`
   },
   { part: 'panel.edge', css: 'border-radius:var(--dss-whale-radius-panel);corner-shape:round;' },
   { part: 'menu.tokens', css: '--dsw-menu-surface-fill:var(--dss-whale-overlay-bg); --dsw-menu-backdrop-filter:var(--dss-whale-overlay-filter);' },
@@ -91,6 +96,11 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   },
   { part: 'label.primary', css: 'color:var(--dss-whale-host-ink);' },
   { part: 'label.secondary', css: 'color:var(--dss-whale-host-secondary);' },
+  { part: 'label.disabled', css: 'color:var(--dss-whale-disabled-text);' },
+  {
+    part: 'label.result.tokens',
+    css: '--dsw-alias-state-success-primary:var(--dss-whale-host-success);--dsw-alias-state-error-primary:var(--dss-whale-danger-text);'
+  },
   { part: 'shortcut.key', css: 'border-radius:var(--dss-whale-radius-xs);background-color:var(--dss-whale-layer-3);' },
   { part: 'shortcut.plain', css: 'min-width:18px;height:18px;padding-inline:4px;' },
   { part: 'image.frame', css: 'background-color:var(--dss-whale-layer-3);box-shadow:inset 0 0 0 .5px var(--dss-whale-edge-3);' },
@@ -208,6 +218,44 @@ const solidLayers = whaleControlRules.filter(
 /** 仅输出面板、弹窗和浮层的实底规则。作用域和减少透明度的媒体条件由消费方指定。 */
 export function renderWhaleSolidSurfaces(bindings: SurfaceBindings, scopes: SurfaceScopes) {
   return renderSurfaceRules(solidLayers, bindings, scopes)
+}
+
+/** 工具条内的文字入口保留宿主内容宽度，只有展开、按下和键盘操作才显示状态。 */
+export function whaleInlineActionBindings(action: string): SurfaceBindings {
+  const available = `${action}:enabled:not([aria-disabled="true"])`
+  const focus = `${action}:focus-visible`
+  return {
+    'size.compact': action,
+    'size.control': action,
+    'control.edge': action,
+    'control.icon-action': action,
+    'control.icon-action.hover': `${available}:hover:not(:active,[aria-expanded="true"])`,
+    'form.action.press': `${available}:active`,
+    'choice.option.selected': `${available}[aria-expanded="true"]:not(:active)`,
+    'control.focus.inset': focus,
+    'field.system-focus': focus,
+    'label.disabled': `${action}:is(:disabled,[aria-disabled="true"])`
+  }
+}
+
+/** 独立日期和时钟与嵌入面板使用同一批选中、悬停和焦点规则。 */
+export function whalePickerBindings(calendar: string, clock: string, pager: string, sample = false) {
+  const cell = `${calendar} [role="grid"] [role="gridcell"][aria-selected]`
+  const option = `:is(${cell},${clock} [role="listbox"] > [role="option"][aria-selected])`
+  const hover = sample ? ':is(:hover,.forceHover)' : ':hover'
+  const focus = sample ? ':is(:focus-visible,.forceFocus)' : ':focus-visible'
+  return {
+    'panel.edge': `${calendar}, ${clock}`,
+    'label.secondary': `${calendar} [role="columnheader"]`,
+    'control.edge': `${option}, ${pager}`,
+    'control.icon-action': pager,
+    'control.icon-action.hover': `${pager}:enabled${hover}`,
+    'choice.option': option,
+    'choice.option.hover': `${option}[aria-selected="false"]${hover}`,
+    'choice.option.current': `${cell}[aria-current="date"]`,
+    'choice.option.selected': `${option}[aria-selected="true"]`,
+    'control.focus.inset': `${option}${focus}, ${pager}:focus-visible`
+  }
 }
 
 export function renderWhaleSurfaceBindings(bindings: SurfaceBindings, scopes: SurfaceScopes) {

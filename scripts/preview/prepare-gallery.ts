@@ -88,7 +88,10 @@ export async function writeGallery(output: URL, gallery: Gallery, skin?: SkinPre
   await mkdir(output, { recursive: true })
   await cp(assets, new URL('assets/', output), { recursive: true })
   for (const [name, original] of pages) {
-    const html = skin ? await skin.renderPage(name, original) : original
+    let html = skin ? await skin.renderPage(name, original) : original
+    if (skin && layoutPages.includes(name)) {
+      html = html.replace(/(<\/h1>\s*<p>[^<]*)<\/p>/u, '$1原生说明和样例标题中的尺寸与形状供参考，图中效果按当前皮肤展示。</p>')
+    }
     for (const [tag, kind] of html.matchAll(/<figure\b[^>]*\sdata-skin-supplement="([^"]+)"[^>]*>/gu)) {
       supplements.push({ page: name, kind, id: tag.match(/\sid="([^"]+)"/u)?.[1] ?? null })
     }

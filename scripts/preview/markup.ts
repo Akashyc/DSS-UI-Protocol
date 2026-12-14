@@ -3,9 +3,19 @@ export function escapeHtml(value: string) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
 }
 
-/** 说明允许成对的行内代码标记，其他内容（包括代码里的标签）保持转义。 */
+/** 仅在资料正文中还原一层已有的文本实体。类型示例里的尖括号仍以实体输出。 */
+export function materialText(value: string, inline = false) {
+  const text = escapeHtml(value)
+  // 先识别资料中显式写出的成对标签，再处理实体，避免把 &lt;code&gt; 等字面量变成标签。
+  const content = inline
+    ? text.replace(/&lt;code&gt;([\s\S]*?)&lt;\/code&gt;/gu, '<code>$1</code>').replace(/&lt;b&gt;([\s\S]*?)&lt;\/b&gt;/gu, '<b>$1</b>')
+    : text
+  return content.replace(/&amp;(lt|gt|amp|quot|#39);/gu, '&$1;')
+}
+
+/** 说明和图注仅支持行内代码与加粗，不接收带属性的标签。 */
 export function description(value: string) {
-  return escapeHtml(value).replace(/&lt;code&gt;([\s\S]*?)&lt;\/code&gt;/gu, '<code>$1</code>')
+  return materialText(value, true)
 }
 
 /** 两种图鉴使用同一套标本例外。计划条的空闲示例只有说明文字，实际没有控件。 */

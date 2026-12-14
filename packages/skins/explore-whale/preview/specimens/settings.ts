@@ -258,6 +258,7 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
       'diagnostic.separator.vertical': `${handle}:is(:hover,:active,:focus-visible)`,
       'diagnostic.palette': `.${prefix}split:has(> ${pane})`,
       'diagnostic.row.current': `${event}[data-selected="true"]`,
+      'shell.notice-error': `${event} .${prefix}inlineResult.${prefix}error > .${prefix}inlineResultText`,
       ...navigationTabs(tab),
       'control.icon-action': close,
       'control.icon-action.hover': `${close}:hover`,
@@ -365,7 +366,6 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
     ...compact('button.c0-trigger'),
     ...utility(lineageButtons),
     ...nativeShellScroll('.c0-menuBody:is([role="tree"],:has([role="treeitem"]))'),
-    'menu.surface': '.c0-menu',
     'panel.edge': '.c0-menu',
     'panel.border': '.c0-children::before, .c0-children > .c0-node::before, .c0-children > .c0-node > .c0-row::before',
     'shell.row-hover': `${lineageRow}:hover`,
@@ -485,7 +485,7 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
       'settings.card.surface': '.c0-card[data-tool], section.c0-instructionsCard',
       'panel.edge': '.c0-card[data-tool], section.c0-instructionsCard',
       'label.primary': '.c0-row .c0-title',
-      'label.secondary': '.c0-row .c0-summary',
+      'label.secondary': '.c0-row .c0-summary, .c0-instructionsCard > .c0-instructionsHeader',
       'field.error': '.c0-errorSummary, pre.c0-instructions[data-error="true"]',
       'shimmer.tokens': '.c0-row[data-tool], .c0-card[data-tool]',
       'disclosure.trigger.hover': '.c0-row[role="button"]:is(:hover,.forceHover)',
@@ -671,7 +671,13 @@ export const onboardingStateBindings: Readonly<Record<string, SurfaceBindings>> 
   const welcome = step('c1-', `${page}[data-desktop-onboarding="welcome"] button.c1-start.c2-primary`, '.c1-heroDescription')
   const retry = `${page} .c0-status[role="alert"] > button.c2-ghost`
   return {
-    'onboarding-confirmation': { 'dialog.scrim': `${modalMask}::after` },
+    'onboarding-confirmation': {
+      'dialog.scrim': `${modalMask}::after`,
+      'control.edge': 'button.c1-confirmationClose',
+      'control.icon-action': 'button.c1-confirmationClose',
+      'control.icon-action.hover': 'button.c1-confirmationClose:enabled:hover',
+      'control.focus': 'button.c1-confirmationClose:focus-visible'
+    },
     'onboarding-credit-step': {
       'label.primary': `${page} .c0-copy > h1`,
       'label.secondary': `${page} .c0-heroDescription`,

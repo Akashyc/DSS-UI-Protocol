@@ -80,6 +80,9 @@ const onboardingLayout = `
 }`
 
 const windowLayouts: Readonly<Record<string, string>> = {
+  // 提示以卡片标题区为定位基准，最大宽度包含两侧内边距，长路径仍按原样式换行。
+  'agent-preset-section': `
+.c3-cardBroken .c3-brokenTip { box-sizing: border-box; }`,
   // 递归分栏的两条标签轨各留 84px 给内边距、间隔与工具键。右栏占 42%，容纳 210px 页签至少需 700px 总宽。
   'dock-surface': `
 :host > div:has(> [data-dockkit-surface] > [data-dockkit-split]) {

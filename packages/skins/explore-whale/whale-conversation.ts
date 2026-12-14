@@ -26,7 +26,13 @@ const composerButtonShape = 'border-radius:var(--dss-whale-radius-sm,3px); corne
 const square = 'linear-gradient(currentColor 0 0)'
 const selected = 'color:var(--dss-chat-ink); background-color:var(--dss-whale-active);'
 const plate = `background-color:var(--dss-chat-rest); border-radius:2px;`
-const bubble = `box-shadow:inset -1.5px 0 ${tint(45)};`
+// 对角刻线只画在消息表面，给宿主保留原来的换行宽度、底色状态和焦点层。
+const bubbleCorner = 'linear-gradient(color-mix(in srgb,var(--dss-chat-muted) 46%,transparent) 0 0)'
+const bubble = `border-radius:var(--dss-whale-radius-xs);corner-shape:round;
+  box-shadow:inset 0 0 0 .5px ${edge};
+  background-image:${bubbleCorner},${bubbleCorner},${bubbleCorner},${bubbleCorner};
+  background-position:left top,left top,right bottom,right bottom;
+  background-size:8px 1px,1px 8px,8px 1px,1px 8px;background-repeat:no-repeat;`
 // 常驻输入框和行内问题卡只覆盖海图，沿用会话自身底色。
 const composerFill = { light: 'rgba(255, 255, 255, 0.93)', dark: 'rgba(22, 23, 27, 0.90)' }
 const palette = (mode: 'light' | 'dark') => `
@@ -64,7 +70,12 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   },
   { part: 'chat.user-bubble', css: bubble },
   { part: 'chat.reply-bubble', css: bubble },
-  { part: 'chat.message-bubble-face', css: 'background-color:var(--dss-chat-raised); color:var(--dss-chat-ink); border-radius:var(--dss-whale-radius-panel);' },
+  { part: 'chat.message-bubble-face', css: 'background-color:var(--dss-whale-bubble); color:var(--dss-chat-ink);' },
+  {
+    part: 'chat.pending-bubble',
+    css: `background-image:linear-gradient(${line} 0 0),${bubbleCorner},${bubbleCorner};
+    background-position:left 8px top,right bottom,right bottom;background-size:20px 2px,8px 1px,1px 8px;`
+  },
   {
     part: 'chat.message-attachment',
     css: `background-color:var(--dss-chat-rest); border-color:${edge}; border-radius:var(--dss-whale-radius-panel);`

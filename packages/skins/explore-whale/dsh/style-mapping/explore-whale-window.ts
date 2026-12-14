@@ -10,12 +10,13 @@ import { renderWhaleSurfaceBindings } from '../../whale-surfaces.ts'
 import { staticToolTitles } from '../tool-motion.ts'
 import { settingsFieldBindings, settingsMenuAnchorStyles } from './settings-menu-anchor.ts'
 import { whaleCompactToolbarBindings, whaleConversationBindings, whaleConversationProjection, whaleTreeEdgeBindings } from './whale-conversation.ts'
-import { whaleOverlayBindings } from './whale-overlays.ts'
+import { whaleOverlayBindings, whalePanelBindings } from './whale-overlays.ts'
 import {
   confirmationMask,
   hostButtonAttribute,
   modelPane,
   modelTrigger,
+  whaleHostInlineActions,
   whaleHostModelSelect,
   whaleNativeSwitchBindings,
   whalePrimitiveBindings,
@@ -51,7 +52,8 @@ let hostSurfaces: string | undefined
 // 单独渲染控件族，避免把终端 settings.panel 混入宿主同名窗口部位。
 const selections = renderWhaleSelectionStyles(hostBindings, scopes)
 const tools = renderSurfaceRules(whaleMotionRules, whaleToolBindings, scopes) + staticToolTitles(`${base} [data-chat-flow]`)
-const compactToolbar = renderWhaleSurfaceBindings(whaleCompactToolbarBindings, scopes)
+const compactToolbar = renderWhaleSurfaceBindings(whaleCompactToolbarBindings, scopes) + renderWhaleSurfaceBindings(whaleHostInlineActions, scopes)
+const panels = renderWhaleSurfaceBindings(whalePanelBindings, scopes)
 const modelSelect = renderWhaleSurfaceBindings(whaleHostModelSelect, scopes)
 const modelEdges = `${renderSurfaceRules(
   whaleMotionRules,
@@ -119,5 +121,5 @@ export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBi
     ? renderSurfaceRules(rules, { ...extraBindings, ...hostBindings }, scopes)
     : (hostSurfaces ??= renderSurfaceRules(rules, hostBindings, scopes))
   const paint = (mode: 'light' | 'dark') => `${scopes[mode]} {${whalePaint(material, mode)}}`
-  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${surfaces}\n${scrollFallback}\n${selections}\n${tools}\n${menuPhases}\n${dragRelief}\n${buttons}\n${switches}\n${modelSelect}\n${modelEdges}\n${panelPolicy}\n${compactToolbar}`
+  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${surfaces}\n${scrollFallback}\n${selections}\n${tools}\n${menuPhases}\n${dragRelief}\n${buttons}\n${switches}\n${panels}\n${modelSelect}\n${modelEdges}\n${panelPolicy}\n${compactToolbar}`
 }

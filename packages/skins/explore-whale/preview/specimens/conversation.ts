@@ -132,10 +132,12 @@ export const messageBindings: Readonly<Record<string, SurfaceBindings>> = (() =>
   return {
     'pending-steering-bubble': {
       ...bubble('.c0-userRow > .c0-userStack > .c0-bubble'),
+      'chat.pending-bubble': '[data-pending-steering] > .c0-userStack > .c0-bubble',
       ...messageActions('c1-')
     },
     'pending-submission-bubble': {
-      ...bubble('.c0-userRow[data-submission-echo] > .c0-userStack > .c0-bubble'),
+      ...bubble('.c0-userRow > .c0-userStack > .c0-bubble'),
+      'chat.pending-bubble': '[data-submission-echo] > .c0-userStack > .c0-bubble',
       ...messageAttachments,
       ...messageActions('c1-'),
       'label.secondary': '.c1-actions[data-clock="start"] > .c1-timeStart, [data-message-attachments] .c0-fileMeta'
@@ -428,7 +430,7 @@ export const composerAndPreferenceBindings: Readonly<Record<string, SurfaceBindi
     'status.done': '.c0-preparation .c3-step[data-state="done"]',
     'status.idle': '.c0-preparation .c3-step[data-state="idle"]',
     'status.error': '.c0-preparation .c3-step[data-state="error"]',
-    'panel.edge': 'section.c0-preparation',
+    'panel.edge': 'section.c0-preparation, section.c0-preparation .c0-setupEstimate',
     'panel.border': 'section.c0-preparation',
     'preview.viewport': 'section.c0-preparation .c0-setupEstimate',
     'label.primary': '.c0-summaryTitle, section.c0-preparation :is(.c0-setupEstimate dd,select[aria-label]:enabled)',
@@ -454,7 +456,8 @@ export const composerAndPreferenceBindings: Readonly<Record<string, SurfaceBindi
   waveform: { 'audio.wave': 'svg.waveform[role="img"]' },
   band: {
     'terminal.band.tokens': '.band[role="group"]',
-    'panel.edge': '.band[role="group"]',
+    'shell.notice-error': '.band[role="group"] > .notice[role="status"]',
+    'panel.edge': '.band[role="group"], .band[role="group"] .box[data-border]',
     'control.edge': '.band button.button',
     'panel.border': '.band button.button',
     'control.focus': '.band button.button:focus-visible',
@@ -471,6 +474,7 @@ export const composerAndPreferenceBindings: Readonly<Record<string, SurfaceBindi
     'chat.monospace': '.c1-body .c2-text'
   },
   'turn-trigger-node-view': {
+    'panel.edge': 'section.c0-root[data-turn-trigger]',
     'panel.border': 'section.c0-root[data-turn-trigger]',
     'settings.card.surface': 'section.c0-root[data-turn-trigger]:not(:hover,.forceHover)',
     'choice.option.hover': 'section.c0-root[data-turn-trigger]:is(:hover,.forceHover)',
@@ -563,6 +567,7 @@ export const contextAndToolBindings: Readonly<Record<string, SurfaceBindings>> =
       'panel.border': `${details} :is(.item + .item,details.group,details.unchanged,.status > .pending)`,
       'control.edge': `${details} .status > .pending`,
       'label.primary': `${details} .heading > .text`,
+      'label.secondary': `${details} details.group > summary`,
       'label.tag.info': `${details} .badge[data-tone="info"]`,
       'label.tag.success': `${details} [data-change="added"] .status`,
       'label.tag.danger': `${details} [data-change="removed"] .status`,
@@ -582,7 +587,8 @@ export const contextAndToolBindings: Readonly<Record<string, SurfaceBindings>> =
       'chat.output-action': bashActions,
       'settings.card.surface': 'button.c7-inspectButton:not(:hover)',
       'chat.output-muted': '.c7-ioCard .c7-ioText:not([data-error])',
-      'label.tag': `${terminal} .c2-pill.c5-status`,
+      'label.tag': `${exitBadge}, ${terminal} .c2-pill.c5-status`,
+      'label.tag.danger': `${terminal} .c5-header:has(.c5-runState[data-state="error"]) > .c2-pill.c5-status`,
       'chat.output-action-hover': 'button.c5-copyButton:enabled:hover, button.c7-inspectButton:enabled:hover',
       'control.focus': `${bash}:focus-visible, button.c5-copyButton:focus-visible, button.c7-inspectButton:focus-visible`,
       'chat.monospace': `${terminal} .c5-output, ${terminal} [data-command-text], .c7-ioCard .c7-ioText`,

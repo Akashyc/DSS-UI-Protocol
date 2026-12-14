@@ -1,10 +1,11 @@
 import type { Entry } from '../baseline/materials.ts'
-import { description, escapeHtml, specimenException } from './markup.ts'
+import { description, escapeHtml, materialText, specimenException } from './markup.ts'
 
 type Specimen = Entry['specimens'][number]
 type Sheet = { css: string; classes: Map<string, string[]> }
 const reset = 'button, input, select, textarea { font-family: inherit; }'
 const demo = '/* 状态演示附加样式 */'
+const buttonModule = 'packages/client/ui-primitives/src/Button.module.css'
 // 读取模块类名和处理演示样式时都跳过注释、字符串和无引号的资源地址。
 const localClass = /\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|url\((?:\\.|[^"'()\\])*\)|\.([a-zA-Z_][\w-]*)/gu
 const svg = 'http://www.w3.org/2000/svg'
@@ -78,7 +79,19 @@ function scopeMarkup(html: string, classes: Sheet['classes']) {
   })
 }
 
-/** 同名部位保留每一张表的前缀。手写的 cN- 引用保持原样，不改 SVG 和样式中的路径。 */
+/** 思考行已显式标出折叠控件与文字扫光的类，未加前缀的同名部位只属于外层思考行。 */
+function specimenSheet(entry: Entry, sheets: ReadonlyMap<string, Sheet>) {
+  const sheet = sheets.get(JSON.stringify(entry.css))
+  if (!sheet || entry.id !== 'reasoning-row' || !entry.css[0]?.endsWith('/ReasoningRow.module.css')) return sheet
+  const classes = new Map(sheet.classes)
+  for (const local of ['root', 'row', 'leading', 'title']) {
+    const name = `c0-${local}`
+    if (classes.get(local)?.includes(name)) classes.set(local, [name])
+  }
+  return { ...sheet, classes }
+}
+
+/** 手写的 cN- 引用保持原样，不改 SVG 和样式中的路径。 */
 function scopeSample(sample: Specimen, sheet: Sheet) {
   const classes = sheet.classes
   const body = scopeMarkup(sample.html, classes)
@@ -90,22 +103,48 @@ function scopeSample(sample: Specimen, sheet: Sheet) {
   return { body, css: extra ? `${sheet.css}\n\n${demo}\n${extra}` : sheet.css }
 }
 
+/** 两处重试原本没有类名。只在相应展示区借用原生小按钮规则，保留原来的结构、焦点和无障碍名称。 */
+function retryPreview(id: string, html: string, sheets: ReadonlyMap<string, Sheet>) {
+  const terminal = id === 'terminal-recovery'
+  if (!terminal && id !== 'schedule-catalog-action') return
+  if (!/<button type=(["'])button\1(?: title="[^"]*")?>/u.test(html)) return
+  const variant = terminal ? 'ghost' : 'outline'
+  const target = terminal ? 'div > button[title]' : '.menu > .row:not(.rowTask) > [role="alert"] + button'
+  const source = sheets.get(JSON.stringify([buttonModule]))
+  if (!source) return null
+  const rules: string[] = []
+  const required = new Set(['button', 'sm', variant])
+  for (const [, name, rule] of source.css.matchAll(/^\.(button|sm|ghost|outline)([:\s][^{}]*\{[^{}]*\})/gmu)) {
+    if (name !== 'button' && name !== 'sm' && name !== variant) continue
+    rules.push(`:where(${target}[type="button"]:not([class]))${rule}`)
+    required.delete(name)
+  }
+  if (required.size) return null
+  return {
+    css: `\n/* 图鉴补充 · ${buttonModule} */\n${rules.join('\n')}`,
+    note: `图鉴借用原生 Button 的 ${variant} / sm 样式演示重试操作。`
+  }
+}
+
 /** 标本 HTML 与状态样式仅来自仓内手工资料。无法取得配套样式时不把无样式示例算作正常展示。 */
 export function renderSamples(entry: Entry, reference: string, sheets: ReadonlyMap<string, Sheet>) {
-  const sheet = sheets.get(JSON.stringify(entry.css))
+  const sheet = specimenSheet(entry, sheets)
   const figures: string[] = []
   const specimens = entry.specimens.map((sample, index) => {
     const record = { sample: index + 1, reference: `${reference}/specimens/${index}`, label: sample.label }
-    if (!sheet || !sample.html?.trim()) return { ...record, status: 'missing' as const, reason: sheet ? '缺少标本内容' : '缺少对应的样式模板' }
+    if (!sample.html?.trim()) return { ...record, status: 'missing' as const, reason: '缺少标本内容' }
+    const retry = retryPreview(entry.id, sample.html, sheets)
+    if (!sheet || retry === null) return { ...record, status: 'missing' as const, reason: '缺少对应的样式模板' }
     const { body, css } = scopeSample(sample, sheet)
     if (/<\/?(?:script|template|style)\b|\son[a-z]+\s*=/iu.test(body) || /<\/style\b/iu.test(sample.css ?? '')) {
       throw new Error(`${record.reference} 不能嵌入脚本、事件或额外的模板和样式标签`)
     }
-    const note = sample.note ? ` <span class="spec-note">${description(sample.note)}</span>` : ''
+    const detail = [sample.note, retry?.note].filter(Boolean).join('。')
+    const note = detail ? ` <span class="spec-note">${description(detail)}</span>` : ''
     figures.push(`<figure class="spec">
   <figcaption>${description(sample.label)}${note}</figcaption>
   <div class="stage" data-bg="${escapeHtml(sample.bg ?? 'layer1')}" data-pad="${escapeHtml(sample.pad ?? 'md')}">
-    <template shadowrootmode="open"><style>${css}\n</style>${body}</template>
+    <template shadowrootmode="open"><style>${css}${retry?.css ?? ''}\n</style>${body}</template>
   </div>
 </figure>`)
     return { ...record, status: specimenException(entry.id, body) ?? ('rendered' as const) }
@@ -119,7 +158,7 @@ export function renderCard(entry: Entry, figures: string[], source: string) {
   const search = [name, zh, exportName, id, ...tokens, ...keywords].join(' ').toLowerCase()
   const rows = props.map(
     ({ name, type, default: fallback = '—', desc = '' }) =>
-      `<tr><td><code>${escapeHtml(name)}</code></td><td><code class="ty">${escapeHtml(type)}</code></td><td>${escapeHtml(fallback)}</td><td>${description(desc)}</td></tr>`
+      `<tr><td><code>${materialText(name)}</code></td><td><code class="ty">${materialText(type)}</code></td><td>${materialText(fallback)}</td><td>${description(desc)}</td></tr>`
   )
   const table = rows.length
     ? `<details class="props"><summary>Props（${rows.length}）</summary>

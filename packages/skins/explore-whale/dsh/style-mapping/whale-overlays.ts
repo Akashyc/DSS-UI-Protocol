@@ -1,4 +1,5 @@
 import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
+import { whalePickerBindings } from '../../whale-surfaces.ts'
 
 // DSH 的插槽和独立浮层可能带有插件归属。只处理宿主，不向 DSS 或第三方的子树投影材质。
 const foreign = ':is([data-plugin]:not([data-plugin^="@deepseek-ai/"]),[class^="dss-"],[class*=" dss-"])'
@@ -44,6 +45,30 @@ const requestTip = 'button[data-request-run-index][data-label][aria-pressed]'
 // 0.2.2-rc.5 与 0.3.0-rc.1 的 MenuSurface 只取首个材质子节点，保留 Darwin 单独挂载的 data-menu-backing。
 const menu = 'div[data-menu-material="translucent"]:is(._surface_1w4el_1,._4xPJAW_surface)'
 const material = 'div[aria-hidden="true"]:first-child:is(._material_1w4el_21,._4xPJAW_material)'
+const heading = `${menu} [data-menu-group] > [data-menu-group-heading]${host}`
+
+// 0.3.0-rc.2 任务编辑器也会单独挂在任务页签里。保留宿主的托管禁用态和行高。
+const calendar = `div.Z17U9a_panel.TlO7Ga_calendar[role="dialog"]${host}`
+const clock = `div.Z17U9a_panel.wS8JCq_clock[role="dialog"]${host}`
+const picker = whalePickerBindings(calendar, clock, `${calendar} button.TlO7Ga_nav`)
+const task = `aside.olCj9W_detail${host}`
+const editor = `${task} fieldset.olCj9W_taskEditor`
+const preset = `li.Wsg8iW_card[data-agent-preset-id]${host}`
+const failure = `${preset}.Wsg8iW_cardBroken .Wsg8iW_brokenBadge`
+
+export const whalePanelBindings: SurfaceBindings = {
+  ...picker,
+  'panel.edge': `${picker['panel.edge']}, ${menu}${host}, div[data-menu-backing]._4xPJAW_backing${host},
+    div[data-document-zoom-controls][role="toolbar"]${host}, ${editor} .olCj9W_ruleRows, ${preset}`,
+  'control.edge': `${picker['control.edge']}, ${failure},
+    [data-testid="task-manager-page"] :is(.olCj9W_row,.olCj9W_recommendation,.olCj9W_filterTab)${host},
+    ${editor} :is(.olCj9W_ruleValueFace,button.olCj9W_pickerTrigger)`,
+  'label.secondary': `${picker['label.secondary']}, ${task} :is(.olCj9W_nextRun,.olCj9W_saveNotice), ${editor} .olCj9W_editorField > h3,
+    .olCj9W_tabBody${host} .olCj9W_empty[role="status"] > :is(h2,h3)`,
+  'label.disabled': `${editor}:not(.olCj9W_editorHeld) :is(button.olCj9W_ruleValue,button.olCj9W_ruleInput):disabled`,
+  'control.danger-ink': failure,
+  'status.error.surface': failure
+}
 
 // 当前版通用 Modal 的遮罩和内容是兄弟节点。设置窗口已有单独映射，外层及遮罩均不接收面板底色。
 const mask = 'div.YND1Ca_root[role="presentation"] > div.YND1Ca_mask[aria-hidden="true"]'
@@ -52,5 +77,7 @@ const dialog = 'div.YND1Ca_dialog[role="dialog"][aria-modal="true"]:not([data-sh
 export const whaleOverlayBindings: SurfaceBindings = {
   'overlay.surface': `:is(${surfaces.join(',')})${host}, :is(${plates.join(',')})${host}::before, ${requestTip}${host}::after`,
   'overlay.menu-backing': `${menu} > ${material}${host}`,
+  'menu.group.heading': heading,
+  'menu.group.stuck': `${heading}[data-stuck]`,
   'overlay.modal': `${mask} + ${dialog}${host}`
 }

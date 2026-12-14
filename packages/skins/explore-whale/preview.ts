@@ -14,6 +14,7 @@ import { renderButtonPage } from './preview/button-page.ts'
 import { whaleShadowOverlay } from './preview/gallery-native-specimens.ts'
 import { confirmationFigure, modelFigure } from './preview/panel-samples.ts'
 import { toolFigure } from './preview/tool-feedback.ts'
+import { whaleInlineActionBindings } from './whale-surfaces.ts'
 
 export const createPreview: SkinPreviewModule['createPreview'] = async ({ compiledSkinDirectory, readNativePage }) => {
   const api = (await import(new URL('index.js', compiledSkinDirectory).href)) as typeof ExploreWhale
@@ -42,6 +43,16 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
   const buttonCss = renderWhaleButtonStyles(scopes)
   const inputCss = renderWhaleInputStyles(preview.skin, scopes)
   const switchCss = renderWhaleSwitchStyles(preview.skin, scopes)
+  const inlineCss = renderWhaleSurfaces(whaleInlineActionBindings('button[data-dss-whale-inline-action]'), scopes)
+  const zoomCards = new Set(['zoom-controls', 'zoom-viewport', 'pdf-body', 'lazy-pdf-body'])
+
+  /** 限定行内导航和工具条入口。重试、安装、保存等独立操作仍使用完整按钮。 */
+  function isInlineAction(id: string, classes: string[], tag: string) {
+    if (id === 'task-detail') return classes.includes('c0-linkedSession')
+    if (id === 'translation-body') return classes.includes('c0-viewToggle')
+    if (id === 'discover-section') return /\saria-haspopup=["']menu["']/u.test(tag)
+    return zoomCards.has(id) && classes.some((name) => /^c\d+-percent$/u.test(name))
+  }
 
   function replaceSwitches(html: string) {
     return html.replace(
@@ -89,6 +100,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     'onboarding-modal'
   ])
 
+  /** 用标本所属的按钮模块配对变体，保留原有节点、语义和状态。 */
   function replaceButtons(id: string, html: string, css: string) {
     const variants = ['primary', 'ghost', 'outline', 'toolbar'] as const
     const prefix = css.match(
@@ -102,11 +114,16 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     const modelEditor = modelEditors.has(id)
     if (prefix === undefined && !modelEditor && id !== 'shortcuts-row' && id !== 'settings-form') return html
 
+    const pluginPage = id === 'plugin-manager-page'
+    const pluginSplit = pluginPage && html.includes('class="c0-addGroup"') && html.includes(' c0-addPrimary"')
     return html.replace(
       /(<button\b[^>]*?\sclass=(["'])([^"']+)\2[^>]*>)([\s\S]*?)<\/button>/gu,
       (match, tag: string, _quote: string, value: string, body: string) => {
         const classes = value.split(/\s+/u)
-        if (/\srole=["']menuitem/u.test(tag) || !body.replace(/<svg\b[^]*?<\/svg>|<[^>]+>/gu, '').trim()) return match
+        if (/\srole=["']menuitem/u.test(tag)) return match
+        // 只有与添加主键配对的箭头可作为按钮末段。单独的纯图标仍按原控件处理。
+        const splitEnd = pluginSplit && classes.includes('c0-addMore') && classes.includes(`${prefix}primary`) && classes.includes(`${prefix}sm`)
+        if (!splitEnd && !body.replace(/<svg\b[^]*?<\/svg>|<[^>]+>/gu, '').trim()) return match
         // 与宿主保持一致，整行任务和推荐卡片的高度由多行内容决定。
         if (id === 'task-manager-page' && classes.some((name) => name === 'c2-row' || name === 'c2-recommendation')) return match
         const decorate = (variant: WhaleButtonVariant, size: 'md' | 'sm', extra = '', content = body) =>
@@ -126,8 +143,10 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
         if (prefix === undefined || !classes.includes(`${prefix}button`)) return match
         const variant = variants.find((name) => classes.includes(`${prefix}${name}`))
         if (!variant) return match
+        if (variant === 'ghost' && isInlineAction(id, classes, tag)) return `${tag.slice(0, -1)} data-dss-whale-inline-action>${body}</button>`
         const danger =
           (variant === 'primary' && (id === 'risk-confirmation' || id === 'sign-out-dialog')) ||
+          (variant === 'outline' && pluginPage && classes.includes('c0-danger') && html.includes('class="c0-detailActions"')) ||
           (variant === 'outline' && id === 'modal' && body.trim() === '确认删除') ||
           (variant === 'outline' && id === 'session-archive-confirm-dialog' && classes.includes('c2-deleteAction')) ||
           (variant === 'ghost' && id === 'task-detail' && classes.includes('c0-deleteButton'))
@@ -248,6 +267,54 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     },
     scopes
   )
+  // MenuSurface 的材质层继承外壳圆角。只收窄这个模块，其他使用大圆角的窗口不变。
+  const menuEdge = (prefix: string) => renderWhaleSurfaces({ 'panel.edge': `.${prefix}surface, .${prefix}backing` }, scopes)
+  // 独立补例不带宿主样式表。只补标准行和单层背板的基础布局，状态、配色及阴影仍用菜单部位。
+  const menuExampleCss = `
+    .c0-surface{
+      --dss-whale-menu-direction:-1;
+      position:relative;
+      isolation:isolate;
+      box-sizing:border-box;
+      width:min(100%,240px);
+      padding:4px;
+    }
+    .c0-material{
+      position:absolute;
+      inset:0;
+      z-index:-1;
+      pointer-events:none;
+      background:var(--dsw-menu-surface-fill,Canvas);
+      border-radius:inherit;
+      backdrop-filter:var(--dsw-menu-backdrop-filter,none);
+    }
+    .c1-item{
+      box-sizing:border-box;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      width:100%;
+      min-height:34px;
+      padding:6px 8px;
+      font-family:inherit;
+      font-size:13px;
+      line-height:20px;
+      color:var(--dss-whale-host-ink);
+      text-align:start;
+      cursor:pointer;
+      background:transparent;
+      border:0;
+    }
+    @media (forced-colors:active){
+      .c0-surface{border:1px solid CanvasText;}
+      .c0-material{background:Canvas;backdrop-filter:none;}
+      .c1-item:focus-visible{outline:2px solid Highlight;outline-offset:-2px;}
+    }
+    ${whaleShadowOverlay('menu-surface', renderWhaleSurfaces)}
+    ${menuEdge('c0-')}
+    ${menuMotionCss}`
+
+  /** 菜单和侧栏的动作演示各自带齐样式，不依赖同页静态标本的顺序。 */
   function interactionFigure(kind: 'menu' | 'sidebar') {
     const menu = kind === 'menu'
     const title = menu ? '菜单开合' : '侧栏收展'
@@ -264,9 +331,9 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
            <div>会话列表</div>
          </aside><div>会话内容</div></div>`
     return `<figure class="spec" id="whale-${kind}-motion" data-skin-supplement="${kind}-motion"><figcaption>交互补充：${title}<span class="spec-note">${menu ? '可连续点击反向开合；方向键选择，Esc 关闭。' : '连续点击可反向收展。正常展开后，尾鳍轻摆一次。'}合成示例，不计入冻结样本。</span></figcaption><div class="stage" data-pad="md"><template shadowrootmode="open"><style>
-      ${paint}\n${buttonCss}\n${menu ? whaleShadowOverlay('menu-surface', renderWhaleSurfaces) + menuMotionCss : layoutCss}
+      ${paint}\n${buttonCss}\n${menu ? menuExampleCss : layoutCss}
       .demo{position:relative;display:grid;gap:${menu ? selectionMenuGapPx : 10}px;justify-items:start;width:min(100%,420px)}.demo label{display:flex;gap:6px;align-items:center}
-      [hidden]{display:none!important}#options{--dss-whale-menu-direction:-1;position:relative;inset:auto;width:min(100%,220px);padding:4px;isolation:isolate}#options button{display:block;position:relative;width:100%;text-align:start;padding:8px 10px;font:inherit;color:inherit}.c0-material{position:absolute;inset:0;pointer-events:none}
+      [hidden]{display:none!important}
       .layout{display:grid;position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;overflow:hidden}
       .layout:not([data-drawer]):has(aside[inert]){grid-template-columns:minmax(0,0fr) minmax(0,1fr)}
       .layout>div,.layout aside{box-sizing:border-box;min-width:0;min-height:84px;overflow:hidden;white-space:nowrap;background:var(--dss-whale-layer-2);border-block:1px solid var(--dss-whale-edge-3)}
@@ -306,14 +373,17 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
             const withButtons = replaceButtons(id, shellBody, css)
             const withInputs = replaceInputs(id, withButtons)
             const renderedBody = replaceSwitches(withInputs)
+            const menuPrefix = css.match(/\/\* packages\/client\/ui-primitives\/src\/MenuSurface\.module\.css \*\/\s*\.(c\d+-)surface,/u)?.[1]
             const sheets = [
               overlay,
+              menuPrefix && renderedBody.includes(`${menuPrefix}surface`) ? menuEdge(menuPrefix) : '',
               renderedBody.includes('data-shimmer="true"') && (renderedBody.includes('data-tool=') || id === 'bash-row') ? staticToolTitles(':host') : '',
               Object.hasOwn(specimenScroll, id)
                 ? renderWhaleSurfaces({ 'material.palette': ':scope', ...whaleScrollbarBindings(specimenScroll[id]) }, scopes)
                 : '',
               Object.hasOwn(nestedScroll, id) ? renderNestedScroll(nestedScroll[id]) : '',
-              withButtons !== shellBody ? buttonCss : '',
+              withButtons.includes('data-dss-whale-button=') ? buttonCss : '',
+              withButtons.includes('data-dss-whale-inline-action') ? inlineCss : '',
               withInputs !== withButtons ? inputCss : '',
               renderedBody !== withInputs ? switchCss : ''
             ].filter(Boolean)

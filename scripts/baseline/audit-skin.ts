@@ -6,10 +6,11 @@ import {
   whaleConversationProjection,
   whaleTreeEdgeBindings
 } from '../../packages/skins/explore-whale/dsh/style-mapping/whale-conversation.ts'
-import { whaleOverlayBindings } from '../../packages/skins/explore-whale/dsh/style-mapping/whale-overlays.ts'
+import { whaleOverlayBindings, whalePanelBindings } from '../../packages/skins/explore-whale/dsh/style-mapping/whale-overlays.ts'
 import {
   modelPane,
   whaleHostButtons,
+  whaleHostInlineActions,
   whaleHostModelSelect,
   whaleNativeSwitchBindings,
   whalePrimitiveBindings,
@@ -130,6 +131,8 @@ export async function auditSkins(): Promise<AuditSkin[]> {
   for (const [part, { group, source, selector }] of owners) collect(group, source, { [part]: selector }, windowRules)
   collect('whaleTreeEdgeBindings', conversation, whaleTreeEdgeBindings, whaleConversationRules)
   collect('whaleCompactToolbarBindings', conversation, whaleCompactToolbarBindings, whaleSurfaceRules)
+  collect('whaleHostInlineActions', primitives, whaleHostInlineActions, whaleSurfaceRules)
+  collect('whalePanelBindings', `${mapping}whale-overlays.ts`, whalePanelBindings, whaleSurfaceRules)
   collect('whaleHostModelSelect', primitives, whaleHostModelSelect, whaleSurfaceRules)
   collect('whaleNativeSwitchBindings', primitives, whaleNativeSwitchBindings, whaleControlRules)
   collect('whaleToolBindings', motion, whaleToolBindings, whaleMotionRules, '工具标题和装饰标记由运行时按可见性、运行状态与过程组决定。')

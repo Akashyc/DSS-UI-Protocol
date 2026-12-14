@@ -53,6 +53,11 @@ function declaration(name: string, value?: string | null) {
   return `${name}: ${value};`
 }
 
+/** 明暗对照按变量用途识别，兼容仍在「未分类」里的思考渐变和配色。 */
+function pairedToken({ name }: Token) {
+  return /^--(?:dsw-(?:static-|alias-|specific-|menu-|linear-|gradient-|elevation-stroke-color$)|dsh-scrollbar-thumb(?:-hover)?$|shiki-token-)/u.test(name)
+}
+
 /** 以模板保留原有作用域和条件。按模式将第一条声明替换为资料里的明暗值，后续平台、字体等覆盖各取自身声明。 */
 function renderSheet(css: string, tokens: Token[], tokenPage: boolean) {
   const slots = new Map<string, { token: Token; index: number; modes: Set<string> }>()
@@ -85,11 +90,57 @@ function renderSheet(css: string, tokens: Token[], tokenPage: boolean) {
     if (missing) rules += `\nbody${scope} {${missing}}`
     // 对照色块在各自元素上重新计算别名，避免两半都继承已在 body 上求值的同一个颜色。
     if (tokenPage) {
-      const colors = tokens.filter(({ name }) => /^--dsw-(?:static-|alias-|specific-|menu-surface-)/u.test(name))
-      rules += `\n[id^="t-"] .chip.split > div${scope} {${colors.map((token) => declaration(token.name, token[mode])).join('')}}`
+      const colors = tokens.filter(pairedToken).map((token) => {
+        // 滚动条的共享声明仍要在浅色半边重新解析其别名。深色半边同时匹配浅色规则，再按暗色声明覆盖。
+        const value = token[mode] ?? (token.name.startsWith('--dsh-scrollbar-') ? token.dark : null)
+        return declaration(token.name, value)
+      })
+      rules += `\n[id^="t-"] .chip.split > div${scope} {${colors.join('')}}`
     }
   }
   return rules
+}
+
+/** 半透明配色分别叠在明暗底上。滤镜以条纹为衬底，保留一部分原图作对照。 */
+function pairedChip(name: string) {
+  const variable = `var(${name})`
+  const filter = name === '--dsw-menu-backdrop-filter'
+  const background = filter
+    ? 'repeating-linear-gradient(120deg,var(--dsw-alias-bg-base) 0 12px,var(--dsw-alias-state-business-primary) 12px 24px)'
+    : name.endsWith('-stops')
+      ? `linear-gradient(90deg,${variable})`
+      : variable
+  const layer = filter
+    ? `<span style="display:grid;place-items:center;height:100%;margin-inline:12px;backdrop-filter:${variable};background:var(--dsw-menu-surface-fill);color:var(--dsw-alias-label-primary)">磨砂</span>`
+    : ''
+  return `<div class="chip split" style="background:linear-gradient(to right,var(--dsw-static-neutral-bluish-00) 50%,var(--dsw-static-neutral-bluish-950) 50%)">
+    <div title="浅色" style="background:${background}">${layer}</div>
+    <div title="深色" data-ds-dark-theme style="background:${background}">${layer}</div></div>`
+}
+
+/** 非颜色值使用实际字体、描边、尺寸或静态说明，避免无效的背景声明留下空白。 */
+function propertyChip({ name, light, dark }: Token) {
+  const variable = `var(${name})`
+  const value = light ?? dark
+  const example = (text: string, style = '') =>
+    `<div class="chip" style="display:grid;place-items:center;background:var(--dsw-alias-bg-module-platform)"><span style="${style}">${escapeHtml(text)}</span></div>`
+  if (!value) return example('未解析')
+  if (value === 'none') return example('无效果')
+  if (value === 'transparent') return example('透明')
+  if (name === '--dsw-focus-ring-width') return example('键盘焦点', `padding:2px 8px;outline:${variable} solid var(--dsw-alias-state-business-primary)`)
+  if (name.includes('-font-family-')) return example('文字 Aa 0123', `font-family:${variable}`)
+  if (name === '--dsh-content-font-size-secondary') return example('次要文字 Aa 0123', `font-size:${variable}`)
+  if (name.includes('-font-delta')) {
+    const base = name.endsWith('-secondary') ? 13 : name === '--dsh-code-font-delta' ? 11 : 14
+    return example('字号偏移 Aa 0123', `font-size:calc(${base}px + ${variable})`)
+  }
+  if (name.startsWith('--ds-transition-duration')) return example(`过渡时长 · ${value}`)
+  if (name === '--ds-ease-in-out') return example('缓入缓出')
+  if (name.startsWith('--dsh-scrollbar-')) {
+    const label = name.endsWith('-border') ? '滑块边宽' : name.endsWith('-margin') ? '轨道边距' : '滚动条宽度'
+    return example(`${label} · ${value}`, `padding-inline-start:8px;border-inline-start:${variable} solid var(--dsw-alias-label-secondary)`)
+  }
+  return example('仅展示声明')
 }
 
 /** 沿用词元页的颜色、圆角、投影和排印演示，替换输入中的实际取值与引用数。 */
@@ -104,19 +155,18 @@ function renderToken(token: Token, group: string, count: number) {
       <code>${name}</code> <span class="val">${value}</span></div>`
   }
   const usage = count ? `被 ${count} 个组件引用` : '未被组件直接引用'
-  let chip = `<div class="chip" style="background:${variable}"></div>`
-  if (['static', 'alias', 'specific'].includes(group)) {
-    chip = `<div class="chip split"><div style="background:${variable}"></div><div data-ds-dark-theme style="background:${variable}"></div></div>`
+  let chip: string
+  if (!light && !dark) {
+    chip = propertyChip(token)
+  } else if (pairedToken(token)) {
+    chip = pairedChip(name)
   } else if (group === 'radius' || group === 'shape') {
     const corner = group === 'shape' ? `border-radius:var(--dsw-radius-md);corner-shape:${variable}` : `border-radius:${variable}`
     chip = `<div class="chip" style="background:var(--dsw-alias-bg-module-platform);display:grid;place-items:center">
       <div style="width:64px;height:34px;background:var(--dsw-alias-bg-layer-1);border:0.5px solid var(--dsw-alias-border-l3);${corner}"></div></div>`
   } else if (group === 'elevation' || group === 'shadow') {
-    const style = name.endsWith('-color') ? `border:1px solid ${variable}` : `box-shadow:${variable}`
-    chip = `<div class="chip" style="margin:16px;background:var(--dsw-alias-bg-layer-1);border-radius:var(--dsw-radius-md);${style}"></div>`
-  } else if (group === 'gradient' && name.endsWith('-stops')) {
-    chip = `<div class="chip" style="background:linear-gradient(90deg,${variable})"></div>`
-  }
+    chip = `<div class="chip" style="margin:16px;background:var(--dsw-alias-bg-layer-1);border-radius:var(--dsw-radius-md);box-shadow:${variable}"></div>`
+  } else chip = propertyChip(token)
   return `<div class="swatch" ${search}>${chip}<div class="meta"><code>${name}</code><div class="val">${value}</div><div class="use">${usage}</div></div></div>`
 }
 

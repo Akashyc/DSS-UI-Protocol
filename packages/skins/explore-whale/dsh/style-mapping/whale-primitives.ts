@@ -1,7 +1,7 @@
 import type { SurfaceBindings, SurfaceRule } from '../../../../ui/component-surfaces.ts'
 // DSS-Operation-UI/src/material.css · MIT · Copyright (c) 2026 Paper Skin contributors; 2026 Yuu (Akashyc) (DSS-Operation-UI changes).
 import { whaleScrollbarBindings } from '../../whale-primitives.ts'
-import { whaleModelSelectBindings } from '../../whale-surfaces.ts'
+import { whaleInlineActionBindings, whaleModelSelectBindings } from '../../whale-surfaces.ts'
 import { settingsSaveButton, settingsShortcutButton } from './settings-menu-anchor.ts'
 
 // rc.5 Win 3f85d888：私有变量取自随包 design-platform/base/gradient-shadow-text/scrollbar.css；公开的 14 色只读、不在这里重写。
@@ -202,8 +202,12 @@ const splitStart = `:is(${createStart}:has(+ span > ${createEnd}),${addStart}:ha
 
 // 自动化任务用次要按钮承载整张推荐卡和任务行，图标、说明与时间共同决定高度。
 const taskItem = '[data-testid="task-manager-page"] :is(.olCj9W_recommendation,.olCj9W_row)'
+const inlineAction = `:is([data-document-zoom-controls][role="toolbar"] button._7W63OG_percent[aria-expanded],
+  .m2i3Fa_toolbar[data-discover-toolbar] button.O0EOaW_ghost[aria-haspopup="menu"][aria-expanded],
+  .iy1EbG_toolbar > button.iy1EbG_viewToggle)`
+export const whaleHostInlineActions = whaleInlineActionBindings(`button.O0EOaW_button${inlineAction}${outsideLocal}${outsidePlugin}`)
 // 会话面板入口内还有隐藏说明与状态层，保留它和相邻图标同样的工具栏尺寸。
-const buttonScope = `button${ordinary}${outsidePlugin}:not([role],[aria-checked],[data-session-panel-toggle],[data-plugin-row] *,[class*="_guideClose"],${taskItem},:is(button,[role="button"]) *)`
+const buttonScope = `button${ordinary}${outsidePlugin}:not([role],[aria-checked],[data-session-panel-toggle],[data-plugin-row] *,[class*="_guideClose"],${taskItem},${inlineAction},:is(button,[role="button"]) *)`
 const mainButton = `:is(${modal},${dialogCard},[data-slot="main"]) ${buttonScope}`
 // 两个构建的共用 Button 各自配对基类与变体，纯图标由挂载时的节点检查排除。
 const buttonPart = (rc5: string, rc1: string) => `:is(._button_1ulci_2${rc5},.O0EOaW_button${rc1})`
@@ -227,6 +231,7 @@ export function isHostIconButton(button: Element) {
 const documentAction = `${settings} .yHUiNq_action > button`
 const modelCancel = `${editorFooter} > ${modelSecondary}`
 const danger = `${modal} ${primaryButton}[class*="_dangerButton"]`
+const uninstall = `${outline}.V7pFBG_danger:is([data-plugin-panel] .V7pFBG_detailActions *)`
 const archive = `${outline}${modelPart('deleteAction')}`
 // 只识别单项任务确认框。保留规则页的取消、保存和任务管理页的批量清理语义。
 const taskDialog = `${modal}${dialogCard}${modelPart('confirmDialog')}:has(> div${modelPart('confirmContent')} p:is(${modelPart('confirmPrompt')},${modelPart('confirmTitle')}))`
@@ -251,7 +256,7 @@ export const whaleHostButtons = {
   primary: `:where(button):is(${primaryButton},${modelSubmit},${settingsSaveButton})`,
   outline: `:where(button):is(${outline},${documentAction},${settingsShortcutButton},${modelAdd},${providerAdd})`,
   toolbar: `${mainButton}${toolbarPart}`,
-  danger: `:where(button):is(${danger},${modelRemove},${archive},${taskDelete})`
+  danger: `:where(button):is(${danger},${modelRemove},${archive},${taskDelete},${uninstall})`
 }
 
 // 反馈类别仍是可选标签，不服从文字操作按钮的尺寸与描边。
@@ -341,6 +346,7 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'menu.viewport': viewport,
   'menu.viewport.scrollbar': `${viewport}::-webkit-scrollbar`,
   'menu.item': item,
+  'menu.item.edge': item,
   'menu.item.idle': `${ordinaryItem}:not(:hover,:focus-visible,:active)`,
   'menu.item.hover': `${ordinaryItem}:hover:not(:active)`,
   'menu.item.pressed': `${item}:active${enabled}:not(${menuDanger})`,

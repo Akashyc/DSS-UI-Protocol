@@ -86,8 +86,10 @@ for (const figure of document.querySelectorAll('[data-skin-supplement="menu-moti
   function close() {
     setOpen(false)
   }
+  /** 菜单材质按明确的 true 识别轻量模式，与面板演示保持一致。 */
   function refreshMotion() {
-    stage.toggleAttribute('data-dss-hud-lite', lite.checked)
+    if (lite.checked) stage.dataset.dssHudLite = 'true'
+    else delete stage.dataset.dssHudLite
     if (reduced()) binding.settle()
   }
   lite.onchange = refreshMotion

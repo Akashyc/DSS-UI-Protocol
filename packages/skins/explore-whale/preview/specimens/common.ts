@@ -41,7 +41,6 @@ const questionAnswer = (prefix: string): SurfaceBindings => ({
 const questionReply: SurfaceBindings = {
   'chat.reply-bubble': '.bubble',
   'chat.message-bubble-face': '.bubble',
-  'panel.edge': '.bubble',
   'panel.border': '.bubble > .details',
   'label.primary': '.bubble :is(.label,.questionText,.text)',
   'label.secondary': '.bubble :is(.summary,.detail,.header,.options,.answerLabel), .bubble .details dt, [data-question-reply] .actions > .time',
@@ -168,6 +167,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   'approval-panel': {
     ...nativeShellScroll('[data-approval-scroll]'),
     'field.select': '.c2-root > .c2-card',
+    'panel.edge': '.c2-root > .c2-card',
     'feedback.warning.edge': '.c2-root > .c2-card',
     'feedback.warning.surface': '.c2-card > .c2-strip',
     'feedback.warning': '.c2-card > .c2-strip',
@@ -178,6 +178,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   },
   'plan-review-panel': {
     'field.select': '[data-plan-review-key] > section.c0-card',
+    'panel.edge': '[data-plan-review-key] > section.c0-card',
     'material.elevation': '[data-plan-review-key] > section.c0-card',
     'popover.elevation.panel': '[data-plan-review-key] > section.c0-card',
     'label.primary': '[data-plan-review-key] > section.c0-card',
@@ -258,12 +259,20 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.focus.inset': 'button:is(.c1-crumb,.c1-row):focus-visible',
     'field.error': `${confirmation} .c1-error`
   },
-  'agent-preset-section': { 'panel.border': '.c3-cardFoot, button.c3-creatorButton, pre.c3-viewerCode' },
+  'agent-preset-section': {
+    'panel.border': '.c3-cardFoot, button.c3-creatorButton, pre.c3-viewerCode',
+    'panel.edge': `${confirmation}, li.c3-card[data-agent-preset-id]`,
+    'control.edge': 'button.c3-creatorButton, pre.c3-viewerCode, .c3-cardBroken .c3-brokenBadge',
+    'status.error.surface': '.c3-brokenBadge',
+    'control.danger-ink': '.c3-brokenBadge'
+  },
   'deepseek-onboarding-dialog': {
     'dialog.scrim': `${modalMask}::after`,
     'panel.border': 'button:is(.c1-helpButton,.c1-secondaryButton)',
     'label.primary': `${confirmation} h2.c3-title`,
     'label.secondary': `${confirmation} p.c0-description`,
+    'control.edge': 'button.c1-helpButton',
+    'control.focus': 'button.c1-helpButton:focus-visible',
     'control.icon-action': 'button.c1-helpButton',
     'control.icon-action.hover': 'button.c1-helpButton:enabled:is(:hover,:focus-visible)'
   },
@@ -273,12 +282,18 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'panel.border': 'button:is(.c3-helpButton,.c3-secondaryButton)',
     'label.primary': `${confirmation} h2.c0-title`,
     'label.secondary': `${confirmation} p.c2-description`,
+    'control.edge': 'button.c3-helpButton',
+    'control.focus': 'button.c3-helpButton:focus-visible',
     'control.icon-action': 'button.c3-helpButton',
     'control.icon-action.hover': 'button.c3-helpButton:enabled:is(:hover,:focus-visible)'
   },
-  'subagent-model-selection-fields': { 'panel.border': 'fieldset.c0-models, .c0-modelGroup + .c0-modelGroup' },
+  'subagent-model-selection-fields': {
+    'panel.edge': 'fieldset.c0-models',
+    'panel.border': 'fieldset.c0-models, .c0-modelGroup + .c0-modelGroup'
+  },
   'model-list-editor': {
     'dialog.scrim': `${modalMask}::after`,
+    'panel.edge': `${confirmation}, .c0-modelEntry, .c0-modelEmpty`,
     'panel.border': ':is(.c0-modelCatalog,.c0-modelEntry,.c0-modelEmpty,button.c0-addModelButton)',
     'label.primary': `${confirmation} :is(h2.c1-title,p.c1-description), button.c0-addModelButton`,
     'label.secondary': '.c0-modelCatalogTitle, .c0-modelEmpty, button.c0-linkButton:not(:hover)',
@@ -294,12 +309,18 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'dialog.scrim': `${modalMask}::after`,
     'label.primary': `${confirmation} h2.c0-title`,
     'panel.border': '.c0-searchField, footer.c0-footer, button.c0-recorder:not(.c0-invalid)',
-    'control.edge': '.c0-searchField',
+    'control.edge': '.c0-searchField, button:is(.c0-clearSearch,.c0-close,.c0-recorder)',
+    'control.icon-action': 'button:is(.c0-clearSearch,.c0-close)',
+    'control.icon-action.hover': 'button:is(.c0-clearSearch,.c0-close):enabled:hover',
+    'shortcut.key': '.c0-binding .c0-keyBadge, button.c0-recorder kbd.c2-key',
+    'toast.tokens': '.c3-toast[role="alert"]',
+    'toast.surface': '.c3-toast[role="alert"]',
+    'material.elevation': `${modalElevation}, .c3-toast[role="alert"]`,
     'field.text': '.c0-searchField',
     'field.copy': 'input.c0-search[type="search"]',
     'field.copy.placeholder': 'input.c0-search[type="search"]::placeholder',
     'field.focus': '.c0-searchField:focus-within',
-    'control.focus': '.c0-searchField:has(input.c0-search:focus-visible)'
+    'control.focus': '.c0-searchField:has(input.c0-search:focus-visible), button:is(.c0-clearSearch,.c0-close,.c0-recorder):focus-visible'
   },
   'workspace-pick-flow': {
     ...menu('.c0-surface.c1-list[role="menu"]', 'c1'),
@@ -320,7 +341,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'field.copy': '.c0-search input.c3-input',
     'chat.output-inline-code': '.c0-facts code',
     'label.tag': '.c0-categories button[aria-pressed="false"]',
-    'panel.edge': '.c0-card[data-market-entry], .c0-notice[role="note"]',
+    'panel.edge': '.c0-card[data-market-entry], .c0-card[data-market-entry] button.c0-cardOpen::after, .c0-notice[role="note"]',
     'panel.border': '.c0-versionRow[data-market-version], .c0-facts > div, .c0-section span.c0-icon, span.c3-wrap.c0-search:not(:focus-within)',
     'panel.border.active': 'span.c3-wrap.c0-search:focus-within',
     'feedback.warning.surface': '.c0-notice[role="note"]',
@@ -328,7 +349,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'chat.output-link': '.c0-facts a.c0-link[href]',
     'field.copy.placeholder': '.c0-search input.c3-input::placeholder',
     'disclosure.trigger.hover': '.c0-card[data-market-entry]:is(:hover,:focus-within)',
-    'control.edge': '.c0-search, .c0-categories button[aria-pressed]',
+    'control.edge': '.c0-search, .c0-categories button[aria-pressed], .c0-section span.c0-icon',
     'choice.pill.active': '.c0-categories button[aria-pressed="true"]',
     'control.focus': '.c0-section :is(button.c0-cardOpen,button.c0-crumb,a.c0-link,input.c3-input,.c0-categories button):focus-visible'
   },
@@ -337,8 +358,9 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.primary': '.c2-pageHeading h1',
     'label.secondary': '.c2-rowSummary, .c2-endedRow .c2-rowTitle, button.c2-filterTab[aria-pressed="false"]',
     'icon.ink': '.c2-rowGlyph, .c2-searchField .c2-icon',
-    'choice.pill.hover': 'button.c2-filterTab[aria-pressed="false"]:enabled:hover',
-    'choice.pill.active': 'button.c2-filterTab[aria-pressed="true"]',
+    'control.edge': '.c2-listRows button.c2-row, button.c2-filterTab[aria-pressed]',
+    'choice.option.hover': 'button.c2-filterTab[aria-pressed="false"]:enabled:hover',
+    'choice.option.selected': 'button.c2-filterTab[aria-pressed="true"]',
     'field.copy': '.c2-searchField input.c1-input',
     'field.copy.placeholder': '.c2-searchField input.c1-input::placeholder',
     'control.focus': 'button.c2-filterTab:focus-visible, .c2-searchField input.c1-input:focus-visible'
@@ -366,16 +388,17 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'choice.option.hover': '.c0-card button.c0-retry:enabled:hover'
   },
   'team-action': {
-    'control.edge': 'button:is(.c0-trigger,.c0-expandToggle)',
+    'control.edge': 'button:is(.c0-trigger,.c0-expandToggle), .c0-panel button.c0-member',
     'disclosure.trigger': 'button:is(.c0-trigger,.c0-expandToggle)',
     'disclosure.trigger.hover': 'button:is(.c0-trigger,.c0-expandToggle):enabled:hover',
     'control.focus': 'button:is(.c0-trigger,.c0-expandToggle):focus-visible',
-    'popover.plate': '.c0-panel',
-    'panel.edge': '.c0-panel',
+    'panel.edge': '.c0-panel, .c0-panel::before, .c0-panel .c0-task',
     'panel.artifact': '.c0-panel .c0-task',
     'settings.card.surface': '.c0-panel button.c0-member',
     'label.primary': '.c0-panel h3, button.c0-member, .c0-memberNameText, .c0-taskTitle',
     'label.secondary': '.c0-memberText small, .c0-memberModel, .c0-count, .c0-meta, .c0-panel :is(.c0-taskState,.c0-inactiveIcon,.c0-emptyNotice)',
+    'label.tag': '.c2-tag.c0-currentTag[data-tone]',
+    'label.tag.info': '.c2-tag.c0-currentTag[data-tone="info"]',
     'label.tag.warning': '.c0-warning',
     'status.dot': '.c1-dot',
     'status.done': '.c1-dot[data-state="done"]',
@@ -393,6 +416,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'disclosure.trigger.hover': '[data-tool] [data-disclosure-row][role="button"]:is(:hover,.forceHover)',
     'control.focus': '[data-tool] [data-disclosure-row]:focus-visible, [data-read] button.c0-action:focus-visible, button.c4-inspectButton:focus-visible',
     'label.primary': '[data-tool] .c4-title',
+    'label.result.tokens': '[data-tool] .c4-diffStat',
     'label.tag.warning': '[data-tool][data-state="stopped"] .c4-stoppedSummary',
     'label.tag.danger': '[data-tool][data-state="error"] :is(.c4-errorSummary,.c4-ioText[data-error])',
     'chat.output-surface': '[data-tool] :is(.c4-ioCard,[data-read])',
@@ -509,20 +533,10 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.tag.success': '.card.feedback .copied'
   },
   'voice-input': { 'label.secondary': '.c0-waveform, .c0-activityMessage[role="status"]' },
-  'picker-popover': {
-    'popover.tokens': '.c0-panel:is(.c1-calendar,.c2-clock)[role="dialog"]',
-    'material.elevation': '.c0-panel',
-    'label.secondary': '.c1-weekday[role="columnheader"]',
-    'control.icon-action': 'button.c1-nav',
-    'control.icon-action.hover': 'button.c1-nav:enabled:hover',
-    'choice.option.hover': ':is(.c1-cell[role="gridcell"],.c2-option[role="option"])[aria-selected="false"]:hover',
-    'choice.option.current': '.c1-cell[aria-current="date"]',
-    'choice.option.selected': ':is(.c1-cell,.c2-option)[aria-selected="true"]',
-    'control.focus.inset': ':is(button.c1-nav,.c1-cell[aria-selected],.c2-option[aria-selected]):focus-visible'
-  },
   'tab-menu': {
     'menu.tokens': '.c1-surface.c0-menu[data-dockkit-tab-menu][data-menu-material]',
     'panel.border': '.c0-menu[data-dockkit-tab-menu]',
+    'control.edge': 'button.c0-menuItem[role="menuitem"]',
     'choice.option': 'button.c0-menuItem[role="menuitem"]',
     'choice.option.hover': 'button.c0-menuItem:enabled:is(:hover,:focus-visible), .c0-menuItem[data-dockkit-menu-close] + button.c0-menuItem:enabled'
   },
@@ -568,12 +582,17 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   'segmented-tabs': {
     ...navigationTabs('.c1-tabs > button.c1-tab[role="tab"]'),
     'preview.viewport': '.c1-tabs[role="tablist"]',
+    'control.edge': '.c1-tabs[role="tablist"]',
     'control.focus.inset': '.c1-tabs > button.c1-tab[role="tab"]:focus-visible',
     'navigation.indicator.native': '.c1-tabs > .c1-indicator'
   },
   'code-block': { ...fence, 'chat.code-text': '.c1-content' },
   'terminal-block': {
     'chat.code-block': '.c3-block',
+    'control.edge': '[data-terminal] .c1-pill.c3-status',
+    // 只给标本里引用状态变量的汇总数字换色，保留终端流本身的前景。
+    'label.result.tokens': '[data-terminal] .c3-output .c3-line:has(> span[style*="--dsw-alias-state-success-primary"])',
+    'field.error': '[data-terminal] .c3-header .c3-status',
     'chat.code-text': '.c3-output',
     'chat.prose': '[data-terminal] .c3-command',
     'chat.output-muted': '[data-terminal] :is(.c3-cwd,.c3-empty)',
@@ -630,6 +649,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     ...menu('.c2-surface.c1-list[role="menu"]', 'c1'),
     'panel.edge': '.c2-surface.c1-list[role="menu"], .c2-surface > .c2-material',
     'field.select': 'button.c0-trigger[aria-haspopup="menu"]',
+    'label.disabled': 'button.c0-trigger:disabled, button.c0-trigger:disabled > .c0-chevron',
     'control.edge': 'button.c0-trigger, .c1-list button.c1-item[role="menuitem"]',
     'choice.option.selected': '.c1-list button.c1-item.c1-selected',
     'label.tag': '.c0-optionLabel .c0-badge',
@@ -644,7 +664,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'choice.option': 'button.c1-option',
     'choice.option.hover': 'button.c1-option:enabled:hover',
     'choice.option.selected': 'button.c1-option[aria-checked="true"]',
-    'control.edge': 'button:is(.c1-option,.c1-iconButton)',
+    'control.edge': 'button:is(.c1-option,.c1-iconButton), .c1-field.c1-customBlock',
     'control.icon-action': 'button.c1-iconButton',
     'control.icon-action.hover': 'button.c1-iconButton:enabled:hover',
     'control.focus': ':is(button.c1-option,button.c1-iconButton,textarea.c1-fieldInput):focus-visible',
@@ -880,6 +900,7 @@ const pdfPreview = (placeholder: string, viewport = '[data-pdf-preview]'): Surfa
   'overlay.surface': '[data-document-zoom-controls][role="toolbar"]',
   'material.elevation': '[data-document-zoom-controls][role="toolbar"]',
   'popover.elevation.panel': '[data-document-zoom-controls][role="toolbar"]',
+  'panel.edge': '[data-document-zoom-controls][role="toolbar"]',
   'panel.border': '[data-document-zoom-controls][role="toolbar"]'
 })
 
@@ -913,6 +934,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
     'chat.prose-callout': '.c6-guidePanel blockquote',
     'panel.edge': `${confirmation}, .c6-guidePanel blockquote`,
     'preview.viewport': '.c3-tabs[role="tablist"]',
+    'control.edge': '.c3-tabs[role="tablist"]',
     'label.primary': '.c6-guidePanel:not([data-guide-page="usage"]) p, .c6-guidePanel blockquote p',
     'label.secondary': '.c6-guideIntro, .c6-guidePanel[data-guide-page="usage"] p:not(blockquote *)',
     'navigation.indicator.native': '.c3-tabs > .c3-indicator',
@@ -937,15 +959,19 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
     ...navigationTabs('.c0-detailTabs[role="tablist"] > button.c0-detailTab[role="tab"]'),
     'field.select': '.c0-ruleIntervalStepper',
     'field.copy': 'input.c0-ruleIntervalInput',
+    'panel.edge': `${confirmation}, .c0-ruleRows`,
     'panel.border': 'textarea.c0-instruction, .c0-detailTabsBar, .c0-ruleRows, .c0-ruleRow, .c0-ruleRowMenu, footer.c0-saveFooter',
-    'control.edge': '.c0-ruleIntervalStepper, input.c0-ruleIntervalInput, button.c0-ruleIntervalArrow, textarea.c0-instruction',
+    'control.edge':
+      '.c0-ruleIntervalStepper, input.c0-ruleIntervalInput, button.c0-ruleIntervalArrow, textarea.c0-instruction, .c0-ruleRows .c0-ruleValueFace, button.c0-pickerTrigger',
     'control.focus':
       'input.c0-ruleIntervalInput:focus-visible, button.c0-ruleIntervalArrow:focus-visible, .c0-detail textarea.c0-instruction:focus-visible, button.c0-detailTab[role="tab"]:focus-visible',
     'control.icon-action': 'button.c0-ruleIntervalArrow',
     'control.icon-action.hover': 'button.c0-ruleIntervalArrow:enabled:hover',
     'settings.overlay.surface': 'aside.c0-detail, footer.c0-saveFooter',
     'label.primary': 'input.c0-ruleIntervalInput',
-    'label.secondary': '.c0-detail .c0-linkedSessionLabel'
+    'label.secondary': '.c0-detail :is(.c0-linkedSessionLabel,.c0-nextRun,.c0-ruleCard > h3,.c0-saveNotice)',
+    'label.disabled': '.c0-detail :is(button.c0-ruleValue,button.c0-ruleInput):disabled',
+    'field.error': '.c0-detail .c0-ruleHintError[role="alert"]'
   },
   'terminal-body': {
     'label.primary': '[data-sidebar-terminal]',
@@ -973,6 +999,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
     'control.disabled': '.c0-toolbar button.c0-tool:disabled'
   },
   'catalog-feedback': {
+    'panel.edge': '.c0-notice',
     'label.secondary': '.c0-empty',
     'label.primary': '.c0-emptyTitle',
     'status.spinner': 'svg.c1-spinner',
@@ -980,6 +1007,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
   },
   'schedule-create-card': {
     'chat.output-surface': '.c1-card',
+    'control.edge': '.c1-card[data-tool="schedule_create"] .c1-leading',
     'panel.border': '.c1-card[data-tool="schedule_create"] .c1-leading',
     'preview.viewport': '.c1-card[data-tool="schedule_create"] .c1-leading',
     'control.focus.paint': '.c1-card > button.c1-cardOpen:focus-visible',
@@ -989,6 +1017,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
   },
   'schedule-turn-card': {
     'chat.output-surface': '.c1-card[data-tool="schedule_create"]',
+    'control.edge': '.c1-card[data-tool="schedule_create"] .c1-leading',
     'panel.border': '.c1-card[data-tool="schedule_create"], .c1-card[data-tool="schedule_create"] .c1-leading',
     'preview.viewport': '.c1-card[data-tool="schedule_create"] .c1-leading',
     'control.focus.paint': '.c1-card > button.c1-cardOpen:focus-visible',
@@ -997,6 +1026,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
   },
   'delivery-history': {
     'settings.overlay.surface': 'div.c0-detail',
+    'panel.edge': '.c0-retentionRule, .c0-notice',
     'preview.viewport': '.c0-retentionRule',
     'label.primary': '.c0-deliveryHead',
     'label.secondary': '.c0-deliveryTime, .c0-retentionEnd, .c0-empty, .c0-savedPrompt, .c0-retentionRule p',
@@ -1006,7 +1036,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
   },
   'schedule-task-tab': {
     'preview.viewport': '.c0-tabBody',
-    'label.secondary': '.c0-empty',
+    'label.secondary': '.c0-empty, .c0-empty[role="status"] > :is(h2,h3)',
     'icon.ink': '.c0-empty svg.c0-emptyGlyph',
     'field.error': '.c0-emptyTitle[role="alert"]',
     'status.spinner': 'svg.c2-spinner',
@@ -1045,6 +1075,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
   'deliverables-tail': {
     'panel.artifact': '[data-presented-file], .c1-card:has(.c1-statCounts)',
     'panel.edge': '[data-presented-file], .c1-card:has(.c1-statCounts)',
+    'control.edge': '[data-presented-file] .c0-fileIcon, .c1-card .c1-tile',
     'panel.artifact.glyph': '[data-presented-file] .c0-fileIcon, .c1-card .c1-tile',
     'label.primary': '[data-presented-file] .c0-fileName, .c1-card .c1-title',
     'label.secondary': '[data-presented-file] .c0-description, .c1-card .c1-previewHint',
@@ -1064,7 +1095,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
       '.c0-pageIntro, .c0-cardDesc:not(.c0-skeletonText), .c0-detail :is(.c0-detailName,.c0-detailDesc,.c0-sectionCount,.c0-rowModule,.c0-row[data-state="off"] .c0-rowId,.c0-row:not([data-state="failed"]) .c0-rowState,.c0-facts dt)',
     'field.error': '.c0-detail .c0-row[data-state="failed"] .c0-rowState',
     'panel.border': '.c0-detail :is(.c0-row,.c0-facts > div,.c0-rowIcon), .c0-page span.c0-cardIcon:not(.c0-skeletonIcon)',
-    'control.edge': '.c0-detail :is(.c0-rowIcon,.c0-facts code), .c0-toolbar button.c0-iconButton',
+    'control.edge': '.c0-detail :is(.c0-rowIcon,.c0-facts code), .c0-toolbar button.c0-iconButton, .c0-page span.c0-cardIcon',
     'button.split.start': '.c0-addGroup > button.c0-addPrimary',
     'button.split.end': '.c0-addGroup button.c0-addMore',
     'control.icon-action': '.c0-toolbar button.c0-iconButton',

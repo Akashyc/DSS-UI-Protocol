@@ -76,6 +76,7 @@ export const nestedMenuPlates: Readonly<Record<string, string>> = {
   'session-id-menu-item': '.c1-material',
   'workspace-pick-flow': '.c0-material',
   'zoom-controls': '.c3-material',
+  // 只给背板加磨砂。外壳加滤镜会让内部的 fixed 提示跟着面板定位，并被面板裁切。
   'team-action': '.c0-panel::before',
   'subagent-header-lineage': '.c0-menu::before',
   'subagent-catalog-action': '.c0-menu::before'
@@ -89,6 +90,8 @@ export const tooltipBubbles: Readonly<Record<string, string>> = {
 }
 
 export const compositeTags: Readonly<Record<string, string>> = {
+  'settings-value-field': '.c1-tag',
+  'translation-settings': '.c3-tag',
   'plugin-manager-page': '.c2-tag',
   'discover-section': '.c2-tag',
   'agent-preset-section': '.c0-tag',

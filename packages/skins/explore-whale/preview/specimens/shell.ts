@@ -193,6 +193,7 @@ export const dockBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
     'guide-body': { ...guide('c0-', 'c1-'), 'dock.guide-placeholder': 'svg.c0-placeholderInk' },
     'terminal-guide': {
       ...menu('.c3-surface[role="menu"]', 'c2'),
+      'panel.edge': 'div.c0-entry[data-sidebar-right-guide-entry]',
       'panel.border': 'div.c0-entry[data-sidebar-right-guide-entry]',
       'settings.card.surface': 'div.c0-entry[data-sidebar-right-guide-entry]',
       'label.primary': '.c0-entry .c0-title',

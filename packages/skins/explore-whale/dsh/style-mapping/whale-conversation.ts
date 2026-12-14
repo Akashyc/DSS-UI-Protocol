@@ -8,6 +8,10 @@ import { whaleViewportFixed } from '../viewport-layers.ts'
 const local = (key: string) => `:is([class*="_${key}_"], [class$="_${key}"], [class*="_${key} "])`
 const flow = '[data-chat-flow]'
 const user = `${flow} [data-chat-flow-kind="user"]`
+// 兼容直接渲染与 0.3.0 的用户内容插槽，避免把状态线画到同一行的其他挂载点。
+const pendingRow = `${flow} :is([data-pending-steering],[data-submission-echo])`
+const messageBody = `${local('userStack')} > [data-message-bubble]${local('bubble')}`
+const pendingBubble = `${pendingRow} > ${messageBody}, ${pendingRow} > [data-slot-factory="conversation.chat.user.content"] > ${messageBody}`
 const markdown = `${flow} ${local('markdown')}`
 const fence = `${markdown} .md-code-block:not(${local('diffFence')})`
 const answerBody = `div${local('body')}`
@@ -64,7 +68,9 @@ const editor = ':is([data-goal-bar] textarea, [data-slot="conversation.input.doc
 const primary = `${card} button${local('primary')}`
 const toolRow = `${card} ${local('row')}`
 const leading = `${local('controls')}:has(button[data-sidebar-opener])`
+const lockedPermission = `${toolRow} ${local('modes')} button._86kJGG_trigger:disabled`
 export const whaleCompactToolbarBindings: SurfaceBindings = {
+  'label.disabled': `${lockedPermission}, ${lockedPermission} > ._86kJGG_chevron`,
   'size.touch': primary,
   'size.compact': `${toolRow}, ${header}, ${leading}`,
   'size.control': [
@@ -117,8 +123,9 @@ export const whaleConversationBindings = {
 
   'chat.user-turn': user,
   'chat.user-tick': `${user}::before`,
-  'chat.user-bubble': `${user} ${local('bubble')}`,
-  'chat.reply-bubble': `${flow} [data-question-reply] > div:first-child > div`,
+  'chat.user-bubble': `${user} ${local('bubble')}, ${pendingBubble}`,
+  'chat.reply-bubble': `${flow} [data-question-reply] > div:first-child > div${local('bubble')}`,
+  'chat.pending-bubble': pendingBubble,
   'chat.prose': `${markdown}:not([data-tool] *, [data-variant="think"] *)`,
   'chat.streaming': liveAnswer,
   'chat.process-row': processRow,

@@ -149,7 +149,11 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   // C717–738、C565–606、C2411–2459、C2593–2635。命中行和子菜单锚点不动。
   { part: 'menu.surface', css: whaleOverlaySurface },
   { part: 'menu.group.heading', css: 'color:var(--dss-whale-muted);' },
-  { part: 'menu.group.stuck', css: 'background-color:var(--dss-whale-menu-heading);border-radius:var(--dss-whale-radius-xs);' },
+  {
+    part: 'menu.group.stuck',
+    css: `background:linear-gradient(var(--dss-whale-edge-3),var(--dss-whale-edge-3)) 8px bottom / calc(100% - 16px) 1px no-repeat,
+      var(--dss-whale-overlay-solid,var(--dss-whale-menu-heading));border-radius:0;`
+  },
   { part: 'menu.viewport', css: 'scrollbar-width:none;' },
   { part: 'menu.viewport.scrollbar', css: 'display:none; width:0; height:0;' },
   { part: 'menu.item', css: 'position:relative; padding-top:5px;' },
