@@ -1,6 +1,3 @@
-import { readFile } from 'node:fs/promises'
-
-export const specimenGallery = new URL('../../native/gallery/', import.meta.url)
 export const layoutPages = ['primitives.html', 'product.html', 'product-shell.html', 'product-dock.html', 'product-panels.html', 'product-settings.html']
 
 const windowCards =
@@ -142,13 +139,6 @@ function fitWindowSpecimens(html: string) {
   })
 }
 
-// 说明里只有成对的行内代码标签需要还原。跳过标本模板，保留代码内容及其他转义文本。
-function formatDescriptions(html: string) {
-  return html.replace(/<template shadowrootmode="open">[\s\S]*?<\/template>|<(figcaption|td)>[\s\S]*?<\/\1>/gu, (block, tag?: string) =>
-    tag ? block.replace(/&lt;code&gt;([^<]*?)&lt;\/code&gt;/gu, '<code>$1</code>') : block
-  )
-}
-
 /** 冻结图鉴未附带鲸尾 APNG。只移除引用该遮罩的增强分支，沿用标本内嵌的静态 SVG。 */
 function useStaticWhaleTail(html: string) {
   return html.replace(/^@supports \(mask-mode: alpha\) and \(mask-image: url\(''\)\) \{[^<]*?^\}/gmu, (block) =>
@@ -156,10 +146,9 @@ function useStaticWhaleTail(html: string) {
   )
 }
 
-export async function readSpecimenPage(name: string) {
-  const html = await readFile(new URL(name, specimenGallery), 'utf8')
-  if (!layoutPages.includes(name)) return html
+/** 只处理已组装的组件分区，两个图鉴共用同一份展示空间与离线素材适配。 */
+export function fitSpecimenPage(name: string, html: string) {
   let page = name === 'product.html' || name === 'product-settings.html' ? useStaticWhaleTail(html) : html
   if (name === 'product-settings.html' || name === 'product-dock.html') page = fitWindowSpecimens(page)
-  return formatDescriptions(page).replace('</head>', `${specimenLayout}\n</head>`)
+  return page.replace('</head>', `${specimenLayout}\n</head>`)
 }

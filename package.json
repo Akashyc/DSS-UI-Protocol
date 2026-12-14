@@ -12,7 +12,7 @@
     "build:motion": "node scripts/build-motion.ts",
     "test:motion": "node --test tests/motion.test.ts tests/motion-consumer.test.ts tests/whale-host-layers.test.ts",
     "build:plugin": "node scripts/build-skin-plugin.ts",
-    "preview": "pnpm run preview:native && node scripts/preview-skin.ts",
+    "preview": "node scripts/preview.ts",
     "preview:skin": "node scripts/preview-skin.ts",
     "preview:native": "node scripts/build-native-preview.ts",
     "preview:whale": "node scripts/preview-skin.ts explore-whale",

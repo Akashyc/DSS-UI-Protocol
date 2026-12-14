@@ -1,10 +1,11 @@
-import { copyFile, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 import { build } from 'esbuild'
 
 import type { SkinPreviewModule } from '../../../scripts/preview/gallery-types.ts'
-import { specimenGallery } from '../../../scripts/preview/specimen-page.ts'
+import { specimenException } from '../../../scripts/preview/markup.ts'
+import { prepareGallery } from '../../../scripts/preview/prepare-gallery.ts'
 import { staticToolTitles } from './dsh/tool-motion.ts'
 import type * as ExploreWhale from './index.ts'
 import type { WhaleButtonVariant } from './index.ts'
@@ -14,7 +15,7 @@ import { whaleShadowOverlay } from './preview/gallery-native-specimens.ts'
 import { confirmationFigure, modelFigure } from './preview/panel-samples.ts'
 import { toolFigure } from './preview/tool-feedback.ts'
 
-export const createPreview: SkinPreviewModule['createPreview'] = async ({ compiledSkinDirectory }) => {
+export const createPreview: SkinPreviewModule['createPreview'] = async ({ compiledSkinDirectory, readNativePage }) => {
   const api = (await import(new URL('index.js', compiledSkinDirectory).href)) as typeof ExploreWhale
   const {
     createExploreWhaleSkin,
@@ -219,16 +220,10 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
   type SpecimenException = { sample: number; reason: 'asset' | 'not-rendered' }
   const coverage: { page: string; id: string; themed: number; samples: number; exceptions?: SpecimenException[] }[] = []
 
-  function specimenException(id: string, body: string): SpecimenException['reason'] | undefined {
-    if (id === 'onboarding-illustration' && !/<(?:button|input|select|svg)\b/iu.test(body) && /<img\b/iu.test(body)) return 'asset'
-    if (id === 'account-avatar' && /<img\b/iu.test(body) && !/<svg\b/iu.test(body)) return 'asset'
-    if (id === 'plan-chip' && !/<button\b/iu.test(body)) return 'not-rendered'
-  }
-
-  // 仅取冻结图鉴已有的尾鳍轮廓，侧栏交互示例不读取消费方的品牌资源。
-  const gallery = await readFile(new URL('product.html', specimenGallery), 'utf8')
-  const outline = gallery.match(/<svg class="runningWhaleStill"[^>]*><path d="([\d., MC-]+)"/u)?.[1]
-  if (!outline) throw new Error('运行图标缺少尾鳍轮廓')
+  // 侧栏演示从本轮原生标本取尾鳍轮廓，独立调用预览工厂时也沿用同一生成器。
+  const gallery = readNativePage ? readNativePage('product.html') : prepareGallery().pages.get('product.html')
+  const outline = gallery?.match(/<svg class="runningWhaleStill"[^>]*><path d="([\d., MC-]+)"/u)?.[1]
+  if (!outline) console.warn('运行图标缺少尾鳍轮廓，跳过侧栏收展演示。')
   const layoutCss = renderWhaleSurfaces(
     {
       'material.palette': ':scope',
@@ -325,7 +320,9 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
             return `${styles}\n/* DSS·探索鲸影 */\n${paint}\n${sheets.join('\n')}${end}${renderedBody}</template>`
           }
         )
-        if (row.samples) coverage.push(row)
+        coverage.push(row)
+        // 缺样例时保留原生提示与可用标本，不从错位的序号拼装交互演示。
+        if (!row.samples || /^<article [^>]* data-incomplete>/u.test(card)) return rendered
         if (id === 'tool-row') {
           const css = renderWhaleSurfaces({ 'material.palette': ':scope', ...whaleToolBindings }, scopes)
           return rendered
@@ -407,7 +404,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
               `<div class="accountRoot"><span class="accountAnchor"><button ${menu} class="c3-trigger" data-signed-out="true" data-collapsed="false" aria-label="账户菜单">${dots}<span>更多</span></button></span></div>`
             )
           const end = rendered.lastIndexOf('</figure>') + '</figure>'.length
-          return rendered.slice(0, end) + supplement + interactionFigure('sidebar') + rendered.slice(end)
+          return rendered.slice(0, end) + supplement + (outline ? interactionFigure('sidebar') : '') + rendered.slice(end)
         }
         if (id === 'session-archive-confirm-dialog' || id === 'task-detail') {
           const supplement = confirmationFigure(rendered, id === 'task-detail', whaleButtonPropsText)

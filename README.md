@@ -57,7 +57,7 @@ pnpm run preview
 | `product.html`                            | 触发并行工具，观察运行扫光和成功角钉                          |
 | `product-panels.html`                     | 对照模型菜单、归档与删除确认框的明暗背景，用 Esc 逐级返回     |
 
-只看原生外观可直接打开[冻结图鉴](native/gallery/index.html)，或安装根依赖后执行 `pnpm run preview:native`。只用 CSS 或自行实现动效的皮肤可以跳过 Motion 依赖安装。已有完整 pnpm 缓存时，安装命令可追加 `--offline`。
+查阅原始资料可直接打开[冻结图鉴](native/gallery/index.html)。要查看仓内组件、标本和主题变量的生成结果，安装根依赖后执行 `pnpm run preview:native`。只用 CSS 或自行实现动效的皮肤可以跳过 Motion 依赖安装。已有完整 pnpm 缓存时，安装命令可追加 `--offline`。
 
 ## 从 1.1.x 升级
 
@@ -109,7 +109,7 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
 
 [来源记录](native/source.json)将上游固定为 [liuke101/dsh-UIUX](https://github.com/liuke101/dsh-UIUX) 的一个提交。`dshSourceDate` 是源码快照日期。`dshVersion` 目前为 `null`，不能据日期推定 DSH 发行版。`preview:native` 不下载上游，也不更新冻结基线。
 
-1. **固定来源。** 更新时记录完整提交 SHA 和快照日期，用同一提交的页面、资源和数据替换[图鉴快照](native/gallery/)与[基线数据](native/data/)。保留上游许可证及署名。有发行版依据才填 `dshVersion`。
+1. **认清输入。** [基线数据](native/data/)提供组件清单、主题变量、中文说明和状态样例。[图鉴快照](native/gallery/)保留页面框架、分区顺序、局部样式表、静态资源与原始标本位置。生成时核对来源提交、源码快照日期及许可，无需本机 DSH、第三方仓库或上次生成的页面。
 2. **更新派生数据。** 核对[插件接入证据](native/plugin-components.json)的模块、导出、实际使用的 Props 和代码位置。以下命令依次生成公共词元表、索引和两套图鉴，最后执行静态检查。
 
    ```sh
@@ -119,7 +119,13 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
    pnpm run check
    ```
 
-3. **对照变化。** 核对组件、部位、词元和状态的增删。[原生图鉴](scripts/build-native-preview.ts)和[皮肤图鉴](scripts/build-skin-preview.ts)共用[基线准备](scripts/preview/prepare-gallery.ts)，核对来源提交格式与源码快照日期，复制页面、资源、来源和上游许可证。两套图鉴的六个组件分区都通过[标本页面生成器](scripts/preview/specimen-page.ts)处理。展示空间、窄窗滚动和离线图片等调整只作用于生成页。
+3. **生成并对照。** `pnpm run preview` 编译一次组件库，再由[共用生成器](scripts/preview/prepare-gallery.ts)组装九页原生图鉴。它从[中文资料](native/data/ENTRY-SCHEMA.md)重建六页标本，按清单重建首页和全量清单，按主题资料更新所有页面的变量和设计变量页。[原生图鉴](scripts/build-native-preview.ts)直接写入这批页面，[皮肤图鉴](scripts/build-skin-preview.ts)在同一批页面上叠加样式和演示。单独运行各自的命令也使用同一生成器。生成目录保留来源、许可和离线素材。[窄窗布局与离线图片适配](scripts/preview/specimen-page.ts)仅作用于生成页。
+
+两份图鉴各自的 `specimens.json` 记录组件、卡片和标本。按 `cards[].id` 查页面、来源、成员和中文资料位置。每个标本保留当前序号、原始序号和资料指针，原卡片内同标题按出现顺序配对。标题改动或条目消失时，原位置列入 `unassigned` 待核。组件缺样例见 `missingComponents`，无可用样例的卡片见 `missingCards`。`exceptions` 分别标记内容或样式模板缺失、仅图像和未渲染，`issues` 记录组件关联问题。皮肤补例单列在 `supplements`，鲸影的样式注入数量另见 `coverage.json`。
+
+资料中引用的 CSS 模块按路径和顺序匹配仓内样式模板。若组合缺失，生成器保留说明和缺项记录。采用新的样式时须同时提供相应模板和来源证据。生成图鉴不会采用 `baseline:diff` 的候选，也不会替换冻结原件。
+
+设计变量页沿用 `tokens.json` 的分组资料。完整清单中没有分类且未在分组中列出的变量归入「未分类」，明暗值一同保留。这个展示分组只用于图鉴，不改公共词元表。
 
 ## 使用 DSH 原生组件图鉴目录
 
@@ -133,7 +139,7 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
 
 1. **列出部位和状态。** 按「组件 → 部位 → 变体 → 状态」对照原生标本，同时查看控件在其他组件中的嵌套状态。换肤保留控件自身的语义和操作。
 2. **创建皮肤目录。** 在 `packages/skins/<skin-id>/` 放入 `skin.json`，例如 `{"id":"my-skin","name":"我的皮肤"}`。`id` 必须与目录同名，`name` 不能为空白。ID 以小写字母开头，短横线只能分隔非空的小写字母或数字段，并排除 Windows 保留设备名。完整校验见[清单解析器](scripts/skin-target.ts)。从 `index.ts` 导出供页面使用的实现，静态资源可放入 `assets/`。公共协议的类型、`defineSkin` 与 `renderSurfaceRules` 从[公共入口](packages/ui/index.ts)导出。
-3. **生成图鉴。** 在 `preview.ts` 命名导出 `createPreview({ compiledSkinDirectory })`。其中 `compiledSkinDirectory` 是编译后皮肤目录的 `URL`。返回 `renderPage(name, html)` 和可选的 `finish(output)`，工厂和两个回调均支持异步。详见[图鉴接口](scripts/preview/gallery-types.ts)与[鲸影示例](packages/skins/explore-whale/preview.ts)。输出目录默认取皮肤 ID，可用 `skin.json` 的 `previewDirectory` 改名，不能用 `native` 或与其他皮肤冲突。鲸影配置为 `whale`。
+3. **生成图鉴。** 在 `preview.ts` 命名导出 `createPreview({ compiledSkinDirectory, readNativePage })`。其中 `compiledSkinDirectory` 是编译后皮肤目录的 `URL`。可选的 `readNativePage(name)` 用于读取本轮生成的另一张原生页，页面不存在时返回 `undefined`。返回 `renderPage(name, html)` 和可选的 `finish(output)`，工厂和两个回调均支持异步。详见[图鉴接口](scripts/preview/gallery-types.ts)与[鲸影示例](packages/skins/explore-whale/preview.ts)。输出目录默认取皮肤 ID，可用 `skin.json` 的 `previewDirectory` 改名，不能用 `native` 或与其他皮肤冲突。鲸影配置为 `whale`。
 4. **对照效果。** 按[组件覆盖清单](design/探索鲸影/探索鲸影组件覆盖清单.md)查部位与状态。以探索鲸影为例，`pnpm run preview:whale` 生成的 `dist/preview/whale/coverage.json` 记录 388 张原生卡片的 967 个样例。964 个样例注入了样式，另有 2 个图像样例和 1 个未渲染样例。补充标本与交互演示单列。统计反映样式注入范围，实际显示、操作和性能见[宿主实测与性能边界](design/探索鲸影/探索鲸影组件覆盖清单.md#宿主实测与性能边界)。
 
 ## 构建皮肤组件库

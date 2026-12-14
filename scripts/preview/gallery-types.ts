@@ -4,5 +4,5 @@ export interface SkinPreview {
 }
 
 export interface SkinPreviewModule {
-  createPreview(context: { compiledSkinDirectory: URL }): SkinPreview | Promise<SkinPreview>
+  createPreview(context: { compiledSkinDirectory: URL; readNativePage?: (name: string) => string | undefined }): SkinPreview | Promise<SkinPreview>
 }
