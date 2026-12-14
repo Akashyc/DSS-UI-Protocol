@@ -1,7 +1,7 @@
 import { mountWhaleProcessTree, treeAttributes } from './process-tree.ts'
 import { whaleDialogStyles, whaleNoticeStyles, whaleSettingsStyles } from './style-mapping/explore-whale-window.ts'
 import { treeEnabled } from './style-mapping/whale-conversation.ts'
-import { hostButtonAttribute, scrollPortAttribute, whaleHostButtons, whaleHostScrollbars } from './style-mapping/whale-primitives.ts'
+import { hostButtonAttribute, isHostIconButton, scrollPortAttribute, whaleHostButtons, whaleHostScrollbars } from './style-mapping/whale-primitives.ts'
 
 const buttonRoles = Object.entries(whaleHostButtons)
 const dialog = '[role="dialog"][aria-modal="true"],[role="alertdialog"][aria-modal="true"],._dialog_1ytzq_33,[data-shortcut-modal]'
@@ -36,6 +36,7 @@ const attributes = [
   'aria-checked',
   'aria-label',
   'aria-keyshortcuts',
+  'aria-haspopup',
   'title',
   'aria-modal',
   'data-modal-autofocus',
@@ -114,7 +115,7 @@ export function watchWhaleHostControls(body: HTMLElement) {
     for (const node of pending) {
       if (!body.contains(node)) continue
       if (node.tagName === 'BUTTON') {
-        const roles = buttonRoles.filter(([, selector]) => node.matches(selector)).map(([role]) => role)
+        const roles = isHostIconButton(node) ? [] : buttonRoles.filter(([, selector]) => node.matches(selector)).map(([role]) => role)
         mark(node, roles.length ? roles.join(' ') : undefined)
         continue
       }

@@ -84,6 +84,14 @@ export const whalePrimitiveProjection: readonly SurfaceRule[] = [
     border-image:linear-gradient(var(--dsw-alias-border-l3),var(--dsw-alias-border-l3)) 0 fill / 0 / 0 50vw;`
   },
   { part: 'host.plugins.inner-divider', css: 'content:none;' },
+  // 两页工具条原高 32px。组合操作只在外角画钉，中缝由主键绘制，两个按钮各保留自己的焦点框。
+  { part: 'host.button.header', css: '--dss-whale-button-height:32px;' },
+  { part: 'host.button.split-start', css: 'border-top-right-radius:0;border-bottom-right-radius:0;background-size:3px 3px,3px 3px,0 0,0 0;' },
+  {
+    part: 'host.button.split-end',
+    css: 'inline-size:32px;padding-inline:0;border-left-width:0;border-top-left-radius:0;border-bottom-left-radius:0;background-size:0 0,0 0,3px 3px,3px 3px;'
+  },
+  { part: 'host.button.plugin-label', css: '@container plugin-page-bar (width < 600px) {padding-inline:0;}' },
   { part: 'host.switch.thumb', css: 'display:none;' },
   { part: 'host.scrollbar.standard', css: '@supports selector(::-webkit-scrollbar) {scrollbar-width:auto;scrollbar-color:auto;}' },
   // 每个滑块自行取色，嵌套滚动口不会继承父层状态。原生 :hover / :active 仍直接控制背景图。
@@ -110,6 +118,7 @@ export const whalePrimitiveProjection: readonly SurfaceRule[] = [
 const outsideLocal = ':not(:where(.dss-terminal,.dss-terminal *,[class^="dss-"],[class*=" dss-"]))'
 const outsideComposer = ':not(:where([data-slot="conversation.composer"] *,[data-composer-card] *))'
 const outsideNavigation = ':not(:where(nav *,[data-sidebar-scrollport] *,[data-slot^="sidebar."] *,[role="tablist"] *))'
+const outsidePlugin = ':not(:where([data-plugin]:not([data-plugin^="@deepseek-ai/"]) *))'
 const ordinary = `${outsideLocal}${outsideComposer}${outsideNavigation}`
 const enabled = ':not(:disabled):not([aria-disabled="true"])'
 const settings = '[role="dialog"][data-shortcut-modal="settings"]'
@@ -120,16 +129,17 @@ const embeddedMarket = '[data-dsh-market-plugins-tab="true"]:not([data-dsh-marke
 const pinned = '[data-dshm-stuck="true"]'
 const pluginRow = '[data-slot="main"] [data-plugin-rows] > ul > li[data-plugin-row]'
 const subagentConfig = '[data-slot="main"] [data-plugin-item-detail="subagent"] [data-plugin-config] [data-slot="plugins.item"]'
-// rc.5 共用 Switch（1ik0f）：不占用 ::after，团队模式用它把宿主点击区延伸至整行。
-const switchThumb = 'span._thumb_1ik0f_33'
-const nativeSwitch = `button._switch_1ik0f_5[role="switch"]:is([aria-checked="false"],[aria-checked="true"]):has(> ${switchThumb})${outsideLocal}`
+// Windows 0.2.2-rc.5 与 0.3.0-rc.1 的开关和直系滑块按构建配对。团队模式仍可用 ::after 扩展点击区。
+const switchThumb = 'span:is(._thumb_1ik0f_33,.PoE2lq_thumb)'
+const switchPair = ':is(._switch_1ik0f_5:has(> span._thumb_1ik0f_33:only-child),.PoE2lq_switch:has(> span.PoE2lq_thumb:only-child))'
+const nativeSwitch = `button${switchPair}[role="switch"]:is([aria-checked="false"],[aria-checked="true"])${outsideLocal}${outsidePlugin}`
 // list 槽不包装单项 ID；四个行 class 分别来自 Windows 随包与 rc.5 npm 的这两个 Client。
 const generalSwitch = `${settings} [data-slot="settings.general.item"] > :is(.uYSObG_row,.jxYm2G_row,.Pt1bsG_row,.gi5gtW_row) > ${nativeSwitch}`
 const switchStuds = `:is(${generalSwitch},
   ${settingsBody} [class*="_modelReasoningHead_"] > ${nativeSwitch},
   ${subagentConfig} [class*="_toggleRow_"]:has(> [class*="_toggleLabel_"]) > ${nativeSwitch},
   ${pluginRow} ${nativeSwitch},
-  [data-slot="main"] :is([data-plugin-package], [data-plugin-detail]) span[class*="_bundleToggle_"] > ${nativeSwitch})`
+  [data-slot="main"] :is([data-plugin-package], [data-plugin-detail]) span:is([class*="_bundleToggle_"],.V7pFBG_bundleToggle) > ${nativeSwitch})`
 export const whaleNativeSwitchBindings: SurfaceBindings = {
   'control.palette': nativeSwitch,
   'switch.face': nativeSwitch,
@@ -150,7 +160,7 @@ const dialogCard = ':is([role="dialog"],[role="alertdialog"])[aria-modal="true"]
 const modelPart = (part: string) => `:is([class*="_${part}_"],[class$="_${part}"],[class*="_${part} "])`
 // 0.3.0-rc.1 的遮罩和面板改用哈希前缀。只给相邻的宿主面板按内容识别部位，排除第三方插件容器。
 const modalMask = `[role="presentation"] > [aria-hidden="true"]${modelPart('mask')}`
-const hostStep = `${outsideLocal}:not(:where([data-plugin]:not([data-plugin^="@deepseek-ai/"]) *))`
+const hostStep = `${outsideLocal}${outsidePlugin}`
 const stepPanel = `${modalMask} + ${modelPart('dialog')}`
 // 手动首启聚焦输入框，只有预览版说明要求标题能接收焦点。
 const stepTitle = `> div${modelPart('content')} > h2`
@@ -177,13 +187,42 @@ const modelAdd = `${models} :is(${modelPart('modelCatalog')},${modelFold}):not(:
 const providerActions = `${models} > div${modelPart('addBlock')} > div${modelPart('addActions')}`
 const providerAdd = `:is(${models},${providerActions}) > button${modelPart('addButton')}${ordinary}`
 
-// rc.5 主包 Button。限定真实变体，排除图标操作、选择控件和插件自有区域。带图标的文字按钮仍可命中。
-const sharedButton = `button._button_1ulci_2${ordinary}:not([role],[aria-checked],[data-plugin-row] *,[class*="_guideClose"],:is([aria-label],[title]):has(> :is(svg,[class*="_icon_1ulci_"]):only-child))`
-const mainButton = `:is(${modal},${dialogCard},[data-slot="main"]) ${sharedButton}:not(:is(button,[role="button"]) *)`
-const primaryButton = `${sharedButton}._primary_1ulci_36`
-const secondary = `${mainButton}:is([class*="_ghost_1ulci_"],[class*="_outline_1ulci_"],[class*="_toolbar_1ulci_"])`
-const outline = `${mainButton}[class*="_outline_1ulci_"]`
-const toolbar = `${mainButton}[class*="_toolbar_1ulci_"]`
+// 0.3.0-rc.1 的 Menu 给下拉键包一层锚点。仅在对应组里放行紧邻主键的菜单操作。
+const createGroup = '[data-testid="task-manager-page"] span.olCj9W_createGroup[role="group"]'
+const addGroup = '[data-plugin-toolbar] > span.V7pFBG_addGroup[role="group"]'
+const splitButton = 'button.O0EOaW_button.O0EOaW_primary.O0EOaW_sm'
+const createStart = `${createGroup} > ${splitButton}.olCj9W_createPrimary`
+const addStart = `${addGroup} > ${splitButton}.V7pFBG_addPrimary`
+const pluginAction = '[data-plugin-toolbar] > button.V7pFBG_addButton'
+const moreButton = `${splitButton}[aria-label][aria-haspopup="menu"]:is([aria-expanded="false"],[aria-expanded="true"])`
+const createEnd = `${moreButton}.olCj9W_createMore`
+const addEnd = `${moreButton}.V7pFBG_addMore`
+const splitEnd = `:is(${createStart} + span > ${createEnd},${addStart} + span > ${addEnd})`
+const splitStart = `:is(${createStart}:has(+ span > ${createEnd}),${addStart}:has(+ span > ${addEnd}))`
+
+// 自动化任务用次要按钮承载整张推荐卡和任务行，图标、说明与时间共同决定高度。
+const taskItem = '[data-testid="task-manager-page"] :is(.olCj9W_recommendation,.olCj9W_row)'
+const buttonScope = `button${ordinary}${outsidePlugin}:not([role],[aria-checked],[data-plugin-row] *,[class*="_guideClose"],${taskItem},:is(button,[role="button"]) *)`
+const mainButton = `:is(${modal},${dialogCard},[data-slot="main"]) ${buttonScope}`
+// 两个构建的共用 Button 各自配对基类与变体，纯图标由挂载时的节点检查排除。
+const buttonPart = (rc5: string, rc1: string) => `:is(._button_1ulci_2${rc5},.O0EOaW_button${rc1})`
+const sharedButton = `${buttonScope}${buttonPart('', '')}`
+const primaryButton = `${buttonScope}${buttonPart('._primary_1ulci_36', '.O0EOaW_primary')}`
+const compactButton = `${mainButton}${buttonPart('[class*="_sm_1ulci_"]', '.O0EOaW_sm')}`
+const ghostPart = buttonPart('[class*="_ghost_1ulci_"]', '.O0EOaW_ghost')
+const outlinePart = buttonPart('[class*="_outline_1ulci_"]', '.O0EOaW_outline')
+const toolbarPart = buttonPart('[class*="_toolbar_1ulci_"]', '.O0EOaW_toolbar')
+const secondary = `${mainButton}:is(${ghostPart},${outlinePart},${toolbarPart})`
+const outline = `${mainButton}${outlinePart}`
+
+/** :only-child 忽略裸文字。只在唯一子元素是图标时检查其同级文字，不读取布局或把 SVG 的 title 当文案。 */
+export function isHostIconButton(button: Element) {
+  if (button.childElementCount !== 1 || !button.matches('._button_1ulci_2,.O0EOaW_button')) return false
+  if (!button.firstElementChild?.matches('svg,[class*="_icon_1ulci_"],.O0EOaW_icon')) return false
+  if ([...button.childNodes].some((node) => node.nodeType === 3 && node.nodeValue?.trim())) return false
+  return !button.matches(splitEnd)
+}
+
 const documentAction = `${settings} .yHUiNq_action > button`
 const modelCancel = `${editorFooter} > ${modelSecondary}`
 const danger = `${modal} ${primaryButton}[class*="_dangerButton"]`
@@ -203,13 +242,14 @@ export const confirmationMask = `:is(${rc5ConfirmationMask}, ${modalMask}:has(+ 
 
 // 宿主适配只在按钮挂入或结构变化时识别形态。悬停、按下、焦点、禁用仍交给 CSS。
 export const hostButtonAttribute = 'data-dss-whale-host-button'
+const markedButton = `[${hostButtonAttribute}~="button"]`
 export const whaleHostButtons = {
   button: `:where(button):is(${primaryButton},${secondary},${documentAction},${settingsShortcutButton},${settingsSaveButton},
     ${modelSubmit},${modelCancel},${modelEdit},${modelRemove},${modelAdd},${providerAdd})`,
-  compact: `:where(button):is(${mainButton}[class*="_sm_1ulci_"],${documentAction},${modelEdit},${modelRemove},${modelAdd})`,
+  compact: `:where(button):is(${compactButton},${documentAction},${modelEdit},${modelRemove},${modelAdd})`,
   primary: `:where(button):is(${primaryButton},${modelSubmit},${settingsSaveButton})`,
   outline: `:where(button):is(${outline},${documentAction},${settingsShortcutButton},${modelAdd},${providerAdd})`,
-  toolbar,
+  toolbar: `${mainButton}${toolbarPart}`,
   danger: `:where(button):is(${danger},${modelRemove},${archive},${taskDelete})`
 }
 
@@ -274,6 +314,10 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   // 市场导航是根的直接子项，分类栏在正文内。下一栏吸顶后撤掉上一栏的分隔线。
   'host.plugins.inner-divider': `${pluginBody}:has(${embeddedMarket} ${pinned}) > ${pluginBar}[data-compact]::after,
     ${pluginBody} ${embeddedMarket}:has(> * ${pinned}) > ${pinned}::after`,
+  'host.button.header': `:is(${splitStart},${splitEnd},${pluginAction})${markedButton}`,
+  'host.button.split-start': `${splitStart}${markedButton}`,
+  'host.button.split-end': `${splitEnd}${markedButton}`,
+  'host.button.plugin-label': `:is(${addStart},${pluginAction})${markedButton}`,
   'progress.grid': `${contextBreakdown}, ${fileProgress}, ${preparationProgress}`,
   'progress.breakdown': contextBreakdown,
   'host.switch.thumb': `${nativeSwitch} > ${switchThumb}`,

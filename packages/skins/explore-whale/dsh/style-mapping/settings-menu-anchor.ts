@@ -54,13 +54,14 @@ const saveFooter = `${body} div${cssPart('form')} > div${cssPart('footer')}`
 export const settingsShortcutButton = `${shortcuts} > button[aria-keyshortcuts]`
 export const settingsSaveButton = `${saveFooter} > button${cssPart('save')}`
 const modelActions = `${body} :is(div${cssPart('editorActions')},span${cssPart('rowActions')})`
-const toggleRow = `${body} :is(div${cssPart('row')},div${cssPart('toggleRow')},div${cssPart('modelReasoningHead')}):has(> button._switch_1ik0f_5[role="switch"])`
+const toggle = 'button:is(._switch_1ik0f_5,.PoE2lq_switch)[role="switch"]:is([aria-checked="true"],[aria-checked="false"])'
+const toggleRow = `${body} :is(div${cssPart('row')},div${cssPart('toggleRow')},div${cssPart('modelReasoningHead')}):has(> ${toggle})`
 const translation = `${body} div${cssPart('field')}:has(> select[id="cot-provider"])`
 export const settingsFieldBindings: SurfaceBindings = {
   'size.form': `${row}, ${font}, ${general} ._7qxJPq_stacked, ${shortcuts}, ${toggleRow}, ${field}, ${body} ${config}, ${saveFooter}, ${modelActions},
     ${body} :is(label,div):has(> .jrmgQW_input), ${body} [data-voice-input-device], ${body} div${cssPart('preferences')}:has([data-voice-input-device]),
     ${body} [data-speech-provider] div${cssPart('sourceChoice')}, ${translation}, ${searchLabel}`,
-  'size.control': `${catalogSearch}, ${trigger}, ${stepper}, ${font} > button._7qxJPq_expander, ${fontWrap}, ${fontInput}, ${toggleRow} > button._switch_1ik0f_5[role="switch"],
+  'size.control': `${catalogSearch}, ${trigger}, ${stepper}, ${font} > button._7qxJPq_expander, ${fontWrap}, ${fontInput}, ${toggleRow} > ${toggle},
     :is(${text}):not(textarea), ${select}, ${field} button._reset_181ew_94,
     ${body} ${config} > div${cssPart('head')} > button,
     ${translation} > select:not([multiple],[size]), ${translation} > div${cssPart('toolbar')} > button`,
