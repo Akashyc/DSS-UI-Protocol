@@ -74,6 +74,16 @@ export const whalePrimitiveProjection: readonly SurfaceRule[] = [
     --dsh-scrollbar-width:var(--dss-whale-rail-size);`
   },
   { part: 'host.material.tokens', when: 'dark', css: '--dsw-alias-label-tertiary:var(--dss-whale-tertiary);' },
+  { part: 'host.plugins.scrolled', css: 'background-color:var(--dss-whale-overlay-solid);' },
+  { part: 'host.plugins.market', css: '--dshm-stuck-bg:var(--dss-whale-overlay-solid);' },
+  // 底色和细线向两侧铺满滚动口。仅底色向上多画 1px，盖住缩放时的像素缝，不改变布局或点击区。
+  { part: 'host.plugins.pinned', css: 'border-image:linear-gradient(var(--dshm-stuck-bg),var(--dshm-stuck-bg)) 0 fill / 0 / 1px 50vw 0;' },
+  {
+    part: 'host.plugins.divider',
+    css: `content:"";position:absolute;inset:auto 0 0;height:1px;pointer-events:none;
+    border-image:linear-gradient(var(--dsw-alias-border-l3),var(--dsw-alias-border-l3)) 0 fill / 0 / 0 50vw;`
+  },
+  { part: 'host.plugins.inner-divider', css: 'content:none;' },
   { part: 'host.switch.thumb', css: 'display:none;' },
   { part: 'host.scrollbar.standard', css: '@supports selector(::-webkit-scrollbar) {scrollbar-width:auto;scrollbar-color:auto;}' },
   // 每个滑块自行取色，嵌套滚动口不会继承父层状态。原生 :hover / :active 仍直接控制背景图。
@@ -104,6 +114,10 @@ const ordinary = `${outsideLocal}${outsideComposer}${outsideNavigation}`
 const enabled = ':not(:disabled):not([aria-disabled="true"])'
 const settings = '[role="dialog"][data-shortcut-modal="settings"]'
 const settingsBody = `${settings} > [class*="_options"]`
+const pluginBody = '[data-plugin-panel] > [data-plugin-body]'
+const pluginBar = '[data-plugin-bar][data-natural]'
+const embeddedMarket = '[data-dsh-market-plugins-tab="true"]:not([data-dsh-market-fullscreen="true"])'
+const pinned = '[data-dshm-stuck="true"]'
 const pluginRow = '[data-slot="main"] [data-plugin-rows] > ul > li[data-plugin-row]'
 const subagentConfig = '[data-slot="main"] [data-plugin-item-detail="subagent"] [data-plugin-config] [data-slot="plugins.item"]'
 // rc.5 共用 Switch（1ik0f）：不占用 ::after，团队模式用它把宿主点击区延伸至整行。
@@ -253,6 +267,13 @@ const preparationProgress = `section[data-speech-provider] [data-step][data-step
 export const whalePrimitiveBindings: SurfaceBindings = {
   'material.palette': ':scope',
   'host.material.tokens': ':scope',
+  'host.plugins.scrolled': `${pluginBody} > ${pluginBar}[data-scrolled]::before`,
+  'host.plugins.market': `${pluginBody} ${embeddedMarket}`,
+  'host.plugins.pinned': `${pluginBody} ${embeddedMarket} ${pinned}`,
+  'host.plugins.divider': `${pluginBody} ${embeddedMarket} ${pinned}::after`,
+  // 市场导航是根的直接子项，分类栏在正文内。下一栏吸顶后撤掉上一栏的分隔线。
+  'host.plugins.inner-divider': `${pluginBody}:has(${embeddedMarket} ${pinned}) > ${pluginBar}[data-compact]::after,
+    ${pluginBody} ${embeddedMarket}:has(> * ${pinned}) > ${pinned}::after`,
   'progress.grid': `${contextBreakdown}, ${fileProgress}, ${preparationProgress}`,
   'progress.breakdown': contextBreakdown,
   'host.switch.thumb': `${nativeSwitch} > ${switchThumb}`,
