@@ -268,12 +268,20 @@ export const whaleHostModelSelect: SurfaceBindings = {
   ...modelBindings,
   'popover.plate': `${modelBindings['popover.plate']}, ${modelMenu}${modelSurface} > div[aria-hidden="true"]${modelPart('material')}`
 }
-const item = `button._item_70kcw_173[role="menuitem"]${outsideLocal}`
-const hotItem = `${item}:hover${enabled}`
+// 两版共用菜单按构建配对状态类。仅带勾的 selected 行保留宿主标记。
+const menuItem = (parts: string) => `button:is(${parts})[role="menuitem"]${outsideLocal}`
+const rc5Item = '._item_70kcw_173'
+const rc2Item = '.i9XceG_item'
+const item = menuItem(`${rc5Item},${rc2Item}`)
+const menuDanger = `${rc5Item}._danger_70kcw_318,${rc2Item}.i9XceG_danger`
+const menuFill = `${rc5Item}._selectedFill_70kcw_313,${rc2Item}.i9XceG_selectedFill`
+const ordinaryItem = `${item}${enabled}:not(${menuDanger},${menuFill})`
+const dangerItem = `${menuItem(menuDanger)}${enabled}`
 const disabled = ':is(:disabled,[aria-disabled="true"])'
-const viewport = `:is(._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19)${outsideLocal}`
-// ChatView 的内滚动口只在独立挂载时持有 overflow；嵌入时由 conversation-scroll 接管。
-export const whaleHostScrollbars = `*:not(:where(.dss-terminal,.dss-terminal *,._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19))`
+// 菜单保留滚动能力，隐藏轨道并排除共用滚动反馈。
+const menuScrollports = '._list_70kcw_7,._submenu_70kcw_8,._viewport_70kcw_19,.i9XceG_list,.i9XceG_submenu,.i9XceG_viewport'
+const viewport = `:is(${menuScrollports})${outsideLocal}`
+export const whaleHostScrollbars = `*:not(:where(.dss-terminal,.dss-terminal *,${menuScrollports}))`
 // 静止时保留全部宿主轨道的占位和透明滑块。已标记滚动区直接取色，未知滚动区依赖滚动或指针命中标记。
 export const scrollPortAttribute = 'data-dss-whale-scrollport'
 const scrollTargets = [
@@ -327,14 +335,16 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'menu.viewport': viewport,
   'menu.viewport.scrollbar': `${viewport}::-webkit-scrollbar`,
   'menu.item': item,
-  'menu.item.idle': `${item}:not(:hover):not(:focus-visible):not(._danger_70kcw_318):not(._selectedFill_70kcw_313)`,
-  'menu.item.hover': `${hotItem}:not(:active,._danger_70kcw_318,._selectedFill_70kcw_313)`,
-  'menu.item.pressed': `${item}:active${enabled}:not(._danger_70kcw_318)`,
+  'menu.item.idle': `${ordinaryItem}:not(:hover,:focus-visible,:active)`,
+  'menu.item.hover': `${ordinaryItem}:hover:not(:active)`,
+  'menu.item.pressed': `${item}:active${enabled}:not(${menuDanger})`,
   'menu.item.focus': `${item}:focus-visible`,
-  'menu.item.danger': `${item}._danger_70kcw_318${enabled}`,
-  'menu.item.danger.hot': `${item}._danger_70kcw_318${enabled}:is(:hover,:focus-visible,:active)`,
-  'menu.item.disabled': `${item}${disabled}`,
-  'menu.item.selected.fill': `${item}._selectedFill_70kcw_313${enabled}`,
+  'menu.item.danger': dangerItem,
+  'menu.item.danger.hot': `${dangerItem}:is(:hover,:focus-visible,:active)`,
+  'menu.item.disabled': `${item}${disabled},
+    ${menuItem(rc5Item)}${disabled} > span._itemIcon_70kcw_233,
+    ${menuItem(rc2Item)}${disabled} > span.i9XceG_itemIcon`,
+  'menu.item.selected.fill': `${menuItem(menuFill)}${enabled}`,
   'menu.item.pointer': `${item}:is(:hover,:active)`,
   ...whaleScrollbarBindings(whaleHostScrollbars),
   'scrollbar.thumb.x': scrollFeedback('::-webkit-scrollbar-thumb:horizontal'),
