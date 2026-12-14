@@ -105,6 +105,18 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
 
 新增表示冻结清单中未收录。原文件或对应包缺失、导出仍在但渲染实现无法识别时，均留待核。只有证据能确认相应导出或局部类已消失时才列为移除，不能据此判断产品功能已下线。`review` 表示已输出差异或待核项，`incomplete` 与 `unavailable` 返回非零退出码。即使为 `ok` 也不自动采用候选。
 
+### 核对皮肤覆盖
+
+在协议仓运行 `pnpm run baseline:audit`，也可以指定 `--source`。命令只读本机 DSH 安装包、仓内冻结资料和已有图鉴，直接取探索鲸影的宿主绑定。无需先跑扫描或差异命令。只写 `dist/baseline/audit.md` 和 `dist/baseline/audit.json`，不执行宿主代码、不更新基线或皮肤。
+
+1. 先看 `audit.md` 的目标构建、控件、部位和状态规则。自动化任务和插件页另列调用位置。控件只要有一个关联部位命中就会列入命中组，其他部位仍需逐项查看。
+2. 在 `audit.json` 的 `skins[]` 中，按 `controls[].parts` 找 `parts[].id`，再用 `matches[].binding` 查 `bindings[].id`。同一分支的完整目标类和必要结构类都能唯一对应才记 `exact`。旧别名失配不抹掉其他分支的命中。祖先、兄弟、子项和排除项保留在原选择器中。片段匹配、纯结构条件和动态标记仍需人工核对。
+3. `states` 保留源码选择器、媒体条件和行号，按目标上显式出现的状态对照。仅共用变量影响记为 `shared`，不会增加精确命中数。检查 `tokens` 时区分公开、窗口和局部赋值。`sampledRules` 只记录对应采样版本的公共颜色规则。
+4. `candidate.mappings` 只提供当前构建指纹下有依据的部位和编译名。控件或样式表重名、枚举推断、结构或状态有变时不生成候选。候选不替换人工维护的条件和排除项。缺少直接绑定的部位保留宿主行为。
+5. `gallery` 按冻结来源、卡片和标本核对 `dist/preview/` 已有的原生及皮肤清单。缺少记录或资料不符时注入总数为 `null`，可以另行生成图鉴。标本注入数不能推算实际生效数，`runtimeVerified` 始终为 `false`。
+
+`review` 表示有差异或待核项。输入文件不完整时记 `incomplete`，读取中止时记 `unavailable`，两者均返回非零退出码。
+
 ### 维护冻结图鉴
 
 [来源记录](native/source.json)将上游固定为 [liuke101/dsh-UIUX](https://github.com/liuke101/dsh-UIUX) 的一个提交。`dshSourceDate` 是源码快照日期。`dshVersion` 目前为 `null`，不能据日期推定 DSH 发行版。`preview:native` 不下载上游，也不更新冻结基线。
