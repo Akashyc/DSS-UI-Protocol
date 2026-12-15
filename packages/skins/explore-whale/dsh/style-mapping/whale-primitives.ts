@@ -1,7 +1,7 @@
 import type { SurfaceBindings, SurfaceRule } from '../../../../ui/component-surfaces.ts'
 // DSS-Operation-UI/src/material.css · MIT · Copyright (c) 2026 Paper Skin contributors; 2026 Yuu (Akashyc) (DSS-Operation-UI changes).
 import { whaleScrollbarBindings } from '../../whale-primitives.ts'
-import { whaleInlineActionBindings, whaleModelSelectBindings } from '../../whale-surfaces.ts'
+import { whaleConnectionBindings, whaleInlineActionBindings, whaleModelSelectBindings } from '../../whale-surfaces.ts'
 import { settingsSaveButton, settingsShortcutButton } from './settings-menu-anchor.ts'
 
 // rc.5 Win 3f85d888：私有变量取自随包 design-platform/base/gradient-shadow-text/scrollbar.css；公开的 14 色只读、不在这里重写。
@@ -118,6 +118,22 @@ const outsideLocal = ':not(:where(.dss-terminal,.dss-terminal *,[class^="dss-"],
 const outsideComposer = ':not(:where([data-slot="conversation.composer"] *,[data-composer-card] *))'
 const outsideNavigation = ':not(:where(nav *,[data-sidebar-scrollport] *,[data-slot^="sidebar."] *,[role="tablist"] *))'
 const outsidePlugin = ':not(:where([data-plugin]:not([data-plugin^="@deepseek-ai/"]) *))'
+// 只接管有明确语义的状态。普通徽标和加载环保留各自的样式。
+const statusScope = `${outsideLocal}${outsidePlugin}`
+const mark = `span:is(._2Bcuda_step,._2Bcuda_dot)${statusScope}`
+const connection = `.FJELTW_indicator${statusScope}`
+export const whaleHostStatus: SurfaceBindings = {
+  'label.tag': `span.FywRda_tag${statusScope}:is([data-tone="success"],[data-tone="info"],[data-tone="warning"],[data-tone="danger"])`,
+  'label.dot-badge': `span._1h1PMq_badge${statusScope}:is([data-tone="success"],[data-tone="info"],[data-tone="warning"],[data-tone="error"])`,
+  'status.step': `span._2Bcuda_step${statusScope}[data-state]`,
+  'status.dot': `span._2Bcuda_dot${statusScope}:is([data-state="done"],[data-state="warning"],[data-state="error"],[data-state="idle"])`,
+  'status.done': `${mark}[data-state="done"]`,
+  'status.warning': `${mark}[data-state="warning"]`,
+  'status.error': `${mark}[data-state="error"]`,
+  'status.idle': `${mark}[data-state="idle"]`
+}
+export const whaleHostConnection = whaleConnectionBindings(`button${connection}.FJELTW_warning`, `${connection}.FJELTW_success[role="status"]`, '.FJELTW_icon')
+
 const ordinary = `${outsideLocal}${outsideComposer}${outsideNavigation}`
 const enabled = ':not(:disabled):not([aria-disabled="true"])'
 const settings = '[role="dialog"][data-shortcut-modal="settings"]'
@@ -305,6 +321,39 @@ const scrollThumb = (state: string) => `${whaleHostScrollbars}[${state}]::-webki
 
 // 设置正文，不跨到设置导航、外观分段、共享 Modal 按钮或系统弹出的 <option>。
 const keyFrame = `${settingsBody} div[class*="_keyInput"]:has(> input[autocomplete="new-password"])`
+// 搜索框带清空键或图标时只绘制一层外框。任务页另包了一层搜索框，清空键单独保留键盘反馈。
+const taskPage = '[data-testid="task-manager-page"]'
+const taskSearch = `${taskPage} div${modelPart('searchField')}`
+// 原生 Input 也用于任务名称、连接器参数和插件来源。未指定 type 的文本输入同样由外框绘制。
+const wrappedInput = `span:is(.dqzJAG_wrap,._wrap_14sgc_1):has(> input${modelPart('input')}):not(${taskSearch} > span)`
+const fieldDialog = `:is(${modal},${stepPanel})${dialogCard}`
+const searchFields = `:is(
+  ${taskSearch}:has(> span > input[type="search"]),
+  ${fieldDialog} input${modelPart('candidateSearch')}[type="search"],
+  ${shortcutsPanel} [role="search"]${modelPart('searchField')}:has(> input[type="search"]),
+  [role="toolbar"]${modelPart('root')} div${modelPart('search')}:has(> input${modelPart('searchInput')}[type="search"])
+)${ordinary}${outsidePlugin}`
+const taskDetail = `${taskPage} aside${modelPart('detail')}`
+const textFields = `:is(
+  ${wrappedInput},
+  ${fieldDialog} :is(
+    input[data-modal-autofocus]:is(${modelPart('renameInput')},${modelPart('createInput')}),
+    div${modelPart('crumbBar')}:has(> input${modelPart('pathInput')}),
+    [role="group"]${modelPart('categories')} + textarea${modelPart('detail')},
+    div${modelPart('keyInput')} > input${modelPart('input')}[autocomplete="new-password"]
+  ),
+  ${taskDetail} header${modelPart('detailHeader')} > input[aria-label],
+  ${taskDetail} textarea${modelPart('instruction')},
+  ${taskDetail} span${modelPart('ruleIntervalStepper')}:has(> input[type="number"]),
+  form${modelPart('toolbar')} > div${modelPart('addressBox')} > input${modelPart('address')},
+  [role="dialog"][data-menu-material] input[role="combobox"]${modelPart('typeFilterInput')}
+)${hostStep}`
+export const whaleHostFields: SurfaceBindings = {
+  'search.field': searchFields,
+  'field.text': textFields,
+  'field.disabled': `${textFields}:is(:disabled,:has(> input:disabled))`,
+  'field.invalid': `${textFields}:is([aria-invalid="true"],:has(> input[aria-invalid="true"]))`
+}
 const toggleRow = `${settingsBody} [class*="_toggleRow"]:has(> button[role="switch"])${outsideLocal}`
 // 0.3.0-rc.1 将运行限制放在子智能体插件详情。保留设置面板入口，不扩展到其他插件的表单。
 const limitsField = `${subagentConfig} ${modelPart('limits')} > ${modelPart('limit')} > ${modelPart('field')}`
@@ -379,8 +428,6 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'button.disabled': `${feedbackChip}${disabled}`,
   'button.studs': `${feedbackChip}${enabled}, ${feedbackChip}:hover${enabled}`,
   'button.studs.focus': `${feedbackChip}:focus-visible`,
-  'search.field': `:is(input._input_14sgc_25[type="search"], ${settingsBody} label[class*="_search"] > input[type="search"],
-    ${modal} input[class*="_candidateSearch"][type="search"])${ordinary}`,
   'credential.frame': keyFrame,
   'credential.field': `${keyFrame} > input[autocomplete="new-password"]`,
   'credential.reveal': `${keyFrame} > button[class*="_keyToggle"][aria-pressed]`,

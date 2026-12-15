@@ -15,7 +15,7 @@
 import { type SurfaceRule } from '../../ui/component-surfaces.ts'
 import { whaleActions, whaleModalPlane, whaleProjection } from './explore-whale.ts'
 import { whaleOverlayPanel, whaleSolidOverlaySurface } from './whale-overlay.ts'
-import { whaleStuds } from './whale-primitives.ts'
+import { whaleInputFrame, whaleStuds } from './whale-primitives.ts'
 
 const ink = 'var(--dsw-alias-label-primary)'
 const muted = 'var(--dsw-alias-label-secondary)'
@@ -163,7 +163,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('panel.artifact.header.hover', 'background-color:var(--dss-whale-hover);'),
   rule('panel.diff.add', '--diff-marker:var(--dss-whale-host-success);--diff-gutter-fill:color-mix(in srgb,var(--diff-marker) 18%,transparent);'),
   rule('panel.diff.delete', '--diff-marker:var(--dss-whale-host-danger);--diff-gutter-fill:color-mix(in srgb,var(--diff-marker) 18%,transparent);'),
-  // 行号取所在增删行的文字色，左侧 3px 标记和双层底色继续沿用原色。
+  // 行号和加减号取所在增删行的小字色，左侧 3px 标记和双层底色沿用图形色。
   rule('panel.diff.number', 'color:inherit;'),
   rule('preview.viewport', 'background-color:var(--dss-whale-layer-2);'),
   rule('preview.metadata', `background-color:var(--dss-whale-layer-2);border-color:${edge};`),
@@ -202,10 +202,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
     `left:calc(anchor(--dss-whale-account-column right) + 8px);bottom:max(12px,calc(anchor(--dss-whale-account-column bottom) + 8px));align-self:end;border-top:.5px solid var(--dsw-alias-border-l2);border-radius:3px;padding:8px;box-shadow:${popShadow};`
   ),
   rule('overlay.account-marks', `content:"";position:absolute;inset:4px;pointer-events:none;background:${ticks.replaceAll('18px', '11px')};`),
-  rule(
-    'shell.search',
-    'background:var(--dss-whale-input-major);border:.5px solid var(--dss-whale-edge-3);border-radius:2px;box-shadow:none;caret-color:var(--dss-whale-accent-text);'
-  ),
+  rule('shell.search', whaleInputFrame),
   rule('shell.row-hover', rowHover),
   rule('shell.row-current', rowActive),
   rule('overlay.dock-float', `${whaleOverlayPanel}color:${ink};border:.5px solid var(--dss-whale-edge-3);border-radius:4px;`),

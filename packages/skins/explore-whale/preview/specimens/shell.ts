@@ -207,9 +207,7 @@ export const dockBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
       'label.primary': `span.title, ${rename}`,
       'dock.inline-field': rename,
       'control.edge': rename,
-      'field.text': rename,
-      'field.focus': `${rename}:focus`,
-      'control.focus': `${rename}:focus-visible`
+      'field.text': rename
     },
     'lazy-terminal-body': {
       'settings.overlay.surface': 'section[data-sidebar-terminal] > .c0-screen',

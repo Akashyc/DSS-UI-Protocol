@@ -10,13 +10,16 @@ import { whaleOverlayBindings, whalePanelBindings } from '../../packages/skins/e
 import {
   modelPane,
   whaleHostButtons,
+  whaleHostConnection,
+  whaleHostFields,
   whaleHostInlineActions,
   whaleHostModelSelect,
+  whaleHostStatus,
   whaleNativeSwitchBindings,
   whalePrimitiveBindings,
   whalePrimitiveProjection
 } from '../../packages/skins/explore-whale/dsh/style-mapping/whale-primitives.ts'
-import { whaleShellBindings } from '../../packages/skins/explore-whale/dsh/style-mapping/whale-shell.ts'
+import { whaleShellBindings, whaleWorkspaceSearch } from '../../packages/skins/explore-whale/dsh/style-mapping/whale-shell.ts'
 import { createExploreWhaleSkin } from '../../packages/skins/explore-whale/explore-whale.ts'
 import { whaleMotionRules, whaleToolBindings } from '../../packages/skins/explore-whale/motion/surfaces.ts'
 import { whaleControlRules } from '../../packages/skins/explore-whale/whale-controls.ts'
@@ -111,7 +114,7 @@ export async function auditSkins(): Promise<AuditSkin[]> {
       // renderWhaleSurfaceBindings 还装配了独立的选择器与系统配色规则。
       if (rules === whaleSurfaceRules) {
         if (part === 'field.picker') modes.add('default')
-        if (part === 'field.system-focus' || part === 'size.touch' || part === 'size.control') modes.add('forced-colors')
+        if (['field.system-focus', 'field.text', 'search.field', 'size.touch', 'size.control'].includes(part)) modes.add('forced-colors')
       }
       const note = modes.size ? (guard ?? condition(part, selector)) : '绑定表有此项，当前装配未找到对应材质。'
       bindings.push({ group, part, selector, modes: [...modes], source, ...(note && { guard: note }) })
@@ -133,6 +136,10 @@ export async function auditSkins(): Promise<AuditSkin[]> {
   collect('whaleCompactToolbarBindings', conversation, whaleCompactToolbarBindings, whaleSurfaceRules)
   collect('whaleHostInlineActions', primitives, whaleHostInlineActions, whaleSurfaceRules)
   collect('whalePanelBindings', `${mapping}whale-overlays.ts`, whalePanelBindings, whaleSurfaceRules)
+  collect('whaleWorkspaceSearch', `${mapping}whale-shell.ts`, whaleWorkspaceSearch, whaleSurfaceRules)
+  collect('whaleHostFields', primitives, whaleHostFields, whaleSurfaceRules)
+  collect('whaleHostStatus', primitives, whaleHostStatus, whaleSurfaceRules)
+  collect('whaleHostConnection', primitives, whaleHostConnection, whaleSurfaceRules)
   collect('whaleHostModelSelect', primitives, whaleHostModelSelect, whaleSurfaceRules)
   collect('whaleNativeSwitchBindings', primitives, whaleNativeSwitchBindings, whaleControlRules)
   collect('whaleToolBindings', motion, whaleToolBindings, whaleMotionRules, '工具标题和装饰标记由运行时按可见性、运行状态与过程组决定。')

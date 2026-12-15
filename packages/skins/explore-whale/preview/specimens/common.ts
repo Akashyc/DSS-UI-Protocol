@@ -1,5 +1,5 @@
 import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
-import { whaleWorkspaceSearchBindings } from '../../whale-surfaces.ts'
+import { whaleConnectionBindings, whaleWorkspaceSearchBindings } from '../../whale-surfaces.ts'
 import { modalBindings, tagTones } from './overlays.ts'
 import {
   formSize,
@@ -209,7 +209,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.primary': `${confirmation} :is(h2.c1-title,input.c2-renameInput:enabled)`,
     'field.surface': 'input.c2-renameInput',
     'field.text': 'input.c2-renameInput',
-    'field.focus': 'input.c2-renameInput:focus-visible'
+    'field.disabled': 'input.c2-renameInput:disabled'
   },
   'config-field': {
     ...formSize('.field', 'select:not([multiple],[size]), input[type="password"], .head > button'),
@@ -219,8 +219,8 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'field.text': '.field > :is(textarea, input[type="password"])',
     'field.select': '.field > select',
     'field.picker': '.field > select',
-    'field.focus': '.field > :is(select, textarea, input[type="password"]):focus',
-    'control.focus': '.field > :is(select, textarea, input[type="password"]):focus-visible',
+    'field.focus': '.field > select:focus',
+    'control.focus': '.field > select:focus-visible',
     'field.disabled': '.field > :is(select, textarea, input[type="password"]):disabled',
     'field.invalid': '.field > :is(select, textarea, input[type="password"])[aria-invalid="true"]',
     'field.error': '.field > [role="status"]'
@@ -232,18 +232,18 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.secondary': '.c0-field :is(.c0-help,.c0-hint)',
     'control.icon-action': '.c0-field button:is(.c0-helpButton,.c0-reset)',
     'control.icon-action.hover': '.c0-field button:is(.c0-helpButton,.c0-reset):enabled:is(:hover,:focus-visible,[aria-expanded="true"])',
-    'control.focus': '.c0-field > input.c0-input:focus-visible, .c0-field button:is(.c0-helpButton,.c0-reset):focus-visible',
+    'control.focus': '.c0-field button:is(.c0-helpButton,.c0-reset):focus-visible',
     'field.error': '.c0-field .c0-invalid',
     'field.surface': '.c0-field > input.c0-input',
     'field.text': '.c0-field > input.c0-input',
-    'field.focus': '.c0-field > input.c0-input:focus-visible',
     'field.invalid': '.c0-field > input.c0-input[aria-invalid="true"]',
     'control.disabled': '.c0-field > input.c0-input:disabled'
   },
   'quota-notice-host': { 'toast.tokens': ':scope' },
   'directory-browser': {
     'dialog.scrim': `${modalMask}::after`,
-    'panel.border': '.c1-header, .c1-footerBar, .c1-crumbBar:has(.c1-pathInput,.c1-crumbEditZone:enabled:is(:hover,:focus-visible))',
+    'panel.border': '.c1-header, .c1-footerBar, .c1-crumbBar:has(.c1-crumbEditZone:enabled:is(:hover,:focus-visible))',
+    'field.text': '.c1-crumbBar:has(> input.c1-pathInput)',
     'label.primary':
       `${confirmation} :is(h2.c1-title,h3.c1-createTitle,p.c1-createIn,.c1-rowName,.c1-crumb:hover,.c1-pathInput), ` +
       '.c1-crumbEditZone:enabled:is(:hover,:focus-visible) .c1-crumbEditGlyph',
@@ -318,8 +318,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'field.text': '.c0-searchField',
     'field.copy': 'input.c0-search[type="search"]',
     'field.copy.placeholder': 'input.c0-search[type="search"]::placeholder',
-    'field.focus': '.c0-searchField:focus-within',
-    'control.focus': '.c0-searchField:has(input.c0-search:focus-visible), button:is(.c0-clearSearch,.c0-close,.c0-recorder):focus-visible'
+    'control.focus': 'button:is(.c0-clearSearch,.c0-close,.c0-recorder):focus-visible'
   },
   'workspace-pick-flow': {
     ...menu('.c0-surface.c1-list[role="menu"]', 'c1'),
@@ -336,13 +335,12 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.secondary': '.c0-empty > .c0-muted, .c0-section :is(.c0-description,.c0-detailDescription,.c0-meta,.c0-facts dt)',
     'icon.ink': '.c0-empty > svg[aria-hidden="true"], .c0-search .c3-icon',
     'settings.card.surface': '.c0-card[data-market-entry]',
-    'field.select': 'span.c3-wrap.c0-search',
+    'field.text': 'span.c3-wrap.c0-search',
     'field.copy': '.c0-search input.c3-input',
     'chat.output-inline-code': '.c0-facts code',
     'label.tag': '.c0-categories button[aria-pressed="false"]',
     'panel.edge': '.c0-card[data-market-entry], .c0-card[data-market-entry] button.c0-cardOpen::after, .c0-notice[role="note"]',
-    'panel.border': '.c0-versionRow[data-market-version], .c0-facts > div, .c0-section span.c0-icon, span.c3-wrap.c0-search:not(:focus-within)',
-    'panel.border.active': 'span.c3-wrap.c0-search:focus-within',
+    'panel.border': '.c0-versionRow[data-market-version], .c0-facts > div, .c0-section span.c0-icon',
     'feedback.warning.surface': '.c0-notice[role="note"]',
     'icon.warning': '.c0-notice[role="note"] > svg',
     'chat.output-link': '.c0-facts a.c0-link[href]',
@@ -350,7 +348,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'disclosure.trigger.hover': '.c0-card[data-market-entry]:is(:hover,:focus-within)',
     'control.edge': '.c0-search, .c0-categories button[aria-pressed], .c0-section span.c0-icon',
     'choice.pill.active': '.c0-categories button[aria-pressed="true"]',
-    'control.focus': '.c0-section :is(button.c0-cardOpen,button.c0-crumb,a.c0-link,input.c3-input,.c0-categories button):focus-visible'
+    'control.focus': '.c0-section :is(button.c0-cardOpen,button.c0-crumb,a.c0-link,.c0-categories button):focus-visible'
   },
   'task-manager-page': {
     'settings.overlay.surface': 'section.c2-page[data-testid="task-manager-page"]',
@@ -360,9 +358,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.edge': '.c2-listRows button.c2-row, button.c2-filterTab[aria-pressed]',
     'choice.option.hover': 'button.c2-filterTab[aria-pressed="false"]:enabled:hover',
     'choice.option.selected': 'button.c2-filterTab[aria-pressed="true"]',
-    'field.copy': '.c2-searchField input.c1-input',
-    'field.copy.placeholder': '.c2-searchField input.c1-input::placeholder',
-    'control.focus': 'button.c2-filterTab:focus-visible, .c2-searchField input.c1-input:focus-visible'
+    'control.focus': 'button.c2-filterTab:focus-visible'
   },
   'popup-select-view': {
     'chat.suggestions': '.c1-surface.c0-card > .c1-material',
@@ -374,14 +370,13 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'chat.option-line': '.c0-row[role="option"][aria-selected="true"]::after',
     'field.text': '.c0-card > input.c0-search',
     'field.copy.placeholder': '.c0-card > input.c0-search::placeholder',
-    'field.focus': '.c0-card > input.c0-search:focus',
     'label.secondary': '.c0-card > .c0-status, .c0-row :is(.c0-detail,.c0-badge)',
     'menu.group.heading': '.c2-heading[data-menu-group-heading]',
     'menu.group.stuck': '.c2-heading[data-menu-group-heading][data-stuck]',
     'menu.item.selected.check': '.c0-row .c0-check',
     'field.error': '.c0-card .c0-error[role="alert"] > .c0-errorText',
     'control.edge': '.c0-card :is(input.c0-search,button.c0-retry)',
-    'control.focus': '.c0-card :is(input.c0-search,button.c0-retry):focus-visible',
+    'control.focus': '.c0-card button.c0-retry:focus-visible',
     'panel.border': '.c0-card button.c0-retry',
     'label.primary': '.c0-card button.c0-retry',
     'choice.option.hover': '.c0-card button.c0-retry:enabled:hover'
@@ -661,8 +656,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   'question-composer': {
     'chat.question-card': '.c1-card',
     'panel.edge': '.c1-card',
-    'panel.border': '.c1-field.c1-customBlock:not(:focus-within), button.c1-option[aria-checked="true"]',
-    'panel.border.active': '.c1-field.c1-customBlock:focus-within',
+    'panel.border': 'button.c1-option[aria-checked="true"]',
     'chat.question-choice': '.c1-option[aria-checked="true"]',
     'choice.option': 'button.c1-option',
     'choice.option.hover': 'button.c1-option:enabled:hover',
@@ -670,9 +664,10 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'control.edge': 'button:is(.c1-option,.c1-iconButton), .c1-field.c1-customBlock',
     'control.icon-action': 'button.c1-iconButton',
     'control.icon-action.hover': 'button.c1-iconButton:enabled:hover',
-    'control.focus': ':is(button.c1-option,button.c1-iconButton,textarea.c1-fieldInput):focus-visible',
-    'chat.editor': 'textarea.c1-fieldInput',
-    'chat.editor-focus': 'textarea.c1-fieldInput:focus',
+    'control.focus': 'button:is(.c1-option,.c1-iconButton):focus-visible',
+    'chat.editor': ':is(.c1-customRow,.c1-customBlock):has(textarea.c1-fieldInput)',
+    'chat.editor-focus': ':is(.c1-customRow,.c1-customBlock):has(textarea.c1-fieldInput:focus)',
+    'field.system-focus': ':is(.c1-customRow,.c1-customBlock):has(textarea.c1-fieldInput:focus)',
     'label.primary': '.c1-card :is(.c1-title,.c1-optionLabel,.c1-option > .c1-number)',
     'label.secondary': '.c1-card :is(.c1-eyebrow,.c1-description,.c1-progress,.c1-reviewNote)',
     'choice.indicator': '.c1-checkbox:not(.c1-checkboxChecked)::before',
@@ -812,10 +807,9 @@ export const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
   'plugin-artwork': { 'label.secondary': 'div > svg + span' },
   'guide-artwork': { 'label.secondary': 'div > svg + span' },
   'inline-editor': {
-    'field.surface': 'textarea.editor',
     'field.text': 'textarea.editor',
-    'field.focus': 'textarea.editor:is(:focus,.forceFocus)',
-    'control.focus': 'textarea.editor:focus-visible'
+    'field.focus': 'textarea.editor.forceFocus',
+    'control.focus.inset': 'textarea.editor.forceFocus'
   },
   'shortcut-keys': {
     'label.secondary': '.keys:not(.tooltip)',
@@ -825,19 +819,7 @@ export const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
     'shortcut.plain': '.keys:not(.tooltip) .key',
     'tooltip.tokens': ':scope'
   },
-  'connection-indicator': {
-    // 断连和重连中都能立即重试。旋转图标沿用警告色，成功只读提示不画按钮框。
-    'connection.paint': retryConnection,
-    'control.edge': '.c0-indicator',
-    'form.action.hover': `${retryConnection}:enabled:is(:hover,.forceHover):not(:active,.forceActive,[aria-disabled="true"])`,
-    'form.action.press': `${retryConnection}:enabled:is(:active,.forceActive):not([aria-disabled="true"])`,
-    'control.focus.inset': `${retryConnection}:focus-visible`,
-    'label.primary': connectionReady,
-    'label.tag.quiet': connectionReady,
-    'status.warning': `${retryConnection} > .c0-icon`,
-    'status.done': `${connectionReady} > .c0-icon`,
-    'status.dot': '.c0-indicator > .c0-icon'
-  },
+  'connection-indicator': whaleConnectionBindings(retryConnection, connectionReady, '.c0-icon', true),
   'state-dot': {
     ...Object.fromEntries(['done', 'warning', 'error', 'idle'].map((state) => [`status.${state}`, `:is(.dot,.step)[data-state="${state}"]`])),
     'status.dot': '.dot[data-state]',
@@ -883,7 +865,6 @@ export const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
     ...valueFieldSize('c0-'),
     'field.surface': 'input.c0-input[type="password"]',
     'field.text': 'input.c0-input[type="password"]',
-    'field.focus': 'input.c0-input[type="password"]:focus-visible',
     'field.disabled': 'input.c0-input[type="password"]:disabled',
     'field.invalid': 'input.c0-input[aria-invalid="true"]',
     'field.error': '.c0-invalid',
@@ -891,7 +872,7 @@ export const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.primary': '.c0-label, input.c0-input[type="password"]:enabled',
     'disclosure.trigger': 'button:is(.c0-reset,.c0-helpButton)',
     'disclosure.trigger.hover': 'button:is(.c0-reset,.c0-helpButton):enabled:hover',
-    'control.focus': 'button:is(.c0-reset,.c0-helpButton):focus-visible, input.c0-input:focus-visible',
+    'control.focus': 'button:is(.c0-reset,.c0-helpButton):focus-visible',
     'label.tag': '.c1-tag[data-tone]',
     ...Object.fromEntries(tagTones.map((tone) => [`label.tag.${tone}`, `.c1-tag[data-tone="${tone}"]`]))
   },
@@ -976,14 +957,12 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
     'modal.confirmation': `${confirmation}.c0-confirmDialog`,
     'dialog.scrim': `${modalMask}::after`,
     ...navigationTabs('.c0-detailTabs[role="tablist"] > button.c0-detailTab[role="tab"]'),
-    'field.select': '.c0-ruleIntervalStepper',
-    'field.copy': 'input.c0-ruleIntervalInput',
+    'field.text': '.c0-ruleIntervalStepper, .c0-detail textarea.c0-instruction',
     'panel.edge': `${confirmation}, .c0-ruleRows`,
-    'panel.border': 'textarea.c0-instruction, .c0-detailTabsBar, .c0-ruleRows, .c0-ruleRow, .c0-ruleRowMenu, footer.c0-saveFooter',
+    'panel.border': '.c0-detailTabsBar, .c0-ruleRows, .c0-ruleRow, .c0-ruleRowMenu, footer.c0-saveFooter',
     'control.edge':
       '.c0-ruleIntervalStepper, input.c0-ruleIntervalInput, button.c0-ruleIntervalArrow, textarea.c0-instruction, .c0-ruleRows .c0-ruleValueFace, button.c0-pickerTrigger',
-    'control.focus':
-      'input.c0-ruleIntervalInput:focus-visible, button.c0-ruleIntervalArrow:focus-visible, .c0-detail textarea.c0-instruction:focus-visible, button.c0-detailTab[role="tab"]:focus-visible',
+    'control.focus': 'button.c0-ruleIntervalArrow:focus-visible, button.c0-detailTab[role="tab"]:focus-visible',
     'control.icon-action': 'button.c0-ruleIntervalArrow',
     'control.icon-action.hover': 'button.c0-ruleIntervalArrow:enabled:hover',
     'settings.overlay.surface': 'aside.c0-detail, footer.c0-saveFooter',
@@ -1011,8 +990,9 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
     'panel.border': 'input.c0-address, .c0-limit',
     'field.select': '.c0-addressBox',
     'control.edge': '.c0-addressBox, button.c0-tool',
-    'field.copy': 'input.c0-address',
-    'control.focus.inset': 'input.c0-address:is(:focus,.forceFocus), button.c0-tool:focus-visible',
+    'field.text': 'input.c0-address',
+    'field.focus': 'input.c0-address.forceFocus',
+    'control.focus.inset': 'input.c0-address.forceFocus, button.c0-tool:focus-visible',
     'field.copy.placeholder': 'input.c0-address::placeholder',
     'preview.viewport': '.c0-viewport, iframe.c0-frame, .c0-addressChanged',
     'label.secondary':
@@ -1069,7 +1049,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
     'chat.output-metadata': '.c0-number:not(.c0-add *, .c0-del *)',
     'panel.diff.add': ':is(.c0-line,.c0-sideLine).c0-add',
     'panel.diff.delete': ':is(.c0-line,.c0-sideLine).c0-del',
-    'panel.diff.number': ':is(.c0-add,.c0-del) > .c0-number',
+    'panel.diff.number': ':is(.c0-add,.c0-del) > :is(.c0-number,.c0-sign)',
     'chat.output-diff-add': ':is(.c0-line,.c0-sideLine).c0-add',
     'chat.output-diff-delete': ':is(.c0-line,.c0-sideLine).c0-del',
     ...nativeShellScroll(':is(.c0-body,.c0-column)')
@@ -1176,7 +1156,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
     ...formSize(':is(.c0-field,.c2-field,.c1-footer)', 'select#cot-provider, .c0-toolbar > button, input.c2-input, button.c2-reset, button.c1-save'),
     'field.surface': 'input.c2-input, select#cot-provider',
     'field.text': 'input.c2-input',
-    'field.focus': 'input.c2-input:focus, select#cot-provider:focus',
+    'field.focus': 'select#cot-provider:focus',
     'field.invalid': 'input.c2-input[aria-invalid="true"]',
     'field.disabled': 'input.c2-input:disabled, select#cot-provider:disabled',
     'field.error': '.c2-invalid',
@@ -1187,6 +1167,6 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
     'action.button': 'button.c1-save',
     'action.button.hover': 'button.c1-save:enabled:hover',
     'control.disabled': 'button.c1-save:disabled',
-    'control.focus': 'button:is(.c1-save,.c2-reset):focus-visible, input.c2-input:focus-visible, select#cot-provider:focus-visible'
+    'control.focus': 'button:is(.c1-save,.c2-reset):focus-visible, select#cot-provider:focus-visible'
   }
 }

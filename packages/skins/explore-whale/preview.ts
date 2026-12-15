@@ -162,7 +162,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
   const paint = (['light', 'dark'] as const)
     .map((mode) => {
       const selector = mode === 'dark' ? ':host([data-ds-dark-theme])' : ':host'
-      return `${selector} {${whalePaint(material, mode)}--dss-whale-host-ink:${material.label[mode]};--dss-whale-host-secondary:${material.secondary[mode]};--dss-whale-host-danger:${material.error[mode]};--dss-whale-host-success:${material.success[mode]};--dss-whale-host-warning:${material.warning[mode]};--dss-whale-host-idle:${material.idle[mode]};}`
+      return `${selector} {${whalePaint(material, mode, 'local')}}`
     })
     .join('\n')
   const galleryDark = ':root:has(body[data-ds-dark-theme])'

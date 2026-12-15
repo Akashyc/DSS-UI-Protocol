@@ -3,10 +3,38 @@ import { posix } from 'node:path'
 
 import ts from 'typescript'
 
-type Declaration = ts.FunctionDeclaration | ts.VariableDeclaration | ts.ExportAssignment
-type Renderer = ts.FunctionDeclaration | ts.FunctionExpression | ts.ArrowFunction
+type Declaration = ts.FunctionDeclaration | ts.VariableDeclaration | ts.ExportAssignment | ts.ClassDeclaration
+type Renderer = ts.FunctionDeclaration | ts.FunctionExpression | ts.ArrowFunction | ts.MethodDeclaration
 type Types = Map<string, ts.InterfaceDeclaration | ts.TypeAliasDeclaration>
 type Prop = { name: string; type: string | null; optional: boolean | null; default: string | null; values?: string[] }
+
+/** 只认 React 的值导入，避免把同名普通基类或编辑器节点当成组件。 */
+function reactClassBases(source: ts.SourceFile) {
+  const bases = new Set<string>()
+  for (const node of source.statements) {
+    if (!ts.isImportDeclaration(node) || !ts.isStringLiteral(node.moduleSpecifier) || node.moduleSpecifier.text !== 'react') continue
+    const clause = node.importClause
+    if (!clause || clause.isTypeOnly) continue
+    const bindings = clause.namedBindings
+    for (const namespace of [clause.name, bindings && ts.isNamespaceImport(bindings) ? bindings.name : undefined]) {
+      if (!namespace) continue
+      bases.add(`${namespace.text}.Component`)
+      bases.add(`${namespace.text}.PureComponent`)
+    }
+    if (bindings && ts.isNamedImports(bindings)) {
+      for (const item of bindings.elements) {
+        const name = item.propertyName?.text ?? item.name.text
+        if (!item.isTypeOnly && (name === 'Component' || name === 'PureComponent')) bases.add(item.name.text)
+      }
+    }
+  }
+  return bases
+}
+
+/** React 组件的属性类型来自 extends 的首个类型实参，忽略 implements 声明。 */
+function classBase(node: ts.ClassDeclaration) {
+  return node.heritageClauses?.find((clause) => clause.token === ts.SyntaxKind.ExtendsKeyword)?.types[0]
+}
 
 /** 只收集当前文件的实现与导出名。跨文件转发和客户端公开入口由调用方另行核对。 */
 function indexFile(source: ts.SourceFile) {
@@ -14,6 +42,7 @@ function indexFile(source: ts.SourceFile) {
   const types: Types = new Map()
   const exports = new Map<string, string>()
   const css = new Map<string, string>()
+  const classBases = reactClassBases(source)
   const wrappers = new Map([
     ['forwardRef', 'forwardRef'],
     ['memo', 'memo']
@@ -47,7 +76,10 @@ function indexFile(source: ts.SourceFile) {
         exports.set('default', 'default')
       }
     }
-    if (!ts.isFunctionDeclaration(node) && !ts.isVariableStatement(node)) continue
+    if (ts.isClassDeclaration(node)) {
+      const base = classBase(node)
+      if (!base || !classBases.has(base.expression.getText())) continue
+    } else if (!ts.isFunctionDeclaration(node) && !ts.isVariableStatement(node)) continue
     const exported = node.modifiers?.some((item) => item.kind === ts.SyntaxKind.ExportKeyword)
     const primary = node.modifiers?.some((item) => item.kind === ts.SyntaxKind.DefaultKeyword)
     for (const item of ts.isVariableStatement(node) ? node.declarationList.declarations : [node]) {
@@ -60,7 +92,7 @@ function indexFile(source: ts.SourceFile) {
   return { declarations, types, exports, css, wrappers }
 }
 
-/** 仅沿文件内别名和已知包装函数查找实现，不调用工厂函数。 */
+/** 仅沿文件内别名、React 实例渲染方法和已知包装函数查找实现，不调用工厂函数。 */
 function resolveRenderer(declaration: Declaration, index: ReturnType<typeof indexFile>) {
   const wrappers: string[] = []
   const seen = new Set<ts.Node>()
@@ -70,6 +102,18 @@ function resolveRenderer(declaration: Declaration, index: ReturnType<typeof inde
     seen.add(node)
     if (ts.isFunctionDeclaration(node) || ts.isArrowFunction(node) || ts.isFunctionExpression(node)) {
       return { fn: node, wrappers, propsType: node.parameters[0]?.type ?? propsType }
+    }
+    if (ts.isClassDeclaration(node)) {
+      const fn = node.members.find(
+        (member): member is ts.MethodDeclaration =>
+          ts.isMethodDeclaration(member) &&
+          !!member.body &&
+          ts.isIdentifier(member.name) &&
+          member.name.text === 'render' &&
+          !member.parameters.length &&
+          !member.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.StaticKeyword)
+      )
+      return { fn, wrappers, propsType: classBase(node)?.typeArguments?.[0] ?? propsType }
     }
     if (ts.isVariableDeclaration(node)) {
       if (node.type && ts.isTypeReferenceNode(node.type) && /^(?:React\.)?(?:FC|FunctionComponent|ComponentType)$/u.test(node.type.typeName.getText())) {
@@ -165,15 +209,17 @@ function properties(fn: Renderer, type: ts.TypeNode | undefined, types: Types) {
 }
 
 /** 样式引用按当前组件归属。动态下标保留原表达式，不能当作确定的 CSS 局部名。 */
-function references(body: ts.Node, css: Map<string, string>) {
+function references(body: ts.Node, css: Map<string, string>, classRender: boolean) {
   const styles = new Set<string>()
   const styleReferences: { file: string; local: string | null; dynamic: string | null }[] = []
   let renders = false
-  /** 回调里可以引用样式，但仅有嵌套函数返回 JSX 不足以证明外层是组件。 */
-  function visit(node: ts.Node, direct: boolean) {
-    const current = direct && !ts.isFunctionLike(node)
-    if (current && (ts.isJsxElement(node) || ts.isJsxFragment(node) || ts.isJsxSelfClosingElement(node))) renders = true
-    if (current && ts.isCallExpression(node) && /^(?:React\.)?(?:createElement|createPortal)$/u.test(node.expression.getText())) renders = true
+  /** 类组件仅认实例 render 直接返回的渲染证据。回调可提供样式引用，不能证明外层渲染。 */
+  function visit(node: ts.Node, direct: boolean, returned: boolean) {
+    const current = direct && !ts.isFunctionLike(node) && !(classRender && ts.isClassLike(node))
+    if (current && returned) {
+      if (ts.isJsxElement(node) || ts.isJsxFragment(node) || ts.isJsxSelfClosingElement(node)) renders = true
+      if (ts.isCallExpression(node) && /^(?:React\.)?(?:createElement|createPortal)$/u.test(node.expression.getText())) renders = true
+    }
     if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) && ts.isIdentifier(node.expression)) {
       const file = css.get(node.expression.text)
       if (file) {
@@ -183,9 +229,9 @@ function references(body: ts.Node, css: Map<string, string>) {
         styleReferences.push({ file, local, dynamic: local === null ? key.getText() : null })
       }
     }
-    ts.forEachChild(node, (child) => visit(child, current))
+    ts.forEachChild(node, (child) => visit(child, current, returned || ts.isReturnStatement(node)))
   }
-  visit(body, true)
+  visit(body, true, !classRender)
   return { renders, styles: [...styles].sort(), styleReferences }
 }
 
@@ -230,12 +276,12 @@ export function extractComponents(files: ReadonlyMap<string, string>, issues: st
       if (!declaration) continue
       const line = source.getLineAndCharacterOfPosition(declaration.getStart()).line + 1
       const { fn, wrappers, propsType } = resolveRenderer(declaration, index)
-      const refs = fn?.body && references(fn.body, index.css)
+      const refs = fn?.body && references(fn.body, index.css, ts.isMethodDeclaration(fn))
       if (!fn?.body || !refs?.renders) {
         if (wrappers.length || propsType) issues.push(`${file}:${line} 无法确认 ${exportName} 的渲染实现`)
         continue
       }
-      const name = local === 'default' ? (fn.name?.text ?? 'default') : local
+      const name = local === 'default' && !ts.isMethodDeclaration(fn) ? (fn.name?.text ?? 'default') : local
       components.push({
         name,
         exportName,

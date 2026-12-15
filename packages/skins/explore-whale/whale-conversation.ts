@@ -13,6 +13,7 @@
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
 import { exploreWhaleColors as colors, staticSurfaces, whaleProjection } from './explore-whale.ts'
+import { whaleInputFocus, whaleInputFrame } from './whale-primitives.ts'
 
 const tint = (percent: number) => `color-mix(in srgb, var(--dss-whale-accent) ${percent}%, transparent)`
 const topLine = `content:''; position:absolute; inset:0 0 auto; pointer-events:none; background:var(--dss-whale-line);`
@@ -182,8 +183,8 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.draft', css: `caret-color:${line};` },
   // Inline editing is the existing queue/goal editor or the editable question answer, not a new
   // "edit sent message" action. Don't change textarea sizing, composition, disabled or scroll rules.
-  { part: 'chat.editor', css: `caret-color:${line};` },
-  { part: 'chat.editor-focus', css: `box-shadow:inset 0 -1px ${line};` },
+  { part: 'chat.editor', css: whaleInputFrame },
+  { part: 'chat.editor-focus', css: `border-color:var(--dss-whale-focus-ink);${whaleInputFocus}` },
   {
     part: 'chat.question-card',
     css: `background-color:var(--dss-chat-overlay); box-shadow:var(--dss-whale-panel-inner),0 0 0 .5px ${edge},var(--dss-chat-shadow);`

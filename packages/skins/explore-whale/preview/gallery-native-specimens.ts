@@ -96,10 +96,8 @@ export function whaleShadowOverlay(id: string, render: typeof renderWhaleSurface
   const field = Object.hasOwn(compositeFields, id) ? `:is(${compositeFields[id]})` : undefined
   const fields = field && {
     'field.surface': [surface?.['field.surface'], field].filter(Boolean).join(', '),
-    'field.text': id === 'task-detail' ? `${field}, textarea.c0-instruction` : field,
+    'field.text': [surface?.['field.text'], field].filter(Boolean).join(', '),
     'field.copy.placeholder': `${field}::placeholder`,
-    'control.focus': [surface?.['control.focus'], `${field}:focus-visible`].filter(Boolean).join(', '),
-    'field.focus': [surface?.['field.focus'], `${field}:focus`].filter(Boolean).join(', '),
     'field.disabled': [surface?.['field.disabled'], `${field}:disabled`].filter(Boolean).join(', '),
     'field.invalid': [surface?.['field.invalid'], `${field}[aria-invalid="true"]`].filter(Boolean).join(', ')
   }

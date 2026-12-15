@@ -23,7 +23,7 @@
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
 import { exploreWhaleColors as colors, whaleModalPlane, whalePlaneRim } from './explore-whale.ts'
 import { whaleOverlayPanel, whaleOverlaySurface, whaleSolidOverlaySurface } from './whale-overlay.ts'
-import { whaleStuds } from './whale-primitives.ts'
+import { whaleStuds, whaleTextField } from './whale-primitives.ts'
 
 const fieldChrome = 'border: 1px solid var(--dss-whale-edge-3); border-radius: 2px; color: var(--dss-whale-label);'
 const studdedControl = `--dss-whale-control-decoration: ${whaleStuds}; background: var(--dss-whale-control-decoration);`
@@ -163,7 +163,7 @@ export const whaleControlRules = [
     font: inherit; font-size: var(--dss-whale-control-size); line-height: 1.45;
   `
   },
-  { part: 'field.text', css: 'background: var(--dss-whale-input-major); caret-color: var(--dss-whale-accent-text);' },
+  { part: 'field.text', css: whaleTextField },
   { part: 'field.copy', css: 'background: transparent; font-variant-numeric: normal;' },
   { part: 'field.copy.placeholder', css: 'color: var(--dss-whale-muted); opacity: 1;' },
   { part: 'field.select', css: 'background-color: var(--dss-whale-input-major);' },
@@ -184,9 +184,9 @@ export const whaleControlRules = [
   { part: 'field.focus', css: 'border-color: var(--dss-whale-focus-ink);' },
   {
     part: 'field.disabled',
-    css: 'border-color: var(--dss-whale-rule); background-color: var(--dss-whale-disabled-surface); color: var(--dss-whale-disabled-text); opacity: 1; cursor: not-allowed;'
+    css: 'border-color:var(--dss-whale-rule,var(--dss-whale-edge-3)); background-color:var(--dss-whale-disabled-surface); color:var(--dss-whale-disabled-text); opacity:1; cursor:not-allowed;'
   },
-  { part: 'field.invalid', css: 'border-color: var(--dss-whale-error);' },
+  { part: 'field.invalid', css: '--dss-whale-field-error:var(--dss-whale-host-danger,var(--dss-whale-error)); border-color:var(--dss-whale-field-error);' },
   { part: 'field.error', css: 'color: var(--dss-whale-danger-text);' },
 
   {

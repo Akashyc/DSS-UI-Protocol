@@ -48,10 +48,10 @@ export const exploreWhaleColors = {
   edge2: { light: 'rgba(20, 22, 26, 0.17)', dark: 'rgba(255, 255, 255, 0.13)' },
   label: { light: '#14181b', dark: '#f2f4f7' },
   secondary: { light: '#565c66', dark: '#b9bfc7' },
-  error: { light: '#c42a00', dark: '#ff3000' },
-  success: { light: '#4e7a1e', dark: '#7dbb42' },
-  warning: { light: '#a4690f', dark: '#e0a23a' },
-  idle: { light: '#868b94', dark: '#7d838c' },
+  error: { light: '#bd414a', dark: '#ff8580' },
+  success: { light: '#05756c', dark: '#54cfbe' },
+  warning: { light: '#96600c', dark: '#f2bc63' },
+  idle: { light: '#63758e', dark: '#9daec7' },
   sidebar: { light: 'rgba(240, 241, 244, 0.50)', dark: 'rgba(17, 18, 21, 0.45)' }
 } as const
 
@@ -79,15 +79,24 @@ function accentLine(accent: string, mode: 'light' | 'dark') {
   return line
 }
 
-/** 仅插入解析器生成的固定十六进制值，不将用户输入直接写入 CSS。 */
-export function whalePaint(material: ExploreWhaleMaterial, mode: 'light' | 'dark') {
+/** 只插入已解析的皮肤色。独立渲染时一并提供宿主词元对应的明暗色。 */
+export function whalePaint(material: ExploreWhaleMaterial, mode: 'light' | 'dark', source: 'host' | 'local' = 'host') {
   const light = mode === 'light'
   const standard = material.accent === exploreWhalePalette[0].accent
   const [, c, h] = toOklch(material.accent)
   const selected = standard ? (light ? '#e3e9ff' : '#2b3659') : fromOklch(light ? 0.935 : 0.34, Math.min(c, light ? 0.04 : 0.06), h)
   const focus = standard ? (light ? '#354ece' : '#adbeff') : material.text[mode]
-  return `--dss-whale-focus-ink:${focus};--dss-whale-accent:${material.accent};--dss-whale-line:${material.line[mode]};
-    --dss-whale-control-selected:${selected};--dss-whale-accent-text:${material.text[mode]};--dss-whale-on-accent:${material.onAccent};`
+  const tagInfo = light && standard ? '#3854ef' : material.text[mode]
+  // 离线图鉴和独立终端未必有宿主主题层，直接取同一组明暗色。宿主窗口仍由公开词元投影。
+  const local =
+    source === 'local'
+      ? `--dss-whale-host-ink:${material.label[mode]};--dss-whale-host-secondary:${material.secondary[mode]};
+      --dss-whale-host-danger:${material.error[mode]};--dss-whale-host-success:${material.success[mode]};
+      --dss-whale-host-warning:${material.warning[mode]};--dss-whale-host-idle:${material.idle[mode]};`
+      : ''
+  return `${local}--dss-whale-focus-ink:${focus};--dss-whale-accent:${material.accent};--dss-whale-line:${material.line[mode]};
+    --dss-whale-control-selected:${selected};--dss-whale-accent-text:${material.text[mode]};--dss-whale-on-accent:${material.onAccent};
+    --dss-whale-tag-info-text:${tagInfo};`
 }
 
 type AccentResult = { ok: true; options: { accent: string } } | { ok: false; error: string }

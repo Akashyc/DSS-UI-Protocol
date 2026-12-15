@@ -572,7 +572,7 @@ export const contextAndToolBindings: Readonly<Record<string, SurfaceBindings>> =
       'control.edge': `${details} .status > .pending`,
       'label.primary': `${details} .heading > .text`,
       'label.secondary': `${details} details.group > summary`,
-      'label.tag.info': `${details} .badge[data-tone="info"]`,
+      'label.dot-badge': `${details} .badge:is([data-tone="info"],[data-tone="success"],[data-tone="warning"],[data-tone="error"])`,
       'label.tag.success': `${details} [data-change="added"] .status`,
       'label.tag.danger': `${details} [data-change="removed"] .status`,
       'chat.output-action-hover': `${detailsActions}:hover`,

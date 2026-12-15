@@ -39,10 +39,10 @@ export const modalCards = [
   'preset-guide-dialog'
 ]
 
-export const tagTones = ['outline', 'solid', 'quiet', 'success', 'info', 'warning', 'danger']
+export const tagTones = ['outline', 'solid', 'quiet']
 
 const statusMarks = (prefix: string): SurfaceBindings => {
-  const dot = `span.${prefix}-dot[data-state]`
+  const dot = `span.${prefix}-dot[data-state]:not([data-state="ongoing"])`
   const spinner = `svg.${prefix}-spinner[data-state="ongoing"]`
   return {
     'status.dot': dot,
@@ -56,6 +56,7 @@ const statusMarks = (prefix: string): SurfaceBindings => {
 }
 
 export const statusSpecimens: Readonly<Record<string, SurfaceBindings>> = {
+  'terminal-block': statusMarks('c2'),
   'session-node-item': statusMarks('c0'),
   'search-result-item': statusMarks('c0'),
   'sidebar-root': statusMarks('c2'),

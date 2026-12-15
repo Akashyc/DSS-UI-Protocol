@@ -64,7 +64,10 @@ const composerViewportOverlay = (fixed: string) =>
 // 离线图鉴没有宿主监听，仍按完整声明边界匹配，避开以 -position 结尾的自定义属性。
 const inlineFixed = ':is([style^="position: fixed;"],[style*="; position: fixed;"],[style^="position:fixed;"],[style*=";position:fixed;"])'
 export const whaleComposerViewportOverlay = composerViewportOverlay(inlineFixed)
-const editor = ':is([data-goal-bar] textarea, [data-slot="conversation.input.dock"] li textarea, [data-question-scroll] textarea)'
+// 目标和队列的行内编辑器自行画框。问题卡片内的 textarea 与占位镜像同格，边框应归外层。
+const inlineEditor = `:is([data-goal-bar],[data-queue-dock] li,[data-slot="conversation.input.dock"] li) textarea${local('editor')}`
+const questionField = `[data-question-scroll] :is(${local('customRow')},${local('customBlock')}):has(textarea${local('fieldInput')})`
+const editor = `:is(${inlineEditor},${questionField}):not(:where(.dss-terminal *,[data-plugin]:not([data-plugin^="@deepseek-ai/"]) *))`
 const primary = `${card} button${local('primary')}`
 const toolRow = `${card} ${local('row')}`
 const leading = `${local('controls')}:has(button[data-sidebar-opener])`
@@ -149,7 +152,7 @@ export const whaleConversationBindings = {
   'chat.composer-aligned': `${main} ${seat} :is([data-testid="todo-panel"], [data-goal-bar])`,
   'chat.draft': `${card} [contenteditable="true"][role="textbox"]`,
   'chat.editor': editor,
-  'chat.editor-focus': `${editor}:focus:not(:disabled)`,
+  'chat.editor-focus': `${editor}:focus-within`,
   'chat.question-card': '[data-question-key] > section',
   'chat.question-choice': '[data-question-scroll] [data-option-row] > button[aria-checked="true"]',
   'chat.composer-add': `${card} button${local('add')}`,

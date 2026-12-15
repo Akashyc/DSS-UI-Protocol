@@ -3,11 +3,18 @@ import { renderWhaleSelectionStyles, whaleMotionRules } from './motion/surfaces.
 import { renderSelectionPickerCss } from './selection-menu.ts'
 import { whaleControlRules } from './whale-controls.ts'
 import { whaleConversationRules } from './whale-conversation.ts'
-import { whalePrimitiveRules } from './whale-primitives.ts'
+import { whalePrimitiveRules, whaleTextFocus } from './whale-primitives.ts'
 import { whaleShellRules } from './whale-shell.ts'
 
 const touchTarget =
   'min-block-size:44px;&:is(button,input,select,[role="button"],[role="switch"],a[href]) {min-inline-size:max(44px,var(--dss-whale-context-min-inline,0px));}'
+
+// 仅状态徽标有同色底。图标、提示和差异计数仍可单独取文字色。
+const badgeTones = `
+  &[data-tone="success"] {color:var(--dss-whale-tag-success-text);background-color:var(--dss-whale-tag-success);}
+  &[data-tone="info"] {color:var(--dss-whale-tag-info-text);background-color:var(--dss-whale-tag-info);}
+  &[data-tone="warning"] {color:var(--dss-whale-tag-warning-text);background-color:var(--dss-whale-tag-warning);}
+  &:is([data-tone="danger"],[data-tone="error"]) {color:var(--dss-whale-tag-danger-text);background-color:var(--dss-whale-tag-danger);}`
 
 export const whaleSurfaceRules: readonly SurfaceRule[] = [
   ...whaleMotionRules,
@@ -129,14 +136,14 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'disclosure.trigger.hover', css: 'background-color:var(--dss-whale-hover);' },
   ...Object.entries({ done: 'success', warning: 'warning', error: 'danger', idle: 'idle' }).map(([state, ink]) => ({
     part: `status.${state}`,
-    css: `--dss-whale-status-ink:var(--dss-whale-host-${ink});`
+    css: `--dss-whale-status-ink:var(--dss-whale-mark-${ink});`
   })),
   { part: 'status.dot', css: 'color:var(--dss-whale-status-ink);' },
   { part: 'status.connector', css: 'border-color:currentColor;' },
   {
     part: 'status.step',
     css: `color:var(--dss-whale-status-ink,var(--dss-whale-host-secondary));
-    border-color:var(--dss-whale-status-ink,var(--dss-whale-edge-4));
+    border-color:var(--dss-whale-status-ink,var(--dss-whale-mark-idle));
     background-color:color-mix(in srgb,var(--dss-whale-status-ink,transparent) 14%,transparent);`
   },
   { part: 'status.spinner', css: 'color:var(--dss-whale-focus-ink);' },
@@ -159,7 +166,13 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   },
   {
     part: 'label.tag',
-    css: 'border-radius:var(--dss-whale-radius-xs);background-color:var(--dss-whale-layer-3);color:var(--dss-whale-host-secondary);border-color:var(--dss-whale-edge-3);'
+    css: `border-radius:var(--dss-whale-radius-xs);background-color:var(--dss-whale-layer-3);color:var(--dss-whale-host-secondary);border-color:var(--dss-whale-edge-3);
+    ${badgeTones}`
+  },
+  {
+    part: 'label.dot-badge',
+    // 工具结果的圆点跟随文字。底色向两侧延伸，保持原有标题和圆点的位置。
+    css: `border-radius:var(--dss-whale-radius-xs);padding-inline:4px;margin-inline:-4px;${badgeTones}`
   },
   { part: 'label.tag.outline', css: 'background-color:transparent;color:var(--dss-whale-host-ink);' },
   { part: 'label.tag.solid', css: 'background-color:var(--dss-whale-layer-3);color:var(--dss-whale-host-ink);' },
@@ -186,6 +199,26 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'progress.segment.tools', css: 'border-radius:0;background-color:var(--dss-whale-host-warning);' },
   { part: 'progress.segment.messages', css: 'border-radius:0;background-color:var(--dss-whale-host-success);' }
 ]
+
+/** 断连和重连中可重试，只有图标用状态色。恢复提示不画按钮框，模拟状态只在离线标本启用。 */
+export function whaleConnectionBindings(retry: string, ready: string, icon: string, sample = false): SurfaceBindings {
+  const indicator = `:is(${retry},${ready})`
+  const hover = sample ? ':is(:hover,.forceHover)' : ':hover'
+  const active = sample ? ':is(:active,.forceActive)' : ':active'
+  return {
+    'control.palette': retry,
+    'connection.paint': retry,
+    'control.edge': indicator,
+    'form.action.hover': `${retry}:enabled${hover}:not(${active},[aria-disabled="true"])`,
+    'form.action.press': `${retry}:enabled${active}:not([aria-disabled="true"])`,
+    'control.focus.inset': `${retry}:focus-visible`,
+    'label.primary': ready,
+    'label.tag.quiet': ready,
+    'status.warning': `${retry} > ${icon}`,
+    'status.done': `${ready} > ${icon}`,
+    'status.dot': `${indicator} > ${icon}`
+  }
+}
 
 /** 组合搜索只在输入文字时点亮外框。搜索键和清空键各自显示焦点，内层输入保留原生透明底与无边布局。 */
 export function whaleWorkspaceSearchBindings(search: string): SurfaceBindings {
@@ -221,7 +254,6 @@ export function whaleModelSelectBindings(trigger: string, menu: string, prefix: 
     'popover.plate': plate,
     'material.elevation': menu,
     'popover.elevation.panel': menu,
-    'search.field': search,
     'field.text': search,
     'field.copy': input,
     'field.copy.placeholder': `${input}::placeholder`,
@@ -291,7 +323,8 @@ export function whalePickerBindings(calendar: string, clock: string, pager: stri
 
 export function renderWhaleSurfaceBindings(bindings: SurfaceBindings, scopes: SurfaceScopes) {
   const picker = bindings['field.picker']
-  const focus = bindings['field.system-focus']
+  const text = [bindings['field.text'], bindings['search.field']].filter(Boolean).join(', ')
+  const focus = [bindings['field.system-focus'], text && `:is(${text})${whaleTextFocus}`].filter(Boolean).join(', ')
   const systemFocus = focus ? `@media (forced-colors: active) { ${scopes.base} :is(${focus}) { outline: 2px solid Highlight; outline-offset: -2px; } }` : ''
   const touch = [bindings['size.control'], bindings['size.touch']].filter(Boolean).join(',')
   const systemTouch = touch ? `@media (forced-colors:active) and (pointer:coarse) {${scopes.base} :is(${touch}) {box-sizing:border-box;${touchTarget}}}` : ''

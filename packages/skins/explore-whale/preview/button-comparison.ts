@@ -1,5 +1,5 @@
 import type * as Whale from '../index.ts'
-import { whaleStuds } from '../whale-primitives.ts'
+import { whaleDangerText, whaleStuds } from '../whale-primitives.ts'
 
 const proposals = [
   ['a', '清晰描边', '已采用。用完整细框区分主次。'],
@@ -98,8 +98,8 @@ export function buttonComparison(api: typeof Whale, material: Whale.ExploreWhale
     min-inline-size: 0; align-self: stretch; border: 1px solid var(--rule); border-radius: 4px;
     background: var(--surface); color: var(--tone);
   }
-  .light { color-scheme: light; --surface: #fff; --tone: ${material.label.light}; --soft: #646c79; --risk: #b82a0a; ${api.whalePaint(material, 'light')} }
-  .dark { color-scheme: dark; --surface: ${api.staticSurfaces.dark}; --tone: ${material.label.dark}; --soft: #a2a9b6; --risk: #ff785e; ${api.whalePaint(material, 'dark')} border-color: var(--surface); }
+  .light { color-scheme: light; --surface: #fff; --tone: ${material.label.light}; --soft: #646c79; --risk: ${whaleDangerText[0]}; ${api.whalePaint(material, 'light')} }
+  .dark { color-scheme: dark; --surface: ${api.staticSurfaces.dark}; --tone: ${material.label.dark}; --soft: #a2a9b6; --risk: ${whaleDangerText[1]}; ${api.whalePaint(material, 'dark')} border-color: var(--surface); }
   .row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
   .row button {
     --pen: var(--tone);

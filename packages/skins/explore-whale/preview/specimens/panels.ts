@@ -50,10 +50,9 @@ export const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = 
     'picker-popover': picker,
     'goal-bar': {
       ...goalBindings,
-      'field.surface': `${goal} textarea.c1-editor`,
       'field.text': `${goal} textarea.c1-editor`,
-      'field.focus': `${goal}.c0-editBar textarea.c1-editor, ${goal} textarea.c1-editor:focus`,
-      'control.focus': `${goalBindings['control.focus']}, ${goal} textarea.c1-editor:focus-visible`,
+      'field.focus': `${goal}.c0-editBar textarea.c1-editor`,
+      'control.focus.inset': `${goal}.c0-editBar textarea.c1-editor`,
       ...scroll(`${goal} textarea.c1-editor`)
     },
     'goal-dock': goalBindings,
@@ -292,14 +291,12 @@ export const artifactAndTaskBindings: Readonly<Record<string, SurfaceBindings>> 
       'shell.icon-button-pressed': `${trajectoryButton}[aria-pressed="true"]`,
       'panel.artifact.header': trajectory,
       'panel.border': trajectory,
-      'search.field': trajectorySearch,
-      'field.select': trajectorySearch,
+      'field.text': trajectorySearch,
       'field.copy': `${trajectorySearch} > input.searchInput`,
       'field.copy.placeholder': `${trajectorySearch} > input.searchInput::placeholder`,
-      'field.focus': `${trajectorySearch}:focus-within`,
       'switch.compact.paint': `${trajectorySwitch} > .controlTrack`,
       'switch.compact.thumb.checked': `${trajectorySwitch}[aria-checked="true"] .controlThumb`,
-      'control.focus': `${trajectorySwitch}:focus-visible, ${trajectorySearch}:has(> input:focus-visible)`
+      'control.focus': `${trajectorySwitch}:focus-visible`
     },
     'session-schedule-hover': {
       'popover.plate': scheduleHover,
@@ -318,7 +315,7 @@ export const artifactAndTaskBindings: Readonly<Record<string, SurfaceBindings>> 
       'shell.row-current': `${session}[aria-selected="true"]`,
       'icon.ink': `${session} [data-session-schedule-mark]`,
       'status.warning': `${session} .c2-dot[data-state="warning"]`,
-      'settings.status.dot': `${session} .c2-dot[data-state="warning"]`,
+      'status.dot': `${session} .c2-dot[data-state="warning"]`,
       'label.primary': `${session} .c1-title`,
       'label.secondary': `${session} .c1-time`
     },
@@ -365,7 +362,7 @@ export const artifactAndTaskBindings: Readonly<Record<string, SurfaceBindings>> 
       'chat.output-diff-delete': del,
       'panel.diff.add': add,
       'panel.diff.delete': del,
-      'panel.diff.number': `:is(${add},${del}) > .c1-number`,
+      'panel.diff.number': `:is(${add},${del}) > :is(.c1-number,.c1-sign)`,
       'label.primary': `${review} :is(.c0-selectorLabel,.c2-name)`,
       'label.secondary': `${review} :is(.c1-status[role="status"],.c2-directory), ${diff} [data-diff-line="context"] .c1-number`,
       'label.tag.success': `${review} .c0-added`,

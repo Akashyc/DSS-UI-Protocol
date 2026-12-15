@@ -36,6 +36,9 @@ export function whaleScrollbarBindings(scroller: string, sizeRail = true) {
   }
 }
 
+// 按钮方案对照与实际控件共用危险文字的亮、暗前景。
+export const whaleDangerText = ['#a62c3e', '#ff9e98'] as const
+
 // C6–148：亮／暗为两份独立设计值。公开主题、用户强调色与背景效果各有自己的所有者。
 const palette = {
   'layer-2': [exploreWhaleColors.layer2.light, exploreWhaleColors.layer2.dark],
@@ -54,16 +57,26 @@ const palette = {
   'control-hover': ['#e1e4ea', '#363941'],
   'control-pressed': [controlPressed.light, controlPressed.dark],
   'button-tone': [exploreWhaleColors.label.light, exploreWhaleColors.label.dark],
-  // 图标、色带和浅底继续使用状态原色。正文与细小数字按实际叠底分别取色。
+  // 亮色的小图形、徽标字与淡底分别取色。正文和差异计数还会落在较深的底上，保留原有对比度。
+  'mark-success': ['#00968b', 'var(--dss-whale-host-success)'],
+  'mark-warning': ['#c37200', 'var(--dss-whale-host-warning)'],
+  'mark-danger': ['#ea4e59', 'var(--dss-whale-host-danger)'],
+  'mark-idle': ['#7287a5', 'var(--dss-whale-host-idle)'],
+  'tag-success-text': ['#00776b', 'var(--dss-whale-success-text)'],
+  'tag-warning-text': ['#a25400', 'var(--dss-whale-warning-text)'],
+  'tag-danger-text': ['#c32d3e', 'var(--dss-whale-danger-text)'],
+  'tag-success': ['rgb(0 202 178 / 10%)', 'color-mix(in srgb,var(--dss-whale-host-success) 10%,transparent)'],
+  'tag-warning': ['rgb(255 167 0 / 12%)', 'color-mix(in srgb,var(--dss-whale-host-warning) 12%,transparent)'],
+  'tag-danger': ['rgb(255 100 109 / 10%)', 'color-mix(in srgb,var(--dss-whale-host-danger) 10%,transparent)'],
   tertiary: ['#5c6370', '#aeb6c3'],
-  'warning-text': ['#80500b', '#f2bd69'],
-  'success-text': ['#345c16', '#a2d878'],
-  'error-on-tint': ['#972309', '#ff9a86'],
+  'warning-text': ['#784b07', '#ffd28a'],
+  'success-text': ['#075b56', '#81e0cf'],
+  'error-on-tint': ['#912735', '#ffb6b0'],
   'disabled-text': ['#646c79', '#a2a9b6'],
   'disabled-surface': ['#ffffff', '#1b1c20'],
-  'danger-text': ['#b82a0a', '#ff785e'],
-  'danger-hover': ['#fbe5dd', '#392420'],
-  'danger-pressed': ['#f7dad0', '#452924'],
+  'danger-text': whaleDangerText,
+  'danger-hover': ['#fbe6e6', '#3b252b'],
+  'danger-pressed': ['#f7d7da', '#482a31'],
   active: [tint(14), tint(18)],
   'button-tint-hover': [tint(85, '#000'), tint(85, '#fff')],
   shimmer: [tint(45), tint(50)],
@@ -126,6 +139,16 @@ const studCorners = ['left', 'right'].flatMap((x) => ['top', 'bottom'].map((y) =
 /** 侧栏基准：3px 方钉、离边 3px；可与底漆、顶线一起绘制，不占用伪元素。 */
 export const whaleStuds = studCorners.map((p) => `${stud} ${p} / 3px 3px no-repeat`).join(',')
 
+// 文本框只共享表面与内轮廓。行高、留白、滚动与清空键均由原控件决定。
+export const whaleInputFrame = `border:.5px solid var(--dss-whale-edge-3);border-radius:var(--dss-whale-radius-xs);
+  background:var(--dss-whale-layer-3);box-shadow:none;caret-color:var(--dss-whale-accent-text);`
+export const whaleInputFocus = 'outline:2px solid var(--dss-whale-field-error,var(--dss-whale-focus-ink));outline-offset:-2px;box-shadow:none;'
+export const whaleTextFocus = ':is(:focus,:has(> :is(input,textarea):focus,> span > input[type="search"]:focus))'
+export const whaleTextField = `${whaleInputFrame}
+  /* 原生步进框由数字格撑开，描边不能挤占数字或右侧箭头的空间。 */
+  &:where(:has(> input[type="number"])) {border:0;box-shadow:inset 0 0 0 1px var(--dss-whale-edge-3);}
+  &${whaleTextFocus} {border-color:var(--dss-whale-field-error,var(--dss-whale-focus-ink));${whaleInputFocus}}`
+
 /** 左上和右下各一枚平直折角。只画在外壳的空闲装饰层，避开子菜单的指针通道和弹窗入场层。 */
 function cornerMarks(width: number, height: number, inset: number) {
   const line = 'linear-gradient(var(--dss-whale-corner-ink) 0 0)'
@@ -141,6 +164,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   {
     part: 'material.palette',
     css: `--dss-whale-focus:var(--dss-whale-focus-ink); --dss-whale-button-dim:${tint(35)};
+    --dss-whale-tag-info:${tint(10)};
     --dss-whale-radius-panel:4px; --dss-whale-radius-xl:6px; --dss-whale-radius-lg:6px;
     --dss-whale-radius-md:4px; --dss-whale-radius-sm:3px; --dss-whale-radius-xs:2px;
     --dss-whale-stroke-size:.5px; --dss-whale-elevation-stroke:0 0 0 var(--dss-whale-stroke-size) var(--dss-whale-elevation-ink);
@@ -263,7 +287,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'button.studs.focus', css: 'outline:2px solid var(--dss-whale-focus-ink); outline-offset:-2px;' },
 
   // C2211–2218、C3399–3417：真搜索用点与模型设置密钥输入；不改值、显隐或键盘事件。
-  { part: 'search.field', css: 'background:rgb(255 255 255 / 5%); border:.5px solid rgb(255 255 255 / 12%); border-radius:2px; box-shadow:none;' },
+  { part: 'search.field', css: whaleTextField },
   { part: 'search.native-clear', css: 'padding-right:8px;' },
   { part: 'credential.frame', css: 'position:relative;' },
   { part: 'credential.field', css: 'max-width:none; padding-right:40px;' },

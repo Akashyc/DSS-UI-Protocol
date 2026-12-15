@@ -16,8 +16,11 @@ import {
   hostButtonAttribute,
   modelPane,
   modelTrigger,
+  whaleHostConnection,
+  whaleHostFields,
   whaleHostInlineActions,
   whaleHostModelSelect,
+  whaleHostStatus,
   whaleNativeSwitchBindings,
   whalePrimitiveBindings,
   whalePrimitiveProjection
@@ -53,8 +56,12 @@ let hostSurfaces: string | undefined
 const selections = renderWhaleSelectionStyles(hostBindings, scopes)
 const tools = renderSurfaceRules(whaleMotionRules, whaleToolBindings, scopes) + staticToolTitles(`${base} [data-chat-flow]`)
 const compactToolbar = renderWhaleSurfaceBindings(whaleCompactToolbarBindings, scopes) + renderWhaleSurfaceBindings(whaleHostInlineActions, scopes)
-const panels = renderWhaleSurfaceBindings(whalePanelBindings, scopes) + renderWhaleSurfaceBindings(whaleWorkspaceSearch, scopes)
+const panels =
+  renderWhaleSurfaceBindings(whalePanelBindings, scopes) +
+  renderWhaleSurfaceBindings(whaleWorkspaceSearch, scopes) +
+  renderWhaleSurfaceBindings({ ...whaleHostFields, 'field.system-focus': whaleConversationBindings['chat.editor-focus'] }, scopes)
 const modelSelect = renderWhaleSurfaceBindings(whaleHostModelSelect, scopes)
+const signals = renderWhaleSurfaceBindings(whaleHostStatus, scopes) + renderWhaleSurfaceBindings(whaleHostConnection, scopes)
 const modelEdges = `${renderSurfaceRules(
   whaleMotionRules,
   {
@@ -121,5 +128,5 @@ export function exploreWhaleWindowStyles(material: ExploreWhaleMaterial, extraBi
     ? renderSurfaceRules(rules, { ...extraBindings, ...hostBindings }, scopes)
     : (hostSurfaces ??= renderSurfaceRules(rules, hostBindings, scopes))
   const paint = (mode: 'light' | 'dark') => `${scopes[mode]} {${whalePaint(material, mode)}}`
-  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${surfaces}\n${scrollFallback}\n${selections}\n${tools}\n${menuPhases}\n${dragRelief}\n${buttons}\n${switches}\n${panels}\n${modelSelect}\n${modelEdges}\n${panelPolicy}\n${compactToolbar}`
+  return `@media (forced-colors: none) {${paint('light')}\n${paint('dark')}}\n${surfaces}\n${scrollFallback}\n${selections}\n${tools}\n${menuPhases}\n${dragRelief}\n${buttons}\n${switches}\n${panels}\n${modelSelect}\n${modelEdges}\n${panelPolicy}\n${compactToolbar}\n${signals}`
 }

@@ -41,11 +41,12 @@ const subagentHelp = `[data-slot="main"] [data-plugin-item-detail="subagent"] [d
   > [data-slot-item][data-plugin="@deepseek-ai/dsh-client-ui-settings-subagent"] .MozPBa_limits > .MozPBa_limit
   > .uAHg4a_field > .uAHg4a_head > .uAHg4a_labelGroup > button.uAHg4a_helpButton[aria-controls][aria-expanded]`
 const config = `div${cssPart('field')}:has(> div${cssPart('head')} > label[for])`
-const text = `${body} :is(._field_181ew_3 > input._input_181ew_115:is([type="text"],[type="password"]), input.jrmgQW_input[type="text"]:not([autocomplete="new-password"]),
+const text = `${body} :is(._field_181ew_3 > input._input_181ew_115:is([type="text"],[type="password"]), input.jrmgQW_input:is([type="text"],[type="password"]),
   ${config} > :is(textarea,input[type="password"][autocomplete="new-password"])[id][aria-invalid])`
 const select = `${body} :is(select.jrmgQW_input.jrmgQW_selectInput, ${config} > select[id][aria-invalid], [data-voice-input-device] select[id="voice-input-device"],
   div${cssPart('preferences')}:has([data-voice-input-device]) > label > select, [data-speech-provider] div${cssPart('sourceChoice')} > label > select):not([multiple],[size])`
-const face = `:is(${text}, ${select}, ${trigger})`
+const selection = `:is(${select}, ${trigger})`
+const face = `:is(${text}, ${selection})`
 const menuFlag = 'data-dss-whale-settings-selection'
 const rc5Portal = '._surface_1w4el_1._list_70kcw_7._portal_70kcw_43[data-menu-material][role="menu"]'
 const rc2Portal = '._4xPJAW_surface.i9XceG_list.i9XceG_portal[data-menu-material][role="menu"]'
@@ -88,21 +89,20 @@ export const settingsFieldBindings: SurfaceBindings = {
     ${body} :is(label,div):has(> .jrmgQW_input), ${body} [data-voice-input-device], ${body} div${cssPart('preferences')}:has([data-voice-input-device]),
     ${body} [data-speech-provider] div${cssPart('sourceChoice')}, ${translation}, ${searchLabel}`,
   'size.control': `${catalogSearch}, ${trigger}, ${stepper}, ${font} > button._7qxJPq_expander, ${fontWrap}, ${fontInput}, ${toggleRow} > ${toggle},
-    :is(${text}):not(textarea), ${select}, ${field} button._reset_181ew_94,
+    :is(${text}):not(textarea,input.jrmgQW_input:is([type="password"],[autocomplete="new-password"])), ${select}, ${field} button._reset_181ew_94,
     ${body} ${config} > div${cssPart('head')} > button,
     ${translation} > select:not([multiple],[size]), ${translation} > div${cssPart('toolbar')} > button`,
   'size.touch': `${field} button._helpButton_181ew_41, ${subagentHelp}`,
   'search.native-clear': catalogSearch,
-  'field.system-focus': `${fontWrap}:focus-within, ${catalogSearch}:focus-visible`,
   'control.palette': `${body}, ${rc2Row}, ${rc2Font}, ${menu}`,
   'field.chrome': `${face}, ${fontWrap}, ${stepper}`,
-  'field.text': `${text}, ${fontWrap}`,
+  'field.text': `${text}, ${fontWrap}, ${catalogSearch}`,
   'field.copy': fontInput,
   'field.copy.placeholder': `${fontInput}::placeholder`,
   'field.select': `${select}, ${trigger}, ${stepper}`,
   'field.select.native-chevron': `${body} select.jrmgQW_input.jrmgQW_selectInput:not([multiple],[size])`,
   'field.picker': select,
-  'field.focus': `${face}:focus, ${fontWrap}:focus-within, ${stepper}:focus-within, ${catalogSearch}:focus-visible`,
+  'field.focus': `${selection}:focus, ${stepper}:focus-within`,
   'field.disabled': `${face}:disabled`,
   'field.invalid': `${face}[aria-invalid="true"]`,
   'field.error': `${field} > ._invalid_181ew_141, ${body} ${config} > [aria-invalid="true"] ~ [role="status"], ${row} > div${cssPart('rowText')} > div${cssPart('desc')}[role="alert"]`,
@@ -115,7 +115,7 @@ export const settingsFieldBindings: SurfaceBindings = {
   'choice.option.selected': `${rc5Item}._selected_70kcw_308, ${rc2Item}.i9XceG_selected`,
   'control.disabled': `${arrows}:disabled, ${item}:disabled`,
   // 菜单行沿用共用菜单的内描边，避免首末项的焦点轮廓被滚动区裁切。
-  'control.focus': `${face}:focus-visible, ${fontActions}:focus-visible`
+  'control.focus': `${selection}:focus-visible, ${fontActions}:focus-visible`
 }
 
 export const settingsMenuAnchorStyles = `

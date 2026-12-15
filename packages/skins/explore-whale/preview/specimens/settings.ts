@@ -22,8 +22,8 @@ const fontFieldBindings = (prefix: string): SurfaceBindings => ({
   'field.text': `span.${prefix}wrap`,
   'field.copy': `input.${prefix}input`,
   'field.copy.placeholder': `input.${prefix}input::placeholder`,
-  'field.focus': `span.${prefix}wrap:is(:focus-within,.forceFocus)`,
-  'field.system-focus': `span.${prefix}wrap:is(:focus-within,.forceFocus)`
+  'field.focus': `span.${prefix}wrap.forceFocus`,
+  'control.focus.inset': `span.${prefix}wrap.forceFocus`
 })
 
 export const appearanceSettingsBindings: Readonly<Record<string, SurfaceBindings>> = {
@@ -49,12 +49,11 @@ export const appearanceSettingsBindings: Readonly<Record<string, SurfaceBindings
   'api-key-input': {
     'field.surface': 'input.input',
     'field.text': 'input.input',
-    'field.focus': 'input.input:focus',
     'field.invalid': 'input.input[aria-invalid="true"]',
     'field.disabled': 'input.input:disabled',
     'disclosure.trigger': 'button.keyToggle',
     'disclosure.trigger.hover': 'button.keyToggle:enabled:hover',
-    'control.focus': 'button.keyToggle:focus-visible, input.input:focus-visible'
+    'control.focus': 'button.keyToggle:focus-visible'
   },
   'secret-text': {
     'label.secondary': '[data-secret] .mask',
@@ -83,7 +82,6 @@ export const modelSettingsBindings: Readonly<Record<string, SurfaceBindings>> = 
   })
   const field = (input: string) => ({
     'field.surface': input,
-    'field.focus': `${input}:focus`,
     'field.disabled': `${input}:disabled`,
     'field.invalid': `${input}[aria-invalid="true"]`,
     'field.copy.placeholder': `${input}::placeholder`
@@ -95,7 +93,7 @@ export const modelSettingsBindings: Readonly<Record<string, SurfaceBindings>> = 
     const summary = `details.${prefix}customized > summary.${prefix}customizedSummary`
     const check = 'label.c1-checkbox > input[type="checkbox"]'
     const toggle = `button.${reasoningSwitch}switch[role="switch"]`
-    const focus = [input, icon, summary, ...(checkbox ? [check] : []), ...(reasoningSwitch ? [toggle] : [])]
+    const focus = [select, icon, summary, ...(checkbox ? [check] : []), ...(reasoningSwitch ? [toggle] : [])]
     return {
       ...field(input),
       ...formSize(
@@ -104,6 +102,7 @@ export const modelSettingsBindings: Readonly<Record<string, SurfaceBindings>> = 
       ),
       'field.text': `input.${prefix}input`,
       'field.select': select,
+      'field.focus': `${select}:focus`,
       'field.select.native-chevron': select,
       'field.picker': select,
       'field.error': `.${prefix}error`,
@@ -150,7 +149,7 @@ export const modelSettingsBindings: Readonly<Record<string, SurfaceBindings>> = 
       'action.button.primary': save,
       'disclosure.trigger': utility,
       'disclosure.trigger.hover': `${utility}:enabled:hover, ${utility}[aria-expanded="true"]`,
-      'control.focus': `${input}:focus-visible, ${save}:focus-visible, ${utility}:focus-visible${switchPrefix ? `, ${toggle}:focus-visible` : ''}`,
+      'control.focus': `${save}:focus-visible, ${utility}:focus-visible${switchPrefix ? `, ${toggle}:focus-visible` : ''}`,
       'control.disabled': `${save}:disabled, ${utility}:disabled${switchPrefix ? `, ${toggle}:disabled` : ''}`
     }
   }
@@ -322,7 +321,6 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
       'panel.edge': panel,
       'field.text': input,
       'field.copy.placeholder': `${input}::placeholder`,
-      'field.focus': `${input}:focus`,
       'field.error': `${panel} [role="alert"]`,
       'label.secondary': `${panel} .${prefix}typeFilterHelp, ${panel} [role="status"]`,
       'control.edge': `${action}, ${trigger}, ${input}, ${option}`,
@@ -332,7 +330,7 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
       'choice.option.hover': `${action}:enabled:hover, ${option}:enabled:hover`,
       'choice.option.selected': `${option}[aria-selected="true"]`,
       'panel.border': `${input}, ${action}`,
-      'control.focus': focus(trigger, input, option, action)
+      'control.focus': focus(trigger, option, action)
     }
   }
   const inspectorTable = (prefix: string): SurfaceBindings => {
@@ -527,6 +525,7 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
       'choice.option.hover': `${workflowHeader}:hover, ${workflowMember}:enabled:hover`,
       'status.dot': '[data-workflow-run] .c3-dot[data-state]',
       'status.done': '[data-workflow-run] .c3-dot[data-state="done"]',
+      'status.error': '[data-workflow-run] .c3-dot[data-state="error"]',
       'status.idle': '[data-workflow-run] .c3-dot[data-state="idle"]',
       'status.spinner': '[data-workflow-run] .c3-spinner[data-state="ongoing"]',
       'status.spinner.track': '[data-workflow-run] .c3-spinnerTrack',
@@ -599,7 +598,10 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
       'control.edge': trajectoryButton,
       'choice.option.hover': `${trajectoryButton}:enabled:hover`,
       'choice.pill.active': `${trajectoryButton}[aria-pressed="true"]`,
-      'control.focus': `${trajectoryViewTable['control.focus']}, ${focus('.c2-track[tabindex]', trajectoryButton, 'input.c1-searchInput')}`
+      'field.text': '.c1-root[role="toolbar"] .c1-search:has(> input.c1-searchInput)',
+      'field.copy': 'input.c1-searchInput',
+      'field.copy.placeholder': 'input.c1-searchInput::placeholder',
+      'control.focus': `${trajectoryViewTable['control.focus']}, ${focus('.c2-track[tabindex]', trajectoryButton)}`
     },
     'inspector-details': inspectorDetails(''),
     'inspector-json-tree': { ...inspectorTree(''), 'diagnostic.palette': '.objectDetails:has(> .objectTree)' },
