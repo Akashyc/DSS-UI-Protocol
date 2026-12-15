@@ -228,20 +228,27 @@ export function whaleWorkspaceSearchBindings(search: string): SurfaceBindings {
 }
 
 /** 模型菜单可独立挂载；宿主和标本分别提供精确的部件类名。 */
-export function whaleModelSelectBindings(trigger: string, menu: string, prefix: string, material: string, check: string): SurfaceBindings {
-  const cell = `${menu}[role="menu"] button.${prefix}cell[role="menuitem"]`
-  const radio = `${menu} button.${prefix}option[role="menuitemradio"]`
+export function whaleModelSelectBindings(
+  trigger: string,
+  menu: string,
+  prefix: string | ((part: string) => string),
+  material: string,
+  check: string
+): SurfaceBindings {
+  const part = typeof prefix === 'function' ? prefix : (key: string) => `.${prefix}${key}`
+  const cell = `${menu}[role="menu"] button${part('cell')}[role="menuitem"]`
+  const radio = `${menu} button${part('option')}[role="menuitemradio"]`
   const option = `:is(${radio},${cell})`
   // 只让一个候选项拥有导航高亮。已选项由宿主绘制的尾勾表示。
   const keyboard = `${menu}:has(button:focus-visible)`
-  const current = `:is([data-highlighted],.${prefix}optionActive)`
+  const current = `:is([data-highlighted],${part('optionActive')})`
   const active = `${option}:enabled:focus-visible, ${option}:enabled${current}:not(${keyboard} *)`
-  const plate = `${menu} > div.${material}[aria-hidden="true"]`
+  const plate = `${menu} > div${typeof prefix === 'function' ? material : `.${material}`}[aria-hidden="true"]`
   const heading = `${menu} [data-menu-group] > [data-menu-group-heading]`
-  const searchRow = `${menu} > .${prefix}searchRow`
-  const search = `${searchRow} > span.${prefix}search`
+  const searchRow = `${menu} > ${part('searchRow')}`
+  const search = `${searchRow} > span${part('search')}`
   const input = `${search} > input[type="text"][role="searchbox"]`
-  const clear = `${searchRow} > button.${prefix}searchClear`
+  const clear = `${searchRow} > button${part('searchClear')}`
   const focus = `${trigger}:focus-visible:not([data-selection-focus]), ${option}:focus-visible, ${clear}:focus-visible`
   return {
     'control.palette': `${trigger}, ${menu}`,
@@ -265,9 +272,9 @@ export function whaleModelSelectBindings(trigger: string, menu: string, prefix: 
     'choice.option': option,
     'choice.option.hover': `${option}:enabled:hover:not(${keyboard} *, ${menu}:has(button${current}) *)`,
     'choice.option.selected': active,
-    'menu.item.selected.check': `${radio}[aria-checked="true"] > .${prefix}check > ${check}`,
-    'label.secondary': `${cell} > .${prefix}cellValue, ${trigger} > .${prefix}triggerEffort`,
-    'icon.ink': `${trigger} > .${prefix}chevron, ${cell} > .${prefix}cellChevron`,
+    'menu.item.selected.check': `${radio}[aria-checked="true"] > ${part('check')} > ${check}`,
+    'label.secondary': `${cell} > ${part('cellValue')}, ${trigger} > ${part('triggerEffort')}`,
+    'icon.ink': `${trigger} > ${part('chevron')}, ${cell} > ${part('cellChevron')}`,
     'control.focus.inset': focus,
     'field.system-focus': focus,
     'control.disabled': `${trigger}:disabled, ${option}:disabled, ${clear}:disabled`

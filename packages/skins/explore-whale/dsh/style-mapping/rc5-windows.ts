@@ -1,4 +1,4 @@
-import type { SkinDefinition, SkinRule } from '../../../../ui/index.ts'
+import type { HostBindings, SkinDefinition, SkinRule } from '../../../../ui/index.ts'
 import type { ExploreWhaleMaterial } from '../../explore-whale.js'
 
 /** 原生样式取样记录，供组件库后续对比，不作为运行条件。 */
@@ -48,32 +48,36 @@ export function resolveStyleMapping(skin: SkinDefinition): readonly MappingResul
 /** 只投影已登记的公开共享词元。显式传鲸影材质才加入它的 14 对设计值；不从通用部件规则推断皮肤身份。 */
 export function projectPublicTheme(
   skin: SkinDefinition,
-  material?: ExploreWhaleMaterial
+  material?: ExploreWhaleMaterial,
+  host?: HostBindings
 ): {
   readonly overrides: Record<string, Readonly<{ light: string; dark: string }>>
   readonly mapping: readonly MappingResult[]
 } {
-  const mapping = resolveStyleMapping(skin)
+  const mapping = resolveStyleMapping(skin).map((entry): MappingResult => {
+    const name = entry.token === 'brand-primary' ? '--dsw-alias-brand-primary' : entry.token
+    if (!name || !host || host.token(name)) return entry
+    return { ...entry, status: 'unmapped', evidence: '当前构建缺少可确认的明暗主题值。' }
+  })
   if (material) {
-    return {
-      mapping,
-      overrides: {
-        '--dsw-alias-bg-base': material.base,
-        '--dsw-alias-bg-layer-1': material.layer1,
-        '--dsw-alias-bg-layer-2': material.layer2,
-        '--dsw-alias-bg-overlay': material.overlay,
-        '--dsw-alias-border-l1': material.edge1,
-        '--dsw-alias-border-l2': material.edge2,
-        '--dsw-alias-brand-primary': material.brand,
-        '--dsw-alias-label-primary': material.label,
-        '--dsw-alias-label-secondary': material.secondary,
-        '--dsw-alias-state-error-primary': material.error,
-        '--dsw-alias-state-idle-primary': material.idle,
-        '--dsw-alias-state-success-primary': material.success,
-        '--dsw-alias-state-warn-primary': material.warning,
-        '--dsw-specific-sidebar-fill': material.sidebar
-      }
+    const colors = {
+      '--dsw-alias-bg-base': material.base,
+      '--dsw-alias-bg-layer-1': material.layer1,
+      '--dsw-alias-bg-layer-2': material.layer2,
+      '--dsw-alias-bg-overlay': material.overlay,
+      '--dsw-alias-border-l1': material.edge1,
+      '--dsw-alias-border-l2': material.edge2,
+      '--dsw-alias-brand-primary': material.brand,
+      '--dsw-alias-label-primary': material.label,
+      '--dsw-alias-label-secondary': material.secondary,
+      '--dsw-alias-state-error-primary': material.error,
+      '--dsw-alias-state-idle-primary': material.idle,
+      '--dsw-alias-state-success-primary': material.success,
+      '--dsw-alias-state-warn-primary': material.warning,
+      '--dsw-specific-sidebar-fill': material.sidebar
     }
+    const overrides = host ? Object.fromEntries(Object.entries(colors).filter(([name]) => host.token(name))) : colors
+    return { mapping, overrides }
   }
   const shared = mapping.find(({ status, token }) => status === 'shared-public' && token === 'brand-primary')
   if (shared?.rule.part !== 'switch.track' || shared.rule.state !== 'checked') return { overrides: {}, mapping }

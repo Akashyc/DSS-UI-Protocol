@@ -1,10 +1,8 @@
 import { mountWhaleProcessTree, treeAttributes } from './process-tree.ts'
-import { whaleDialogStyles, whaleNoticeStyles, whaleSettingsStyles } from './style-mapping/explore-whale-window.ts'
+import { defaultWhaleWindow } from './style-mapping/explore-whale-window.ts'
 import { treeEnabled } from './style-mapping/whale-conversation.ts'
-import { hostButtonAttribute, isHostIconButton, scrollPortAttribute, whaleHostButtons, whaleHostScrollbars } from './style-mapping/whale-primitives.ts'
+import { hostButtonAttribute, scrollPortAttribute } from './style-mapping/whale-primitives.ts'
 
-const buttonRoles = Object.entries(whaleHostButtons)
-const dialog = '[role="dialog"][aria-modal="true"],[role="alertdialog"][aria-modal="true"],._dialog_1ytzq_33,[data-shortcut-modal]'
 // 子智能体设置在插件详情中独立挂载，帮助按钮仍需设置字段的触控尺寸。
 const settings = '[role="dialog"][data-shortcut-modal="settings"],[data-dss-whale-settings-selection],[data-plugin-item-detail="subagent"]'
 // 仅当通知栈存在时才匹配层叠样式，不在长会话中监听任何元素的逐帧 style 变化。
@@ -21,16 +19,6 @@ const portAttributes = [
   'data-shell-bottom',
   'data-code-block'
 ]
-const ports = [
-  'textarea',
-  'pre',
-  '.scrollable',
-  '[class*="_scrollBody"]',
-  '[class*="_scrollArea"]',
-  '[class*="_viewport_"]',
-  ...portAttributes.map((key) => `[${key}]`)
-].join(',')
-const candidates = `button,${ports},${dialog},${settings},${notice}`
 const attributes = [
   'class',
   'role',
@@ -73,10 +61,32 @@ function panelSheet(doc: Document, selector: string, css: string) {
 }
 
 /** 仅识别宿主控件。一次变动先合并候选，再按最终归属写标记，不读布局或监听逐帧 style。 */
-export function watchWhaleHostControls(body: HTMLElement) {
+export function watchWhaleHostControls(body: HTMLElement, window = defaultWhaleWindow) {
   const doc = body.ownerDocument
   const view = doc.defaultView
   if (!view?.MutationObserver) return
+  const { host, primitives, whaleDialogStyles, whaleSettingsStyles, whaleNoticeStyles } = window
+  const { skipButton, whaleHostButtons, whaleHostScrollbars } = primitives
+  const buttonRoles = Object.entries(whaleHostButtons)
+  const panel = host?.part('Modal.dialog') ?? '._dialog_1ytzq_33'
+  const dialogsQuery = `[role="dialog"][aria-modal="true"],[role="alertdialog"][aria-modal="true"],${panel},[data-shortcut-modal]`
+  const dialog = host?.selector(dialogsQuery) ?? dialogsQuery
+  const scrollAreas = host
+    ? host.selector(
+        host.part(
+          'ConversationRoot.scrollBody',
+          'SidebarRoot.scrollArea',
+          'PopupSelectView.viewport',
+          'MenuView.viewport',
+          'Editor.viewport',
+          'TaskMenu.viewport',
+          'PlatformOverlay.viewport',
+          'Browser.viewport'
+        )
+      )
+    : '[class*="_scrollBody"],[class*="_scrollArea"],[class*="_viewport_"]'
+  const ports = ['textarea', 'pre', '.scrollable', scrollAreas, ...portAttributes.map((key) => `[${key}]`)].filter(Boolean).join(',')
+  const candidates = `button,${ports},${dialog},${settings},${notice}`
   const dialogs = panelSheet(doc, dialog, whaleDialogStyles)
   const layers = [dialogs, panelSheet(doc, settings, whaleSettingsStyles), panelSheet(doc, notice, whaleNoticeStyles)]
   const marked = new Map<Element, string>()
@@ -118,15 +128,16 @@ export function watchWhaleHostControls(body: HTMLElement) {
     for (const node of pending) {
       if (!body.contains(node)) continue
       if (node.tagName === 'BUTTON') {
-        const roles = isHostIconButton(node) ? [] : buttonRoles.filter(([, selector]) => node.matches(selector)).map(([role]) => role)
-        mark(node, roles.length ? roles.join(' ') : undefined)
+        const roles = skipButton(node) ? [] : buttonRoles.filter(([, selector]) => node.matches(selector)).map(([role]) => role)
+        const active = host ? roles.includes('button') : roles.length > 0
+        mark(node, active ? roles.join(' ') : undefined)
         continue
       }
       for (const layer of layers) {
         if (node.matches(layer.selector)) layer.owners.add(node)
         else layer.owners.delete(node)
       }
-      if (node.matches(ports) && node.matches(whaleHostScrollbars)) mark(node, '')
+      if (whaleHostScrollbars && node.matches(ports) && node.matches(whaleHostScrollbars)) mark(node, '')
       else if (marked.has(node)) mark(node, undefined)
     }
     pending.clear()

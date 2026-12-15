@@ -6,21 +6,43 @@ const validId = (value: unknown): value is string =>
 
 type SkinManifest = { id: string; name: string; previewDirectory?: string }
 
+/** 按 ID 稳定列出根目录下带 skin.json 的皮肤，读取全部清单时统一校验图鉴目录。 */
+export async function listSkins(root: URL = skins) {
+  const base = new URL(root)
+  if (!base.pathname.endsWith('/')) base.pathname += '/'
+  const folders = (await readdir(base, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort()
+  const previews = new Map<string, string>()
+  const targets = []
+  for (const id of folders) {
+    const directory = new URL(`${encodeURIComponent(id)}/`, base)
+    let manifest: SkinManifest
+    try {
+      manifest = JSON.parse(await readFile(new URL('skin.json', directory), 'utf8'))
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue
+      throw error
+    }
+    if (!validId(id) || manifest?.id !== id || typeof manifest.name !== 'string' || !manifest.name.trim())
+      throw new Error(`${id}/skin.json 的 id 必须有效且与目录名相同，name 不能为空。`)
+    const preview = manifest.previewDirectory === undefined ? id : manifest.previewDirectory
+    if (!validId(preview) || preview === 'native') throw new Error(`无效的图鉴目录：${preview}`)
+    const other = previews.get(preview)
+    if (other) throw new Error(`皮肤 ${id} 与 ${other} 使用了相同的图鉴目录：${preview}`)
+    previews.set(preview, id)
+    targets.push({ id, directory, manifest })
+  }
+  return targets
+}
+
+/** 按构建参数选择一款皮肤，省略 ID 时沿用探索鲸影。 */
 export async function resolveSkin(args = process.argv.slice(2)) {
   const [id = 'explore-whale'] = args
   if (args.length > 1 || !validId(id)) throw new Error('用法：[skin-id]；ID 使用小写字母、数字和短横线。')
-  const folders = (await readdir(skins, { withFileTypes: true })).filter((entry) => entry.isDirectory())
-  if (!folders.some((entry) => entry.name === id)) throw new Error(`未找到皮肤 ${id}。可选：${folders.map((entry) => entry.name).join('、')}`)
-  const directory = new URL(`${id}/`, skins)
-  const manifest: SkinManifest = JSON.parse(await readFile(new URL('skin.json', directory), 'utf8'))
-  if (manifest?.id !== id || typeof manifest.name !== 'string' || !manifest.name.trim())
-    throw new Error(`${id}/skin.json 的 id 必须与目录名相同，name 不能为空。`)
-  const preview = manifest.previewDirectory ?? id
-  if (!validId(preview) || preview === 'native') throw new Error(`无效的图鉴目录：${preview}`)
-  for (const other of folders) {
-    if (other.name === id) continue
-    const metadata = JSON.parse(await readFile(new URL(`${other.name}/skin.json`, skins), 'utf8'))
-    if ((metadata.previewDirectory ?? other.name) === preview) throw new Error(`皮肤 ${id} 与 ${other.name} 使用了相同的图鉴目录：${preview}`)
-  }
-  return { id, directory, manifest }
+  const targets = await listSkins()
+  const target = targets.find((skin) => skin.id === id)
+  if (!target) throw new Error(`未找到皮肤 ${id}。可选：${targets.map((skin) => skin.id).join('、')}`)
+  return target
 }

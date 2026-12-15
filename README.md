@@ -115,6 +115,10 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
 
 按 `packages[].name` 区分包。`components` 保存已识别的组件，`icons` 记录图标工厂导出和线宽，可切换紧凑图形的导出另记 `compactGlyph`。`unconfirmed` 单列未确认渲染实现的声明。`clientExports` 只记录客户端直接导出，不能据此开放插件调用。按同包完整的 `modules[].file` 和局部类名识别部位，`rules` 与 `compiledRules` 分别保留源码和编译规则的顺序及条件，缺失一侧为 `null`。只采用 `mapped` 的类名，`unknown`、`ambiguous` 和 `dynamic` 分别表示缺少对应、多重对应和运行时取值。
 
+要用这份基线适配全部皮肤，运行 `node scripts/baseline/skins.ts`。命令从 `packages/skins/*/skin.json` 自动发现作品，把映射写入 `dist/baseline/skins.json`。每款皮肤的 `mapping` 包含构建指纹、皮肤 ID、规则版本、部位和可用的主题变量名。只有受影响的部位为 `null`，原因见同一项的 `unavailable`。输出相同不重写。此开发入口与候选核对分开，尚未接入日常命令和实际加载。
+
+[探索鲸影](packages/skins/explore-whale/dsh/index.ts)提供 `createWhaleHost(mapping)`。用同一个返回值调用 `projectPublicTheme`、`exploreWhaleWindowStyles` 和 `installWhaleShellGeometry`，使公开主题、窗口与浮层样式、按钮识别和菜单动效使用同一份映射。没有传入映射的图鉴入口沿用标本选择器。
+
 在协议仓运行 `node scripts/baseline/extract.ts`。这是开发阶段的独立入口，支持与扫描相同的 `--source`。它直接解析本次核对过摘要的字节，不需要预先运行扫描，也不执行宿主 JavaScript。结果保存在 `dist/baseline/extract.json`，不会替换已采用的基线。
 
 在报告里查某个按钮时，先选定 `packages[].name`。例如 `@deepseek-ai/dsh-client-ui-primitives` 和上下文菜单包都有 `Button.tsx`，不能按文件名合并。
@@ -182,6 +186,10 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
 
 1. **列出部位和状态。** 按「组件 → 部位 → 变体 → 状态」对照原生标本，同时查看控件在其他组件中的嵌套状态。换肤保留控件自身的语义和操作。
 2. **创建皮肤目录。** 在 `packages/skins/<skin-id>/` 放入 `skin.json`，例如 `{"id":"my-skin","name":"我的皮肤"}`。`id` 必须与目录同名，`name` 不能为空白。ID 以小写字母开头，短横线只能分隔非空的小写字母或数字段，并排除 Windows 保留设备名。完整校验见[清单解析器](scripts/skin-target.ts)。从 `index.ts` 导出供页面使用的实现，静态资源可放入 `assets/`。公共协议的类型、`defineSkin` 与 `renderSurfaceRules` 从[公共入口](packages/ui/index.ts)导出。
+   有宿主适配目录时，按[鲸影部位声明](packages/skins/explore-whale/dsh/parts.json)提供 `dsh/parts.json`。`modules` 的每个别名对应包名和完整模块相对路径，`parts` 按局部类名保存[结构与状态摘要](scripts/baseline/part-signature.ts)。从已经确认的目标基线取包和模块，用 `createPartSignature(pkg, sheet)(local)` 生成摘要。只在核对过部位设计或宿主结构变化后更新声明。单纯编译名变化无需修改。`tokens` 列出用到的主题变量，`together` 列出必须一起使用的部位。无宿主适配的皮肤无需这些文件。
+
+   [公共适配层](packages/ui/host-bindings.ts)通过 `createHostBindings(mapping, skinId)` 读取数据。用 `part('Button.button')` 组装选择器，再用 `bindings(table)` 生成样式绑定表、用 `selector(query)` 生成脚本查询，结果为空时跳过对应操作。排除条件失效时撤下对应分支。用 `token(name)` 判断能否投影皮肤自己的明暗值。生成数据不能提供选择器、脚本或任意样式。
+
 3. **生成图鉴。** 在 `preview.ts` 命名导出 `createPreview({ compiledSkinDirectory, readNativePage })`。其中 `compiledSkinDirectory` 是编译后皮肤目录的 `URL`。可选的 `readNativePage(name)` 用于读取本轮生成的另一张原生页，页面不存在时返回 `undefined`。返回 `renderPage(name, html)` 和可选的 `finish(output)`，工厂和两个回调均支持异步。详见[图鉴接口](scripts/preview/gallery-types.ts)与[鲸影示例](packages/skins/explore-whale/preview.ts)。输出目录默认取皮肤 ID，可用 `skin.json` 的 `previewDirectory` 改名，不能用 `native` 或与其他皮肤冲突。鲸影配置为 `whale`。
 4. **对照效果。** 按[组件覆盖清单](design/探索鲸影/探索鲸影组件覆盖清单.md)查部位与状态。以探索鲸影为例，`pnpm run preview:whale` 生成的 `dist/preview/whale/coverage.json` 记录 388 张原生卡片的 967 个样例。964 个样例注入了样式，另有 2 个图像样例和 1 个未渲染样例。补充标本与交互演示单列。统计反映样式注入范围，实际显示、操作和性能见[宿主实测与性能边界](design/探索鲸影/探索鲸影组件覆盖清单.md#宿主实测与性能边界)。
 

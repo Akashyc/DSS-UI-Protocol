@@ -1,6 +1,6 @@
 import { watchWhaleHostControls } from './host-controls.ts'
-import { mountWhaleScrollbars, whaleHostScrollbars } from './style-mapping/whale-primitives.ts'
-import { mountWhaleShellGeometry } from './style-mapping/whale-shell.ts'
+import { defaultWhaleWindow } from './style-mapping/explore-whale-window.ts'
+import { mountWhaleScrollbars } from './style-mapping/whale-primitives.ts'
 
 // 同一 document 可能从独立插件和消费方 Bundle 加载两份同版模块。
 const geometryKey = Symbol.for('dss.explore-whale.host-geometry.v1')
@@ -8,17 +8,31 @@ const schemeKey = Symbol.for('dss.explore-whale.host-scheme.v1')
 const schemeAttr = 'data-dss-whale-scheme'
 type Scheme = 'light' | 'dark'
 
+/** 保持图鉴与无参调用的入口，避免宿主传入的回调参数被当作映射。 */
 export function installWhaleShellGeometry() {
+  return installWhaleWindow(defaultWhaleWindow)
+}
+
+/** 只让同一份映射共享监听。切换前释放上一组标记、浮层和动效。 */
+export function installWhaleWindow(window: typeof defaultWhaleWindow) {
   if (typeof document === 'undefined') return () => {}
-  const doc = document as Document & { [geometryKey]?: { count: number; dispose(): void } }
+  const doc = document as Document & { [geometryKey]?: { version?: string; count: number; dispose(): void } }
+  const version = window.host?.version
   let layer = doc[geometryKey]
+  if (layer && layer.version !== version) {
+    delete doc[geometryKey]
+    layer.dispose()
+    layer = undefined
+  }
   if (!layer) {
-    const geometry = mountWhaleShellGeometry()
+    const geometry = window.mountWhaleShellGeometry()
     let controls: (() => void) | undefined
     try {
-      controls = watchWhaleHostControls(doc.body)
-      const scrollbars = mountWhaleScrollbars(doc.body, whaleHostScrollbars)
+      controls = watchWhaleHostControls(doc.body, window)
+      const selector = window.primitives.whaleHostScrollbars
+      const scrollbars = selector ? mountWhaleScrollbars(doc.body, selector) : undefined
       layer = doc[geometryKey] = {
+        version,
         count: 0,
         dispose() {
           try {
@@ -43,7 +57,7 @@ export function installWhaleShellGeometry() {
   return () => {
     if (!active) return
     active = false
-    if (--layer.count === 0) {
+    if (doc[geometryKey] === layer && --layer.count === 0) {
       delete doc[geometryKey]
       layer.dispose()
     }
