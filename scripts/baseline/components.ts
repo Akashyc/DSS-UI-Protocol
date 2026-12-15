@@ -236,6 +236,7 @@ function references(body: ts.Node, css: Map<string, string>, classRender: boolea
 }
 
 export type InspectFile = (source: ts.SourceFile, index: ReturnType<typeof indexFile>) => void
+export type UnconfirmedComponent = { name: string; exportName: string; file: string; line: number }
 
 /** 保留标签、嵌套、条件及事件声明的指纹。单个按钮拆为多个操作目标时，即使仍引用原类名也要复核。 */
 function renderSignature(body: ts.ConciseBody) {
@@ -257,8 +258,8 @@ function renderSignature(body: ts.ConciseBody) {
   return hash.digest('hex')
 }
 
-/** 提取一个已核对来源的宿主包。对照基线时复用同一棵语法树，保留未能确认渲染实现的导出证据。 */
-export function extractComponents(files: ReadonlyMap<string, string>, issues: string[], inspect?: InspectFile) {
+/** 共用已核对的语法树。带有组件特征但未能确认渲染的声明单列，不混进已识别组件。 */
+export function extractComponents(files: ReadonlyMap<string, string>, issues: string[], inspect?: InspectFile, unconfirmed?: UnconfirmedComponent[]) {
   const components = []
   for (const file of [...files.keys()].sort()) {
     if (!file.startsWith('src/') || !/\.[cm]?[jt]sx?$/u.test(file) || /\.d\.[cm]?ts$/u.test(file)) continue
@@ -278,7 +279,10 @@ export function extractComponents(files: ReadonlyMap<string, string>, issues: st
       const { fn, wrappers, propsType } = resolveRenderer(declaration, index)
       const refs = fn?.body && references(fn.body, index.css, ts.isMethodDeclaration(fn))
       if (!fn?.body || !refs?.renders) {
-        if (wrappers.length || propsType) issues.push(`${file}:${line} 无法确认 ${exportName} 的渲染实现`)
+        if (wrappers.length || propsType) {
+          unconfirmed?.push({ name: local, exportName, file, line })
+          issues.push(`${file}:${line} 无法确认 ${exportName} 的渲染实现`)
+        }
         continue
       }
       const name = local === 'default' && !ts.isMethodDeclaration(fn) ? (fn.name?.text ?? 'default') : local

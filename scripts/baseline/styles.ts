@@ -59,9 +59,11 @@ export function extractStyles(files: ReadonlyMap<string, string>, client: Client
     }
   }
 
-  for (const [file, text] of files) {
+  // 单边缺少源码时仍记录当前客户端的样式表，不能拿历史同名模块补齐局部类。
+  for (const file of new Set([...files.keys(), ...client.sheets.keys()])) {
     if (!file.startsWith('src/') || !file.endsWith('.css')) continue
-    const source = readRules(file, text, issues)
+    const text = files.get(file)
+    const source = text === undefined ? null : readRules(file, text, issues)
     if (source) originals.set(file, source)
     if (!client.sheets.has(file) && (file.endsWith('.module.css') || source?.length)) issues.push(`${file} 缺少同路径客户端样式`)
     if (!file.endsWith('.module.css')) continue
@@ -79,6 +81,8 @@ export function extractStyles(files: ReadonlyMap<string, string>, client: Client
       classes,
       tokens: tokenNames(rules),
       rules,
+      hasSource: source !== null,
+      compiledRules: compiled.get(file) ?? null,
       selectors: clientRules.filter((rule) => rule.selector).map(({ selector, atRules }) => ({ selector, atRules }))
     })
   }
@@ -114,5 +118,5 @@ export function themeValues({ originals, compiled }: ReturnType<typeof extractSt
     return { ...item, compiled: { light: match?.light?.resolved ?? null, dark: match?.dark?.resolved ?? null } }
   })
   if (compiledTokens.size) issues.push('客户端含无法对应到源码的默认主题变量')
-  return { tokens, conditional: theme.conditional, sourceOnly, compiledOnly: [...compiledTokens.values()] }
+  return { tokens, conditional: theme.conditional, compiledConditional: client.conditional, sourceOnly, compiledOnly: [...compiledTokens.values()] }
 }

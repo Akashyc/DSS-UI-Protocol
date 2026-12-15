@@ -2,51 +2,75 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 
 import { extractClient } from './client.ts'
-import { extractComponents, type InspectFile } from './components.ts'
+import { extractComponents, type InspectFile, type UnconfirmedComponent } from './components.ts'
+import { collectIcons, type HostIcon } from './icons.ts'
 import { scanHost } from './inventory.ts'
 import { locateHost, openHost, type Source } from './source.ts'
 import { extractStyles, themeValues } from './styles.ts'
 
 const themePackage = '@deepseek-ai/dsh-client-ui-theme'
+type Scan = ReturnType<typeof scanHost>
 
-/** 按包保留来源文件名。只处理本轮同一批已核对字节，不把上次扫描报告当作输入。 */
-export function extractHost(source: Source, inspect?: (name: string) => InspectFile, onScan?: (scan: ReturnType<typeof scanHost>) => void) {
-  const verified = new Map<string, Buffer>()
-  const scan = scanHost(source, (path, bytes) => verified.set(path, bytes))
-  onScan?.(scan)
-  const issues = [...scan.issues]
-  let theme: ReturnType<typeof themeValues> | undefined
-  const packages = scan.packages.map((pkg) => {
-    const notes: string[] = []
-    const root = `dsh/node_modules/${pkg.name}/`
-    const files = new Map<string, string>()
-    for (const file of pkg.files) {
-      const bytes = verified.get(file.path)
-      if (!bytes) continue
-      const key = file.path.slice(root.length)
-      if (key.startsWith('src/') || key.startsWith('lib/')) files.set(key, bytes.toString('utf8'))
-      verified.delete(file.path)
+/** 只消费当前包已核对的字节，保留包内文件位置、主题和解析提示，供全量和增量提取共用。 */
+export function extractPackage(pkg: Scan['packages'][number], verified: Map<string, Buffer>, inspect?: InspectFile) {
+  const notes: string[] = []
+  const root = `dsh/node_modules/${pkg.name}/`
+  const files = new Map<string, string>()
+  for (const file of pkg.files) {
+    const bytes = verified.get(file.path)
+    if (!bytes) continue
+    const key = file.path.slice(root.length)
+    if (key.startsWith('src/') || key.startsWith('lib/')) files.set(key, bytes.toString('utf8'))
+    verified.delete(file.path)
+  }
+  const unconfirmed: UnconfirmedComponent[] = []
+  const icons: HostIcon[] = []
+  const inspectIcons = pkg.name === '@deepseek-ai/dsh-client-ui-primitives' ? collectIcons(icons) : undefined
+  const components = extractComponents(
+    files,
+    notes,
+    (source, index) => {
+      inspectIcons?.(source, index)
+      inspect?.(source, index)
+    },
+    unconfirmed
+  )
+  const client = extractClient(pkg.name, pkg.client, files, notes)
+  const styles = extractStyles(files, client, notes)
+  for (const component of components) {
+    for (const file of component.styles) {
+      if (!files.has(file)) notes.push(`${component.file}:${component.line} 引用的 ${file} 未随包提供或未通过摘要核对`)
     }
-    const components = extractComponents(files, notes, inspect?.(pkg.name))
-    const client = extractClient(pkg.name, pkg.client, files, notes)
-    const styles = extractStyles(files, client, notes)
-    for (const component of components) {
-      for (const file of component.styles) {
-        if (!files.has(file)) notes.push(`${component.file}:${component.line} 引用的 ${file} 未随包提供或未通过摘要核对`)
-      }
-    }
-    if (pkg.name === themePackage) theme = themeValues(styles, notes)
-    for (const note of new Set(notes)) issues.push(`${pkg.name} · ${note}`)
-    return {
-      name: pkg.name,
-      version: pkg.version,
-      repositoryDirectory: pkg.repositoryDirectory,
-      client: pkg.client,
+  }
+  const theme = pkg.name === themePackage ? themeValues(styles, notes) : undefined
+  return {
+    name: pkg.name,
+    data: {
       clientExports: client.exports,
       components,
+      icons,
+      unconfirmed,
       modules: styles.modules
-    }
-  })
+    },
+    issues: [...new Set(notes)].map((note) => `${pkg.name} · ${note}`),
+    theme
+  }
+}
+
+/** 按本轮清单汇总包和提示。复用解析结果时仍采用当前包版本，不带入已移除的包。 */
+export function assembleHost(scan: Scan, results: ReturnType<typeof extractPackage>[]) {
+  const byName = new Map(results.map((item) => [item.name, item]))
+  if (byName.size !== results.length) throw new Error('存在同名包的重复提取结果')
+  const issues = [...scan.issues]
+  const packages = []
+  let theme: ReturnType<typeof themeValues> | undefined
+  for (const { name, version, repositoryDirectory, client } of scan.packages) {
+    const result = byName.get(name)
+    if (!result) throw new Error(`缺少 ${name} 的提取结果`)
+    if (name === themePackage) theme = result.theme
+    for (const issue of result.issues) issues.push(issue)
+    packages.push({ name, version, repositoryDirectory, client, ...result.data })
+  }
   if (!theme) issues.push(`缺少主题包 ${themePackage}，不能确认明暗变量`)
   const components = packages.flatMap((item) => item.components)
   const modules = packages.flatMap((item) => item.modules)
@@ -55,6 +79,8 @@ export function extractHost(source: Source, inspect?: (name: string) => InspectF
   const totals = {
     packages: packages.length,
     components: components.length,
+    icons: packages.reduce((count, pkg) => count + pkg.icons.length, 0),
+    unconfirmedComponents: packages.reduce((count, pkg) => count + pkg.unconfirmed.length, 0),
     componentsWithUnresolvedProps: components.filter((item) => item.unresolvedProps.length).length,
     modules: modules.length,
     localClasses: classes.length,
@@ -68,6 +94,15 @@ export function extractHost(source: Source, inspect?: (name: string) => InspectF
   }
   const status = scan.status !== 'ok' ? 'incomplete' : issues.length || totals.componentsWithUnresolvedProps || totals.unresolvedTokens ? 'review' : 'ok'
   return { schemaVersion: 1, status, build: scan.build, metadata: scan.metadata, totals, issues, theme: theme ?? null, packages }
+}
+
+/** 每轮只扫描一次。保留原有的扫描通知和逐包文件检查，供对照命令收集同一批来源证据。 */
+export function extractHost(source: Source, inspect?: (name: string) => InspectFile, onScan?: (scan: Scan) => void) {
+  const verified = new Map<string, Buffer>()
+  const scan = scanHost(source, (path, bytes) => verified.set(path, bytes))
+  onScan?.(scan)
+  const results = scan.packages.map((pkg) => extractPackage(pkg, verified, inspect?.(pkg.name)))
+  return assembleHost(scan, results)
 }
 
 /** 只写独立报告。来源中止时也替换成功标记，避免沿用上次结果。 */

@@ -109,6 +109,12 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
 
 ### 提取控件和样式
 
+要直接从安装包生成该构建的原生基线，在协议仓运行 `node scripts/baseline/native.ts`，可用 `--source` 指定来源。一次读取后写入 `dist/baseline/native.json`。只需目标 DSH 安装文件，无需仓内图鉴、人工标本、插件接入记录或上次提取报告。内容相同不重写，来源核验失败则以非零状态退出，已有文件仍属于上次成功的构建。此入口只生成本地数据，不切换图鉴、皮肤或主仓副本。
+
+命令会显示复用和重算的包数。每次都核验当前安装包的文件摘要，按包名、目录、入口、文件内容和提取规则复用 `dist/baseline/native-cache.json` 中的解析结果。仅版本号改变时刷新来源信息，移除的包退出清单。缓存缺失或损坏会自动重算，已有基线损坏时可从核验通过的包结果重新生成。构建与输出均未变化时跳过解析和写盘。缓存只在本地使用。
+
+按 `packages[].name` 区分包。`components` 保存已识别的组件，`icons` 记录图标工厂导出和线宽，可切换紧凑图形的导出另记 `compactGlyph`。`unconfirmed` 单列未确认渲染实现的声明。`clientExports` 只记录客户端直接导出，不能据此开放插件调用。按同包完整的 `modules[].file` 和局部类名识别部位，`rules` 与 `compiledRules` 分别保留源码和编译规则的顺序及条件，缺失一侧为 `null`。只采用 `mapped` 的类名，`unknown`、`ambiguous` 和 `dynamic` 分别表示缺少对应、多重对应和运行时取值。
+
 在协议仓运行 `node scripts/baseline/extract.ts`。这是开发阶段的独立入口，支持与扫描相同的 `--source`。它直接解析本次核对过摘要的字节，不需要预先运行扫描，也不执行宿主 JavaScript。结果保存在 `dist/baseline/extract.json`，不会替换已采用的基线。
 
 在报告里查某个按钮时，先选定 `packages[].name`。例如 `@deepseek-ai/dsh-client-ui-primitives` 和上下文菜单包都有 `Button.tsx`，不能按文件名合并。

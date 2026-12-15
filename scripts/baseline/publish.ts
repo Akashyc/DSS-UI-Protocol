@@ -33,18 +33,19 @@ export function generatedFiles(root: URL) {
 
 type Change = { name: string; path: string; previous: Buffer | undefined; content: Buffer }
 
-/** 用生成开始时的原件做比较，避免长时间生成图鉴时覆盖另一轮采用或人工修改。 */
-export function readInputs(root: URL) {
-  const files = [
-    'native/source.json',
-    'native/data/components.json',
-    'native/data/tokens.json',
-    'native/data/host-mappings.json',
-    'packages/ui/foundation-tokens.ts'
-  ]
+const adoptedInputs = [
+  'native/source.json',
+  'native/data/components.json',
+  'native/data/tokens.json',
+  'native/data/host-mappings.json',
+  'packages/ui/foundation-tokens.ts'
+]
+
+/** 用生成开始时的原件做比较，避免覆盖另一轮生成或人工修改。默认只读取候选流程的现用文件。 */
+export function readInputs(root: URL, files: readonly string[] = adoptedInputs) {
   const original = new Map<string, Buffer | undefined>()
   for (const name of files) {
-    const path = new URL(name, root)
+    const path = join(fileURLToPath(root), name)
     const stat = lstatSync(path, { throwIfNoEntry: false })
     if (stat && !stat.isFile()) throw new Error(`现用文件类型不符 ${name}`)
     original.set(name, stat ? readFileSync(path) : undefined)
