@@ -71,8 +71,7 @@ export const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = 
       'action.button': permissionTrigger,
       'action.button.hover': `${permissionTrigger}:enabled:is(:hover,[aria-expanded="true"])`,
       'control.disabled': `${permissionTrigger}:disabled`,
-      'material.elevation': permissionMenu,
-      'popover.elevation': permissionMenu,
+      'menu.frame': permissionMenu,
       'popover.plate': `${permissionMenu} > .c2-material`,
       'panel.edge': `${permissionMenu}, ${permissionMenu} > .c2-material`,
       'control.edge': permissionItem,
@@ -263,9 +262,7 @@ export const artifactAndTaskBindings: Readonly<Record<string, SurfaceBindings>> 
     'plan-chip': {
       ...compact(chip),
       ...shellIcon(chip),
-      'shell.icon-button-pressed': chip,
-      'choice.option.hover': `${chip}:enabled:is(:hover,:focus-visible,.forceHover)`,
-      'control.disabled': `${chip}:disabled`
+      'shell.icon-button-pressed': `${chip}:enabled:not([aria-disabled="true"])`
     },
     'plan-cards': {
       'panel.artifact': plan,
@@ -302,7 +299,7 @@ export const artifactAndTaskBindings: Readonly<Record<string, SurfaceBindings>> 
       'field.focus': `${trajectorySearch}:focus-within`,
       'switch.compact.paint': `${trajectorySwitch} > .controlTrack`,
       'switch.compact.thumb.checked': `${trajectorySwitch}[aria-checked="true"] .controlThumb`,
-      'control.focus': `${trajectoryButton}:focus-visible, ${trajectorySwitch}:focus-visible, ${trajectorySearch}:has(> input:focus-visible)`
+      'control.focus': `${trajectorySwitch}:focus-visible, ${trajectorySearch}:has(> input:focus-visible)`
     },
     'session-schedule-hover': {
       'popover.plate': scheduleHover,
@@ -368,6 +365,7 @@ export const artifactAndTaskBindings: Readonly<Record<string, SurfaceBindings>> 
       'chat.output-diff-delete': del,
       'panel.diff.add': add,
       'panel.diff.delete': del,
+      'panel.diff.number': `:is(${add},${del}) > .c1-number`,
       'label.primary': `${review} :is(.c0-selectorLabel,.c2-name)`,
       'label.secondary': `${review} :is(.c1-status[role="status"],.c2-directory), ${diff} [data-diff-line="context"] .c1-number`,
       'label.tag.success': `${review} .c0-added`,
@@ -380,7 +378,8 @@ export const artifactAndTaskBindings: Readonly<Record<string, SurfaceBindings>> 
       'panel.border': `${runTool} .c0-business`,
       'label.tag.success': `${runTool}[data-cordis-status="running"] .c0-status`,
       'label.tag.warning': `${runTool}[data-cordis-status="awaiting-approval"] .c0-status`,
-      'label.tag.danger': `${runTool}[data-state="error"] :is(.c0-status,.c0-message,.c0-error)`,
+      'label.tag.danger': `${runTool}[data-state="error"] :is(.c0-status,.c0-error)`,
+      'label.error-on-tint': `${runTool}[data-state="error"] .c0-message`,
       'label.secondary': `${runTool} :is(.c0-summary,.c0-icon), ${runTool}[data-cordis-status="superseded"] :is(.c0-status,.c0-message)`
     },
     'cordis-define-row': {

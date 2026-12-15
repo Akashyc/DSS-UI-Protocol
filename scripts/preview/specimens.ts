@@ -91,10 +91,21 @@ function specimenSheet(entry: Entry, sheets: ReadonlyMap<string, Sheet>) {
   return { ...sheet, classes }
 }
 
+/** 在模块类名映射前补齐收起轨的图标互换，移除只在展开态提供的视图选项。 */
+function railMarkup(id: string, html: string) {
+  if (id === 'sidebar-root') {
+    return html.replace(/(class="railMark"[^>]*><svg[^]*?<\/svg><\/span>)<svg (?![^>]*\bclass=)/u, '$1<svg class="panelIcon" ')
+  }
+  if (id === 'workspace-browser' && html.includes('class="root rail"')) {
+    return html.replace(/<button [^>]*aria-label="视图选项"[^>]*>[\s\S]*?<\/button>/u, '')
+  }
+  return html
+}
+
 /** 手写的 cN- 引用保持原样，不改 SVG 和样式中的路径。 */
-function scopeSample(sample: Specimen, sheet: Sheet) {
+function scopeSample(id: string, sample: Specimen, sheet: Sheet) {
   const classes = sheet.classes
-  const body = scopeMarkup(sample.html, classes)
+  const body = scopeMarkup(railMarkup(id, sample.html), classes)
   const extra = sample.css?.replace(localClass, (match, local?: string) => {
     const names = local && classes.get(local)
     if (!names) return match
@@ -135,7 +146,7 @@ export function renderSamples(entry: Entry, reference: string, sheets: ReadonlyM
     if (!sample.html?.trim()) return { ...record, status: 'missing' as const, reason: '缺少标本内容' }
     const retry = retryPreview(entry.id, sample.html, sheets)
     if (!sheet || retry === null) return { ...record, status: 'missing' as const, reason: '缺少对应的样式模板' }
-    const { body, css } = scopeSample(sample, sheet)
+    const { body, css } = scopeSample(entry.id, sample, sheet)
     if (/<\/?(?:script|template|style)\b|\son[a-z]+\s*=/iu.test(body) || /<\/style\b/iu.test(sample.css ?? '')) {
       throw new Error(`${record.reference} 不能嵌入脚本、事件或额外的模板和样式标签`)
     }

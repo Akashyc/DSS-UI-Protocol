@@ -73,7 +73,6 @@ export const whalePrimitiveProjection: readonly SurfaceRule[] = [
     --dss-whale-host-warning:var(--dsw-alias-state-warn-primary); --dss-whale-host-idle:var(--dsw-alias-state-idle-primary);
     --dsh-scrollbar-width:var(--dss-whale-rail-size);`
   },
-  { part: 'host.material.tokens', when: 'dark', css: '--dsw-alias-label-tertiary:var(--dss-whale-tertiary);' },
   { part: 'host.plugins.scrolled', css: 'background-color:var(--dss-whale-overlay-solid);' },
   { part: 'host.plugins.market', css: '--dshm-stuck-bg:var(--dss-whale-overlay-solid);' },
   // 底色和细线向两侧铺满滚动口。仅底色向上多画 1px，盖住缩放时的像素缝，不改变布局或点击区。
@@ -287,6 +286,7 @@ const item = menuItem(`${rc5Item},${rc2Item}`)
 const menuDanger = `${rc5Item}._danger_70kcw_318,${rc2Item}.i9XceG_danger`
 const menuFill = `${rc5Item}._selectedFill_70kcw_313,${rc2Item}.i9XceG_selectedFill`
 const ordinaryItem = `${item}${enabled}:not(${menuDanger},${menuFill})`
+const openSubmenu = '[aria-haspopup="menu"][aria-expanded="true"]'
 const dangerItem = `${menuItem(menuDanger)}${enabled}`
 const disabled = ':is(:disabled,[aria-disabled="true"])'
 // 菜单保留滚动能力，隐藏轨道并排除共用滚动反馈。
@@ -326,6 +326,7 @@ const preparationProgress = `section[data-speech-provider] [data-step][data-step
 export const whalePrimitiveBindings: SurfaceBindings = {
   'material.palette': ':scope',
   'host.material.tokens': ':scope',
+  'label.reading': ':scope',
   'host.plugins.scrolled': `${pluginBody} > ${pluginBar}[data-scrolled]::before`,
   'host.plugins.market': `${pluginBody} ${embeddedMarket}`,
   'host.plugins.pinned': `${pluginBody} ${embeddedMarket} ${pinned}`,
@@ -347,8 +348,8 @@ export const whalePrimitiveBindings: SurfaceBindings = {
   'menu.viewport.scrollbar': `${viewport}::-webkit-scrollbar`,
   'menu.item': item,
   'menu.item.edge': item,
-  'menu.item.idle': `${ordinaryItem}:not(:hover,:focus-visible,:active)`,
-  'menu.item.hover': `${ordinaryItem}:hover:not(:active)`,
+  'menu.item.idle': `${ordinaryItem}:not(:hover,:focus-visible,:active,${openSubmenu})`,
+  'menu.item.hover': `${ordinaryItem}:is(:hover,${openSubmenu}):not(:active)`,
   'menu.item.pressed': `${item}:active${enabled}:not(${menuDanger})`,
   'menu.item.focus': `${item}:focus-visible`,
   'menu.item.danger': dangerItem,

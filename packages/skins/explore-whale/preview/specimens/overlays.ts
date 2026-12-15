@@ -4,6 +4,7 @@ import { confirmation, modalElevation, modalMask } from './selectors.ts'
 // 按标本 ID 叠加的弹窗底层、状态标记和复合控件。
 export const modalBindings = {
   'modal.panel': confirmation,
+  'modal.frame': modalElevation,
   'modal.plane': `${modalElevation}:not([data-shortcut-modal="shortcuts"])`,
   'modal.shortcut-plane': `${confirmation}[data-shortcut-modal="shortcuts"]`,
   'panel.edge': confirmation,
@@ -55,7 +56,6 @@ const statusMarks = (prefix: string): SurfaceBindings => {
 }
 
 export const statusSpecimens: Readonly<Record<string, SurfaceBindings>> = {
-  'connection-indicator': statusMarks('c1'),
   'session-node-item': statusMarks('c0'),
   'search-result-item': statusMarks('c0'),
   'sidebar-root': statusMarks('c2'),

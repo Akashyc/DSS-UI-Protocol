@@ -5,7 +5,7 @@ import type { Origin } from '../baseline/catalog.ts'
 import { generateCards } from './cards.ts'
 import type { SkinPreview } from './gallery-types.ts'
 import { renderInventory, type GalleryComponent } from './inventory.ts'
-import { escapeHtml } from './markup.ts'
+import { escapeHtml, markNativeParameters } from './markup.ts'
 import { layoutPages } from './specimen-page.ts'
 import { readGalleryTheme, renderTheme, upstreamTokens, type GalleryTheme } from './theme.ts'
 
@@ -90,7 +90,10 @@ export async function writeGallery(output: URL, gallery: Gallery, skin?: SkinPre
   for (const [name, original] of pages) {
     let html = skin ? await skin.renderPage(name, original) : original
     if (skin && layoutPages.includes(name)) {
-      html = html.replace(/(<\/h1>\s*<p>[^<]*)<\/p>/u, '$1原生说明和样例标题中的尺寸与形状供参考，图中效果按当前皮肤展示。</p>')
+      html = markNativeParameters(original, html).replace(
+        /(<\/h1>\s*<p>[^<]*)<\/p>/u,
+        '$1<strong>标有「原生参数」的尺寸和圆角来自 DSH，示例显示当前皮肤的实际外观。</strong></p>'
+      )
     }
     for (const [tag, kind] of html.matchAll(/<figure\b[^>]*\sdata-skin-supplement="([^"]+)"[^>]*>/gu)) {
       supplements.push({ page: name, kind, id: tag.match(/\sid="([^"]+)"/u)?.[1] ?? null })

@@ -31,7 +31,14 @@ const scopes = {
   lite: ':host([data-dss-hud-lite="true"])'
 }
 
-const palettes = { 'material.palette': ':scope', 'chat.palette': ':scope', 'shell.palette': ':scope', 'control.palette': ':scope', 'shape.tokens': ':scope' }
+const palettes = {
+  'material.palette': ':scope',
+  'chat.palette': ':scope',
+  'shell.palette': ':scope',
+  'control.palette': ':scope',
+  'shape.tokens': ':scope',
+  'label.reading': ':scope'
+}
 
 // 同一标本命中多组时取首个匹配项，通用映射最后兜底。弹窗、状态和其他叠层在选定后合并。
 const bindingPriority = [
@@ -62,14 +69,18 @@ export function whaleShadowOverlay(id: string, render: typeof renderWhaleSurface
   const surface = modalCards.includes(id) ? { ...modalBindings, ...bindings?.[id] } : bindings?.[id]
   const session = surface?.['shell.session']
   const title = session && { 'shell.session-title-current': `:is(${session})[aria-selected="true"] :is(.c0-title,.c1-title,.c1-searchResultTitle)` }
+  // 同一标本里可同时有菜单和弹窗或缩放条，阴影变量须在各自的外壳上求值。
+  const elevation = surface?.['menu.frame'] && {
+    'material.elevation': [surface['material.elevation'], surface['menu.frame'], surface['menu.frame.child']].filter(Boolean).join(', ')
+  }
   const status = Object.hasOwn(statusSpecimens, id) ? statusSpecimens[id] : undefined
   const toastSeat = '.toast[role="alert"]'
   const toast = (id === 'toast' || id.endsWith('-toast') || id === 'toast-entry' || id === 'quota-notice-host') && {
     'toast.tokens': toastSeat,
     'toast.surface': toastSeat,
     'material.elevation': toastSeat,
-    'label.tag.warning': `${toastSeat} > .icon:not(.success)`,
-    'label.tag.success': `${toastSeat} > .icon.success`,
+    'icon.warning': `${toastSeat} > .icon:not(.success)`,
+    'icon.success': `${toastSeat} > .icon.success`,
     'toast.action': `${toastSeat} button.action`,
     'toast.action.hot': `${toastSeat} button.action:enabled:is(:hover,:focus-visible)`,
     'control.focus': `${toastSeat} button.action:focus-visible`
@@ -97,6 +108,9 @@ export function whaleShadowOverlay(id: string, render: typeof renderWhaleSurface
     ? { 'popover.plate': [surface?.['popover.plate'], nestedMenuPlates[id]].filter(Boolean).join(', ') }
     : undefined
   if (!surface && !status && !toast && !tags && !fields && !checkbox && !tooltip && !plates) return ''
-  const styles = render({ ...palettes, ...surface, ...title, ...status, ...tags, ...fields, ...checkbox, ...tooltip, ...toast, ...plates }, scopes)
+  const styles = render(
+    { ...palettes, ...surface, ...elevation, ...title, ...status, ...tags, ...fields, ...checkbox, ...tooltip, ...toast, ...plates },
+    scopes
+  )
   return Object.hasOwn(specimenLayouts, id) ? `${styles}${specimenLayouts[id]}` : styles
 }

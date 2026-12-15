@@ -136,8 +136,14 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.output-link-underline', css: 'text-decoration-color:currentColor;' },
   { part: 'chat.output-link-focus', css: 'box-shadow:0 0 0 2px var(--dss-whale-focus-ink);' },
   { part: 'chat.output-reference', css: 'color:var(--dss-whale-accent-text);' },
-  { part: 'chat.output-diff-add', css: 'color:var(--dss-whale-host-success); background-color:color-mix(in srgb, currentColor 12%, transparent);' },
-  { part: 'chat.output-diff-delete', css: 'color:var(--dss-whale-host-danger); background-color:color-mix(in srgb, currentColor 12%, transparent);' },
+  {
+    part: 'chat.output-diff-add',
+    css: 'color:var(--dss-whale-success-text); background-color:color-mix(in srgb,var(--dss-whale-host-success) 12%,transparent);'
+  },
+  {
+    part: 'chat.output-diff-delete',
+    css: 'color:var(--dss-whale-error-on-tint); background-color:color-mix(in srgb,var(--dss-whale-host-danger) 12%,transparent);'
+  },
 
   { part: 'chat.composer-seat', css: 'border-top:0; padding-bottom:14px;' },
   { part: 'chat.composer-aligned', css: '--dss-chat-dock-inset:0px;' },

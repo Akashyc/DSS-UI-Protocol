@@ -16,6 +16,7 @@ import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
 import { whaleActions, whaleProjection } from '../../explore-whale.ts'
 import { bindWhaleSidebar } from '../../motion/feedback.ts'
 import { watchWhaleSelection } from '../../motion/selection-group.ts'
+import { whaleWorkspaceSearchBindings } from '../../whale-surfaces.ts'
 import { bindWhaleMenu, playWhaleModelEdges, whaleMenuPortal } from '../menu-motion.ts'
 import { watchWhaleTools } from '../tool-motion.ts'
 import { watchWhaleViewportLayers, whaleViewportFixed } from '../viewport-layers.ts'
@@ -79,6 +80,7 @@ const session = `${side} ${sessionItem}`
 const searchRow = `${side} ${local('searchTree')}[role="tree"] ${local('searchResultRow')}[role="treeitem"][aria-selected]`
 // 0.3.0-rc.2 的搜索框由展开外壳描边，保留内部输入框的显隐和焦点处理。
 const search = `${side} [data-sidebar-scrollport] :is(input[class*="_searchInput_"],div.GAkraW_search.GAkraW_searchExpanded)`
+export const whaleWorkspaceSearch = whaleWorkspaceSearchBindings(search)
 const panelNav = `[data-sidebar-scrollport] > nav${local('panelList')}`
 const nav = `${side} ${panelNav} button${local('panelRow')}`
 const newSession = `${left} ${local('newSessionRow')} button${local('newSession')}`
@@ -126,6 +128,7 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.row-span': `${expandedNav} ${local('panelEntryWide')},${expandedNav} ${local('moreAnchor')},${expandedNav} ${local('moreAnchor')} > :first-child,${expandedNav} button${local('panelRow')},${launcherRow} ${signedOut}`,
   'shell.row-slot': `${left} ${local('newSessionRow')} > [data-slot="sidebar.session.action"],${launcherRow} > [data-slot="settings.launcher"]`,
   'shell.brand-track': brandRow,
+  'shell.build-version': `${brandRow} .wtg9ga_localBuildBrand > .wtg9ga_buildVersion`,
   'shell.tree-scroll-track': `${left} ${local('regionArea')} ${local('listArea')}:has([role="treeitem"])`,
   'shell.tree-row-edge': `${left} ${local('regionArea')} [role="treeitem"][data-row-key]`,
   'shell.row-leading': `${brandRow} ${local('brand')},${expandedNav} button${local('panelRow')},${launcherRow} ${signedOut}`,
@@ -165,7 +168,6 @@ export const whaleShellBindings: SurfaceBindings = {
   'shell.navigation': nav,
   'shell.new-session': newSession,
   'shell.account': account,
-  'shell.search': search,
   'shell.account-anchor': left,
   'overlay.account-menu': accountMenu,
   'overlay.account-marks': `${accountMenu}::before`,

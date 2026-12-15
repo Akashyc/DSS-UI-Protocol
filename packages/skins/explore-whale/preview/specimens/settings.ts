@@ -64,6 +64,7 @@ export const appearanceSettingsBindings: Readonly<Record<string, SurfaceBindings
   },
   'model-input-types': {
     'choice.checkbox': 'label.c1-checkbox > input[type="checkbox"]',
+    'label.inactive': 'label.c1-checkbox:has(> input[type="checkbox"]:disabled)',
     'control.focus': 'label.c1-checkbox > input:focus-visible'
   },
   'shortcuts-row': {
@@ -124,7 +125,7 @@ export const modelSettingsBindings: Readonly<Record<string, SurfaceBindings>> = 
       'disclosure.trigger.hover': `${summary}:hover`,
       'control.focus': focus.map((target) => `${target}:focus-visible`).join(', '),
       'control.disabled': `${icon}:disabled${reasoningSwitch ? `, ${toggle}:disabled` : ''}`,
-      ...(checkbox && { 'choice.checkbox': check })
+      ...(checkbox && { 'choice.checkbox': check, 'label.inactive': 'label.c1-checkbox:has(> input[type="checkbox"]:disabled)' })
     }
   }
   const form = (fieldPrefix: string, formPrefix: string, tagPrefix: string, switchPrefix?: string) => {
@@ -234,6 +235,10 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
   const trajectoryRows = (prefix: string): SurfaceBindings => ({
     'diagnostic.palette': `.${prefix}root[data-kind]`,
     'diagnostic.row.current': `.${prefix}root[data-kind][data-selected="true"]`,
+    'diagnostic.tag.message': `.${prefix}tag.${prefix}tagMessage`,
+    'diagnostic.tag.context': `.${prefix}tag.${prefix}tagContext`,
+    'label.tag.success': `.${prefix}tag.${prefix}tagUser`,
+    'label.tag.warning': `.${prefix}tag.${prefix}tagTool`,
     'panel.edge': `.${prefix}root[data-kind]`,
     'control.focus': focus(`.${prefix}root[data-kind][tabindex]`)
   })
@@ -249,6 +254,9 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
   const trajectoryTable = (prefix: string): SurfaceBindings => {
     const pane = `.${prefix}tablePane[data-trajectory-scroll]`
     const event = `table.${prefix}table[data-scroll-ready] tr[data-kind][tabindex]`
+    const tag = `.${prefix}kindTag`
+    const message = `${tag}.${prefix}assistantVioletBright`
+    const turn = `.${prefix}event > .${prefix}turnLabel`
     const boundary = `button.${prefix}requestBoundaryControl[data-request-run-index]`
     const tab = `button.${prefix}detailTab[role="tab"]`
     const close = `.${prefix}detailsHeader > button.${prefix}close`
@@ -258,6 +266,11 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
       'diagnostic.separator.vertical': `${handle}:is(:hover,:active,:focus-visible)`,
       'diagnostic.palette': `.${prefix}split:has(> ${pane})`,
       'diagnostic.row.current': `${event}[data-selected="true"]`,
+      'diagnostic.tag.compact': tag,
+      'diagnostic.tag.message': `${message} > .${prefix}kindTagLabel, .${prefix}detailsTitle > ${message}`,
+      'label.tag.warning': `${tag}.${prefix}toolAmber > .${prefix}kindTagLabel`,
+      'diagnostic.turn': turn,
+      'diagnostic.turn.between': `${turn}:not(:has(> .${prefix}turnLabelFull))`,
       'shell.notice-error': `${event} .${prefix}inlineResult.${prefix}error > .${prefix}inlineResultText`,
       ...navigationTabs(tab),
       'control.icon-action': close,
@@ -381,6 +394,7 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
     'control.focus': focus(lineageRow, lineageButtons)
   }
   const recorder = 'button.c0-recorder'
+  const invalidRecorder = `${recorder}.c0-invalid`
   const shortcutAction = 'button.c0-inlineAction'
   const jobAction = 'button:is(.c0-trigger,.c0-row,.c0-sectionToggle,.c0-sectionClear,.c0-stop)'
   const presetTrigger = 'button.c0-seat[aria-haspopup="menu"]'
@@ -407,9 +421,10 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
     'plugin-inventory-settings-tab': {
       ...formSize('label.c0-search', 'input[type="search"]'),
       ...utility(catalogButton),
-      'search.field': catalogSearch,
+      'shell.search': catalogSearch,
       'search.native-clear': catalogSearch,
       'field.focus': `${catalogSearch}:focus-visible`,
+      'control.focus.inset': `${catalogSearch}:focus-visible`,
       'field.system-focus': `${catalogSearch}:focus-visible`,
       'label.primary':
         '.c0-section, .c0-cardTitle, .c0-groupTitle, .c0-switcherLabel, .c0-cardDetails > .c0-entryValue, label.c0-search input[type="search"]:enabled',
@@ -461,7 +476,9 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
       'label.primary': '.c0-row, .c0-commandLabel',
       'label.secondary': `.c0-review, ${recorder}:not(.c0-invalid)`,
       'field.select': recorder,
-      'field.error': `${recorder}.c0-invalid`,
+      'field.invalid': invalidRecorder,
+      'field.error': invalidRecorder,
+      'label.inactive': `${shortcutAction}:disabled`,
       'disclosure.trigger': shortcutAction,
       'disclosure.trigger.hover': `${shortcutAction}:enabled:hover`,
       'control.focus': focus(recorder, shortcutAction)

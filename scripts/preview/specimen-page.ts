@@ -3,12 +3,17 @@ export const layoutPages = ['primitives.html', 'product.html', 'product-shell.ht
 const windowCards =
   ':is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding, #desktop-onboarding-entry, #shortcuts-row, #account-notice-stack)'
 const specimenLayout = `<style>
-/* 限制卡片列的最小宽度，检索标本中的长行只在展示区内滚动。 */
+/* 窄窗内文案可折行，定宽标本从左侧起滚动，保留标本本身的尺寸。 */
 .section > .cards { grid-template-columns: minmax(0, 1fr); }
-#search-block > .specs > .spec > .stage { overflow-x: auto; }
-/* 产品面板的定宽标本从起点起滚动，避免居中时左侧内容落到可滚范围之外。 */
-:is(#g-panels, #g-overlays) :is(.stage, .props[open]) { overflow-x: auto; }
-:is(#g-panels, #g-overlays, #search-block) .stage:not([data-align="start"]) { justify-content: safe center; }
+.card-title { flex-wrap: wrap; }
+.card :is(.summary, .var), .section > .lead, .masthead { overflow-wrap: anywhere; }
+.masthead .meta { white-space: normal; }
+.masthead :is(p, .meta), .rail h2, .rail .leaf, .rail a .n, .section > .lead, .count, .footnote {
+  color: var(--dsw-alias-label-secondary);
+}
+.card .native-parameter { margin-inline-end: 6px; color: var(--dsw-alias-label-primary); font-weight: 600; }
+.spec > .stage:not([data-align="start"]) { justify-content: safe center; }
+.spec > .stage[data-overflow-x], .props[open] { overflow-x: auto; }
 /* The frozen page has 32px outer gutters and a 248px rail with a 32px gap above 1080px. */
 :is(#input-bar, #chat-view) { box-sizing: border-box; max-inline-size: calc(100vw - 2 * 32px); }
 @media (width > 1080px) {
@@ -41,6 +46,17 @@ ${windowCards} > .card-head .src { overflow-wrap: anywhere; }
 }
 .card :is(figcaption, .notes, .props td:last-child) code { color: var(--dsw-alias-label-primary); overflow-wrap: anywhere; }
 </style>`
+
+// 只让实际超宽的展示区裁切和滚动，避免普通菜单、浮层的外阴影被展示区截断。
+const specimenOverflow = `<script>
+{
+  const observer = new ResizeObserver((entries) => {
+    const widths = entries.map(({ target }) => [target, target.scrollWidth > target.clientWidth])
+    for (const [stage, overflow] of widths) stage.toggleAttribute('data-overflow-x', overflow)
+  })
+  document.querySelectorAll('.spec > .stage').forEach((stage) => observer.observe(stage))
+}
+</script>`
 
 // 在图鉴的 Shadow DOM 内模拟全窗口，原生与皮肤页使用同一份尺寸规则。
 const modalLayout = `
@@ -156,5 +172,5 @@ function useStaticWhaleTail(html: string) {
 export function fitSpecimenPage(name: string, html: string) {
   let page = name === 'product.html' || name === 'product-settings.html' ? useStaticWhaleTail(html) : html
   if (name === 'product-settings.html' || name === 'product-dock.html') page = fitWindowSpecimens(page)
-  return page.replace('</head>', `${specimenLayout}\n</head>`)
+  return page.replace('</head>', `${specimenLayout}\n</head>`).replace('</body>', `${specimenOverflow}\n</body>`)
 }

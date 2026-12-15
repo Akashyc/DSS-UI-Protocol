@@ -54,6 +54,11 @@ const palette = {
   'control-hover': ['#e1e4ea', '#363941'],
   'control-pressed': [controlPressed.light, controlPressed.dark],
   'button-tone': [exploreWhaleColors.label.light, exploreWhaleColors.label.dark],
+  // 图标、色带和浅底继续使用状态原色。正文与细小数字按实际叠底分别取色。
+  tertiary: ['#5c6370', '#aeb6c3'],
+  'warning-text': ['#80500b', '#f2bd69'],
+  'success-text': ['#345c16', '#a2d878'],
+  'error-on-tint': ['#972309', '#ff9a86'],
   'disabled-text': ['#646c79', '#a2a9b6'],
   'disabled-surface': ['#ffffff', '#1b1c20'],
   'danger-text': ['#b82a0a', '#ff785e'],
@@ -78,6 +83,8 @@ const palette = {
   'turn-trigger': ['rgb(255 255 255 / 72%)', 'rgb(28 29 34 / 72%)'],
   'turn-trigger-hover': ['rgb(255 255 255 / 86%)', 'rgb(34 36 41 / 82%)'],
   'elevation-ink': ['rgb(20 22 26 / 12%)', 'rgb(255 255 255 / 10%)'],
+  'corner-ink': ['#7f899d', '#8f9eb4'],
+  'menu-outer': ['0 5px 12px rgb(14 23 40 / 11%), 0 13px 21px rgb(14 23 40 / 6%)', '0 5px 14px rgb(0 0 0 / 44%), 0 13px 24px rgb(0 0 0 / 32%)'],
   'panel-inner': [
     'inset 0 1px 0 rgb(255 255 255 / 90%), inset 0 -1px 0 rgb(15 18 24 / 6%)',
     'inset 0 1px 0 rgb(255 255 255 / 10%), inset 0 -1px 0 rgb(0 0 0 / 55%)'
@@ -119,6 +126,13 @@ const studCorners = ['left', 'right'].flatMap((x) => ['top', 'bottom'].map((y) =
 /** 侧栏基准：3px 方钉、离边 3px；可与底漆、顶线一起绘制，不占用伪元素。 */
 export const whaleStuds = studCorners.map((p) => `${stud} ${p} / 3px 3px no-repeat`).join(',')
 
+/** 左上和右下各一枚平直折角。只画在外壳的空闲装饰层，避开子菜单的指针通道和弹窗入场层。 */
+function cornerMarks(width: number, height: number, inset: number) {
+  const line = 'linear-gradient(var(--dss-whale-corner-ink) 0 0)'
+  const marks = ['left top', 'right bottom'].flatMap((corner) => [`${width}px 1px`, `1px ${height}px`].map((size) => `${line} ${corner}/${size} no-repeat`))
+  return `content:"";position:absolute;inset:${inset}px;z-index:2;pointer-events:none;background:${marks.join(',')};`
+}
+
 /** 旧操作终端的基础材质与通用控件终态；部位名称可单独绑定，CSS 仅含声明。 */
 export const whalePrimitiveRules: readonly SurfaceRule[] = [
   ...whaleOverlayRules,
@@ -141,7 +155,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   },
   paletteFor('light'),
   paletteFor('dark'),
-  { part: 'material.palette', when: 'dark', css: '--dss-whale-tertiary:#7c828b;' },
+  { part: 'label.reading', css: '--dsw-alias-label-tertiary:var(--dss-whale-tertiary);' },
   { part: 'material.palette', when: 'lite', css: '--dss-whale-frame-transition:none;' },
   { part: 'typography.prose', css: 'text-shadow:none;' },
   { part: 'typography.monospace', css: 'text-shadow:none;' }, // C1434–1441
@@ -154,10 +168,20 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
     css: `background:linear-gradient(var(--dss-whale-edge-3),var(--dss-whale-edge-3)) 8px bottom / calc(100% - 16px) 1px no-repeat,
       var(--dss-whale-overlay-solid,var(--dss-whale-menu-heading));border-radius:0;`
   },
+  {
+    part: 'menu.frame',
+    css: `box-shadow:var(--dss-whale-panel-inner),var(--dss-whale-elevation-stroke),var(--dss-whale-menu-outer);
+    &::after {${cornerMarks(11, 11, 2)}opacity:.9;}`
+  },
+  {
+    part: 'menu.frame.child',
+    css: `box-shadow:var(--dss-whale-panel-inner),var(--dss-whale-elevation-stroke),var(--dss-whale-shadow-2);
+    &::after {${cornerMarks(6, 6, 2)}opacity:.66;}`
+  },
   { part: 'menu.viewport', css: 'scrollbar-width:none;' },
   { part: 'menu.viewport.scrollbar', css: 'display:none; width:0; height:0;' },
   { part: 'menu.item', css: 'position:relative; padding-top:5px;' },
-  { part: 'menu.item.idle', css: plate },
+  { part: 'menu.item.idle', css: 'background-color:transparent;' },
   { part: 'menu.item.hover', css: 'background-color:var(--dss-whale-control-hover); color:var(--dss-whale-host-ink);' },
   { part: 'menu.item.pressed', css: 'background-color:var(--dss-whale-control-pressed);' },
   { part: 'menu.item.edge', css: 'border-radius:var(--dss-whale-radius-xs);corner-shape:round;' },
@@ -213,6 +237,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   // 这两种确认框只撤销整板淡入，正文和底栏继续使用宿主的原始间距。
   { part: 'modal.confirmation', css: 'animation-name:none;' },
   { part: 'modal.plane', css: whaleModalPlane() },
+  { part: 'modal.frame', css: `&::before {${cornerMarks(17, 16, 4)}opacity:.9;}` },
   // 快捷键弹窗的 30px 下移由原生定位保留。
   { part: 'modal.shortcut-plane', css: whaleModalPlane() },
   { part: 'modal.panel', when: 'lite', css: whaleSolidOverlaySurface },

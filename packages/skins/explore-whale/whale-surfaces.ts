@@ -28,6 +28,14 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
     css: ['xs', 'sm', 'md', 'lg', 'xl', 'panel'].map((size) => `--dsw-radius-${size}:var(--dss-whale-radius-${size});`).join('')
   },
   { part: 'control.edge', css: 'border-radius:var(--dss-whale-radius-xs);corner-shape:round;' },
+  // 分段选项与独立参数共用选线和焦点。仅在整组的两个外端保留钉，隐藏的滑动指示层不参与计数。
+  {
+    part: 'parameter.segment',
+    css: `min-inline-size:0;block-size:auto;white-space:normal;overflow-wrap:anywhere;
+      &:first-of-type:not(:last-of-type) {background-size:3px 3px,3px 3px,0 0,0 0;}
+      &:last-of-type:not(:first-of-type) {background-size:0 0,0 0,3px 3px,3px 3px;}
+      &:not(:first-of-type,:last-of-type) {background-image:none;}`
+  },
   // 两段共用主键的末端边框，只绘制外侧方钉。每段仍有独立的键盘焦点。
   {
     part: 'button.split.start',
@@ -62,8 +70,8 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   ...(['light', 'dark'] as const).map((when) => ({
     part: 'code.json.palette',
     when,
-    css: `--json-tree-property:var(--dss-whale-accent-text);--json-tree-string:var(--dss-whale-host-success);
-    --json-tree-number:var(--dss-whale-host-warning);--json-tree-keyword:var(--dss-whale-accent-text);
+    css: `--json-tree-property:var(--dss-whale-accent-text);--json-tree-string:var(--dss-whale-success-text);
+    --json-tree-number:var(--dss-whale-warning-text);--json-tree-keyword:var(--dss-whale-accent-text);
     --json-tree-punctuation:var(--dss-whale-host-secondary);--json-tree-icon:var(--dss-whale-host-secondary);--json-tree-hover:var(--dss-whale-hover);`
   })),
   { part: 'preview.skeleton', css: 'background-color:var(--dss-whale-layer-3);border-radius:var(--dss-whale-radius-xs);' },
@@ -76,7 +84,10 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'audio.meter.idle', css: 'background-color:var(--dss-whale-edge-3);border-radius:0;' },
   { part: 'audio.wave', css: 'color:var(--dss-whale-focus-ink);' },
   { part: 'composer.chip', css: 'color:var(--dss-whale-accent-text);border-radius:var(--dss-whale-radius-xs);background-color:var(--dss-whale-nav-active);' },
-  { part: 'composer.chip.invalid', css: 'color:var(--dss-whale-host-danger);background-color:color-mix(in srgb,currentColor 10%,transparent);' },
+  {
+    part: 'composer.chip.invalid',
+    css: 'color:var(--dss-whale-error-on-tint);background-color:color-mix(in srgb,var(--dss-whale-host-danger) 10%,transparent);opacity:1;'
+  },
   {
     part: 'terminal.band.tokens',
     css: `--dsw-alias-bg-layer-1:var(--dss-whale-layer-3);--dsw-alias-label-primary:var(--dss-whale-host-ink);--dsw-alias-label-tertiary:var(--dss-whale-host-secondary);
@@ -84,6 +95,8 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
     --dsw-alias-state-warn-primary:var(--dss-whale-host-warning);--dsw-alias-state-error-primary:var(--dss-whale-host-danger);--dsw-alias-state-success-primary:var(--dss-whale-host-success);`
   },
   { part: 'icon.ink', css: 'color:var(--dss-whale-host-secondary);' },
+  { part: 'icon.warning', css: 'color:var(--dss-whale-host-warning);' },
+  { part: 'icon.success', css: 'color:var(--dss-whale-host-success);' },
   { part: 'icon.terminal.plate', css: 'fill:var(--dss-whale-accent);' },
   { part: 'icon.terminal.prompt', css: 'stroke:var(--dss-whale-on-accent);' },
   { part: 'icon.file', css: '--dsh-file-type-icon-color:var(--dss-whale-accent-text);' },
@@ -92,11 +105,15 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'icon.file.image', css: '--dsh-file-type-icon-color:var(--dss-whale-host-success);' },
   {
     part: 'brand.tokens',
-    css: '--dsw-alias-label-primary:var(--dss-whale-host-ink);--dsw-alias-label-secondary:var(--dss-whale-host-secondary);--dsw-alias-brand-primary:var(--dss-whale-accent-text);--dsw-alias-label-primary-inverted:var(--dss-whale-on-accent);'
+    // 字标底片取正文色，内嵌字母沿用宿主随明暗切换的反色。
+    css: '--dsw-alias-label-primary:var(--dss-whale-host-ink);--dsw-alias-label-secondary:var(--dss-whale-host-secondary);--dsw-alias-brand-primary:var(--dss-whale-accent-text);'
   },
   { part: 'label.primary', css: 'color:var(--dss-whale-host-ink);' },
   { part: 'label.secondary', css: 'color:var(--dss-whale-host-secondary);' },
   { part: 'label.disabled', css: 'color:var(--dss-whale-disabled-text);' },
+  // 父层半透明会把整行文字、勾选和错误说明一起冲淡。只对已禁用的文字容器撤去这一层。
+  { part: 'label.inactive', css: 'opacity:1;color:var(--dss-whale-tertiary);' },
+  { part: 'label.error-on-tint', css: 'color:var(--dss-whale-error-on-tint);' },
   {
     part: 'label.result.tokens',
     css: '--dsw-alias-state-success-primary:var(--dss-whale-host-success);--dsw-alias-state-error-primary:var(--dss-whale-danger-text);'
@@ -147,10 +164,17 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'label.tag.outline', css: 'background-color:transparent;color:var(--dss-whale-host-ink);' },
   { part: 'label.tag.solid', css: 'background-color:var(--dss-whale-layer-3);color:var(--dss-whale-host-ink);' },
   { part: 'label.tag.quiet', css: 'background-color:transparent;border-color:transparent;' },
-  { part: 'label.tag.success', css: 'color:var(--dss-whale-host-success);' },
+  { part: 'label.tag.success', css: 'color:var(--dss-whale-success-text);' },
   { part: 'label.tag.info', css: 'color:var(--dss-whale-accent-text);' },
-  { part: 'label.tag.warning', css: 'color:var(--dss-whale-host-warning);' },
+  { part: 'label.tag.warning', css: 'color:var(--dss-whale-warning-text);' },
   { part: 'label.tag.danger', css: 'color:var(--dss-whale-danger-text);' },
+  // 轨迹事件保留原来的分类底色和图标。消息、上下文标签只混合不透明的文字色。
+  { part: 'diagnostic.tag.message', css: 'color:color-mix(in srgb,var(--dss-whale-accent-text) 90%,var(--dss-whale-danger-text));' },
+  { part: 'diagnostic.tag.context', css: 'color:color-mix(in srgb,var(--dss-whale-success-text) 68%,var(--dss-whale-host-secondary));' },
+  // 账本的 44px 标签槽需能容纳三个汉字。窄表沿用原有 19px 图标模式。
+  { part: 'diagnostic.tag.compact', css: 'font-size:11px;@container (width > 620px) {padding-inline:3px;}' },
+  { part: 'diagnostic.turn', css: 'font-size:10px;padding-inline:2px;' },
+  { part: 'diagnostic.turn.between', css: 'inline-size:24px;text-align:center;white-space:normal;' },
   { part: 'progress.track', css: 'border-radius:0;background-color:var(--dss-whale-edge-3);' },
   { part: 'progress.fill', css: 'border-radius:0;background:var(--dss-whale-accent);' },
   { part: 'progress.native', css: 'appearance:none;border:0;border-radius:0;background-color:var(--dss-whale-edge-3);' },
@@ -162,6 +186,13 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'progress.segment.tools', css: 'border-radius:0;background-color:var(--dss-whale-host-warning);' },
   { part: 'progress.segment.messages', css: 'border-radius:0;background-color:var(--dss-whale-host-success);' }
 ]
+
+/** 组合搜索只在输入文字时点亮外框。搜索键和清空键各自显示焦点，内层输入保留原生透明底与无边布局。 */
+export function whaleWorkspaceSearchBindings(search: string): SurfaceBindings {
+  const field = `${search}:is(:focus-visible,:has(> input:focus-visible))`
+  const focus = `${field}, ${search} > button:focus-visible`
+  return { 'shell.search': search, 'field.focus': field, 'control.focus.inset': focus, 'field.system-focus': focus }
+}
 
 /** 模型菜单可独立挂载；宿主和标本分别提供精确的部件类名。 */
 export function whaleModelSelectBindings(trigger: string, menu: string, prefix: string, material: string, check: string): SurfaceBindings {

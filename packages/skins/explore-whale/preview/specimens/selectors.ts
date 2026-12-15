@@ -27,12 +27,14 @@ export const menu = (surface: string, prefix: string): SurfaceBindings => {
   const disabled = `${item}:is(:disabled,[aria-disabled="true"])`
   return {
     'menu.tokens': surface,
+    // 只给承载共用列表的同一层画框，单独展示材质或内部嵌有列表的面板保持原样。
+    'menu.frame': `:is(${surface}).${prefix}-list[role="menu"]`,
     'panel.separator': `.${prefix}-separator[role="separator"]`,
     'label.secondary': `${item} .${prefix}-shortcutKeys`,
     'menu.viewport': `.${prefix}-viewport`,
     'menu.viewport.scrollbar': `.${prefix}-viewport::-webkit-scrollbar`,
     'menu.item': item,
-    'menu.item.idle': `${enabled}:not(:hover,:focus-visible,.forceHover,.${prefix}-selectedFill,[aria-haspopup="menu"][aria-expanded="true"])`,
+    'menu.item.idle': `${enabled}:not(:hover,:focus-visible,:active,.forceHover,.${prefix}-selectedFill,[aria-haspopup="menu"][aria-expanded="true"])`,
     'menu.item.hover': `${enabled}:is(:hover,.forceHover,[aria-haspopup="menu"][aria-expanded="true"]):not(:active,.${prefix}-selectedFill)`,
     'menu.item.pressed': `${enabled}:active`,
     'menu.item.edge': item,
@@ -114,13 +116,20 @@ export function outputToolbar(prefix: string, action = `[data-code-block-banner]
   }
 }
 
-export const shellIcon = (action: string): SurfaceBindings => ({
-  'control.edge': action,
-  'button.studs': action,
-  'shell.icon-button': action,
-  'shell.icon-button-hover': `${action}:enabled:is(:hover,.forceHover)`,
-  'control.focus': `${action}:focus-visible`
-})
+/** 工具栏图标和紧凑文字入口沿用宿主热区。不可用的入口仍可显示键盘焦点和原因提示。 */
+export function shellIcon(action: string): SurfaceBindings {
+  const available = `${action}:enabled:not([aria-disabled="true"],[data-unavailable])`
+  const focus = `${action}:focus-visible`
+  return {
+    'control.edge': action,
+    'control.icon-action': action,
+    'control.icon-action.hover': `${available}:is(:hover,.forceHover):not(:active)`,
+    'action.button.pressed': `${available}:active`,
+    'control.focus.inset': focus,
+    'field.system-focus': focus,
+    'label.inactive': `${action}:is(:disabled,[aria-disabled="true"],[data-unavailable])`
+  }
+}
 
 export const documentLoading: SurfaceBindings = {
   'label.secondary': '[data-document-loading]',

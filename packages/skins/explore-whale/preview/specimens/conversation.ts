@@ -70,6 +70,7 @@ export const outputBindings: Readonly<Record<string, SurfaceBindings>> = {
   'user-text-run': { 'chat.prose': '.plainRun', 'chat.output-reference': 'span.refChip[data-ref-chip]' },
   'file-reference': {
     'chat.prose': '.c0-plainRun',
+    'chat.output-reference': 'span.c0-refChip[data-ref-chip="file"]',
     'chat.output-link': 'button[data-ref-chip="file"]',
     'chat.output-link-underline': 'button[data-ref-chip="file"]:is(:hover,:focus-visible,.forceHover)',
     'chat.output-link-focus': 'button[data-ref-chip="file"]:focus-visible',
@@ -202,6 +203,7 @@ export const messageBindings: Readonly<Record<string, SurfaceBindings>> = (() =>
 const sessionMenuItem = 'button.c0-item[role="menuitem"]'
 
 const sessionMenu: SurfaceBindings = {
+  'menu.frame': '.c1-surface.c0-list[role="menu"]',
   'control.edge': sessionMenuItem,
   'choice.option': sessionMenuItem,
   'choice.option.hover': `${sessionMenuItem}:enabled:is(:hover,.forceHover)`,
@@ -226,7 +228,7 @@ export const sessionActionBindings: Readonly<Record<string, SurfaceBindings>> = 
   'pin-session-menu-item': sessionMenu,
   'rename-session-menu-item': sessionMenu,
   'session-id-menu-item': sessionMenu,
-  'archive-session-row-button': sessionActions,
+  'archive-session-row-button': { ...sessionActions, 'label.inactive': '.c0-sessionRow.c0-archived .c0-title' },
   'pin-session-row-button': sessionActions
 }
 
@@ -297,8 +299,7 @@ export const conversationLayoutBindings: Readonly<Record<string, SurfaceBindings
       ...pill('button.c0-trigger[aria-haspopup="dialog"]'),
       'label.secondary': 'button.c0-trigger .c0-label, [data-clock="end"] .c1-timeEnd',
       ...shellIcon(usageAction),
-      'control.edge': `button.c0-trigger[aria-haspopup="dialog"], ${usageAction}`,
-      'control.focus': `button.c0-trigger:focus-visible, ${usageAction}:focus-visible`
+      'control.edge': `button.c0-trigger[aria-haspopup="dialog"], ${usageAction}`
     },
     'turn-navigator': {
       'chat.navigation-accent': navCurrent(''),
@@ -363,6 +364,7 @@ export const conversationLayoutBindings: Readonly<Record<string, SurfaceBindings
       ...composerCard,
       'chat.composer-focus': `${draftCard}:focus-within:has([data-composer-input]:not([aria-disabled="true"]))`,
       'chat.draft': `${draft}:not([aria-disabled="true"])`,
+      'label.disabled': `${draftCard}:has([data-composer-input][aria-disabled="true"]) [data-composer-placeholder]`,
       'chat.output-reference': `${draft} [data-composer-chip="file"] > .c1-reference`,
       'label.secondary': `${draftCard}:has([data-composer-input]:not([aria-disabled="true"])) [data-composer-placeholder]`
     },
@@ -456,6 +458,8 @@ export const composerAndPreferenceBindings: Readonly<Record<string, SurfaceBindi
   waveform: { 'audio.wave': 'svg.waveform[role="img"]' },
   band: {
     'terminal.band.tokens': '.band[role="group"]',
+    'label.tag.warning': '.band :is(.box,.text)[data-color="yellow"]',
+    'label.inactive': '.band button.button:disabled',
     'shell.notice-error': '.band[role="group"] > .notice[role="status"]',
     'panel.edge': '.band[role="group"], .band[role="group"] .box[data-border]',
     'control.edge': '.band button.button',

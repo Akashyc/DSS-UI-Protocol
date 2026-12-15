@@ -256,7 +256,8 @@ export const whaleControlRules = [
   { part: 'switch.thumb', css: 'display: none;' },
   {
     part: 'switch.compact.paint',
-    css: '--dsw-alias-border-l2:var(--dss-whale-edge-3);--dsw-alias-bg-layer-1:var(--dss-whale-label);--dsw-alias-state-business-primary:var(--dss-whale-accent);'
+    css: `border-radius:var(--dss-whale-radius-xs);--dsw-alias-border-l2:var(--dss-whale-edge-3);
+      --dsw-alias-bg-layer-1:var(--dss-whale-label);--dsw-alias-state-business-primary:var(--dss-whale-accent);`
   },
   { part: 'switch.compact.thumb.checked', css: 'background-color:var(--dss-whale-on-accent);' },
   { part: 'switch.caption', css: `content: var(--dss-whale-switch-caption); content: var(--dss-whale-switch-caption) / ''; pointer-events: none;` },
@@ -332,16 +333,12 @@ export const whaleControlRules = [
     part: 'choice.option.selected',
     css: 'color: var(--dss-whale-accent-text); background-color: var(--dss-whale-control-selected); box-shadow: inset 0 -1px var(--dss-whale-line);'
   },
-  { part: 'feedback.warning', css: 'color: var(--dss-whale-host-warning);' },
+  { part: 'feedback.warning', css: 'color: var(--dss-whale-warning-text);' },
   { part: 'feedback.warning.surface', css: 'background-color: color-mix(in srgb, var(--dss-whale-host-warning) 12%, transparent);' },
   { part: 'feedback.warning.edge', css: 'border-color: color-mix(in srgb, var(--dss-whale-host-warning) 38%, transparent);' },
   {
     part: 'connection.paint',
-    css: `--dsw-alias-state-warn-label:var(--dss-whale-host-warning);
-    --dsw-alias-state-warn-primary:var(--dss-whale-host-warning);
-    --dsw-alias-state-warn-tertiary:color-mix(in srgb,var(--dss-whale-host-warning) 14%,transparent);
-    --dsw-alias-state-success-primary:var(--dss-whale-host-success);
-    --dsw-alias-state-success-tertiary:color-mix(in srgb,var(--dss-whale-host-success) 14%,transparent);`
+    css: 'color: var(--dss-whale-label); background: var(--dss-whale-tile); border-color: var(--dss-whale-rule);'
   },
   {
     part: 'directory.path',

@@ -163,6 +163,8 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('panel.artifact.header.hover', 'background-color:var(--dss-whale-hover);'),
   rule('panel.diff.add', '--diff-marker:var(--dss-whale-host-success);--diff-gutter-fill:color-mix(in srgb,var(--diff-marker) 18%,transparent);'),
   rule('panel.diff.delete', '--diff-marker:var(--dss-whale-host-danger);--diff-gutter-fill:color-mix(in srgb,var(--diff-marker) 18%,transparent);'),
+  // 行号取所在增删行的文字色，左侧 3px 标记和双层底色继续沿用原色。
+  rule('panel.diff.number', 'color:inherit;'),
   rule('preview.viewport', 'background-color:var(--dss-whale-layer-2);'),
   rule('preview.metadata', `background-color:var(--dss-whale-layer-2);border-color:${edge};`),
   rule('preview.line-target', `background-color:var(--dss-whale-nav-active);box-shadow:inset 2px 0 ${line};`),
@@ -179,6 +181,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.brand-mark', 'color:var(--dss-whale-accent);flex:none;animation:none !important;'),
   rule('shell.brand-tail', 'transform-box:view-box;transform-origin:43% 86%;', 'motion'),
   rule('shell.brand-name', 'font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'),
+  rule('shell.build-version', 'font-size:10px;'),
   rule(
     'shell.workspace',
     `min-height:26px;border-bottom:.5px solid var(--dss-whale-edge-3);background:transparent;color:${muted};font-size:11px;letter-spacing:.08em;text-transform:uppercase;`
@@ -199,7 +202,10 @@ export const whaleShellRules: readonly SurfaceRule[] = [
     `left:calc(anchor(--dss-whale-account-column right) + 8px);bottom:max(12px,calc(anchor(--dss-whale-account-column bottom) + 8px));align-self:end;border-top:.5px solid var(--dsw-alias-border-l2);border-radius:3px;padding:8px;box-shadow:${popShadow};`
   ),
   rule('overlay.account-marks', `content:"";position:absolute;inset:4px;pointer-events:none;background:${ticks.replaceAll('18px', '11px')};`),
-  rule('shell.search', `background:rgb(255 255 255 / .05);border:.5px solid rgb(255 255 255 / .12);border-radius:2px;box-shadow:none;color:${ink};`),
+  rule(
+    'shell.search',
+    'background:var(--dss-whale-input-major);border:.5px solid var(--dss-whale-edge-3);border-radius:2px;box-shadow:none;caret-color:var(--dss-whale-accent-text);'
+  ),
   rule('shell.row-hover', rowHover),
   rule('shell.row-current', rowActive),
   rule('overlay.dock-float', `${whaleOverlayPanel}color:${ink};border:.5px solid var(--dss-whale-edge-3);border-radius:4px;`),
@@ -223,7 +229,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('settings.plane', whaleModalPlane()),
   rule('settings.clear', `background:transparent;${noBlur}`),
   rule('settings.title', 'letter-spacing:.14em;text-transform:uppercase;'),
-  rule('settings.header', `box-shadow:inset 3px 0 ${line};padding-inline-start:10px;`),
+  rule('settings.header', 'padding-inline-start:10px;'),
   rule(
     'settings.nav',
     `${row(3, false)}--dss-whale-row-fill:rgb(255 255 255 / .07);min-height:30px;box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .06);

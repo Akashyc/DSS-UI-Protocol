@@ -22,7 +22,7 @@ import {
   whalePrimitiveBindings,
   whalePrimitiveProjection
 } from './whale-primitives.ts'
-import { whaleShellBindings } from './whale-shell.ts'
+import { whaleShellBindings, whaleWorkspaceSearch } from './whale-shell.ts'
 
 // 作用域仅随本引擎的有效皮肤存在。用 DSH 的实际明暗偏好，不以 OS 媒体查询覆盖手动选择。
 const base = 'html:root body[data-dss-whale-scheme]'
@@ -53,7 +53,7 @@ let hostSurfaces: string | undefined
 const selections = renderWhaleSelectionStyles(hostBindings, scopes)
 const tools = renderSurfaceRules(whaleMotionRules, whaleToolBindings, scopes) + staticToolTitles(`${base} [data-chat-flow]`)
 const compactToolbar = renderWhaleSurfaceBindings(whaleCompactToolbarBindings, scopes) + renderWhaleSurfaceBindings(whaleHostInlineActions, scopes)
-const panels = renderWhaleSurfaceBindings(whalePanelBindings, scopes)
+const panels = renderWhaleSurfaceBindings(whalePanelBindings, scopes) + renderWhaleSurfaceBindings(whaleWorkspaceSearch, scopes)
 const modelSelect = renderWhaleSurfaceBindings(whaleHostModelSelect, scopes)
 const modelEdges = `${renderSurfaceRules(
   whaleMotionRules,

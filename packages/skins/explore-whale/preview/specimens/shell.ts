@@ -51,7 +51,7 @@ export const shellSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = 
     'dock.file': fileTreeRow,
     'dock.file-hover': `${fileTreeRow}:is(:hover,:focus-visible)`,
     'dock.file-line': `${fileTreeRow}:is(:hover,:focus-visible)::after`,
-    'control.focus': `${fileTreeRow}:focus-visible, .c2-header > button.c2-tool:focus-visible`,
+    'control.focus': `${fileTreeRow}:focus-visible`,
     'label.primary': '[data-path-label] .c0-name',
     'label.secondary': '[data-path-label] .c0-directory, .c2-note:not([data-files-row="failed"]), .c2-statusLine, .c2-other[aria-disabled="true"]',
     'shell.notice-error': '.c2-note[data-files-row="failed"]'
@@ -187,8 +187,7 @@ export const dockBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
       ...guide('c2-', 'c3-'),
       'shell.sidebar-paint': rightbar,
       'shell.right': rightbar,
-      'shell.right-plane': rightbar,
-      'control.focus': `${controls['control.focus']}, [data-sidebar-right-guide] button[data-sidebar-right-guide-entry]:focus-visible`
+      'shell.right-plane': rightbar
     },
     'guide-body': { ...guide('c0-', 'c1-'), 'dock.guide-placeholder': 'svg.c0-placeholderInk' },
     'terminal-guide': {
@@ -218,7 +217,12 @@ export const dockBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
       'typography.monospace': 'section[data-sidebar-terminal] > .c0-screen > pre'
     },
     'terminal-cleanup': {
-      ...shellIcon(retry),
+      // 失败通知中的重试是独立操作，保留原按钮的描边与方钉。
+      'control.edge': retry,
+      'button.studs': `${retry}:enabled:not([aria-disabled="true"])`,
+      'shell.icon-button': retry,
+      'shell.icon-button-hover': `${retry}:enabled:not([aria-disabled="true"]):hover`,
+      'control.focus': `${retry}:focus-visible`,
       'shell.notice-panel': '.notice[role="alert"]',
       'panel.edge': '.notice[role="alert"]',
       'panel.border': `.notice[role="alert"], ${retry}`
@@ -399,7 +403,7 @@ export const fileViewBindings: Readonly<Record<string, SurfaceBindings>> = {
     ...documentLoading,
     'panel.border': 'button.c0-more, p.c0-changed, button.c0-action',
     ...shellIcon('button.c0-tool'),
-    'shell.icon-button-pressed': 'button.c0-tool[aria-pressed="true"]',
+    'shell.icon-button-pressed': 'button.c0-tool:is([aria-pressed="true"],[aria-expanded="true"])',
     'shell.separator': '.c0-preview > .c0-header',
     'preview.viewport': '.c0-preview > .c0-body',
     'settings.card.surface': 'p.c0-changed[data-textpreview-changed], button:is([data-textpreview-more],[data-textpreview-reload-now]):not(:hover:enabled)',
@@ -407,7 +411,7 @@ export const fileViewBindings: Readonly<Record<string, SurfaceBindings>> = {
     'label.primary': '[data-path-label] .c1-name, button[data-textpreview-reload-now], button[data-textpreview-more]:enabled:hover',
     'label.secondary':
       '[data-path-label] .c1-directory, [data-document-loading], p.c0-changed[data-textpreview-changed], button[data-textpreview-more]:not(:hover:enabled)',
-    'control.focus': 'button:is(.c0-tool,[data-textpreview-more],[data-textpreview-reload-now]):focus-visible',
+    'control.focus': 'button:is([data-textpreview-more],[data-textpreview-reload-now]):focus-visible',
     'control.disabled': 'button:is([data-textpreview-more],[data-textpreview-reload-now]):disabled'
   },
   'text-title': { 'icon.ink': '.c0-titleIcon' },

@@ -367,10 +367,7 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
               return specimen
             }
             const overlay = whaleShadowOverlay(id, renderWhaleSurfaces)
-            // 冻结窄轨的第二枚 SVG 漏了宿主的 panelIcon 类；强制色回到原生样式时也应只显示一枚。
-            const shellBody =
-              id === 'sidebar-root' ? body.replace(/(class="c4-railMark"[^>]*><svg[^]*?<\/svg><\/span>)<svg /u, '$1<svg class="c4-panelIcon" ') : body
-            const withButtons = replaceButtons(id, shellBody, css)
+            const withButtons = replaceButtons(id, body, css)
             const withInputs = replaceInputs(id, withButtons)
             const renderedBody = replaceSwitches(withInputs)
             const menuPrefix = css.match(/\/\* packages\/client\/ui-primitives\/src\/MenuSurface\.module\.css \*\/\s*\.(c\d+-)surface,/u)?.[1]

@@ -55,10 +55,21 @@ const task = `aside.olCj9W_detail${host}`
 const editor = `${task} fieldset.olCj9W_taskEditor`
 const preset = `li.Wsg8iW_card[data-agent-preset-id]${host}`
 const failure = `${preset}.Wsg8iW_cardBroken .Wsg8iW_brokenBadge`
+const invalidRecorder = `[role="dialog"][data-shortcut-modal="shortcuts"] button.St8tea_recorder.St8tea_invalid${host}`
+// 普通弹窗的面板、阴影与折角共用同一范围。设置窗口单独装配，遮罩保持原样。
+const mask = 'div.YND1Ca_root[role="presentation"] > div.YND1Ca_mask[aria-hidden="true"]'
+const dialog = 'div.YND1Ca_dialog[role="dialog"][aria-modal="true"]:not([data-shortcut-modal="settings"])'
+const ordinaryDialog = `${mask} + ${dialog}${host},
+  ._mask_1ytzq_18 + ._dialog_1ytzq_33[aria-modal="true"]:not([data-shortcut-modal="settings"])${host}`
 
 export const whalePanelBindings: SurfaceBindings = {
   ...picker,
-  'panel.edge': `${picker['panel.edge']}, ${menu}${host}, div[data-menu-backing]._4xPJAW_backing${host},
+  'control.palette': invalidRecorder,
+  'field.invalid': invalidRecorder,
+  'field.error': invalidRecorder,
+  'material.elevation': ordinaryDialog,
+  'popover.elevation': ordinaryDialog,
+  'panel.edge': `${picker['panel.edge']}, ${ordinaryDialog}, ${menu}${host}, div[data-menu-backing]._4xPJAW_backing${host},
     div[data-document-zoom-controls][role="toolbar"]${host}, ${editor} .olCj9W_ruleRows, ${preset}`,
   'control.edge': `${picker['control.edge']}, ${failure},
     [data-testid="task-manager-page"] :is(.olCj9W_row,.olCj9W_recommendation,.olCj9W_filterTab)${host},
@@ -70,14 +81,13 @@ export const whalePanelBindings: SurfaceBindings = {
   'status.error.surface': failure
 }
 
-// 当前版通用 Modal 的遮罩和内容是兄弟节点。设置窗口已有单独映射，外层及遮罩均不接收面板底色。
-const mask = 'div.YND1Ca_root[role="presentation"] > div.YND1Ca_mask[aria-hidden="true"]'
-const dialog = 'div.YND1Ca_dialog[role="dialog"][aria-modal="true"]:not([data-shortcut-modal="settings"])'
-
 export const whaleOverlayBindings: SurfaceBindings = {
   'overlay.surface': `:is(${surfaces.join(',')})${host}, :is(${plates.join(',')})${host}::before, ${requestTip}${host}::after`,
   'overlay.menu-backing': `${menu} > ${material}${host}`,
+  'menu.frame': `${menu}:is(._surface_1w4el_1._list_70kcw_7,._4xPJAW_surface.i9XceG_list)${host}`,
+  'menu.frame.child': `${menu}:is(._surface_1w4el_1._submenu_70kcw_8,._4xPJAW_surface.i9XceG_submenu)${host}`,
   'menu.group.heading': heading,
   'menu.group.stuck': `${heading}[data-stuck]`,
-  'overlay.modal': `${mask} + ${dialog}${host}`
+  'overlay.modal': `${mask} + ${dialog}${host}`,
+  'modal.frame': ordinaryDialog
 }
