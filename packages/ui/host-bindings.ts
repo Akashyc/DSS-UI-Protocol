@@ -55,9 +55,10 @@ function prune(selector: string) {
 }
 
 /** 按一款皮肤的一次映射生成查询和样式，缺项不会退回已失效的编译名。 */
-export function createHostBindings(mapping: HostMapping, skinId: string) {
+export function createHostBindings(mapping: HostMapping, skinId: string, mappingVersion?: string) {
   if (
     mapping?.schemaVersion !== 1 ||
+    (mappingVersion !== undefined && !/^[a-f0-9]{64}$/u.test(mappingVersion)) ||
     mapping.skinId !== skinId ||
     typeof mapping.fingerprint !== 'string' ||
     !/^[a-f0-9]{64}$/u.test(mapping.fingerprint) ||
@@ -95,7 +96,7 @@ export function createHostBindings(mapping: HostMapping, skinId: string) {
   }
 
   return {
-    version: JSON.stringify([mapping.schemaVersion, mapping.fingerprint, mapping.skinVersion, mapping.parts, mapping.tokens]),
+    version: JSON.stringify([mapping.schemaVersion, mapping.fingerprint, mappingVersion, mapping.skinVersion, mapping.parts, mapping.tokens]),
     part,
     bindings,
     selector: prune,

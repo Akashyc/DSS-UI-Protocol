@@ -15,6 +15,7 @@ type Inputs = Awaited<ReturnType<typeof readSkinInputs>>
 type Versions = ReturnType<typeof ruleVersions>
 type Manifest = ReturnType<typeof makeManifest>
 const directory = 'dist/baseline'
+const hostFiles = ['package.json', 'dsh/desktop-runtime.json', 'dsh/package.json']
 export const paths = {
   native: `${directory}/native.json`,
   cache: `${directory}/native-cache.json`,
@@ -27,11 +28,12 @@ export const json = (data: unknown) => Buffer.from(`${JSON.stringify(data)}\n`)
 
 /** 解析规则和适配规则分别计入，改动皮肤解析规则无需重新提取宿主。 */
 export function ruleVersions() {
-  const hash = createHash('sha256')
+  const parserVersion = parserDigest()
+  const hash = createHash('sha256').update(parserVersion)
   for (const file of ['../skin-target', 'skins', 'part-signature', 'css', '../../packages/ui/host-bindings', 'delivery']) {
     hash.update(file).update(readFileSync(new URL(`./${file}.ts`, import.meta.url)))
   }
-  return { parserVersion: parserDigest(), mappingVersion: hash.digest('hex') }
+  return { parserVersion, mappingVersion: hash.digest('hex') }
 }
 
 /** 预览和读取也核对父目录，不能因检查文件而创建目录。 */
@@ -109,6 +111,10 @@ export function verifiedDelivery(files: ReturnType<typeof readOutputs>) {
       return
     const baseline = JSON.parse(native.toString('utf8'))
     if (baseline?.schemaVersion !== 1 || baseline.build?.fingerprint !== fingerprint) return
+    const metadata: ReturnType<typeof scanNative>['scan']['metadata'] = baseline.metadata
+    if (!Array.isArray(metadata) || metadata.length !== hostFiles.length) return
+    if (metadata.some((file, index) => file?.path !== hostFiles[index] || typeof file.sha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(file.sha256))) return
+    const hostDigests = metadata.map((file) => file.sha256)
     const report: Mappings = JSON.parse(skins.toString('utf8'))
     if (
       report.schemaVersion !== 1 ||
@@ -123,7 +129,7 @@ export function verifiedDelivery(files: ReturnType<typeof readOutputs>) {
       if (mapping.fingerprint !== fingerprint || mapping.skinVersion !== skin.skinVersion || !Array.isArray(unavailable)) return
       createHostBindings(mapping, skin.id)
     }
-    return { manifest, report }
+    return { manifest, report, hostDigests }
   } catch {
     return
   }
@@ -144,10 +150,14 @@ export function matchesCache(manifest: Manifest, bytes?: Buffer) {
   return !!bytes && manifest.hashes.cache === digest(bytes)
 }
 
-/** 构建入口只接收目标指纹与当前皮肤规则都吻合的映射，不能单独沿用某个旧文件。 */
-export async function readDelivery(root: URL, fingerprint: string) {
+/** 未指定目标时，以已核验的原生基线为准，构建机无需安装 DSH。显式目标必须与该批次完全相符。 */
+export async function readDelivery(root: URL, fingerprint?: string) {
   const delivery = verifiedDelivery(readOutputs(root))
-  if (!delivery || !matchesBuild(delivery.manifest, fingerprint, ruleVersions()) || !matchesSkins(delivery.manifest, await projectSkins(root))) {
+  if (
+    !delivery ||
+    !matchesBuild(delivery.manifest, fingerprint === undefined ? delivery.manifest.fingerprint : fingerprint, ruleVersions()) ||
+    !matchesSkins(delivery.manifest, await projectSkins(root))
+  ) {
     throw new Error('基线与皮肤未完整交付或版本不符，请运行 pnpm run baseline:update')
   }
   return delivery

@@ -86,7 +86,9 @@ pnpm run baseline:update
 
 交付目录为 `dist/baseline/`。`native.json` 是当前构建的基线，`skins.json` 提供各款皮肤的映射。`manifest.json` 最后写入，记录宿主构建指纹、解析与映射规则版本、各皮肤版本和文件摘要。`native-cache.json` 仅供本地解析提速。
 
-构建侧可用 [`readDelivery(root, fingerprint)`](scripts/baseline/delivery.ts) 读取映射。传入协议仓根目录 URL 和目标构建指纹，返回值的 `report.skins` 包含各皮肤的 `mapping` 和 `unavailable`。读取时核对整组文件与当前规则，发现错批或版本不符就中止。分步工具单独改动数据后，重新运行一键更新完成交付。图鉴和开发索引另按[冻结图鉴维护流程](#维护冻结图鉴)生成。
+构建侧用 [`readDelivery(root, fingerprint?)`](scripts/baseline/delivery.ts) 核对整组文件、解析与映射规则、皮肤版本。传入协议仓根目录 URL 时，以该批原生基线为准，也可以传入指定的构建指纹。`report.skins` 包含各皮肤的 `mapping` 和 `unavailable`。分步工具单独改动数据后，重新运行一键更新完成交付。图鉴和开发索引另按[冻结图鉴维护流程](#维护冻结图鉴)生成。
+
+**要让窗口用上结果**，按用途[构建组件库](#构建皮肤组件库)或[打包独立插件](#构建-dsh-皮肤插件)。组件库需同步到消费仓并重新构建使用它的插件。部署对应包后重载窗口。只更新 `dist/baseline/` 不会改变已加载的页面。
 
 ### 识别本机宿主构建
 
@@ -112,7 +114,7 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
 
 要用这份基线适配全部皮肤，运行 `node scripts/baseline/skins.ts`。命令从 `packages/skins/*/skin.json` 自动发现作品，把映射写入 `dist/baseline/skins.json`。每款皮肤的 `mapping` 包含构建指纹、皮肤 ID、规则版本、部位和可用的主题变量名。只有受影响的部位为 `null`，原因见同一项的 `unavailable`。输出相同不重写。分步命令只供开发核对，不单独更新交付清单。
 
-[探索鲸影](packages/skins/explore-whale/dsh/index.ts)提供 `createWhaleHost(mapping)`。用同一个返回值调用 `projectPublicTheme`、`exploreWhaleWindowStyles` 和 `installWhaleShellGeometry`，使公开主题、窗口与浮层样式、按钮识别和菜单动效使用同一份映射。没有传入映射的图鉴入口沿用标本选择器。
+[鲸影入口](packages/skins/explore-whale/dsh/index.ts)的 `getWhaleDelivery()` 只在页面的宿主摘要与随包目标一致时返回映射。用 `createWhaleHost(delivery.mapping, delivery.mappingVersion)` 取得同一组主题、样式和交互接口。图鉴单独使用标本选择器。
 
 在协议仓运行 `node scripts/baseline/extract.ts`。这是开发阶段的独立入口，支持与扫描相同的 `--source`。它直接解析本次核对过摘要的字节，不需要预先运行扫描，也不执行宿主 JavaScript。结果保存在 `dist/baseline/extract.json`，不会替换已采用的基线。
 
@@ -204,6 +206,8 @@ pnpm run preview:native              # 只生成原生图鉴
 
 不传 ID 时默认构建探索鲸影。`dist/protocol/` 是带类型声明和许可的本地 ESM 组件库。每次构建重建公共 `ui/` 和所选 `skins/<skin-id>/`，保留其他皮肤，不自动写入消费仓。消费方同步时整份替换所用目录，保留根 `package.json` 和 `LICENSE`，使用 Motion 时还要携带下面列出的完整动效目录。
 
+[构建入口](scripts/baseline/bundle.ts)只嵌入所选皮肤的映射、版本与目标摘要。打包机有完整交付数据即可离线构建。首次从源码构建且没有交付数据时，组件库只提供本地样式与组件。已有数据残缺或过期时，正式构建会在替换产物前停止。离线图鉴可继续使用标本。
+
 DSH 原生与皮肤图鉴只由本仓生成。消费方用自己的页面和组件建立示例，直接引用本地组件库，独立管理业务配置、操作通知和挂载生命周期。图鉴 HTML、样例脚本与覆盖统计留在 `dist/preview/`。
 
 ### 可选 Motion
@@ -228,6 +232,7 @@ DSH 原生与皮肤图鉴只由本仓生成。消费方用自己的页面和组�
 | [`skins/explore-whale/menu.js`](packages/skins/explore-whale/menu.ts)           | 只需要 `WhaleMenuSurface` 的 React 页面，使用浏览器原生动效，无需加载 Motion 面板 |
 | [`skins/explore-whale/react.js`](packages/skins/explore-whale/react.tsx)        | 需要 `WhalePanelPresence` 的 React 页面，也可从此处引入 `WhaleMenuSurface`        |
 | [`skins/explore-whale/dsh/index.js`](packages/skins/explore-whale/dsh/index.ts) | 在 DSH 窗口接入主题、控件识别和宿主动效                                           |
+| [`ui/dsh/host.js`](packages/ui/dsh/host.ts)                                     | 仅在桌面 Host 端调用 `publishHostBuild`，将清单摘要交给页面                       |
 
 ### 为自己的页面生成按钮样式
 
@@ -277,7 +282,7 @@ export function SettingsActions({ mode, lite, onSave }: PageProps) {
 - **控件属性。** `whaleButtonProps(variant, size)` 返回可展开的按钮属性。`whaleInputProps`、`whaleSwitchProps` 的值是绑定到对应元素的属性名，需逐个设置。
 - **样式作用域。** `renderWhaleButtonStyles(scopes)`、`renderWhaleInputStyles(skin, scopes)` 和 `renderWhaleSwitchStyles(skin, scopes)` 返回 CSS 字符串。`scopes` 必填 `base`、`light`、`dark`、`lite` 选择器，可另给 `motion`。图鉴在 Shadow Root 中使用 `:host`。普通页面使用自己的容器选择器。输入框、开关有直接匹配部位属性的基础规则，需要严格隔离时使用独立 Shadow Root。
 - **动效与状态。** 用 `bindWhaleSelection`、`bindWhaleSidebar`、`bindWhaleToolFeedback` 或 `bindWhaleOverlay` 驱动装饰。选中、禁用、焦点与调用结果由控件自身决定。停用时释放绑定，移除挂入的样式。
-- **DSH 原生控件。** 参考[独立插件入口](packages/skins/explore-whale/plugin.ts)，用 `projectPublicTheme` 投影公开词元，将 `exploreWhaleWindowStyles(material)` 写入窗口样式表。用 `mountWhaleScheme(document.body, mode)` 同步明暗主题，再调用 `installWhaleShellGeometry()` 跟踪窗口外框、控件及滚动区。弹窗、设置页和账户通知按需挂载样式。同一文档的多个入口共用监听。停用时调用各自的清理函数和主题层的 `dispose()`，移除自己的样式表并撤销词元覆盖。
+- **DSH 原生控件。** 参考[独立插件入口](packages/skins/explore-whale/plugin.ts)。在 `webserver/index-inject` 事件中调用 `publishHostBuild(table)`。页面取得有效映射后，使用同一实例的 `projectPublicTheme`、`exploreWhaleWindowStyles` 和 `installWhaleShellGeometry`，通过 `mountWhaleScheme` 同步明暗。弹窗、设置页和账户通知按需挂载样式。同一文档的同批入口共用监听。停用时释放自己的监听、样式与主题覆盖。
 
 ## 构建 DSH 皮肤插件
 
@@ -287,9 +292,11 @@ export function SettingsActions({ mode, lite, onSave }: PageProps) {
 pnpm run build:plugin explore-whale
 ```
 
-[打包器](scripts/build-skin-plugin.ts)从 `plugin.ts` 直接生成 `dist/plugins/<skin-id>/`，无需先构建组件库。产物包含 Host 与 Client 入口、包清单、Cordis 补丁、图标、中英文元数据、许可文件和皮肤可选的 `assets/`。
+有 `dsh/` 适配的皮肤需要完整的[一键更新结果](#一键更新)。无宿主适配的皮肤可直接打包。[打包器](scripts/build-skin-plugin.ts)从 `plugin.ts` 直接生成 `dist/plugins/<skin-id>/`，无需先构建组件库。产物包含 Host 与 Client 入口、包清单、Cordis 补丁、图标、中英文元数据、许可文件和皮肤可选的 `assets/`。
 
-**用户**在 DSH 添加本地 Bundle 时，选择含有 `package.json` 和 `cordis.patch.yml` 的整个目录，例如 `dist/plugins/explore-whale/`，安装后启用。停用时[鲸影插件](packages/skins/explore-whale/plugin.ts)撤销主题覆盖并释放窗口绑定。
+**用户**在 DSH 添加本地 Bundle 时，选择含有 `package.json` 和 `cordis.patch.yml` 的整个目录，例如 `dist/plugins/explore-whale/`。安装启用或更新后，重载窗口以便 Host 在页面初始化时提供构建摘要。无法核实目标时保留原生显示。停用[鲸影插件](packages/skins/explore-whale/plugin.ts)会撤销该插件的主题覆盖并释放窗口绑定。
+
+**核对生效版本**　将窗口样式表上的 `data-dss-skin-build`、`data-dss-skin-mapping`、`data-dss-skin-version` 分别与 `dist/baseline/summary.md` 中的构建指纹、映射版本和皮肤版本核对。DSS 终端使用同名属性。宿主端只读取安装包的 `package.json`、`dsh/desktop-runtime.json`、`dsh/package.json`。核对依据是三份清单的内容摘要，运行时不逐一重算客户端文件。
 
 需要归档已构建的鲸影 Bundle 时，在协议仓根目录运行 `npm pack ./dist/plugins/explore-whale --offline --ignore-scripts`。
 

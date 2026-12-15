@@ -1,11 +1,15 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { build } from 'esbuild'
 
+import { prepareSkinBundle } from './baseline/bundle.ts'
 import { resolveSkin } from './skin-target.ts'
 
-const { id, directory, manifest } = await resolveSkin()
+const skin = await resolveSkin()
+const { id, directory, manifest } = skin
+const { hostEntry, define } = await prepareSkinBundle(new URL('../', import.meta.url), skin, 'plugin')
 const name = `dsh-skin-${id}`
 const output = new URL(`../dist/plugins/${id}/`, import.meta.url)
 const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
@@ -21,9 +25,26 @@ const client = await build({
   minify: true,
   legalComments: 'inline',
   external: ['react', 'react-dom'],
+  define,
   banner: { js: `window.__ModuleLoader__.load({id:${JSON.stringify(name)},factory(require){` },
   footer: { js: 'return skin.factory(require)}});' }
 })
+
+// Host 单独编译，只公开 DSH 的 apply 入口。纯样式皮肤继续使用空入口。
+let host = 'export function apply() {}\n'
+if (hostEntry) {
+  const result = await build({
+    stdin: { contents: "export { apply } from './host.ts'", resolveDir: dirname(hostEntry) },
+    platform: 'node',
+    target: 'es2022',
+    format: 'esm',
+    bundle: true,
+    write: false,
+    minify: true,
+    legalComments: 'inline'
+  })
+  host = result.outputFiles[0].text
+}
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 const metadata = (description: string) => json({ meta: { title: manifest.name, description } })
@@ -31,7 +52,7 @@ const usesMotion = Object.keys(client.metafile.inputs).some((path) => /(?:^|\/)p
 const files = {
   ...(usesMotion ? { 'THIRD-PARTY-NOTICES.txt': await (await import('./build-motion.ts')).motionNotices() } : {}),
   LICENSE: await readFile(new URL('../LICENSE', import.meta.url), 'utf8'),
-  'index.js': 'export function apply() {}\n',
+  'index.js': host,
   'client.js': client.outputFiles[0].text,
   'cordis.patch.yml': `- insert:\n    - id: ${name}\n      name: ${JSON.stringify(name)}\n      config: {}\n`,
   'locale/en.json': metadata(`Enable to apply ${manifest.name}; disable to remove the skin.`),

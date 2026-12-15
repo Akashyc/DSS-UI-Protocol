@@ -1,20 +1,26 @@
 import { cp, mkdir, rm, stat, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { transform } from 'esbuild'
 import ts from 'typescript'
 
+import { prepareSkinBundle } from './baseline/bundle.ts'
 import { resolveSkin } from './skin-target.ts'
 
 const root = new URL('../', import.meta.url)
-const { id, directory } = await resolveSkin()
+const skin = await resolveSkin()
+const { id, directory } = skin
+// preview 与 preview-skin 通过导入本模块复用组件库构建。
+const { hostEntry, define } = await prepareSkinBundle(root, skin, import.meta.main ? 'library' : 'gallery')
 const out = new URL('dist/protocol/', root)
 const target = new URL(`skins/${id}/`, out)
+const deliveryEntry = fileURLToPath(new URL('dsh/delivery.js', target))
 const config = ts.readConfigFile(fileURLToPath(new URL('tsconfig.build.json', root)), ts.sys.readFile)
 if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, '\n'))
 const options = ts.convertCompilerOptionsFromJson(config.config.compilerOptions, fileURLToPath(root))
 const entries = [new URL('index.ts', directory), new URL('packages/ui/index.ts', root)].map((url) => fileURLToPath(url))
+if (hostEntry) entries.push(hostEntry)
 for (const name of ['dsh/index.ts', 'react.tsx']) {
   const entry = fileURLToPath(new URL(name, directory))
   if (ts.sys.fileExists(entry)) entries.push(entry)
@@ -39,7 +45,16 @@ await Promise.all(
   outputs.map(async ([fileName, text]) => {
     await mkdir(dirname(fileName), { recursive: true })
     const content = fileName.endsWith('.js')
-      ? (await transform(text, { loader: 'js', format: 'esm', target: 'es2022', minify: true, legalComments: 'inline' })).code
+      ? (
+          await transform(text, {
+            loader: 'js',
+            format: 'esm',
+            target: 'es2022',
+            minify: true,
+            legalComments: 'inline',
+            define: resolve(fileName) === deliveryEntry ? define : undefined
+          })
+        ).code
       : text
     await writeFile(fileName, content)
   })

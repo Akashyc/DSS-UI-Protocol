@@ -1,4 +1,4 @@
-import { exploreWhaleWindowStyles, installWhaleShellGeometry, mountWhaleScheme, projectPublicTheme } from './dsh/index.ts'
+import { createWhaleHost, getWhaleDelivery, mountWhaleScheme, type projectPublicTheme } from './dsh/index.ts'
 import { createExploreWhaleSkin } from './index.ts'
 
 type Snapshot = { active: { colorScheme: 'light' | 'dark' } }
@@ -11,17 +11,24 @@ type Client = {
   effect(mount: () => () => void): unknown
 }
 
+/** 每次激活按当前页面核对随包映射。所有覆盖由本插件的 effect 持有和释放。 */
 export default function createClient() {
   return {
     inject: ['theme'],
     apply(ctx: Client) {
+      const delivery = getWhaleDelivery()
+      if (!delivery) return
+      const host = createWhaleHost(delivery.mapping, delivery.mappingVersion)
       const whale = createExploreWhaleSkin()
       if (!whale.ok) throw new Error(whale.error)
-      const { overrides } = projectPublicTheme(whale.skin, whale.material)
-      ctx.effect(() => ctx.theme.overrideTokens('dsh-skin-explore-whale', overrides))
+      const { overrides } = host.projectPublicTheme(whale.skin, whale.material)
+      if (Object.keys(overrides).length) ctx.effect(() => ctx.theme.overrideTokens('dsh-skin-explore-whale', overrides))
       ctx.effect(() => {
         const style = document.createElement('style')
-        style.textContent = exploreWhaleWindowStyles(whale.material)
+        style.setAttribute('data-dss-skin-build', delivery.fingerprint)
+        style.setAttribute('data-dss-skin-mapping', delivery.mappingVersion)
+        style.setAttribute('data-dss-skin-version', delivery.skinVersion)
+        style.textContent = host.exploreWhaleWindowStyles(whale.material)
         document.head.appendChild(style)
         return () => style.remove()
       })
@@ -31,7 +38,7 @@ export default function createClient() {
         return scheme.dispose
       })
       ctx.on('theme/change', (snapshot) => scheme?.update(snapshot.active.colorScheme))
-      ctx.effect(installWhaleShellGeometry)
+      ctx.effect(host.installWhaleShellGeometry)
     }
   }
 }
