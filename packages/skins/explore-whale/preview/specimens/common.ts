@@ -1,5 +1,5 @@
 import type { SurfaceBindings } from '../../../../ui/component-surfaces.ts'
-import { whaleConnectionBindings, whaleWorkspaceSearchBindings } from '../../whale-surfaces.ts'
+import { whaleConnectionBindings, whalePresetTagBindings, whaleWorkspaceSearchBindings } from '../../whale-surfaces.ts'
 import { modalBindings, tagTones } from './overlays.ts'
 import {
   formSize,
@@ -255,6 +255,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'field.error': `${confirmation} .c1-error`
   },
   'agent-preset-section': {
+    ...whalePresetTagBindings('li.c3-card[data-agent-preset-id] > button.c3-cardMain', 'span.c3-cardHead > span.c3-cardIdentity > span.c0-tag'),
     'panel.border': '.c3-cardFoot, button.c3-creatorButton, pre.c3-viewerCode',
     'panel.edge': `${confirmation}, li.c3-card[data-agent-preset-id]`,
     'control.edge': 'button.c3-creatorButton, pre.c3-viewerCode, .c3-cardBroken .c3-brokenBadge',
@@ -382,6 +383,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'choice.option.hover': '.c0-card button.c0-retry:enabled:hover'
   },
   'team-action': {
+    'overlay.plane': '.c0-panel[data-team-panel][role="dialog"]',
     'control.edge': 'button:is(.c0-trigger,.c0-expandToggle), .c0-panel button.c0-member',
     'disclosure.trigger': 'button:is(.c0-trigger,.c0-expandToggle)',
     'disclosure.trigger.hover': 'button:is(.c0-trigger,.c0-expandToggle):enabled:hover',
@@ -445,6 +447,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
   'menu-item-button': menu('.c1-surface[data-menu-material]', 'c0'),
   'zoom-controls': {
     ...menu('.c0-zoomMenu[role="menu"]', 'c2'),
+    'overlay.plane': '[data-document-zoom-controls][role="toolbar"]',
     'popover.plate': '.c0-panel:has(button.c0-percent)',
     'material.elevation': '.c0-panel:has(button.c0-percent)',
     'popover.elevation.panel': '.c0-panel:has(button.c0-percent)',
@@ -516,6 +519,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'chat.draft': '[data-composer-card] [contenteditable="true"][role="textbox"]'
   },
   'hover-card': {
+    'overlay.plane': '.card:is(.media,.preview,.copyable)',
     'popover.tokens': '.card.media',
     'popover.plate': '.card:is(.preview,.copyable)',
     'material.elevation': '.card',
@@ -706,6 +710,7 @@ export const sharedBindings: Readonly<Record<string, SurfaceBindings>> = {
     'settings.panel': '.c0-panel',
     'settings.plane': '.c0-panel',
     'settings.header': '.c0-header',
+    'settings.header-divider': '.c0-header',
     'disclosure.trigger.hover': 'button.c0-trigger:enabled:hover',
     'settings.nav': 'button.c0-navCell',
     'settings.nav-label': '.c0-navLabel',
@@ -894,6 +899,7 @@ export const basicBindings: Readonly<Record<string, SurfaceBindings>> = {
 }
 
 const pdfPreview = (placeholder: string, viewport = '[data-pdf-preview]'): SurfaceBindings => ({
+  'overlay.plane': '[data-document-zoom-controls][role="toolbar"]',
   'preview.viewport': viewport,
   'preview.skeleton': `[data-pdf-preview] .${placeholder}`,
   'overlay.surface': '[data-document-zoom-controls][role="toolbar"]',
@@ -904,6 +910,7 @@ const pdfPreview = (placeholder: string, viewport = '[data-pdf-preview]'): Surfa
 })
 
 const fontNotice: SurfaceBindings = {
+  'overlay.plane': '.c0-panel[role="dialog"]',
   'label.tag.warning': 'button.c1-tool.c0-warning[aria-haspopup="dialog"]',
   'control.edge': 'button.c1-tool.c0-warning',
   'control.icon-action': '.c0-panelHeader button.c2-button',
@@ -1140,6 +1147,7 @@ export const compositeStateBindings: Readonly<Record<string, SurfaceBindings>> =
     ...selectField('select.c0-selectInput'),
     'label.primary': '.c0-modelReasoning :is(select.c0-selectInput,input.c0-modelReasoningValueInput,button.c0-addModelButton):enabled',
     'label.secondary': '.c0-modelReasoning .c0-modelFieldLabel',
+    'label.reasoning': '.c0-modelReasoningHead > span.c0-modelReasoningLabel:has(> button.c0-helpButton[type="button"][aria-label]:only-child)',
     'field.error': '.c0-modelReasoning p.c0-error',
     'control.edge': '.c0-modelReasoning button:is(.c0-helpButton,.c0-iconButtonDanger,.c0-addModelButton)',
     'panel.border': 'button.c0-helpButton, button.c0-addModelButton',

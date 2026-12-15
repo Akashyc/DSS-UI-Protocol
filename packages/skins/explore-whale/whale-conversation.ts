@@ -62,6 +62,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   { part: 'chat.frame-surface', css: 'background-color:var(--dss-chat-frame); --dsw-alias-bg-base:var(--dss-chat-frame); color:var(--dss-chat-ink);' },
   { part: 'chat.width-handle', css: `--dsw-alias-scrollbar-bg-l1:${line};` },
   { part: 'chat.tab-line', css: `${topLine} height:2px; border-radius:0;` },
+  { part: 'chat.to-bottom', css: 'border-radius:0;' },
 
   // User turns open the rule; a steering echo, an answered question and an assistant step do not.
   { part: 'chat.user-turn', css: `position:relative; margin-top:18px; padding-top:16px; border-top:.5px solid ${edge};` },

@@ -302,6 +302,7 @@ export const conversationLayoutBindings: Readonly<Record<string, SurfaceBindings
       'control.edge': `button.c0-trigger[aria-haspopup="dialog"], ${usageAction}`
     },
     'turn-navigator': {
+      'overlay.plane': '.preview[role="tooltip"]',
       'chat.navigation-accent': navCurrent(''),
       'chat.navigation-mark': 'nav.frame button.mark',
       'material.elevation': '.preview[role="tooltip"]',
@@ -313,6 +314,7 @@ export const conversationLayoutBindings: Readonly<Record<string, SurfaceBindings
     },
     'context-meter': {
       ...pill('button.trigger[aria-haspopup="dialog"]'),
+      'overlay.plane': contextPanel,
       'popover.tokens': contextPanel,
       'panel.edge': contextPanel,
       'label.primary': `${contextPanel} :is(.percent,.figures,.row dd)`,
@@ -353,7 +355,7 @@ export const conversationLayoutBindings: Readonly<Record<string, SurfaceBindings
       'label.secondary': '.c0-column > .c0-hint',
       'shell.notice-error': '.c0-column > .c0-openError',
       'chat.navigation-accent': navCurrent('c1-'),
-      'control.edge': 'button.c0-toBottom[aria-label]',
+      'chat.to-bottom': 'button.c0-toBottom[aria-label]',
       'shell.icon-button-float': 'button.c0-toBottom[aria-label]',
       'shell.icon-button-hover': 'button.c0-toBottom[aria-label]:hover',
       'control.focus': 'button.c0-toBottom:focus-visible',

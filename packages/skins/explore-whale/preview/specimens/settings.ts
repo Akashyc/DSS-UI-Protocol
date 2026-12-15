@@ -374,6 +374,7 @@ export const pluginAndInspectorBindings: Readonly<Record<string, SurfaceBindings
   const lineageButtons = 'button:is(.c0-trigger,.c0-switcherTrigger,.c0-disclosure,.c0-sidebarButton,.c0-refresh)'
   const lineageRow = '.c0-row[role="treeitem"]'
   const lineage = {
+    'overlay.plane': '.c0-menu',
     ...compact('button.c0-trigger'),
     ...utility(lineageButtons),
     ...nativeShellScroll('.c0-menuBody:is([role="tree"],:has([role="treeitem"]))'),
@@ -672,7 +673,6 @@ export const onboardingStateBindings: Readonly<Record<string, SurfaceBindings>> 
   const platformRetry = `${platform} .c0-status[role="status"] > button.c0-retry.c1-outline`
   const platformParts = {
     ...action(platformRetry),
-    'modal.plane': platform,
     'settings.overlay.surface': platform,
     'shell.separator': `${platform} > header.c0-header`,
     'preview.viewport': `${platform} > .c0-viewport`,

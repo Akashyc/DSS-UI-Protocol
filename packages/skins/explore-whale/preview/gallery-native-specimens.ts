@@ -91,6 +91,10 @@ export function whaleShadowOverlay(id: string, render: typeof renderWhaleSurface
     'tooltip.bubble': bubble,
     'tooltip.key.edge': `${bubble} :is(.c1-joined,.c2-joined,:not(.c1-joined,.c2-joined) > :is(kbd.c1-key,kbd.c2-key))`
   }
+  const planes = [surface?.['overlay.plane'], surface?.['overlay.dock-float'], surface?.['toast.surface'], toast && toastSeat, bubble]
+    .filter(Boolean)
+    .join(', ')
+  const overlay = planes && { 'overlay.plane': planes }
   const tag = Object.hasOwn(compositeTags, id) ? compositeTags[id] : undefined
   const tags = tag && { 'label.tag': `${tag}[data-tone]`, ...Object.fromEntries(tagTones.map((tone) => [`label.tag.${tone}`, `${tag}[data-tone="${tone}"]`])) }
   const field = Object.hasOwn(compositeFields, id) ? `:is(${compositeFields[id]})` : undefined
@@ -107,7 +111,7 @@ export function whaleShadowOverlay(id: string, render: typeof renderWhaleSurface
     : undefined
   if (!surface && !status && !toast && !tags && !fields && !checkbox && !tooltip && !plates) return ''
   const styles = render(
-    { ...palettes, ...surface, ...elevation, ...title, ...status, ...tags, ...fields, ...checkbox, ...tooltip, ...toast, ...plates },
+    { ...palettes, ...surface, ...elevation, ...title, ...status, ...tags, ...fields, ...checkbox, ...tooltip, ...toast, ...plates, ...overlay },
     scopes
   )
   return Object.hasOwn(specimenLayouts, id) ? `${styles}${specimenLayouts[id]}` : styles

@@ -12,14 +12,19 @@ export function createWhaleSettings(host?: HostBindings) {
   const cssPart = (name: string, ...ids: string[]) => host?.part(...ids) ?? `:is([class*="_${name}_"],[class$="_${name}"],[class*="_${name} "])`
   const settings = '[role="dialog"][data-shortcut-modal="settings"]'
   const options = `${settings} > div${part('SettingsRoot.options', '[class*="_options"]')}`
-  const body = `${options} > [data-slot="settings.section"]`
-  const general = `${body} [data-slot="settings.general.item"]`
-  const row = `${general} > div${cssPart('row', 'LanguageRow.row', 'FontSizeRow.row', 'PermissionRow.row')}`
-
-  // 工厂插槽内的行和按钮必须来自同一模块。缺少某行的选择器时，只撤下这一行的下拉识别。
+  // display:contents 保留工厂、插槽和实际提供设置页的插件节点。图鉴的平铺标本仍按原层级读取。
   const rc2Section = `${settings} > div${part('SettingsRoot.options', '.AnXs9G_options')}
   > [data-slot-factory="settings.section.view"] > [data-slot="settings.section"]`
+  const body = host ? `${rc2Section} > [data-slot-item][data-plugin^="@deepseek-ai/"]` : `${options} > [data-slot="settings.section"]`
+  const outsidePlugin = host ? ':not(:where([data-plugin]:not([data-plugin^="@deepseek-ai/"]) *))' : ''
   const rc2General = '[data-slot="settings.general.item"]'
+  const general = `${body} ${rc2General}`
+  const theme = `${rc2Section} ${rc2General} > [data-slot-item][data-plugin="@deepseek-ai/dsh-client-ui-theme"]`
+  const row = host
+    ? `${theme} div${host.part('FontSizeRow.row')}${outsidePlugin}`
+    : `${general} > div${cssPart('row', 'LanguageRow.row', 'FontSizeRow.row', 'PermissionRow.row')}`
+
+  // 工厂插槽内的行和按钮必须来自同一模块。缺少某行的选择器时，只撤下这一行的下拉识别。
   const display = '[data-slot="settings.general.group.display.item"]'
   const behavior = '[data-slot="settings.general.group.interaction.item"]'
   const rows = [
@@ -67,13 +72,14 @@ export function createWhaleSettings(host?: HostBindings) {
   const openAnchor = selectionTarget(true)
   const query = selectionTarget(false)
   const trigger = host && !query ? host.part() : query
-  const font = `${general} ${part('FontSizeRow.control', '._7qxJPq_control')}`
+  const font = `${host ? `${row} >` : general} ${part('FontSizeRow.control', '._7qxJPq_control')}`
   const stepper = `${font} > ${part('FontSizeRow.stepper', '._7qxJPq_stepper')}`
   const arrows = `${stepper} > ${part('FontSizeRow.arrows', '._7qxJPq_arrows')} > button${part('FontSizeRow.arrow', '._7qxJPq_arrow')}`
   const expander = `${font} > button${part('FontSizeRow.expander', '._7qxJPq_expander')}`
   const fontActions = `:is(${arrows}, ${expander}[aria-controls])`
   const stacked = part('FontSizeRow.stacked', '._7qxJPq_stacked')
-  const rc2Font = `${rc2Section} ${rc2General} > [data-slot-item][data-plugin="@deepseek-ai/dsh-client-ui-theme"] ${stacked}`
+  const rc2Font = `${theme} ${stacked}${outsidePlugin}`
+  const fontRows = host ? rc2Font : `${general} ${stacked}, ${rc2Font}`
   const fontFamily = part('FontFamilyRow.field', '.ySdeRa_field')
   const rc5Wrap = `${general} ${stacked} > span._wrap_14sgc_1${fontFamily}`
   const rc2Wrap = `${rc2Font} > span${part('Input.wrap', '.dqzJAG_wrap')}${fontFamily}`
@@ -81,20 +87,21 @@ export function createWhaleSettings(host?: HostBindings) {
   const rc2Input = `${rc2Wrap} > input${part('Input.input', '.dqzJAG_input')}`
   const fontInput = host ? rc2Input : `:is(${rc5Wrap} > input._input_14sgc_25, ${rc2Input})`
   const fieldClass = part('Fields.field', '._field_181ew_3')
-  const field = `${body} ${fieldClass}`
+  const field = `${body} ${fieldClass}${outsidePlugin}`
   const subagentHelp = `[data-slot="main"] [data-plugin-item-detail="subagent"] [data-plugin-config] > [data-slot="plugins.item"]
   > [data-slot-item][data-plugin="@deepseek-ai/dsh-client-ui-settings-subagent"] ${part('SubagentLimitsFields.limits', '.MozPBa_limits')} > ${part('SubagentLimitsFields.limit', '.MozPBa_limit')}
   > ${part('Fields.field', '.uAHg4a_field')} > ${part('Fields.head', '.uAHg4a_head')} > ${part('Fields.labelGroup', '.uAHg4a_labelGroup')} > button${part('Fields.helpButton', '.uAHg4a_helpButton')}[aria-controls][aria-expanded]`
   // ConfigField 的 field 与 head 缺少编译证据，不能用 SettingsForm 的同名部位替代。
-  const config = `div${cssPart('field', 'ConfigField.field')}:has(> div${cssPart('head', 'ConfigField.head')} > label[for])`
-  const modelInput = part('ModelsSection.input', '.jrmgQW_input')
+  const config = `div${cssPart('field', 'ConfigField.field')}:has(> div${cssPart('head', 'ConfigField.head')} > label[for])${outsidePlugin}`
+  const modelOwner = host ? ':where([data-slot-item][data-plugin="@deepseek-ai/dsh-client-ui-settings-models"] *)' : ''
+  const modelInput = `${part('ModelsSection.input', '.jrmgQW_input')}${modelOwner}${outsidePlugin}`
   const modelSelect = `select${modelInput}${part('ModelsSection.selectInput', '.jrmgQW_selectInput')}`
-  const text = `${body} :is(${fieldClass} > input${part('Fields.input', '._input_181ew_115')}:is([type="text"],[type="password"]), input${modelInput}:is([type="text"],[type="password"]),
+  const text = `${body} :is(${fieldClass}${outsidePlugin} > input${part('Fields.input', '._input_181ew_115')}:is([type="text"],[type="password"]), input${modelInput}:is([type="text"],[type="password"]),
   ${config} > :is(textarea,input[type="password"][autocomplete="new-password"])[id][aria-invalid])`
-  const preferences = `div${cssPart('preferences', 'VoiceInput.preferences')}:has([data-voice-input-device])`
-  const sourceChoice = `[data-speech-provider] div${cssPart('sourceChoice', 'VoiceInput.sourceChoice')}`
+  const preferences = `div${cssPart('preferences', 'VoiceInput.preferences')}:has([data-voice-input-device])${outsidePlugin}`
+  const sourceChoice = `[data-speech-provider] div${cssPart('sourceChoice', 'VoiceInput.sourceChoice')}${outsidePlugin}`
   const select = `${body} :is(${modelSelect}, ${config} > select[id][aria-invalid], [data-voice-input-device] select[id="voice-input-device"],
-  ${preferences} > label > select, ${sourceChoice} > label > select):not([multiple],[size])`
+  ${preferences} > label > select, ${sourceChoice} > label > select):not([multiple],[size])${outsidePlugin}`
   const selection = `:is(${select}, ${trigger})`
   const face = `:is(${text}, ${selection})`
   const menu = host && !query ? host.part() : `${portal}[${menuFlag}]`
@@ -126,18 +133,21 @@ export function createWhaleSettings(host?: HostBindings) {
   const catalogSearch = `${searchLabel} > input[type="search"]`
   const interaction = `${options} [data-slot="settings.general.group.interaction.item"] > [data-plugin="@deepseek-ai/dsh-client-ui-shortcuts"]`
   const shortcuts = `:is(${general},${interaction}) > div${cssPart('setting', 'Reference.setting')}:has(> button[aria-keyshortcuts])`
-  const saveFooter = `${body} div${cssPart('form', 'SettingsForm.form')} > div${cssPart('footer', 'SettingsForm.footer')}`
+  const saveFooter = `${body} div${cssPart('form', 'SettingsForm.form')}${outsidePlugin} > div${cssPart('footer', 'SettingsForm.footer')}`
   const settingsShortcutButton = `${shortcuts} > button[aria-keyshortcuts]`
   const settingsSaveButton = `${saveFooter} > button${cssPart('save', 'SettingsForm.save')}`
-  const modelActions = `${body} :is(div${cssPart('editorActions', 'ModelsSection.editorActions')},span${cssPart('rowActions', 'ModelsSection.rowActions')})`
+  const modelActions = `${body} :is(div${cssPart('editorActions', 'ModelsSection.editorActions')},span${cssPart('rowActions', 'ModelsSection.rowActions')})${modelOwner}${outsidePlugin}`
+  const reasoningHead = `${rc2Section} [data-plugin="@deepseek-ai/dsh-client-ui-settings-models"] div${cssPart('modelReasoningHead', 'ModelsSection.modelReasoningHead')}`
+  const reasoningLabel = `${reasoningHead} > span${cssPart('modelReasoningLabel', 'ModelsSection.modelReasoningLabel')}`
+  const reasoningHelp = `button${cssPart('helpButton', 'ModelsSection.helpButton')}[type="button"][aria-label]:only-child`
   const toggle = `button${part('Switch.switch', ':is(._switch_1ik0f_5,.PoE2lq_switch)')}[role="switch"]:is([aria-checked="true"],[aria-checked="false"])`
   const switchRow = cssPart('row', 'DeveloperToolsRow.row', 'UploadRow.row', 'ActionSettingsRow.row', 'PreviewSettingsRow.row')
-  const toggleRow = `${body} :is(div${switchRow},div${cssPart('toggleRow', 'SubagentModelSelectionFields.toggleRow')},div${cssPart('modelReasoningHead', 'ModelsSection.modelReasoningHead')}):has(> ${toggle})`
+  const toggleRow = `${body} :is(div${switchRow},div${cssPart('toggleRow', 'SubagentModelSelectionFields.toggleRow')},div${cssPart('modelReasoningHead', 'ModelsSection.modelReasoningHead')}):has(> ${toggle})${outsidePlugin}`
   const translation = host ? host.part() : `${body} div${cssPart('field')}:has(> select[id="cot-provider"])`
   const permission = `${general} > div${cssPart('row', 'PermissionRow.row')} > div${cssPart('rowText', 'PermissionRow.rowText')}`
   const bindings: SurfaceBindings = {
-    'size.form': `${row}, ${rc2Row}, ${font}, ${general} ${stacked}, ${rc2Font}, ${shortcuts}, ${toggleRow}, ${field}, ${body} ${config}, ${saveFooter}, ${modelActions},
-    ${body} :is(label,div):has(> ${modelInput}), ${body} [data-voice-input-device], ${body} ${preferences},
+    'size.form': `${row}, ${rc2Row}, ${font}, ${fontRows}, ${shortcuts}, ${toggleRow}, ${field}, ${body} ${config}, ${saveFooter}, ${modelActions},
+    ${body} :is(label,div):has(> ${modelInput}), ${body} [data-voice-input-device]${outsidePlugin}, ${body} ${preferences},
     ${body} ${sourceChoice}, ${translation}, ${searchLabel}`,
     'size.control': `${catalogSearch}, ${trigger}, ${stepper}, ${expander}, ${fontWrap}, ${fontInput}, ${toggleRow} > ${toggle},
     :is(${text}):not(textarea,input${modelInput}:is([type="password"],[autocomplete="new-password"])), ${select}, ${field} button${part('Fields.reset', '._reset_181ew_94')},
@@ -159,6 +169,7 @@ export function createWhaleSettings(host?: HostBindings) {
     'field.error': `${field} > ${part('Fields.invalid', '._invalid_181ew_141')}, ${body} ${config} > [aria-invalid="true"] ~ [role="status"], ${permission} > div${cssPart('desc', 'PermissionRow.desc')}[role="alert"]`,
     'label.primary': `${stepper} > ${part('FontSizeRow.value', '._7qxJPq_value')}`,
     'label.secondary': `${font} > ${part('FontSizeRow.unit', '._7qxJPq_unit')}`,
+    'label.reasoning': `${reasoningLabel}:has(> ${reasoningHelp})`,
     'disclosure.trigger': fontActions,
     'disclosure.trigger.hover': `${fontActions}:enabled:hover, ${trigger}:enabled:is(:hover,[aria-expanded="true"])`,
     'choice.option.hover': `${item}:enabled:not(${part('Menu.selected', '._selected_70kcw_308,.i9XceG_selected')},:active,[aria-disabled="true"]):hover`,

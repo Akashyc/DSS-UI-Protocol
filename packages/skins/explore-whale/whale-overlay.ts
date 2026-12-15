@@ -1,5 +1,5 @@
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
-import { exploreWhaleColors } from './explore-whale.ts'
+import { exploreWhaleColors, whaleDialogPlane, whaleFloatPlane, whaleProjection } from './explore-whale.ts'
 
 // 高光与底漆分开，关闭磨砂时仍保留顶面的亮度变化。
 export const whaleOverlaySurface = 'background:var(--dss-whale-overlay-bg);backdrop-filter:var(--dss-whale-overlay-filter);'
@@ -33,11 +33,14 @@ export const whaleOverlayRules: readonly SurfaceRule[] = [
     --dss-whale-overlay-bg:var(--dss-whale-overlay-sheen),var(--dss-whale-overlay-fill);
     --dss-whale-overlay-filter:blur(12px) saturate(110%);
     --dss-whale-menu:var(--dss-whale-overlay-fill);--dss-whale-menu-filter:var(--dss-whale-overlay-filter);
+    @media (prefers-reduced-motion:no-preference) {--dss-whale-float-rotate:${whaleProjection.float}deg;}
     @media (prefers-reduced-transparency:reduce) {${solid}}
     @supports not (backdrop-filter:blur(1px)) {${solid}}`
   },
   { part: 'material.palette', when: 'lite', css: solid },
   { part: 'overlay.solid', css: solid },
+  { part: 'overlay.dialog-plane', css: whaleDialogPlane() },
+  { part: 'overlay.plane', css: whaleFloatPlane },
   { part: 'overlay.surface', css: whaleOverlaySurface },
   { part: 'overlay.menu-backing', css: whaleOverlaySurface },
   { part: 'overlay.modal', css: whaleOverlayPanel }

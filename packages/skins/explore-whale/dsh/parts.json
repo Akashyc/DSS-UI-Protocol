@@ -27,7 +27,10 @@
       "parts": {
         "brokenBadge": "kCBAyDVIXfZRnB3rLgEzsv",
         "card": "uXpiJ4mP6Gzfs7-Nb9lJ7o",
-        "cardBroken": "23ZxD9FmpJLvwFRMb3cG9g"
+        "cardBroken": "23ZxD9FmpJLvwFRMb3cG9g",
+        "cardHead": "LJ2o5tThmOek7tM9AfM9_w",
+        "cardIdentity": "_rDHgbxZWbpP2klUX2riF0",
+        "cardMain": "ggWJI9NW8lJn5NyHTS4pH_"
       }
     },
     "AppFrame": {
@@ -73,6 +76,14 @@
         "primary": "DEsOqufj-NmPZOZt-OH-x9",
         "sm": "IO3utwzmOQq3Idb-fp21Kp",
         "toolbar": "e3eIs3mU-QF52BXe3ppoQ3"
+      }
+    },
+    "ChatView": {
+      "package": "@deepseek-ai/dsh-client-ui-chat",
+      "file": "src/client/chat/ChatView.module.css",
+      "parts": {
+        "toBottom": "DxMMLieyoTjTEYw5xJdtBK",
+        "toBottomSlot": "6If5VSPcxsYSHJSKB1Y0vD"
       }
     },
     "ClockPicker": {
@@ -241,6 +252,14 @@
       "file": "src/client/FileTree.module.css",
       "parts": {
         "name": "iAcKO1WG5hb278I4JA-ASL"
+      }
+    },
+    "FloatLayer": {
+      "package": "@deepseek-ai/dsh-app-cast",
+      "file": "src/client/FloatLayer.module.css",
+      "parts": {
+        "panel": "r8NVetDmGdA3i4pEqLr-Pa",
+        "surface": "HBuIQQddF1O_RjTx_0kFjM"
       }
     },
     "FontFamilyRow": {
@@ -443,10 +462,12 @@
         "editorActions": "zh06vTAxF0ynf_mOqcVYQM",
         "fold": "GGvPjeZ0BRCBIlZw5jOM5c",
         "foldBody": "yCiaW6Cyv7mIiBEkaQ6q4q",
+        "helpButton": "B6xJEm0OP7Ds5MvaIlaTB5",
         "input": "-19ivqQHYD4WqV185coKcI",
         "keyInput": "qUAr_LkfRA-Tczdf0mgjL5",
         "keyToggle": "EAGNfTjzedJOfTtyUJTxeY",
         "modelReasoningHead": "mWCjlErVpvCtm8aWLfbvlx",
+        "modelReasoningLabel": "RZB3wSdQ9KO5cRt9Yd3K3d",
         "primaryButton": "zj1l1oQXvxhGe8F3Uq5CS8",
         "rowActions": "iD-VOa_HEziK7YDjBaQK0b",
         "secondaryButton": "Tt0ZvUyPRIgi6kFsYip7Pl",
@@ -769,11 +790,25 @@
         "trigger": "TRW2hDR7WdOdkub5Pj9uhS"
       }
     },
+    "Toast": {
+      "package": "@deepseek-ai/dsh-client-ui-primitives",
+      "file": "src/client/Toast.module.css",
+      "parts": {
+        "toast": "ce1lHH90qQEI8nJEjVUeYl"
+      }
+    },
     "ToolDetails": {
       "package": "@deepseek-ai/dsh-client-ui-tool",
       "file": "src/client/tool/components/ToolDetails.module.css",
       "parts": {
         "badge": "dcA1zET0Mn2U9SBK272O8x"
+      }
+    },
+    "Tooltip": {
+      "package": "@deepseek-ai/dsh-client-ui-primitives",
+      "file": "src/client/Tooltip.module.css",
+      "parts": {
+        "bubble": "026bXV1CD0LVsq9hqgFbA5"
       }
     },
     "TrajectoryToolbar": {

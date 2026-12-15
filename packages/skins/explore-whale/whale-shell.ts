@@ -223,14 +223,22 @@ export const whaleShellRules: readonly SurfaceRule[] = [
     'light'
   ),
   rule('settings.panel', whaleSolidOverlaySurface, 'lite'),
-  rule('settings.plane', whaleModalPlane()),
+  // 非桌面宿主在 767px 以下把设置铺满整个窗口，Windows 与 macOS 始终显示独立面板。
+  rule(
+    'settings.plane',
+    `@media (min-width:768px) { ${whaleModalPlane()} }
+    @media (max-width:767px) { &:is(html[data-windows-titlebar] *,html[data-platform="darwin"] *) { ${whaleModalPlane()} } }`
+  ),
   rule('settings.clear', `background:transparent;${noBlur}`),
   rule('settings.title', 'letter-spacing:.14em;text-transform:uppercase;'),
   rule('settings.header', 'padding-inline-start:10px;'),
+  // 仅弹窗的右列顶栏有竖线，终端也使用 settings.header。
+  rule('settings.header-divider', `box-shadow:inset 3px 0 ${line};`),
   rule(
     'settings.nav',
     `${row(3, false)}--dss-whale-row-fill:rgb(255 255 255 / .07);min-height:30px;box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .06);
     position:relative;${settingsChoice}
+    &::before {content:"";position:absolute;inset:0;pointer-events:none;background:${whaleStuds};}
     &:focus-visible {outline:2px solid var(--dss-whale-focus-ink);outline-offset:-2px;}
     &[aria-current="true"]:focus-visible {${currentRowFocus}}`
   ),

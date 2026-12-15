@@ -5,21 +5,40 @@ import { whaleActions, whaleDialogTransform, whaleEnterCurve } from './motion/ti
 export { whaleActions }
 
 // 铰链放在近端，让宽面向内退，而不是将远角投出裁切边界。
-export const whaleProjection = { depth: 1000, side: 3.5, sideRake: 1.25, sideRise: 5, panel: 6.5, chat: 3.5 } as const
-// 仅装饰层参与入场。外框始终留在原节点上，恢复动效或关闭子对话框时不重播。
+export const whaleProjection = { depth: 1000, side: 3.5, sideRake: 1.25, sideRise: 5, panel: 6.5, float: 0.85, chat: 3.5 } as const
+
+// 锚定浮层用独立的 rotate，保留宿主的定位、缩放和开合动画。
+export const whaleFloatPlane = `@media (prefers-reduced-motion:no-preference) {
+  rotate:var(--dss-whale-float-rotate,${whaleProjection.float}deg);
+}`
+
+// 子框或未传送到 body 的固定提示使用视口坐标。此时父面板不能建立新的定位参照。
+export const whalePlaneTarget =
+  ':not(:fullscreen,[data-fullscreen]:not([data-fullscreen="false"]),[data-shortcut-modal="platform"]):not(:has([aria-modal="true"]:not(dialog),[role="tooltip"][data-side]:not([data-portal])))'
+
+/** 居中弹窗保留原有定位偏移。大窗口增加透视距离，避免把近侧边角推出视口。 */
+export const whaleDialogPlane = (offset = '') => `
+  @media (prefers-reduced-motion:no-preference) {
+    &${whalePlaneTarget} {
+      transform:${offset} perspective(max(${whaleProjection.depth}px,75vw,100vh)) rotateY(-${whaleProjection.panel}deg) rotateX(1.6deg);
+      transform-origin:50% 45%;
+    }
+  }`
+
+// 外框始终留在原节点上，恢复动效或关闭子对话框时不重播。
 const frameTiming = `${whaleActions.panel.durationMs}ms ${whaleEnterCurve}`
-export const whaleModalPlane = (offset = '') => `
+export const whaleModalFrame = `
   &::after {
     content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
     box-shadow:inset 0 0 0 1px var(--dss-whale-line); opacity:0;
   }
   @media (min-width:761px) and (prefers-reduced-motion:no-preference) {
-    ${offset ? `&:not(:has([aria-modal="true"]:not(dialog))) {transform:${offset};}` : ''}
     &::after { transition:var(--dss-whale-frame-transition,transform ${frameTiming},opacity ${frameTiming}); }
     @starting-style {
       &:not(:has([aria-modal="true"]:not(dialog)))::after { transform:${whaleDialogTransform(0)}; opacity:.8; }
     }
   }`
+export const whaleModalPlane = (offset = '') => whaleDialogPlane(offset) + whaleModalFrame
 export const whalePlaneRim = `content:"";position:absolute;inset:2px;pointer-events:none;border-radius:inherit;
   box-shadow:inset 1px 1px rgb(255 255 255 / .14),inset -1px -1px rgb(12 14 20 / .14),inset 0 0 0 1px var(--dss-whale-edge-3);`
 

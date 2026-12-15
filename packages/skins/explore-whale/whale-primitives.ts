@@ -12,7 +12,7 @@
  * IN THE SOFTWARE.
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
-import { controlPressed, exploreWhaleColors, whaleModalPlane } from './explore-whale.ts'
+import { controlPressed, exploreWhaleColors, whaleFloatPlane, whaleModalPlane } from './explore-whale.ts'
 import { whaleOverlayPanel, whaleOverlayRules, whaleOverlaySurface, whaleSolidOverlaySurface } from './whale-overlay.ts'
 
 const tint = (percent: number, other = 'transparent') => `color-mix(in srgb, var(--dss-whale-accent) ${percent}%, ${other})`
@@ -248,7 +248,7 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   // 账户通知保留后层的投影和位移。只有前层显示正文、图标和关闭操作。
   {
     part: 'account.notice',
-    css: 'background-color:var(--dss-whale-menu-lite);border-radius:var(--dss-whale-radius-panel);box-shadow:var(--dss-whale-elevation-panel);'
+    css: `${whaleFloatPlane}background-color:var(--dss-whale-menu-lite);border-radius:var(--dss-whale-radius-panel);box-shadow:var(--dss-whale-elevation-panel);`
   },
   { part: 'account.notice.covered', css: 'visibility:hidden;' },
   { part: 'limits.depth-label', css: 'box-sizing:border-box;inline-size:32px;padding-inline:8px;text-align:center;' },
@@ -262,8 +262,8 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'modal.confirmation', css: 'animation-name:none;' },
   { part: 'modal.plane', css: whaleModalPlane() },
   { part: 'modal.frame', css: `&::before {${cornerMarks(17, 16, 4)}opacity:.9;}` },
-  // 快捷键弹窗的 30px 下移由原生定位保留。
-  { part: 'modal.shortcut-plane', css: whaleModalPlane() },
+  // 在宿主给定的 30px 下移位置上旋转，避免覆盖原生定位。
+  { part: 'modal.shortcut-plane', css: whaleModalPlane('translateY(30px)') },
   { part: 'modal.panel', when: 'lite', css: whaleSolidOverlaySurface },
   {
     part: 'button.primary.outline',

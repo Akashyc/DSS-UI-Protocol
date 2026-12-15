@@ -57,6 +57,8 @@ export const whaleComposerViewportOverlay = composerViewportOverlay(inlineFixed)
 
 /** 会话、工具栏和右侧导览共用一份宿主映射。缺失的候选分支在选择器组装结束后再撤下。 */
 export function createWhaleConversation(host?: HostBindings) {
+  const toBottomSlot = host?.part('ChatView.toBottomSlot') ?? local('toBottomSlot')
+  const toBottom = host?.part('ChatView.toBottom') ?? local('toBottom')
   const userBubble = host?.part('UserMessageBubble.bubble') ?? local('bubble')
   const markdownClass = host?.part('MarkdownText.markdown') ?? local('markdown')
   const messageBody = `${host?.part('MessageItem.userStack') ?? local('userStack')} > [data-message-bubble]${userBubble}`
@@ -136,6 +138,7 @@ export function createWhaleConversation(host?: HostBindings) {
     'chat.header-utilities': `${header} ${host?.part('ConversationRoot.headerUtilities') ?? local('headerUtilities')}`,
     'chat.tab-active': `${tab}[aria-selected="true"]`,
     'chat.tab-line': `${tab}[aria-selected="true"]::after`,
+    'chat.to-bottom': `div${toBottomSlot} > button${toBottom}[type="button"][aria-label]`,
 
     'chat.user-turn': user,
     'chat.user-tick': `${user}::before`,

@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
-import { exploreWhaleColors as colors, whaleModalPlane, whalePlaneRim } from './explore-whale.ts'
+import { exploreWhaleColors as colors, whaleModalFrame, whalePlaneRim } from './explore-whale.ts'
 import { whaleOverlayPanel, whaleOverlaySurface, whaleSolidOverlaySurface } from './whale-overlay.ts'
 import { whaleStuds, whaleTextField } from './whale-primitives.ts'
 
@@ -309,7 +309,7 @@ export const whaleControlRules = [
     css: `
     gap: .625rem; padding: clamp(.875rem, 3%, 1.25rem); border: 1px solid var(--dss-whale-bracket); border-block-start: 2px solid var(--dss-whale-line);
     border-radius: 2px; ${whaleOverlayPanel} color: var(--dss-whale-label); box-shadow: var(--dss-whale-depth); text-shadow: none;
-    ${whaleModalPlane()}
+    ${whaleModalFrame}
   `
   },
   { part: 'dialog.surface', when: 'lite', css: `${whaleSolidOverlaySurface}box-shadow:none;` },

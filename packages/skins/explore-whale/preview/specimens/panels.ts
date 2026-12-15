@@ -13,6 +13,7 @@ export const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = 
   const pager = `${calendar} button:is(.c0-nav,.c1-nav)`
   const picker = {
     ...whalePickerBindings(calendar, clock, pager, true),
+    'overlay.plane': pickerPanel,
     'material.elevation': pickerPanel,
     'popover.elevation': pickerPanel,
     'popover.plate': pickerPanel,
@@ -81,6 +82,7 @@ export const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = 
       ...scroll(`${permissionMenu} .c1-viewport`)
     },
     'task-menu': {
+      'overlay.plane': taskMenu,
       'material.elevation': taskMenu,
       'popover.elevation': taskMenu,
       'popover.plate': taskMenu,
@@ -99,6 +101,7 @@ export const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = 
     },
     'schedule-catalog-action': {
       ...compact(reminderTrigger),
+      'overlay.plane': reminders,
       'material.elevation': reminders,
       'popover.elevation': reminders,
       'popover.plate': reminders,
@@ -121,6 +124,7 @@ export const panelSpecimenBindings: Readonly<Record<string, SurfaceBindings>> = 
       ...scroll(reminders)
     },
     'cordis-panel': {
+      'overlay.plane': cordis,
       'material.elevation': cordis,
       'popover.elevation': cordis,
       'popover.plate': `${cordis}::before`,
@@ -299,6 +303,7 @@ export const artifactAndTaskBindings: Readonly<Record<string, SurfaceBindings>> 
       'control.focus': `${trajectorySwitch}:focus-visible`
     },
     'session-schedule-hover': {
+      'overlay.plane': scheduleHover,
       'popover.plate': scheduleHover,
       'material.elevation': scheduleHover,
       'popover.elevation.panel': scheduleHover,

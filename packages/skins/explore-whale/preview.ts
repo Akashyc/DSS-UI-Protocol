@@ -267,8 +267,11 @@ export const createPreview: SkinPreviewModule['createPreview'] = async ({ compil
     },
     scopes
   )
-  // MenuSurface 的材质层继承外壳圆角。只收窄这个模块，其他使用大圆角的窗口不变。
-  const menuEdge = (prefix: string) => renderWhaleSurfaces({ 'panel.edge': `.${prefix}surface, .${prefix}backing` }, scopes)
+  // MenuSurface 只倾斜最外层菜单，内嵌子菜单和材质随外壳一起投影。独立背板只同步圆角。
+  const menuEdge = (prefix: string) => {
+    const shell = `.${prefix}surface`
+    return renderWhaleSurfaces({ 'panel.edge': `${shell}, .${prefix}backing`, 'overlay.plane': `${shell}:not(${shell} *)` }, scopes)
+  }
   // 独立补例不带宿主样式表。只补标准行和单层背板的基础布局，状态、配色及阴影仍用菜单部位。
   const menuExampleCss = `
     .c0-surface{

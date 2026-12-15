@@ -174,6 +174,13 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
     // 工具结果的圆点跟随文字。底色向两侧延伸，保持原有标题和圆点的位置。
     css: `border-radius:var(--dss-whale-radius-xs);padding-inline:4px;margin-inline:-4px;${badgeTones}`
   },
+  // 标题是匿名文本，改用普通行盒按字面居中。保留 16px 帮助按钮和 6px 间距，问号使用系统字形。
+  {
+    part: 'label.reasoning',
+    css: `position:relative;display:block;align-content:center;box-sizing:border-box;min-block-size:1lh;
+    padding-block-start:.05em;padding-inline-end:22px;text-box:trim-both cap alphabetic;
+    & > button:only-child {position:absolute;inset-block:0;inset-inline-end:0;margin-block:auto;font-family:system-ui;line-height:1.2;}`
+  },
   { part: 'label.tag.outline', css: 'background-color:transparent;color:var(--dss-whale-host-ink);' },
   { part: 'label.tag.solid', css: 'background-color:var(--dss-whale-layer-3);color:var(--dss-whale-host-ink);' },
   { part: 'label.tag.quiet', css: 'background-color:transparent;border-color:transparent;' },
@@ -181,6 +188,15 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'label.tag.info', css: 'color:var(--dss-whale-accent-text);' },
   { part: 'label.tag.warning', css: 'color:var(--dss-whale-warning-text);' },
   { part: 'label.tag.danger', css: 'color:var(--dss-whale-danger-text);' },
+  {
+    part: 'label.preset.outline',
+    css: 'border:.5px solid var(--dss-whale-edge-4);border-radius:0;background-color:transparent;color:var(--dss-whale-host-ink);'
+  },
+  {
+    part: 'label.preset.default',
+    css: `border-radius:0;background-color:var(--dss-whale-control-selected);color:var(--dss-whale-accent-text);
+    box-shadow:inset 0 0 0 .5px var(--dss-whale-line);`
+  },
   // 轨迹事件保留原来的分类底色和图标。消息、上下文标签只混合不透明的文字色。
   { part: 'diagnostic.tag.message', css: 'color:color-mix(in srgb,var(--dss-whale-accent-text) 90%,var(--dss-whale-danger-text));' },
   { part: 'diagnostic.tag.context', css: 'color:color-mix(in srgb,var(--dss-whale-success-text) 68%,var(--dss-whale-host-secondary));' },
@@ -305,6 +321,14 @@ export function whaleInlineActionBindings(action: string): SurfaceBindings {
     'control.focus.inset': focus,
     'field.system-focus': focus,
     'label.disabled': `${action}:is(:disabled,[aria-disabled="true"])`
+  }
+}
+
+/** 预设卡片只处理标题里的身份标签，保留损坏提示等独立状态。 */
+export function whalePresetTagBindings(button: string, tag: string): SurfaceBindings {
+  return {
+    'label.preset.outline': `${button}[aria-pressed="false"] > ${tag}[data-tone="outline"]`,
+    'label.preset.default': `${button}[aria-pressed="true"] > ${tag}[data-tone="solid"]`
   }
 }
 

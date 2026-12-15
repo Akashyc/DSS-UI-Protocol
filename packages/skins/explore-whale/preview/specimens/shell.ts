@@ -215,6 +215,7 @@ export const dockBindings: Readonly<Record<string, SurfaceBindings>> = (() => {
       'typography.monospace': 'section[data-sidebar-terminal] > .c0-screen > pre'
     },
     'terminal-cleanup': {
+      'overlay.plane': '.stack:has(> .notice[role="alert"])',
       // 失败通知中的重试是独立操作，保留原按钮的描边与方钉。
       'control.edge': retry,
       'button.studs': `${retry}:enabled:not([aria-disabled="true"])`,

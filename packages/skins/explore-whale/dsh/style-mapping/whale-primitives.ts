@@ -42,8 +42,6 @@ const privateTokens: Readonly<Record<string, string>> = {
   'alias-scrollbar-bg-l2': 'scroll-thumb',
   'alias-scrollbar-hover-l1': 'scroll-hover',
   'alias-scrollbar-hover-l2': 'scroll-hover',
-  'alias-toast-bg': 'toast',
-  'alias-toast-label': 'toast-text',
   'alias-tooltip-bg': 'tooltip',
   'alias-tooltip-key-bg': 'tooltip-key',
   'alias-turn-trigger-bg': 'turn-trigger',
@@ -133,6 +131,11 @@ export function createWhalePrimitives(host?: HostBindings) {
   const mark = `span:is(${cls('StateDot.step', '_2Bcuda_step')},${cls('StateDot.dot', '_2Bcuda_dot')})${statusScope}`
   const connection = `${cls('ConnectionIndicator.indicator', 'FJELTW_indicator')}${statusScope}`
   const whaleHostStatus: SurfaceBindings = {
+    // 通知底色与文字色只在原生通知内成对覆盖，避免其他浮层继承浅底通知的深色文字。
+    'toast.tokens':
+      !host || (host.token('--dsw-alias-toast-bg') && host.token('--dsw-alias-toast-label'))
+        ? `div${cls('Toast.toast', 'IeL-4W_toast')}[role="alert"]${statusScope}`
+        : '',
     'label.tag': `span${cls('Tag.tag', 'FywRda_tag')}${statusScope}:is([data-tone="success"],[data-tone="info"],[data-tone="warning"],[data-tone="danger"])`,
     'label.dot-badge': `span${cls('ToolDetails.badge', '_1h1PMq_badge')}${statusScope}:is([data-tone="success"],[data-tone="info"],[data-tone="warning"],[data-tone="error"])`,
     'status.step': `span${cls('StateDot.step', '_2Bcuda_step')}${statusScope}[data-state]`,
@@ -164,8 +167,15 @@ export function createWhalePrimitives(host?: HostBindings) {
     ? `${host.part('Switch.switch')}:has(> ${switchThumb}:only-child)`
     : ':is(._switch_1ik0f_5:has(> span._thumb_1ik0f_33:only-child),.PoE2lq_switch:has(> span.PoE2lq_thumb:only-child))'
   const nativeSwitch = `button${switchPair}[role="switch"]:is([aria-checked="false"],[aria-checked="true"])${outsideLocal}${outsidePlugin}`
-  const generalRow = host?.part('DeveloperToolsRow.row', 'UploadRow.row') ?? ':is(.uYSObG_row,.jxYm2G_row,.Pt1bsG_row,.gi5gtW_row)'
-  const generalSwitch = `${settings} [data-slot="settings.general.item"] > ${generalRow} > ${nativeSwitch}`
+  // 通用设置既有直挂行，也有分组插槽。分组中的行只匹配各自的插件容器。
+  const toolsRow = cls('DeveloperToolsRow.row', 'uYSObG_row')
+  const uploadRow = cls('UploadRow.row', 'jxYm2G_row')
+  const directRow = host ? `:is(${toolsRow},${uploadRow})` : `:is(${toolsRow},${uploadRow},.Pt1bsG_row,.gi5gtW_row)`
+  const generalSwitch = `${settings} :is(
+    [data-slot="settings.general.item"] > ${directRow},
+    [data-slot="settings.general.group.display.item"] > [data-slot-item][data-plugin="@deepseek-ai/dsh-client-ui-settings-general"] > div${toolsRow},
+    [data-slot="settings.general.group.data.item"] > [data-slot-item][data-plugin="@deepseek-ai/dsh-client-ui-settings-session-log"] > div${uploadRow}
+  ) > ${nativeSwitch}`
   const switchStuds = `:is(${generalSwitch},
   ${settingsBody} ${host?.part('ModelsSection.modelReasoningHead') ?? '[class*="_modelReasoningHead_"]'} > ${nativeSwitch},
   ${subagentConfig} ${host?.part('SubagentModelSelectionFields.toggleRow') ?? '[class*="_toggleRow_"]'}:has(> ${host?.part('SubagentModelSelectionFields.toggleLabel') ?? '[class*="_toggleLabel_"]'}) > ${nativeSwitch},
@@ -483,8 +493,8 @@ export function createWhalePrimitives(host?: HostBindings) {
     'modal.panel': `${modal}, ${archiveDialog}, ${onboardingPanel}, ${stepPanel}${shortcutReference}`,
     'modal.confirmation': `${taskDialog}, ${modal}${dialogCard}:has(${archiveActivity}), ${archiveDialog}`,
     'modal.content-inset': `${onboardingPanel}, ${shortcutReference}`,
-    'modal.plane': `${modal}:not([data-shortcut-modal]), [role="presentation"] > [aria-hidden="true"] + ${dialogCard}:not([data-shortcut-modal])`,
-    'modal.shortcut-plane': shortcutsPanel,
+    'modal.plane': `${modal}${dialogCard}:not([data-shortcut-modal])${hostStep}`,
+    'modal.shortcut-plane': `${shortcutsPanel}${hostStep}`,
     'host.feedback.selected': `${feedbackChip}[aria-pressed="true"]`,
     'button.disabled': `${feedbackChip}${disabled}`,
     'button.studs': `${feedbackChip}${enabled}, ${feedbackChip}:hover${enabled}`,

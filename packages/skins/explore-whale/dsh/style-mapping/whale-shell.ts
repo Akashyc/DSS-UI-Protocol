@@ -111,6 +111,7 @@ export function createWhaleShell(host?: HostBindings) {
   const rows = [session, searchRow, nav, newSession, account]
   const states = (targets: readonly string[], suffix: string) => targets.map((target) => target + suffix).join(',')
   const settings = '[role="dialog"][data-shortcut-modal="settings"]'
+  const settingsHeader = `${settings} > nav + div`
   const navChoice = `${settings} > nav > div > button`
   const themeCube = host?.part('AppearanceRow.themeCube') ?? ':is([class*="_themeCube_"],.Iwzhua_themeCube)'
   const cube = `${settings} button${themeCube}[aria-pressed]`
@@ -204,7 +205,8 @@ export function createWhaleShell(host?: HostBindings) {
     'settings.panel': settings,
     'settings.title': `${settings} > div[id]`,
     'settings.clear': `${settings} > nav,${settings} > nav + div,${settings} > nav + div + div`,
-    'settings.header': `${settings} > nav + div`,
+    'settings.header': settingsHeader,
+    'settings.header-divider': settingsHeader,
     'settings.nav': navChoice,
     'settings.nav-label': `${navChoice} > span:last-child`,
     'settings.cube': cube,
@@ -212,7 +214,7 @@ export function createWhaleShell(host?: HostBindings) {
     'settings.choice-active': currentChoice,
     'overlay.solid': `${win},:scope[data-dss-whale-no-glass]`,
     'shell.unshadowed': `${win} ${leftFace},${win} ${center},${win} ${right} ${dock}`,
-    'settings.plane': `:scope:not(:has([data-sidebar-drawer])) ${settings}`
+    'settings.plane': settings
   }
 
   return {

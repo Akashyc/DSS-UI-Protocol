@@ -1,4 +1,6 @@
-/** 触发框外缘到单选面板的候选距离（CSS px）；不是选项行距，待桌面视觉确认。 */
+import { whaleFloatPlane } from './explore-whale.ts'
+
+/** 触发框外缘到单选面板的候选距离（CSS px）。 */
 export const selectionMenuGapPx = 6
 
 const chevronMask =
@@ -11,6 +13,7 @@ export const renderSelectionPickerCss = (select: string) => `
     ${select}, ${select}::picker(select) { appearance: base-select; }
     ${select} { display: flex; align-items: center; }
     ${select}::picker(select) {
+      ${whaleFloatPlane}
       box-sizing: border-box;
       inline-size: min(anchor-size(width), calc(100dvi - 1rem));
       min-inline-size: 0;
