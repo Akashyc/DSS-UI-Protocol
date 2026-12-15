@@ -55,38 +55,53 @@ export function nativeBaseline(host: Host) {
 const baselinePath = 'dist/baseline/native.json'
 const cachePath = 'dist/baseline/native-cache.json'
 
-/** 每次核对安装包。相同构建和完整产物可直接返回，其他情况只解析未命中的包并按本次清单重建。 */
-export function generateNativeBaseline(root: URL, input?: string) {
-  outputDirectory(root, 'dist/baseline')
-  const inputs = readInputs(root, [baselinePath, cachePath])
-  const previous = inputs.get(baselinePath)
+/** 仅打开一次安装包。逐文件核验后关闭来源，后续提取只使用本轮留存的字节。 */
+export function scanNative(input?: string) {
   const source = openHost(locateHost(input))
   try {
     const verified = new Map<string, Buffer>()
     const scan = scanHost(source, (path, bytes) => verified.set(path, bytes))
-    const plan = planExtraction(scan, inputs.get(cachePath), previous)
-    const parsed = plan.parsed
-    const reused = plan.items.length - parsed.length
-    if (plan.unchanged && previous) {
-      const baseline = JSON.parse(previous.toString('utf8')) as ReturnType<typeof nativeBaseline>
-      return { baseline, changed: false, parsed, reused }
-    }
-
-    // 保留同步生成接口。已核对的基线可以直接复用时，无需加载 TypeScript 解析器。
-    const { extractPackage, assembleHost } = createRequire(import.meta.url)('./extract.ts') as typeof import('./extract.ts')
-    const results = plan.items.map(({ pkg, cached }) => cached?.result ?? extractPackage(pkg, verified))
-    const baseline = nativeBaseline(assembleHost(scan, results))
-    const output = Buffer.from(`${JSON.stringify(baseline)}\n`)
-    const files = new Map([
-      [baselinePath, output],
-      [cachePath, cacheBytes(scan, plan, results, output)]
-    ])
-    const pending = changes(root, files, '', inputs)
-    publish(pending)
-    return { baseline, changed: pending.some((item) => item.name === baselinePath), parsed, reused }
+    if (scan.status !== 'ok') throw new Error(`安装包核验未通过，${scan.issues[0] ?? '来源不完整'}`)
+    return { scan, verified }
   } finally {
     source.close()
   }
+}
+
+/** 只在内存中准备基线和解析缓存。完整命中时原样返回两份输入，供调用方统一比较和发布。 */
+export function prepareNative({ scan, verified }: ReturnType<typeof scanNative>, previous: Buffer | undefined, cache: Buffer | undefined) {
+  const plan = planExtraction(scan, cache, previous)
+  const parsed = plan.parsed
+  const reused = plan.items.length - parsed.length
+  if (plan.unchanged && previous && cache) {
+    const baseline = JSON.parse(previous.toString('utf8')) as ReturnType<typeof nativeBaseline>
+    return { baseline, output: previous, cache, parsed, reused }
+  }
+
+  // 按需加载解析器。extractPackage 会释放已读条目，仅复制索引以保留本次核验结果。
+  const { extractPackage, assembleHost } = createRequire(import.meta.url)('./extract.ts') as typeof import('./extract.ts')
+  const files = new Map(verified)
+  const results = plan.items.map(({ pkg, cached }) => cached?.result ?? extractPackage(pkg, files))
+  const baseline = nativeBaseline(assembleHost(scan, results))
+  const output = Buffer.from(`${JSON.stringify(baseline)}\n`)
+  return { baseline, output, cache: cacheBytes(scan, plan, results, output), parsed, reused }
+}
+
+/** 独立命令仍只发布原生基线和按包缓存。 */
+export function generateNativeBaseline(root: URL, input?: string) {
+  outputDirectory(root, 'dist/baseline')
+  const inputs = readInputs(root, [baselinePath, cachePath])
+  const previous = inputs.get(baselinePath)
+  const previousCache = inputs.get(cachePath)
+  const { baseline, output, cache, parsed, reused } = prepareNative(scanNative(input), previous, previousCache)
+  if (output === previous && cache === previousCache) return { baseline, changed: false, parsed, reused }
+  const files = new Map([
+    [baselinePath, output],
+    [cachePath, cache]
+  ])
+  const pending = changes(root, files, '', inputs)
+  publish(pending)
+  return { baseline, changed: pending.some((item) => item.name === baselinePath), parsed, reused }
 }
 
 /** 开发入口，与扫描命令使用同一套来源定位和参数限制。 */

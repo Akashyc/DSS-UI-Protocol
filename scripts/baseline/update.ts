@@ -1,192 +1,126 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { join, sep } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 
-import { auditSummary } from './audit-summary.ts'
-import { auditExtracted, type AuditReport } from './audit.ts'
-import { candidateData, candidateMappings, candidateModules, type Blocker } from './candidate.ts'
-import { readFrozen } from './catalog.ts'
-import { collectEvidence, type SourceEvidence } from './evidence.ts'
-import { extractHost } from './extract.ts'
-import { adoptedFiles, generateCandidate } from './generate.ts'
-import { changes, generatedFiles, outputDirectory, publish, readInputs } from './publish.ts'
-import { compareBaseline, summary } from './report.ts'
-import { locateHost, openHost } from './source.ts'
-import { resultText, updateReports, type UpdateReport } from './update-report.ts'
+import {
+  fallbacks,
+  json,
+  makeManifest,
+  matchesBuild,
+  matchesCache,
+  matchesSkins,
+  paths,
+  projectSkins,
+  readOutputs,
+  ruleVersions,
+  summary,
+  verifiedDelivery
+} from './delivery.ts'
+import { prepareNative, scanNative } from './native.ts'
+import { changes, publish } from './publish.ts'
+import { prepareSkins } from './skins.ts'
 
-const workspace = new URL('../../', import.meta.url)
-const json = (value: unknown) => Buffer.from(`${JSON.stringify(value, null, 2)}\n`)
+type Report = ReturnType<typeof prepareSkins>
+type Skins = Awaited<ReturnType<typeof projectSkins>>
 
-/** 不能把缺皮肤覆盖等同于基线损坏。已有绑定遇到多义或丢失时，只有身份及状态都稳定的直接部位允许换编译名。 */
-function reviewCoverage(audit: AuditReport, blockers: Blocker[]) {
-  for (const reason of audit.issues.selectors) blockers.push({ area: '选择器', item: 'audit.json', reason })
-  for (const skin of audit.skins) {
-    const { gallery, candidate } = skin
-    for (const reason of gallery.issues) blockers.push({ area: '图鉴', item: skin.id, reason })
-    const mapped = new Set(candidate.mappings.map((row) => row.part))
-    const renamed = new Set(skin.parts.filter((part) => part.change === 'renamed').map((part) => part.id))
-    for (const binding of skin.bindings) {
-      if (!binding.modes.length) continue
-      for (const ref of binding.references) {
-        if (!ref.previous?.length || !['.', '=', '~='].includes(ref.operator)) continue
-        const prior = ref.previous[0]
-        if (ref.previous.length > 1 || ref.parts.some((key) => key !== prior)) {
-          blockers.push({ area: skin.name, item: binding.id, reason: `编译名 ${ref.value} 在不同部位间复用` })
-        } else if (ref.role !== 'target' && renamed.has(prior) && !ref.parts.length && !mapped.has(prior)) {
-          blockers.push({ area: skin.name, item: binding.id, reason: `结构或排除条件 ${ref.value} 缺少可核对的新映射` })
-        }
-      }
-    }
-    for (const part of skin.parts) {
-      if (part.ambiguous || (part.stale.length && !mapped.has(part.id))) {
-        blockers.push({ area: skin.name, item: part.id, reason: part.ambiguous ? '部位对应不唯一' : '已有绑定失去目标，缺少安全替换依据' })
-      }
-    }
-  }
+function progress(inputs: Skins, report: Report, previous?: Report) {
+  return report.skins.flatMap((skin, index) => {
+    const { mapping, unavailable } = skin
+    const prior = previous?.skins.find((item) => item.mapping.skinId === mapping.skinId)?.mapping
+    const active = Object.entries(mapping.parts).filter(([, value]) => value !== null)
+    const reused = active.filter(([part, value]) => prior?.parts[part] === value).length
+    const name = inputs[index].name
+    return [
+      `${name} · 更新 ${active.length - reused} 个部位 · 沿用 ${reused} 个部位 · ${mapping.tokens.length} 个主题变量 · 局部回退 ${unavailable.length} 项`,
+      ...fallbacks(skin)
+    ]
+  })
 }
 
-/** 一次打开、一次核对。把扫描证据和组件提取结果交给后续阶段，避免从磁盘读到另一轮的清单。 */
-function collect(input: string | undefined, records: Map<string, Buffer>) {
-  const target = locateHost(input)
-  const source = openHost(target)
-  try {
-    const proofs = new Map<string, SourceEvidence>()
-    const origin = { kind: target.kind, label: target.label }
-    const host = extractHost(
-      source,
-      (name) => collectEvidence(proofs, name),
-      (scan) => records.set('scan.json', json({ ...scan, source: origin }))
-    )
-    records.set('extract.json', json({ ...host, source: origin }))
-    return { host, proofs }
-  } finally {
-    source.close()
-  }
-}
-
-/** 将错误归到正在执行的步骤，系统错误只显示代码，避免把本机安装路径写进报告。 */
 function reasonOf(error: unknown) {
-  return (
-    (error as NodeJS.ErrnoException)?.code ?? (error instanceof SyntaxError ? '来源或基线文件格式无效' : error instanceof Error ? error.message : '未知错误')
-  )
+  return (error as NodeJS.ErrnoException)?.code ?? (error instanceof SyntaxError ? '输入文件格式无效' : error instanceof Error ? error.message : '未知错误')
 }
 
-/** 采用后的首次重跑会把对照起点变成目标自身。输入、候选和正式文件未变时，保留有用的跨版本报告。 */
-function keepComparison(root: URL, report: UpdateReport, staged: ReturnType<typeof changes>) {
-  if (report.status !== 'unchanged' || staged.some(({ name, previous }) => !previous || !/\/(?:diff|audit)\.(?:json|md)$/u.test(name))) return false
-  try {
-    const last = JSON.parse(readFileSync(new URL('dist/baseline/update.json', root), 'utf8')) as UpdateReport
-    return last.status === 'updated' && last.target?.fingerprint === report.target?.fingerprint && !changes(root, updateReports(last)).length
-  } catch {
-    return false
+/** 先完整核实输入。预览与正式更新共用内存计算，只有正式更新在校验通过后写盘。 */
+export async function updateBaseline(root: URL, input: string | undefined, dryRun: boolean) {
+  let step = '核验安装包'
+  const timings: string[] = []
+  let start = performance.now()
+  function finish(label: string) {
+    const end = performance.now()
+    timings.push(`${label} ${Math.round(end - start)} ms`)
+    start = end
   }
-}
-
-/** 从本机或指定的安装包准备候选。只有整组生成通过且允许采用时，才写入 root 对应协议仓的现用文件。 */
-export async function updateBaseline(root: URL, input: string | undefined, dryRun: boolean): Promise<UpdateReport> {
-  const base = outputDirectory(root, 'dist/baseline')
-  const scratchPath = mkdtempSync(join(base, '.update-'))
-  const scratch = pathToFileURL(`${scratchPath}${sep}`)
-  const native = new URL('native/', root)
-  const records = new Map<string, Buffer>()
-  let step = '读取宿主'
-  let target: UpdateReport['target'] = null
   try {
-    const { host, proofs } = collect(input, records)
-    target = host.build
-    step = '对照现用基线'
-    const inputs = dryRun ? undefined : readInputs(root)
-    const frozen = readFrozen(native)
-    const diff = compareBaseline(frozen, host, proofs)
-    records.set('diff.json', json(diff))
-    records.set('diff.md', Buffer.from(summary(diff)))
-    step = '生成候选清单、索引和图鉴'
-    const data = candidateData(native, frozen, host, diff)
-    const { blockers } = data
-    const output = await generateCandidate(scratch, native, data)
-    step = '核对本轮皮肤覆盖'
-    const filesRoot = new URL('files/', scratch)
-    const preview = new URL('dist/preview/', filesRoot)
-    const audit = await auditExtracted({ ...frozen, source: data.source }, host, diff, preview)
-    reviewCoverage(audit, blockers)
-    records.set('audit.json', json(audit))
-    records.set('audit.md', Buffer.from(auditSummary(audit)))
-    const modules = candidateModules(host, frozen)
-    // 跨构建审计负责暴露风险。新增控件在本轮就按拟采用的清单核对，重复执行不能再补写映射。
-    let bindings = audit
-    const added = diff.components.filter((item) => item.status === 'added').map((item) => item.id)
-    if (!blockers.length && (added.length || diff.modules.some((item) => item.status === 'target-only'))) {
-      const next = { ...frozen, source: data.source, components: data.inventory.components, modules }
-      const aligned = compareBaseline(next, host, proofs)
-      bindings = await auditExtracted(next, host, aligned, preview)
-      reviewCoverage(bindings, blockers)
-      if (aligned.components.some((item) => item.status !== 'matched') || aligned.modules.some((item) => item.status !== 'same-rules')) {
-        blockers.push({ area: '映射', item: 'host-mappings.json', reason: '拟采用的控件或部位无法唯一重现' })
-      }
+    const host = scanNative(input)
+    const { build, totals } = host.scan
+    finish('核验')
+    step = '读取皮肤声明'
+    const inputs = await projectSkins(root)
+    step = '核对交付文件'
+    const versions = ruleVersions()
+    const files = readOutputs(root)
+    const previous = verifiedDelivery(files)
+    const sameBuild = previous && matchesBuild(previous.manifest, build.fingerprint, versions)
+    const cache = files.get(paths.cache)
+    const native = files.get(paths.native)
+    const common = { build, packages: totals.packages, skins: inputs.length, dryRun, timings }
+    if (sameBuild && matchesSkins(previous.manifest, inputs) && matchesCache(previous.manifest, cache)) {
+      finish('核对基线与皮肤')
+      return { ...common, status: 'unchanged', parsed: 0, changed: [], details: [] }
     }
-    const mappings = candidateMappings(host, bindings, modules)
-    const files = generatedFiles(filesRoot)
-    files.set('native/data/host-mappings.json', json(mappings))
-    const candidate = {
-      ...output,
-      added,
-      renamed: diff.modules.flatMap((sheet) => sheet.parts.filter((part) => part.status === 'renamed').map((part) => part.id)),
-      mapped: mappings.skins.reduce((sum, skin) => sum + skin.mappings.length, 0),
-      coverage: audit.status
+    finish('核对输入')
+    step = '解析原生基线'
+    const result = prepareNative(host, native, cache)
+    finish('解析')
+    step = '适配全部皮肤'
+    const reusable = sameBuild && native?.equals(result.output) ? previous.report : undefined
+    const report = prepareSkins(result.baseline, inputs, reusable)
+    const skins = json(report)
+    const brief = summary(build, totals.packages, inputs, report, versions.mappingVersion)
+    const details = progress(inputs, report, previous?.report)
+    finish('适配')
+    step = '校验交付数据'
+    const manifest = makeManifest(versions, report, result.output, result.cache, skins, brief)
+    const outputs = new Map([
+      [paths.native, result.output],
+      [paths.cache, result.cache],
+      [paths.skins, skins],
+      [paths.summary, brief],
+      [paths.manifest, json(manifest)]
+    ])
+    if (!verifiedDelivery(outputs) || !matchesBuild(manifest, build.fingerprint, versions) || !matchesSkins(manifest, inputs))
+      throw new Error('基线、适配规则与皮肤版本不一致')
+    const changed = [...outputs].filter(([name, data]) => !files.get(name)?.equals(data)).map(([name]) => name)
+    finish('校验')
+    if (!dryRun && changed.length) {
+      step = '整组写入'
+      // 清单最后切换。读方只接受整组摘要一致的文件，任何一步写入报错都按原内容逆序恢复。
+      publish(changes(root, outputs, '', files))
+      finish('写入')
     }
-    step = '写入候选和更新结果'
-    const active = blockers.length || dryRun ? [] : changes(root, adoptedFiles(files), '', inputs)
-    const status = host.status === 'incomplete' ? 'incomplete' : blockers.length ? 'review' : dryRun ? 'ready' : active.length ? 'updated' : 'unchanged'
-    const report: UpdateReport = { schemaVersion: 1, status, dryRun, target, blockers, changed: active.map((item) => item.name), candidate }
-    const staged = changes(root, new Map([...records, ...files]), 'dist/baseline/candidate/')
-    if (!keepComparison(root, report, staged)) publish([...staged, ...active, ...changes(root, updateReports(report))])
-    return report
+    return { ...common, status: !changed.length ? 'unchanged' : dryRun ? 'ready' : 'updated', parsed: result.parsed.length, changed, details }
   } catch (error) {
-    const report: UpdateReport = {
-      schemaVersion: 1,
-      status: target ? 'failed' : 'unavailable',
-      target,
-      dryRun,
-      blockers: [{ area: '中止', item: step, reason: reasonOf(error) }],
-      candidate: null,
-      changed: []
-    }
-    publish(changes(root, updateReports(report)))
-    return report
-  } finally {
-    try {
-      rmSync(scratchPath, { recursive: true, force: true, maxRetries: 3 })
-    } catch (error) {
-      console.warn(`临时目录清理未完成 ${scratchPath} · ${reasonOf(error)}`)
-    }
+    throw new Error(`${step}失败，${reasonOf(error)}`, { cause: error })
   }
 }
 
-/** 命令只接受来源和演练开关，输入文件不能指定生成器、可执行模块或写入位置。 */
 async function run() {
   const { values } = parseArgs({ options: { source: { type: 'string', multiple: true }, 'dry-run': { type: 'boolean', default: false } } })
   if (values.source && values.source.length > 1) throw new Error('每次只能指定一个 --source。')
-  const report = await updateBaseline(workspace, values.source?.[0], values['dry-run'] ?? false)
-  if (report.target) console.log(`DSH ${report.target.version ?? '未知'} · ${report.target.fingerprint}`)
-  console.log(`${report.status} · ${resultText[report.status]} · ${report.changed.length} 个现用文件变更`)
-  if (report.status === 'unchanged') console.log('没有新差异，完整的上次采用报告会保留。')
-  if (report.candidate) {
-    const { totals, tokens, mapped } = report.candidate
-    console.log(`${totals.components} 个组件 · ${tokens} 个主题变量 · ${totals.cards} 张卡片 · ${totals.samples} 个标本 · ${mapped} 条皮肤映射`)
-  }
-  for (const issue of report.blockers.slice(0, 4)) console.log(`- ${issue.area} · ${issue.item} · ${issue.reason}`)
-  console.log(`${report.blockers.length} 条待核记录 · dist/baseline/update.md、update.json`)
-  if (['incomplete', 'unavailable', 'failed'].includes(report.status)) process.exitCode = 1
+  const result = await updateBaseline(new URL('../../', import.meta.url), values.source?.[0], values['dry-run'] ?? false)
+  const { build, packages, parsed, skins, status, changed, details, timings, dryRun } = result
+  const label = status === 'unchanged' ? '无变化' : dryRun ? `预计变更 ${changed.length} 个文件` : `已更新 ${changed.length} 个文件`
+  console.log(`DSH ${build.version} · ${build.fingerprint}`)
+  console.log(`${dryRun ? '仅预览，未写入 · ' : ''}${label} · ${packages} 个包（重算 ${parsed}，复用 ${packages - parsed}）· ${skins} 款皮肤`)
+  for (const line of details) console.log(line)
+  if (status === 'updated') console.log(`交付清单 ${paths.manifest} · 简报 ${paths.summary}`)
+  console.log(`${timings.join(' · ')} · 更新进程共 ${Math.round(process.uptime() * 1000)} ms`)
 }
 
 if (import.meta.main) {
   try {
     await run()
   } catch (error) {
-    console.error(
-      `基线更新中止。${reasonOf(error)}\n请勿沿用上次的报告。用法  pnpm run baseline:update [--source <本地安装目录、app.asar 或解包目录>] [--dry-run]`
-    )
+    console.error(`基线更新中止。${reasonOf(error)}\n用法  pnpm run baseline:update [--source <本地安装目录、app.asar 或解包目录>] [--dry-run]`)
     process.exitCode = 1
   }
 }

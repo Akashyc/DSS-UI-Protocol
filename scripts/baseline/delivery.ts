@@ -1,0 +1,154 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+import { createHostBindings } from '../../packages/ui/index.ts'
+import { parserDigest } from './cache.ts'
+import type { scanNative } from './native.ts'
+import { outputDirectory, readInputs } from './publish.ts'
+import { readSkinInputs, type prepareSkins } from './skins.ts'
+
+type Build = ReturnType<typeof scanNative>['scan']['build']
+type Mappings = ReturnType<typeof prepareSkins>
+type Inputs = Awaited<ReturnType<typeof readSkinInputs>>
+type Versions = ReturnType<typeof ruleVersions>
+type Manifest = ReturnType<typeof makeManifest>
+const directory = 'dist/baseline'
+export const paths = {
+  native: `${directory}/native.json`,
+  cache: `${directory}/native-cache.json`,
+  skins: `${directory}/skins.json`,
+  summary: `${directory}/summary.md`,
+  manifest: `${directory}/manifest.json`
+}
+const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
+export const json = (data: unknown) => Buffer.from(`${JSON.stringify(data)}\n`)
+
+/** 解析规则和适配规则分别计入，改动皮肤解析规则无需重新提取宿主。 */
+export function ruleVersions() {
+  const hash = createHash('sha256')
+  for (const file of ['../skin-target', 'skins', 'part-signature', 'css', '../../packages/ui/host-bindings', 'delivery']) {
+    hash.update(file).update(readFileSync(new URL(`./${file}.ts`, import.meta.url)))
+  }
+  return { parserVersion: parserDigest(), mappingVersion: hash.digest('hex') }
+}
+
+/** 预览和读取也核对父目录，不能因检查文件而创建目录。 */
+export function readOutputs(root: URL) {
+  outputDirectory(root, directory, false)
+  return readInputs(root, Object.values(paths))
+}
+
+export function projectSkins(root: URL) {
+  return readSkinInputs(pathToFileURL(join(fileURLToPath(root), 'packages', 'skins')))
+}
+
+/** 显示每个失败目标及撤下的范围，状态和组合条件仍由皮肤维护。 */
+export function fallbacks({ mapping, unavailable }: Mappings['skins'][number]) {
+  return unavailable.map(({ part, reason, package: pkg, file }) => {
+    const scope = part.startsWith('--') ? '明暗主题沿用原生值' : '该部位全部状态沿用原生样式与交互'
+    return `- ${mapping.skinId} · ${part}${file ? `（${pkg}/${file}）` : ''} · ${reason} · ${scope}`
+  })
+}
+
+/** 落盘简报只描述可加载的这一批，比较数字与耗时留在本轮控制台，避免重复执行造成差异。 */
+export function summary(build: Build, packages: number, inputs: Inputs, report: Mappings, mappingVersion: string) {
+  const lines = [
+    '# 原生基线与皮肤',
+    '',
+    `DSH ${build.version} · ${build.platform} / ${build.arch} · ${packages} 个包 · ${inputs.length} 款皮肤`,
+    '',
+    `构建指纹 ${build.fingerprint}`,
+    '',
+    `映射版本 ${mappingVersion}`
+  ]
+  for (const [index, skin] of report.skins.entries()) {
+    const { mapping, unavailable } = skin
+    const parts = Object.values(mapping.parts)
+    lines.push(
+      '',
+      `## ${inputs[index].name}（${mapping.skinId}）`,
+      '',
+      `皮肤版本 ${mapping.skinVersion}`,
+      '',
+      `部位 ${parts.filter(Boolean).length}/${parts.length} · 主题变量 ${mapping.tokens.length}/${inputs[index].needs.tokens.length} · 局部回退 ${unavailable.length} 项`
+    )
+    if (unavailable.length) lines.push('', ...fallbacks(skin))
+  }
+  return Buffer.from(`${lines.join('\n')}\n`)
+}
+
+export function makeManifest(versions: Versions, report: Mappings, native: Buffer, cache: Buffer, skins: Buffer, summary: Buffer) {
+  return {
+    schemaVersion: 1,
+    fingerprint: report.fingerprint,
+    ...versions,
+    skins: report.skins.map(({ mapping }) => ({ id: mapping.skinId, skinVersion: mapping.skinVersion })),
+    hashes: { native: digest(native), skins: digest(skins), summary: digest(summary), cache: digest(cache) }
+  }
+}
+
+/** 整组通过才允许读取。解析缓存仅供更新器加速，缺失时仍可使用已交付的数据。 */
+export function verifiedDelivery(files: ReturnType<typeof readOutputs>) {
+  const manifestBytes = files.get(paths.manifest)
+  const native = files.get(paths.native)
+  const skins = files.get(paths.skins)
+  const summary = files.get(paths.summary)
+  if (!manifestBytes || !native || !skins || !summary) return
+  try {
+    const manifest: Manifest = JSON.parse(manifestBytes.toString('utf8'))
+    const { hashes, fingerprint } = manifest
+    if (
+      manifest.schemaVersion !== 1 ||
+      !/^[a-f0-9]{64}$/u.test(fingerprint) ||
+      hashes.native !== digest(native) ||
+      hashes.skins !== digest(skins) ||
+      hashes.summary !== digest(summary)
+    )
+      return
+    const baseline = JSON.parse(native.toString('utf8'))
+    if (baseline?.schemaVersion !== 1 || baseline.build?.fingerprint !== fingerprint) return
+    const report: Mappings = JSON.parse(skins.toString('utf8'))
+    if (
+      report.schemaVersion !== 1 ||
+      report.fingerprint !== fingerprint ||
+      !Array.isArray(report.skins) ||
+      !Array.isArray(manifest.skins) ||
+      report.skins.length !== manifest.skins.length
+    )
+      return
+    for (const [index, { mapping, unavailable }] of report.skins.entries()) {
+      const skin = manifest.skins[index]
+      if (mapping.fingerprint !== fingerprint || mapping.skinVersion !== skin.skinVersion || !Array.isArray(unavailable)) return
+      createHostBindings(mapping, skin.id)
+    }
+    return { manifest, report }
+  } catch {
+    return
+  }
+}
+
+export function matchesBuild(manifest: Manifest, fingerprint: string, versions: Versions) {
+  return manifest.fingerprint === fingerprint && manifest.parserVersion === versions.parserVersion && manifest.mappingVersion === versions.mappingVersion
+}
+
+export function matchesSkins(manifest: Manifest, inputs: Inputs) {
+  return (
+    manifest.skins.length === inputs.length &&
+    inputs.every(({ id, skinVersion }, i) => manifest.skins[i].id === id && manifest.skins[i].skinVersion === skinVersion)
+  )
+}
+
+export function matchesCache(manifest: Manifest, bytes?: Buffer) {
+  return !!bytes && manifest.hashes.cache === digest(bytes)
+}
+
+/** 构建入口只接收目标指纹与当前皮肤规则都吻合的映射，不能单独沿用某个旧文件。 */
+export async function readDelivery(root: URL, fingerprint: string) {
+  const delivery = verifiedDelivery(readOutputs(root))
+  if (!delivery || !matchesBuild(delivery.manifest, fingerprint, ruleVersions()) || !matchesSkins(delivery.manifest, await projectSkins(root))) {
+    throw new Error('基线与皮肤未完整交付或版本不符，请运行 pnpm run baseline:update')
+  }
+  return delivery
+}

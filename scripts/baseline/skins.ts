@@ -14,6 +14,7 @@ type Skin = Awaited<ReturnType<typeof listSkins>>[number]
 type ModuleRef = { package: string; file: string; parts: Record<string, string> }
 type Requirements = { modules: Record<string, ModuleRef>; tokens: string[]; together: string[][] }
 type Failure = { part: string; reason: string; package?: string; file?: string }
+type SkinReport = { schemaVersion: 1; fingerprint: string; skins: { mapping: HostMapping; unavailable: Failure[] }[] }
 
 const record = (value: unknown) => value !== null && typeof value === 'object' && !Array.isArray(value)
 
@@ -75,7 +76,13 @@ function readSkin(skin: Skin) {
   }
   visit('')
   if (hasHost && !parts) throw new Error(`皮肤 ${skin.id} 缺少 dsh/parts.json`)
-  return { skinVersion: hash.digest('hex'), needs: parts ? requirements(parts, skin.id) : ({ modules: {}, tokens: [], together: [] } as Requirements) }
+  const needs: Requirements = parts ? requirements(parts, skin.id) : { modules: {}, tokens: [], together: [] }
+  return { id: skin.id, name: skin.manifest.name, skinVersion: hash.digest('hex'), needs }
+}
+
+/** 按作品 ID 排序，每次都核对清单、声明与规则内容。 */
+export async function readSkinInputs(directory?: URL) {
+  return (await listSkins(directory)).map(readSkin)
 }
 
 /** 同名项记作歧义，不能让后读到的条目覆盖在先的条目。 */
@@ -125,13 +132,16 @@ function hostIndex(baseline: Baseline) {
   }
 }
 
-/** 从当前基线解析全部作品，结果可直接交给各皮肤工厂，不写文件或接触宿主。 */
-export async function adaptSkins(baseline: Baseline, directory?: URL) {
+/** 上层已核验整份旧产物和算法版本。只复用同一宿主构建、同一作品、同一规则的完整结果。 */
+export function prepareSkins(baseline: Baseline, inputs: Awaited<ReturnType<typeof readSkinInputs>>, previous?: SkinReport): SkinReport {
   if (baseline.schemaVersion !== 1 || !/^[a-f0-9]{64}$/u.test(baseline.build.fingerprint)) throw new Error('原生基线构建标识无效')
-  const host = hostIndex(baseline)
   const fingerprint = baseline.build.fingerprint
-  const skins = (await listSkins(directory)).map((skin) => {
-    const { skinVersion, needs } = readSkin(skin)
+  const reusable = previous?.schemaVersion === 1 && previous.fingerprint === fingerprint ? unique(previous.skins, (item) => item.mapping.skinId) : undefined
+  let index: ReturnType<typeof hostIndex> | undefined
+  const skins = inputs.map(({ id, skinVersion, needs }) => {
+    const cached = reusable?.get(id)
+    if (cached?.mapping.fingerprint === fingerprint && cached.mapping.skinVersion === skinVersion) return cached
+    const host = (index ??= hostIndex(baseline))
     const parts: Record<string, string | null> = {}
     const unavailable: Failure[] = []
     for (const [alias, entry] of Object.entries(needs.modules)) {
@@ -156,11 +166,16 @@ export async function adaptSkins(baseline: Baseline, directory?: URL) {
       unavailable.push({ part, reason: '明暗主题缺少唯一的源码或编译值' })
       return false
     })
-    const mapping: HostMapping = { schemaVersion: 1, fingerprint, skinId: skin.id, skinVersion, parts, tokens }
-    createHostBindings(mapping, skin.id)
+    const mapping: HostMapping = { schemaVersion: 1, fingerprint, skinId: id, skinVersion, parts, tokens }
+    createHostBindings(mapping, id)
     return { mapping, unavailable }
   })
   return { schemaVersion: 1, fingerprint, skins }
+}
+
+/** 从当前基线解析全部作品，结果可直接交给各皮肤工厂，不写文件或接触宿主。 */
+export async function adaptSkins(baseline: Baseline, directory?: URL) {
+  return prepareSkins(baseline, await readSkinInputs(directory))
 }
 
 /** 开发入口只把已经提取好的原生基线投影到皮肤，不切换使用处。 */

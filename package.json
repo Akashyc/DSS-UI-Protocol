@@ -8,6 +8,7 @@
   "scripts": {
     "baseline:audit": "node scripts/baseline/audit.ts",
     "baseline:diff": "node scripts/baseline/diff.ts",
+    "baseline:review": "node scripts/baseline/review.ts",
     "baseline:scan": "node scripts/baseline/scan.ts",
     "baseline:update": "node scripts/baseline/update.ts",
     "build": "node scripts/build-protocol.ts",

@@ -17,7 +17,7 @@ const schemaVersion = 1
 const sha256 = (data: string | Buffer) => createHash('sha256').update(data).digest('hex')
 
 /** 提取器和 TypeScript 版本参与输入摘要，防止修正解析逻辑后仍复用漏识别的结果。 */
-function parserDigest() {
+export function parserDigest() {
   const hash = createHash('sha256').update(String(schemaVersion))
   for (const file of ['source', 'inventory', 'extract', 'components', 'icons', 'client', 'styles', 'css', 'theme', 'native', 'cache']) {
     hash.update(file).update(readFileSync(new URL(`./${file}.ts`, import.meta.url)))

@@ -8,6 +8,7 @@
 
 | 我想做什么                 | 从这里开始                                                                                                |
 | -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| DSH 升级后更新全部皮肤     | [一键更新](#一键更新)，运行 `pnpm run baseline:update`                                                    |
 | 对照原生与鲸影外观         | [准备环境并生成图鉴](#准备环境)，按同名卡片比较明暗和交互状态                                             |
 | 查某个控件的接入方式       | [原生组件图鉴与 Agent 索引](#使用-dsh-原生组件图鉴目录)                                                   |
 | 设计新皮肤或过渡动画       | [设计皮肤](#设计并生成新的皮肤组件) · [皮肤过渡动画制作指南](design/皮肤过渡动画制作指南.md)              |
@@ -70,28 +71,22 @@ pnpm run preview
 
 ### 一键更新
 
-DSH 升级后，在装好依赖的协议仓根目录运行 `pnpm run baseline:update`。命令用同一份安装包完成识别、提取、差异对照、图鉴生成与皮肤覆盖核对。无需下载第三方图鉴、提前构建组件库或启动 DSH。只读安装文件，不执行宿主脚本，不访问用户配置。
-
-首次核对或有多个安装位置时，建议先演练。第二条命令示范如何明确选择来源。
+DSH 升级后，在装好依赖的协议仓根目录运行一次即可。
 
 ```sh
-pnpm run baseline:update --dry-run
-pnpm run baseline:update --source "C:/Apps/DeepSeek Harness/resources/app.asar" --dry-run
+pnpm run baseline:update
 ```
 
-先看 `dist/baseline/update.md`，程序可读取同目录的 `update.json`。按报告中的版本与指纹核对目标构建。每轮完整候选放在 `dist/baseline/candidate/`，其中 `diff.md` 列出受影响的控件与部位，`audit.md` 对照皮肤绑定，`dist/preview/native/index.html` 和 `dist/preview/whale/index.html` 可离线打开。
+[更新命令](scripts/baseline/update.ts)离线读取本机安装包，核验文件内容，按包复用解析结果，生成当前构建的原生基线并适配 `packages/skins/` 下全部皮肤。无需提前扫描、构建、运行 DSH 或逐条确认图鉴差异。命令不访问用户配置，不同步主仓，不安装或加载插件。
 
-| 结果                                  | 含义与处理                                                                                             |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `ready`                               | 候选满足采用条件。演练只写候选和报告，保留同一来源去掉 `--dry-run` 即可重新核对并采用。                |
-| `updated`                             | 已整组更新现用文件。报告列出实际变更路径。                                                             |
-| `unchanged`                           | 现用文件与本次结果一致。相同输入连续运行会保留上次采用时的差异报告，控制台显示本次无变化。             |
-| `review`                              | 需要人工核对。按报告检查缺失或有歧义的部位、结构与状态变化、标本关联和许可依据，现用文件保持原样。     |
-| `incomplete`、`unavailable`、`failed` | 安装包不完整、来源不可用或生成与写入中止。命令以非零状态退出。按本轮报告或控制台排除原因，再重新运行。 |
+- **看结果**　控制台显示构建、重算与复用的包数、各款皮肤的部位变化和耗时。发生回退时，只撤下失去依据的样式和交互，其余继续更新。明细见 `dist/baseline/summary.md`。
+- **仅预览**　运行 `pnpm run baseline:update --dry-run`。只在控制台显示结果，不创建输出目录或写入文件。
+- **选择来源**　有多个安装位置时，指定安装目录、ASAR 或解包目录，例如 `pnpm run baseline:update --source "C:/Apps/DeepSeek Harness/resources/app.asar"`。可与 `--dry-run` 合用。
+- **无变化或失败**　输入和产物都核对通过时跳过解析和写入。必要输入缺失或写入失败时，命令报告具体步骤并以非零状态退出。部分文件已写入时按相反顺序恢复。
 
-通过核对后，更新 `native/source.json`、`native/data/` 下的 `components.json`、`tokens.json` 与 `host-mappings.json`、`packages/ui/foundation-tokens.ts`、`dist/reference/dsh-native-components.json` 及两份 `dist/preview/` 图鉴。先在独立目录生成完整结果，写入异常时按相反顺序恢复本轮已写入的文件。缺少完整候选时以本轮中止记录为准。
+交付目录为 `dist/baseline/`。`native.json` 是当前构建的基线，`skins.json` 提供各款皮肤的映射。`manifest.json` 最后写入，记录宿主构建指纹、解析与映射规则版本、各皮肤版本和文件摘要。`native-cache.json` 仅供本地解析提速。
 
-只改变编译名且能唯一对应到原控件、部位与状态时，构建映射记录新名称及可追溯的旧名。新增控件缺少标本或皮肤绑定时会列出缺口。中文说明、交互样例、来源许可及人工编写的皮肤选择器仍由作者维护。命令不会改主仓副本、提交或发布。图鉴和映射核对不能代替实际宿主验收。
+构建侧可用 [`readDelivery(root, fingerprint)`](scripts/baseline/delivery.ts) 读取映射。传入协议仓根目录 URL 和目标构建指纹，返回值的 `report.skins` 包含各皮肤的 `mapping` 和 `unavailable`。读取时核对整组文件与当前规则，发现错批或版本不符就中止。分步工具单独改动数据后，重新运行一键更新完成交付。图鉴和开发索引另按[冻结图鉴维护流程](#维护冻结图鉴)生成。
 
 ### 识别本机宿主构建
 
@@ -115,7 +110,7 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
 
 按 `packages[].name` 区分包。`components` 保存已识别的组件，`icons` 记录图标工厂导出和线宽，可切换紧凑图形的导出另记 `compactGlyph`。`unconfirmed` 单列未确认渲染实现的声明。`clientExports` 只记录客户端直接导出，不能据此开放插件调用。按同包完整的 `modules[].file` 和局部类名识别部位，`rules` 与 `compiledRules` 分别保留源码和编译规则的顺序及条件，缺失一侧为 `null`。只采用 `mapped` 的类名，`unknown`、`ambiguous` 和 `dynamic` 分别表示缺少对应、多重对应和运行时取值。
 
-要用这份基线适配全部皮肤，运行 `node scripts/baseline/skins.ts`。命令从 `packages/skins/*/skin.json` 自动发现作品，把映射写入 `dist/baseline/skins.json`。每款皮肤的 `mapping` 包含构建指纹、皮肤 ID、规则版本、部位和可用的主题变量名。只有受影响的部位为 `null`，原因见同一项的 `unavailable`。输出相同不重写。此开发入口与候选核对分开，尚未接入日常命令和实际加载。
+要用这份基线适配全部皮肤，运行 `node scripts/baseline/skins.ts`。命令从 `packages/skins/*/skin.json` 自动发现作品，把映射写入 `dist/baseline/skins.json`。每款皮肤的 `mapping` 包含构建指纹、皮肤 ID、规则版本、部位和可用的主题变量名。只有受影响的部位为 `null`，原因见同一项的 `unavailable`。输出相同不重写。分步命令只供开发核对，不单独更新交付清单。
 
 [探索鲸影](packages/skins/explore-whale/dsh/index.ts)提供 `createWhaleHost(mapping)`。用同一个返回值调用 `projectPublicTheme`、`exploreWhaleWindowStyles` 和 `installWhaleShellGeometry`，使公开主题、窗口与浮层样式、按钮识别和菜单动效使用同一份映射。没有传入映射的图鉴入口沿用标本选择器。
 
@@ -153,6 +148,12 @@ pnpm run baseline:scan --source "C:/Apps/DeepSeek Harness/resources/app.asar"
 `review` 表示有差异或待核项。输入文件不完整时记 `incomplete`，读取中止时记 `unavailable`，两者均返回非零退出码。
 
 ### 维护冻结图鉴
+
+需要连同原生标本、中文说明、控件属性、皮肤覆盖和开发索引一起核对时，运行 `pnpm run baseline:review --dry-run`。此命令可带 `--source`。演练会写入 `dist/baseline/candidate/` 及 `dist/baseline/update.md`、`update.json`，保留已采用的图鉴资料。候选目录下的 `diff.md`、`audit.md` 和 `dist/preview/` 可按需查阅，与日常交付清单分开。
+
+- `review` 表示存在需人工核对的图鉴资料。跨包同名控件的标本归属、中文说明、交互例子和来源许可仍由作者确认。这些记录不影响日常皮肤更新。
+- `ready` 表示候选满足采用条件。去掉 `--dry-run` 重新核对，通过后整组更新 `native/source.json`、`native/data/` 下的控件、词元与构建映射、`packages/ui/foundation-tokens.ts`、`dist/reference/dsh-native-components.json` 及两份图鉴。`updated` 和 `unchanged` 分别表示已采用和无变化。
+- `incomplete`、`unavailable` 或 `failed` 表示本次核对中止，按本轮报告排查输入或生成问题。
 
 [来源记录](native/source.json)保留 [liuke101/dsh-UIUX](https://github.com/liuke101/dsh-UIUX) 的固定提交和标本快照日期 `dshSourceDate`。尚未采用本机数据时 `dshVersion` 为 `null`，不能据日期推定 DSH 发行版。采用后由 `host` 另记安装包版本、构建提交和指纹。`preview:native` 只读取仓内资料。
 

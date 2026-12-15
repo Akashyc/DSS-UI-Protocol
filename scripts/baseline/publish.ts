@@ -4,14 +4,14 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /** 更新只在协议仓内写普通文件，拒绝经由链接或联接点写到其他位置。 */
-export function outputDirectory(root: URL, relative: string) {
+export function outputDirectory(root: URL, relative: string, create = true) {
   let path = fileURLToPath(root)
   for (const part of relative.split('/')) {
     if (!part || part === '.' || part === '..' || /[\\:]/u.test(part)) throw new Error('更新输出目录无效')
     path = join(path, part)
     const stat = lstatSync(path, { throwIfNoEntry: false })
-    if (!stat) mkdirSync(path)
-    else if (!stat.isDirectory()) throw new Error(`输出目录不是普通目录 ${relative}`)
+    if (stat && !stat.isDirectory()) throw new Error(`输出目录不是普通目录 ${relative}`)
+    if (!stat && create) mkdirSync(path)
   }
   return path
 }
