@@ -9,18 +9,22 @@ import { resolveSkin } from './skin-target.ts'
 
 const skin = await resolveSkin()
 const { id, directory, manifest } = skin
-const { hostEntry, define, adapter } = await prepareSkinBundle(new URL('../', import.meta.url), skin, 'plugin')
+const { hostEntry, define, adapter, settings, viewEntry } = await prepareSkinBundle(new URL('../', import.meta.url), skin, 'plugin')
 const name = `dsh-skin-${id}`
 const output = new URL(`../dist/plugins/${id}/`, import.meta.url)
 const version = manifest.version ?? JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version
 const inject = ['@deepseek-ai/dsh-client-ui-theme']
 if (adapter) inject.push('@deepseek-ai/dsh-client-modules')
+if (settings) inject.push('@deepseek-ai/dsh-client-ui-slots', '@deepseek-ai/dsh-client-ui-primitives')
 const client = await build({
   stdin: adapter
     ? {
         contents: `import { createSkinPlugin } from './client.ts'
         ${adapter.motion ? "import { installMotion } from './transitions.ts'" : ''}
-        export const factory = () => createSkinPlugin(${JSON.stringify(name)}, {...${JSON.stringify(adapter)}${adapter.motion ? ',installMotion' : ''}})`,
+        ${settings ? "import { openPreferences } from './preferences.ts'" : ''}
+        ${viewEntry ? `import { settingsView } from ${JSON.stringify(viewEntry)}` : ''}
+        const adapter = {...${JSON.stringify(adapter)}${adapter.motion ? ',installMotion' : ''}}
+        export const factory = () => createSkinPlugin(${JSON.stringify(name)}, adapter${settings ? `, slots => openPreferences(slots, ${JSON.stringify(name)}, ${JSON.stringify(manifest.name)}, { settings: ${JSON.stringify(settings)}, motion: adapter.motion }${viewEntry ? ', settingsView' : ''})` : ''})`,
         resolveDir: dirname(hostEntry)
       }
     : { contents: "export { default as factory } from './plugin.ts'", resolveDir: fileURLToPath(directory) },
@@ -33,7 +37,8 @@ const client = await build({
   metafile: true,
   minify: true,
   legalComments: 'inline',
-  external: ['react', 'react-dom'],
+  jsx: 'automatic',
+  external: ['react', 'react-dom', '@deepseek-ai/dsh-client-ui-primitives/client'],
   define,
   banner: { js: `window.__ModuleLoader__.load({id:${JSON.stringify(name)},factory(require){` },
   footer: { js: 'return skin.factory(require)}});' }

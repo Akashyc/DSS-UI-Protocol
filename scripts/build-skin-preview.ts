@@ -8,7 +8,7 @@ import { motionNotices } from './build-motion.ts'
 import { buildNativePreview } from './build-native-preview.ts'
 import type { SkinPreviewModule } from './preview/gallery-types.ts'
 import { prepareGallery, writeGallery, writeGalleryRecords, type Gallery } from './preview/prepare-gallery.ts'
-import { readSkinDefinition, resolveSkin } from './skin-target.ts'
+import { readSkinSource, resolveSkin } from './skin-target.ts'
 
 /** 旧图鉴由 preview.ts 识别，清单中的目录别名只决定输出位置。 */
 export async function buildSkinPreview(target?: Awaited<ReturnType<typeof resolveSkin>>) {
@@ -16,7 +16,7 @@ export async function buildSkinPreview(target?: Awaited<ReturnType<typeof resolv
   const { id, directory, manifest } = skin
   const previewDirectory = manifest.previewDirectory ?? id
   if (!existsSync(new URL('preview.ts', directory))) {
-    return buildNativePreview({ name: manifest.name, previewDirectory, definition: await readSkinDefinition(skin) })
+    return buildNativePreview({ name: manifest.name, previewDirectory, ...(await readSkinSource(skin)) })
   }
   const gallery = prepareGallery()
   const output = new URL(`../dist/preview/${previewDirectory}/`, import.meta.url)

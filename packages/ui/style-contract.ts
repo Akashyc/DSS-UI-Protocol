@@ -1,3 +1,4 @@
+import { isHex } from './color.ts'
 import { motionEffects, motionPresets, type MotionControl, type SkinMotion } from './motion.ts'
 import { styleParts, type StylePart, type StyleState } from './style-parts.ts'
 export type { StylePart } from './style-parts.ts'
@@ -47,7 +48,27 @@ export type SkinAction = Readonly<{
   exitEase?: ActionEase
 }>
 export type SkinActions = Readonly<Partial<Record<'feedback' | 'panel' | 'layout', SkinAction>>>
-export type SkinDefinition = Readonly<{ global?: SurfaceColors; rules: readonly SkinRule[]; actions?: SkinActions; motion?: SkinMotion }>
+type Choice = Readonly<{ label: string; value: string; dark?: string }>
+export type SkinParameter = Readonly<
+  { label: string } & (
+    | { type: 'palette'; default: string; options: readonly Choice[] }
+    | { type: 'color'; default: string; dark?: string }
+    | { type: 'range'; default: number; min: number; max: number; step: number }
+    | { type: 'switch'; default: boolean; bind?: 'motion.enabled' }
+    | { type: 'select'; default: string; options: readonly Choice[]; bind?: 'motion.preset' }
+    | { type: 'text'; default: string; maxLength: number; bind?: 'title' }
+  )
+>
+export type SkinParameters = Readonly<Record<string, SkinParameter>>
+export type SkinValue = SkinParameter['default']
+export type SkinValues = Readonly<Record<string, SkinValue>>
+export type SkinDefinition = Readonly<{
+  global?: SurfaceColors
+  rules: readonly SkinRule[]
+  actions?: SkinActions
+  motion?: SkinMotion
+  settings?: SkinParameters
+}>
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const isSingleColorPart = (part: unknown): part is SingleColorPart => typeof part === 'string' && Object.hasOwn(properties, part)
@@ -55,8 +76,121 @@ const isButtonVariant = (value: unknown): value is ButtonVariant => buttonVarian
 const color = /^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/iu
 const hasOnly = (item: Record<string, unknown>, keys: readonly string[]) => Object.keys(item).every((key) => keys.includes(key))
 
-function readColor(value: unknown, label: string): string {
-  if (typeof value !== 'string' || value !== value.trim() || !color.test(value)) throw new TypeError(`${label}只接受十六进制 CSS 颜色`)
+const named = (value: unknown): value is string => typeof value === 'string' && !!value.trim()
+
+/** 默认值、已存选择和自定义控件的输入走相同边界，不把文本或选项值拼进 CSS。 */
+export function isSkinValue(field: SkinParameter, value: unknown): value is SkinValue {
+  switch (field.type) {
+    case 'palette':
+    case 'select':
+      return field.options.some((option) => option.value === value)
+    case 'color':
+      return isHex(value)
+    case 'range': {
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < field.min || value > field.max) return false
+      const steps = (value - field.min) / field.step
+      return Math.abs(steps - Math.round(steps)) < 1e-8
+    }
+    case 'switch':
+      return typeof value === 'boolean'
+    case 'text':
+      return typeof value === 'string' && value.length <= field.maxLength
+  }
+}
+
+function readSettings(input: unknown): SkinParameters | undefined {
+  if (input === undefined) return
+  if (!record(input)) throw new TypeError('settings 应为参数表')
+  const fields: Record<string, SkinParameter> = {}
+  const bindings = new Set<string>()
+  for (const [key, item] of Object.entries(input)) {
+    const error = new TypeError(`皮肤参数 ${key} 的名称、类型或取值范围无效`)
+    if (!/^[a-zA-Z][\w-]*$/u.test(key) || Object.hasOwn(Object.prototype, key) || !record(item) || !named(item.label)) throw error
+    if (!['type', 'label', 'default'].every((name) => Object.hasOwn(item, name))) throw error
+    const { type, bind, min, max, step, maxLength, options, dark } = item
+    const allows = (...keys: string[]) => hasOnly(item, ['type', 'label', 'default', ...keys])
+    const data = { ...item }
+    switch (type) {
+      case 'color':
+        if (!allows('dark') || (dark !== undefined && !isHex(dark))) throw error
+        break
+      case 'palette':
+      case 'select': {
+        const palette = type === 'palette'
+        if (!(palette ? allows('options') : allows('options', 'bind')) || (bind !== undefined && bind !== 'motion.preset') || !Array.isArray(options))
+          throw error
+        const seen = new Set<string>()
+        data.options = Object.freeze(
+          Array.from(options, (option: unknown) => {
+            if (!record(option) || !named(option.label) || !named(option.value) || seen.has(option.value)) throw error
+            if (!hasOnly(option, palette ? ['label', 'value', 'dark'] : ['label', 'value'])) throw error
+            if (palette && (!isHex(option.value) || (option.dark !== undefined && !isHex(option.dark)))) throw error
+            if (bind && !motionPresets.some((preset) => preset === option.value)) throw error
+            seen.add(option.value)
+            return Object.freeze({ ...option })
+          })
+        )
+        break
+      }
+      case 'range':
+        if (
+          !allows('min', 'max', 'step') ||
+          typeof min !== 'number' ||
+          typeof max !== 'number' ||
+          typeof step !== 'number' ||
+          ![min, max, step].every(Number.isFinite) ||
+          min >= max ||
+          step <= 0 ||
+          step > max - min
+        )
+          throw error
+        break
+      case 'text':
+        if (
+          !allows('maxLength', 'bind') ||
+          (bind !== undefined && bind !== 'title') ||
+          typeof maxLength !== 'number' ||
+          !Number.isSafeInteger(maxLength) ||
+          maxLength < 1
+        )
+          throw error
+        break
+      case 'switch':
+        if (!allows('bind') || (bind !== undefined && bind !== 'motion.enabled')) throw error
+        break
+      default:
+        throw error
+    }
+    if (typeof bind === 'string') {
+      if (bindings.has(bind)) throw new TypeError(`皮肤参数重复绑定 ${bind}`)
+      bindings.add(bind)
+    }
+    const field = Object.freeze(data) as SkinParameter
+    if (!isSkinValue(field, field.default)) throw new TypeError(`皮肤参数 ${key} 默认值无效`)
+    fields[key] = field
+  }
+  return Object.keys(fields).length ? Object.freeze(fields) : undefined
+}
+
+export const skinVariable = (key: string, role: 'skin' | 'dark' | 'on' = 'skin') => `--dss-${role}-${key}`
+
+function readColor(value: unknown, label: string, settings?: SkinParameters, dark = false): string {
+  if (typeof value === 'string' && settings) {
+    const match = /^(?:(#[\da-f]+)\/)?\$([a-z][\w-]*)$/iu.exec(value)
+    if (match && Object.hasOwn(settings, match[2])) {
+      const [, base, key] = match
+      const field = settings[key]
+      if (base && field.type === 'color') return `var(${skinVariable(key, 'on')}, ${readColor(base, label)})`
+      if (base && field.type === 'range' && field.min >= 0 && field.max <= 100) {
+        return `color-mix(in srgb, ${readColor(base, label)}, transparent var(${skinVariable(key)}, ${field.default}%))`
+      }
+      if (!base && (field.type === 'color' || field.type === 'palette')) {
+        const alt = field.type === 'color' ? field.dark : field.options.find((option) => option.value === field.default)?.dark
+        return `var(${skinVariable(key, dark ? 'dark' : 'skin')}, ${dark && alt ? alt : field.default})`
+      }
+    }
+  }
+  if (typeof value !== 'string' || value !== value.trim() || !color.test(value)) throw new TypeError(`${label}应为十六进制 CSS 颜色或已声明的配色参数`)
   return value.toLowerCase()
 }
 
@@ -70,7 +204,7 @@ const propertyLimits: Partial<Record<StylePart | 'global', readonly string[]>> =
   'scroll.track': ['background']
 }
 
-function readLayer(value: unknown, label: string, part: StylePart | 'global'): ColorLayer {
+function readLayer(value: unknown, label: string, part: StylePart | 'global', settings?: SkinParameters, dark = false): ColorLayer {
   const keys = propertyLimits[part] ?? ['foreground', 'background', 'border', 'decoration', 'radius']
   if (!record(value) || !hasOnly(value, keys) || !Object.keys(value).length) throw new TypeError(`${label}包含未知样式或为空`)
   const layer: Record<string, string | number | false> = {}
@@ -79,20 +213,20 @@ function readLayer(value: unknown, label: string, part: StylePart | 'global'): C
     else if (key === 'radius') {
       if (typeof item !== 'number' || !Number.isFinite(item) || item < 0 || item > 999) throw new TypeError(`${label}的圆角应为 0 至 999 像素`)
       layer[key] = item
-    } else layer[key] = readColor(item, `${label} ${key}`)
+    } else layer[key] = readColor(item, `${label} ${key}`, settings, dark)
   }
   return Object.freeze(layer)
 }
 
-function readColors({ light, dark }: Record<string, unknown>, label: string, part: StylePart | 'global'): SurfaceColors {
+function readColors({ light, dark }: Record<string, unknown>, label: string, part: StylePart | 'global', settings?: SkinParameters): SurfaceColors {
   if (light === undefined && dark === undefined) throw new TypeError(`${label}缺少亮色或暗色配色`)
   return Object.freeze({
-    ...(light === undefined ? {} : { light: readLayer(light, `${label}亮色`, part) }),
-    ...(dark === undefined ? {} : { dark: readLayer(dark, `${label}暗色`, part) })
+    ...(light === undefined ? {} : { light: readLayer(light, `${label}亮色`, part, settings) }),
+    ...(dark === undefined ? {} : { dark: readLayer(dark, `${label}暗色`, part, settings, true) })
   })
 }
 
-function readRule(item: unknown, index: number): SkinRule {
+function readRule(item: unknown, index: number, settings?: SkinParameters): SkinRule {
   const label = `第 ${index + 1} 条规则`
   if (!record(item)) throw new TypeError(`${label}必须是对象`)
   const { part, state, variant, scene, property, value } = item
@@ -102,7 +236,7 @@ function readRule(item: unknown, index: number): SkinRule {
     property === properties[part].property &&
     (state === undefined || state === properties[part].state)
   ) {
-    return Object.freeze({ part, property, value: readColor(value, label), ...(state === undefined ? {} : { state }) }) as SkinRule
+    return Object.freeze({ part, property, value: readColor(value, label, settings), ...(state === undefined ? {} : { state }) }) as SkinRule
   }
   if (typeof part !== 'string' || !Object.hasOwn(styleParts, part)) throw new TypeError(`${label}的部位不受支持`)
   if (
@@ -118,7 +252,7 @@ function readRule(item: unknown, index: number): SkinRule {
     ...(variant === undefined ? {} : { variant }),
     ...(state === undefined ? {} : { state }),
     ...(scene === undefined ? {} : { scene }),
-    ...readColors(item, label, part as StylePart)
+    ...readColors(item, label, part as StylePart, settings)
   }) as SurfaceStyle
 }
 
@@ -203,25 +337,29 @@ export function defineSkin(input: unknown): SkinDefinition {
   if (record(input) && definitions.has(input)) return input as SkinDefinition
   if (
     !record(input) ||
-    !hasOnly(input, ['global', 'rules', 'actions', 'motion']) ||
+    !hasOnly(input, ['global', 'rules', 'actions', 'motion', 'settings']) ||
     !((Object.hasOwn(input, 'rules') && Array.isArray(input.rules)) || (input.rules === undefined && input.motion !== undefined)) ||
     (input.motion !== undefined && !Object.hasOwn(input, 'motion'))
   ) {
-    throw new TypeError('皮肤声明应包含 rules 数组或 motion，可选 global 和 actions')
+    throw new TypeError('皮肤声明应包含 rules 数组或 motion，可选 global、actions 和 settings')
   }
   const { global } = input
+  const settings = readSettings(input.settings)
+  if (settings && input.motion === undefined && Object.values(settings).some((field) => 'bind' in field && field.bind?.startsWith('motion.')))
+    throw new TypeError('绑定动效参数需先声明 motion')
   if (global !== undefined && (!record(global) || !hasOnly(global, ['light', 'dark']))) throw new TypeError('全局配色只支持 light 和 dark')
   const seen = new Set<string>()
   const rules = Array.from(input.rules ?? [], (item: unknown, index): SkinRule => {
-    const rule = readRule(item, index)
+    const rule = readRule(item, index, settings)
     const key = rule.property ? [rule.part, undefined, rule.state, undefined].join('/') : [rule.part, rule.variant, rule.state, rule.scene].join('/')
     if (seen.has(key)) throw new TypeError(`重复的样式规则：${key}`)
     seen.add(key)
     return rule
   })
   const definition = Object.freeze({
-    ...(global === undefined ? {} : { global: readColors(global, '全局', 'global') }),
+    ...(global === undefined ? {} : { global: readColors(global, '全局', 'global', settings) }),
     rules: Object.freeze(rules),
+    ...(settings && { settings }),
     ...(input.motion === undefined ? {} : { motion: readMotion(input.motion) }),
     ...(input.actions === undefined ? {} : { actions: readActions(input.actions) })
   })

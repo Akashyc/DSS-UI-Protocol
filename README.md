@@ -2,7 +2,7 @@
 
 本仓包含 DeepSeek Harness（DSH）的皮肤组件库、动效和「探索鲸影」插件。版本见[项目清单](package.json)和[更新日志](CHANGELOG.md)。
 
-[准备环境](#准备环境) · [双栏对照](#双栏对照) · [构建皮肤组件库](#构建皮肤组件库) · [使用组件库](#使用皮肤组件库) · [构建 DSH 皮肤插件](#构建-dsh-皮肤插件)
+[准备环境](#准备环境) · [双栏对照](#双栏对照) · [皮肤设置](#皮肤设置与自动保存) · [构建皮肤组件库](#构建皮肤组件库) · [使用组件库](#使用皮肤组件库) · [构建 DSH 皮肤插件](#构建-dsh-皮肤插件)
 
 本版 GitHub Release 提供源码，未附加预编译插件。已有构建好的 Bundle 时，直接在 DSH 中选择整个插件目录即可。
 
@@ -80,6 +80,53 @@ export default defineSkin({
   rules: [...theme.rules, { part: 'button.surface', variant: 'primary', state: 'hover', scene: 'dialog.actions', light: { background: false } }]
 })
 ```
+
+### 皮肤设置与自动保存
+
+在双栏页点「皮肤设置」，试调右栏的主按钮和文字配色。切到「特殊组件 → 会话输入」调面板透明度。临时选择只留在本页，刷新即复原。「动效调试」仍以构建时的预设为起点。
+
+在 [theme.json](packages/skins/my-skin/theme.json) 加入 `settings` 即可生成设置页。省略它或留空时没有设置入口。比如只让用户修改主按钮底色，可以这样写。
+
+```json
+{
+  "settings": { "accent": { "type": "color", "label": "主题色", "default": "#087568", "dark": "#37c5ad" } },
+  "rules": [
+    {
+      "part": "button.surface",
+      "variant": "primary",
+      "light": { "background": "$accent", "foreground": "#ffffff/$accent", "radius": 10 },
+      "dark": { "background": "$accent", "foreground": "#042f2e/$accent", "radius": 10 }
+    }
+  ]
+}
+```
+
+键名由作者指定，以字母开头，可含数字、下划线和短横线。每项填写 `type`、显示名 `label` 和默认值 `default`。`$accent` 引用该项，名称区分大小写。以 [示例皮肤](packages/skins/my-skin/theme.json) 的六项为例。
+
+| 参数类型       | 作者填写                                                             | 作用与保存时机                                                                                         |
+| -------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `palette` 色板 | `options` 每项含 `label` 和六位十六进制颜色 `value`，可加暗色 `dark` | 选中即保存，所有 `$palette` 配色同步变化。                                                             |
+| `color` 主题色 | 六位十六进制颜色，可加暗色默认值 `dark`                              | 调色时实时显示，选定后保存。`#ffffff/$accent` 在默认时用白字，改色后随底色选择对比度更高的黑字或白字。 |
+| `range` 滑块   | `min`、`max`、`step` 限定范围和步长                                  | `#fbfffe/$transparency` 表示从原色向透明过渡的百分比，范围限于 0 至 100。松手后保存。                  |
+| `switch` 开关  | 布尔值，`bind: "motion.enabled"`                                     | 立即保存。关闭时使用即时过渡，保留已选预设。                                                           |
+| `select` 下拉  | `options` 含 `label` 和 `value`，`bind: "motion.preset"`             | 选择[过渡预设](#公共动效)后立即保存。两项动效绑定都需要先声明 `motion`。                               |
+| `text` 输入框  | `maxLength` 限制字数，`bind: "title"`                                | 只修改设置标题和右栏标题。输入中实时显示，回车或结束输入后保存。                                       |
+
+**替换控件或整页**　在 `index.ts` 的皮肤定义旁具名导出 `settingsView`。例如，用下面的按钮替换示例的开关。自定义整页时改用 `Page` 组件，接收 `fields`、`values`、`title`、`change(key, value)`、`finish(key)` 和 `reset()`。两种入口都用 `change` 校验和试调，连续调整的控件在操作完成时调用 `finish`。
+
+```ts
+import { createElement } from 'react'
+
+import type { SkinSettingsView } from '../../ui/index.ts'
+
+export const settingsView: SkinSettingsView = {
+  controls: {
+    enabled: ({ value, change }) => createElement('button', { type: 'button', onClick: () => change(!value) }, value ? '关闭动效' : '开启动效')
+  }
+}
+```
+
+**接入组件库**　从 [公共入口](packages/ui/index.ts) 导入 `validateSkinSettings(skin.settings, saved)` 补齐默认值，或直接调用 `applySkinSettings(skin, saved)` 获取校验后的 `values`、容器 CSS 变量 `variables`、`motion` 和 `title`。要复用自动保存，调用 `createSkinSettings(skin, saved, save)`。用 `getSnapshot()` 读取初始状态，`subscribe` 订阅变化，`unsaved` 列出写入失败的键。接入方按皮肤读取 `saved`，用 `save(values)` 写入整份选择，失败时抛错或拒绝 Promise。
 
 ## 构建皮肤组件库
 
@@ -203,6 +250,8 @@ pnpm run build:plugin my-skin
 [打包器](scripts/build-skin-plugin.ts)读取作品版本，按[公共适配规则](packages/ui/dsh/catalog.ts)核对本机安装包，生成 `dist/plugins/my-skin/`。目录内含宿主与客户端入口、包清单、Cordis 补丁、图标、中英文元数据、许可文件和可选的 `assets/`。无需手写 `plugin.ts` 或 `dsh/parts.json`，也无需先构建组件库。
 
 **在 DSH 里查看**　添加本地 Bundle 时，选择包含 `package.json` 和 `cordis.patch.yml` 的整个 `dist/plugins/my-skin/` 目录。启用「示例皮肤」后，先看输入卡和模型菜单，再分别悬停插件页的「添加插件」和「设置 → 模型」里的「保存」。两处浅色时为青绿色，深色时为薄荷绿。无需点击保存。停用后检查原生外观是否恢复。
+
+**在「设置 → 示例皮肤」调整**　选择立即生效，滑块和输入框只保存最后的有效值。插件按皮肤 ID 在当前 DSH 的本地存储中保留选择，停用再启用会自动读取。「恢复默认设置」只重置这款皮肤。保存失败时显示未保存的项目，下一次成功写入会一并保存。
 
 **生效范围**　[适配表](packages/ui/dsh/targets.ts)识别部位和状态，[模块签名](packages/ui/dsh/modules.ts)用于核对原生样式。宿主启动或插件启用时会核对 DSH 的构建标识。标识缺失或与目标不符时保留原生外观。单个样式模块无法确认时，只跳过依赖它的规则。
 

@@ -32,12 +32,22 @@ async function notices(metafile: Metafile) {
 }
 
 /** 编译为可直接从磁盘打开的单页，不请求宿主服务或额外资源。 */
-export async function buildNativePreview(skin?: { name: string; previewDirectory: string; definition: SkinDefinition }) {
+export async function buildNativePreview(skin?: { name: string; previewDirectory: string; definition: SkinDefinition; viewEntry?: string }) {
   const name = skin?.name ?? '原生组件'
   const directory = skin?.previewDirectory ?? 'native'
   const sheets = skin ? Object.entries(skinModules({ ...skin.definition, motion: skin.definition.motion ?? { preset: 'instant' } })) : []
   const imports = sheets.map(([name, ref]) => `import css_${name} from ${JSON.stringify(`${ref.package}/${ref.file}`)}`).join('\n')
   const bindings = sheets.map(([name]) => `${name}:css_${name}`).join(',')
+  const settings = skin?.definition.settings
+  const preferences = settings
+    ? `
+    import { createSkinSettings } from './packages/ui/settings.ts'
+    import { createSettingsPage } from './packages/ui/dsh/settings.tsx'
+    ${skin.viewEntry ? `import { settingsView } from ${JSON.stringify(skin.viewEntry)}` : ''}
+    const store = createSkinSettings(definition)
+    const Page = createSettingsPage(process.env.DSS_PREVIEW_NAME, definition.settings, store${skin.viewEntry ? ', settingsView' : ''})
+  `
+    : ''
   const { outputFiles, metafile } = await build({
     absWorkingDir: root,
     stdin: {
@@ -48,11 +58,17 @@ export async function buildNativePreview(skin?: { name: string; previewDirectory
         import { installIconSprite } from '@deepseek-ai/dsh-client-ui-theme/src/client/icon-sprite.ts'
         import { mount } from './scripts/preview/native/client.tsx'
         ${imports}
-        ${skin ? `import { installSkin } from './scripts/preview/native/skin.ts'` : ''}
+        ${
+          skin
+            ? `import { installSkin } from './scripts/preview/native/skin.ts'
+        const definition = ${JSON.stringify(skin.definition)}`
+            : ''
+        }
+        ${preferences}
         mount(host => {
           installThemeStyles(host)
           installIconSprite(host)
-        }${skin ? `, (motion) => installSkin(${JSON.stringify(skin.definition)}, {${bindings}}, motion), ${JSON.stringify(skin.definition.motion ?? { preset: 'instant' })}` : ''})
+        }${skin ? `, (debug, selection) => installSkin(definition, {${bindings}}, debug, selection), definition.motion ?? { preset: 'instant' }${settings ? ', {store, Page}' : ''}` : ''})
       `
     },
     plugins: skin ? [nativeSources, comparisonSources] : [nativeSources],

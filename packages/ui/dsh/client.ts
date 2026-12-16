@@ -1,16 +1,19 @@
+import { variableSheet, type SkinSettings } from '../settings.ts'
 import type { prepareStyles } from './catalog.ts'
+import type { openPreferences } from './preferences.ts'
 
 type Styles = ReturnType<typeof prepareStyles>
 type Adapter = Styles & { hostKey: string; installMotion?: typeof import('./transitions.ts').installMotion }
 type Sheet = Styles['sheets'][number]
 type Client = {
+  slots: Parameters<typeof openPreferences>[0]
   theme: { overrideTokens(source: string, values: Styles['overrides']): () => void }
   modules: { activeRecords(): Iterable<{ ownerId: string }> }
   effect(mount: () => () => void): unknown
 }
 
 /** DSH 在 head 中按包和路径维护样式表。只检查发生变化的表，控件增删和状态交给 CSS。 */
-function mountStyles(ctx: Client, adapter: Adapter) {
+function mountStyles(ctx: Client, adapter: Adapter, settings?: SkinSettings) {
   const style = document.createElement('style')
   const matched = new Set<string>()
   let release: (() => void) | undefined
@@ -42,6 +45,22 @@ function mountStyles(ctx: Client, adapter: Adapter) {
     }
   }
 
+  const variables = document.createElement('style')
+  let motion = adapter.motion
+  function animate() {
+    release?.()
+    release = motion && active.length ? adapter.installMotion?.(motion, active) : undefined
+  }
+  function applySettings() {
+    if (!settings) return
+    const current = settings.getSnapshot()
+    const css = variableSheet(current)
+    if (variables.textContent !== css) variables.textContent = css
+    if (motion?.preset !== current.motion?.preset) {
+      motion = current.motion
+      animate()
+    }
+  }
   function update(changed: Iterable<Sheet>) {
     const owners = new Set(Array.from(ctx.modules.activeRecords(), (record) => record.ownerId))
     for (const sheet of changed) match(sheet, owners)
@@ -52,9 +71,8 @@ function mountStyles(ctx: Client, adapter: Adapter) {
     if (adapter.motion && adapter.installMotion) {
       const next = adapter.bindings!.filter(({ requires }) => requires.every((key) => matched.has(key)))
       if (active.length !== next.length || next.some((binding, i) => binding !== active[i])) {
-        release?.()
         active = next
-        release = next.length ? adapter.installMotion(adapter.motion, next) : undefined
+        animate()
       }
     }
     if (style.textContent === css) return
@@ -63,8 +81,12 @@ function mountStyles(ctx: Client, adapter: Adapter) {
     else if (!style.isConnected) document.head.append(style)
   }
 
+  if (settings) {
+    applySettings()
+    document.head.append(variables)
+  }
+  const stop = settings?.subscribe(applySettings)
   update(adapter.sheets)
-  if (!adapter.sheets.length) return () => style.remove()
 
   const observer = new MutationObserver((records) => {
     const changed = new Set<Sheet>()
@@ -84,29 +106,34 @@ function mountStyles(ctx: Client, adapter: Adapter) {
     }
     if (changed.size) update(changed)
   })
-  observer.observe(document.head, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-    attributeFilter: ['data-plugin', 'data-path'],
-    attributeOldValue: true
-  })
+  if (adapter.sheets.length)
+    observer.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributeFilter: ['data-plugin', 'data-path'],
+      attributeOldValue: true
+    })
   return () => {
     observer.disconnect()
+    stop?.()
+    settings?.finish()
+    variables.remove()
     release?.()
     style.remove()
   }
 }
 
-export function createSkinPlugin(name: string, adapter: Adapter) {
+export function createSkinPlugin(name: string, adapter: Adapter, preferences?: (slots: Client['slots']) => SkinSettings) {
   return {
-    inject: ['theme', 'modules'],
+    inject: ['theme', 'modules', ...(preferences ? ['slots'] : [])],
     apply(ctx: Client, config?: { hostBuild?: { get(): unknown } }) {
       const initial = (globalThis as { __DSS_DSH_BUILD__?: unknown }).__DSS_DSH_BUILD__
       const current = config?.hostBuild?.get()
       if ((initial ?? current) !== adapter.hostKey || (current !== undefined && current !== adapter.hostKey)) return
+      const settings = preferences?.(ctx.slots)
       if (Object.keys(adapter.overrides).length) ctx.effect(() => ctx.theme.overrideTokens(name, adapter.overrides))
-      if (adapter.styles.length || adapter.motion) ctx.effect(() => mountStyles(ctx, adapter))
+      if (adapter.styles.length || adapter.motion || settings) ctx.effect(() => mountStyles(ctx, adapter, settings))
     }
   }
 }

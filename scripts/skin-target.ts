@@ -1,4 +1,5 @@
 import { readFile, readdir, stat } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 
 import { defineSkin } from '../packages/ui/index.ts'
 
@@ -50,7 +51,7 @@ export async function resolveSkin(args = process.argv.slice(2)) {
 }
 
 /** 代码入口决定是否读取配置。入口内部依赖缺失时保留原始错误，不回退到配置。 */
-export async function readSkinDefinition({ id, directory, manifest }: Awaited<ReturnType<typeof resolveSkin>>) {
+export async function readSkinSource({ id, directory, manifest }: Awaited<ReturnType<typeof resolveSkin>>) {
   for (const key of ['version', 'author'] as const) {
     if (typeof manifest[key] !== 'string' || !manifest[key].trim()) throw new Error(`${id}/skin.json 的 ${key} 不能为空。`)
   }
@@ -60,7 +61,17 @@ export async function readSkinDefinition({ id, directory, manifest }: Awaited<Re
   })
   if (code) {
     const module = await import(entry.href)
-    return defineSkin(module.default ?? module.skin)
+    const definition = defineSkin(module.default ?? module.skin)
+    const view = module.settingsView
+    if (view !== undefined) {
+      if (!definition.settings || !view || typeof view !== 'object' || !(view.Page || view.controls))
+        throw new TypeError(`${id} 的 settingsView 需要已声明的参数和 Page 或 controls`)
+      if (view.Page !== undefined && typeof view.Page !== 'function') throw new TypeError(`${id} 的 Page 应为组件`)
+      for (const [key, component] of Object.entries(view.controls ?? {})) {
+        if (!Object.hasOwn(definition.settings, key) || typeof component !== 'function') throw new TypeError(`${id} 的自定义设置控件 ${key} 无效`)
+      }
+    }
+    return { definition, viewEntry: view ? fileURLToPath(entry) : undefined }
   }
-  return defineSkin(JSON.parse(await readFile(new URL('theme.json', directory), 'utf8')))
+  return { definition: defineSkin(JSON.parse(await readFile(new URL('theme.json', directory), 'utf8'))), viewEntry: undefined }
 }

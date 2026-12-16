@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { skinModules, prepareStyles, themeColors } from '../../packages/ui/dsh/catalog.ts'
-import { readSkinDefinition, type resolveSkin } from '../skin-target.ts'
+import { readSkinSource, type resolveSkin } from '../skin-target.ts'
 import { paths, readDelivery } from './delivery.ts'
 import { nativeBaseline, scanNative } from './native.ts'
 import { outputDirectory } from './publish.ts'
@@ -15,7 +15,7 @@ const buildKey = (digests: string[]) => createHash('sha256').update(digests.join
 
 /** 与预览读取同一个定义。只解析本次需要的官方包，不要求作者先生成旧图鉴或整批交付文件。 */
 async function prepareAdapter(skin: Skin) {
-  const definition = await readSkinDefinition(skin)
+  const { definition, viewEntry } = await readSkinSource(skin)
   const needs = { modules: skinModules(definition), tokens: Object.values(themeColors), together: [] }
   const owners = new Set(Object.values(needs.modules).map((sheet) => sheet.package))
   owners.add('@deepseek-ai/dsh-client-ui-theme')
@@ -34,13 +34,14 @@ async function prepareAdapter(skin: Skin) {
   const [{ mapping, unavailable }] = prepareSkins(baseline, [{ id: skin.id, name: skin.manifest.name, skinVersion, needs }]).skins
   for (const { part, reason } of unavailable) console.warn(`${part} 沿用原生样式：${reason}`)
   const hostKey = buildKey(scan.metadata.map((file) => file.sha256))
-  return { hostKey, ...prepareStyles(definition, mapping) }
+  return { adapter: { hostKey, ...prepareStyles(definition, mapping) }, settings: definition.settings, viewEntry }
 }
 
 export async function prepareSkinBundle(root: URL, skin: Skin, target: 'library' | 'plugin' = 'library') {
   const hostEntry = join(fileURLToPath(root), 'packages/ui/dsh/host.ts')
   if (target === 'plugin' && !lstatSync(new URL('plugin.ts', skin.directory), { throwIfNoEntry: false })) {
-    return { hostEntry, adapter: await prepareAdapter(skin) }
+    const { adapter, settings, viewEntry } = await prepareAdapter(skin)
+    return { hostEntry, adapter, settings, viewEntry }
   }
 
   // 已有自定义入口的作品继续使用原来的交付校验。

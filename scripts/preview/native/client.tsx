@@ -1,9 +1,10 @@
 import { IconLayersOutlineRegular, SegmentedTabs, Switch, type SegmentedTab } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { FONT_SIZE_SPECS } from '@deepseek-ai/dsh-client-ui-theme/src/theme-settings.ts'
-import { useInsertionEffect, useLayoutEffect, useState, type ComponentType } from 'react'
+import { memo, useInsertionEffect, useLayoutEffect, useState, useSyncExternalStore, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import type { SkinMotion } from '../../../packages/ui/motion.ts'
+import { variableSheet, type SkinAppearance, type SkinSettings } from '../../../packages/ui/settings.ts'
 import { basePages, Visuals } from './basics.tsx'
 import { Comparison, keepLocalFocus, type PaneWindow, type Tone } from './comparison.tsx'
 import { ComposerViews } from './composer.tsx'
@@ -36,12 +37,24 @@ function useTheme(dark: boolean) {
   }, [dark])
 }
 
-function Pane({ scene, state, skin, debug }: { scene: Scene; state: SceneState; skin?: InstallSkin; debug?: DebugView }) {
+const Pane = memo(function Pane({
+  scene,
+  state,
+  skin,
+  debug,
+  appearance
+}: {
+  scene: Scene
+  state: SceneState
+  skin?: InstallSkin
+  debug?: DebugView
+  appearance?: SkinAppearance
+}) {
   const [dark] = useSampleState('dark', false)
   const [tone] = useSampleState<Tone>('tone', 'default')
   useTheme(dark)
   useInsertionEffect(() => keepLocalFocus(state), [state])
-  useInsertionEffect(() => (debug ? undefined : skin?.()), [skin, !!debug])
+  useInsertionEffect(() => (debug ? undefined : skin?.(undefined, appearance?.motion)), [skin, !!debug, appearance?.motion?.preset])
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
   }, [])
@@ -56,13 +69,20 @@ function Pane({ scene, state, skin, debug }: { scene: Scene; state: SceneState; 
   const pages: Record<string, ComponentType> = groups[scene.group]
   const Page = pages[scene.name]
   return (
-    <main className="catalog sample-page" aria-label={scene.name}>
-      <Page />
-    </main>
+    <>
+      {appearance && <style>{variableSheet(appearance)}</style>}
+      <main className="catalog sample-page" aria-label={scene.name}>
+        <Page />
+      </main>
+    </>
   )
-}
+})
 
-function NativePage({ config }: { config?: SkinMotion }) {
+type Preferences = { store: SkinSettings; Page: ComponentType }
+const standalone = () => () => {}
+function NativePage({ config, preferences }: { config?: SkinMotion; preferences?: Preferences }) {
+  const [showSettings, setShowSettings] = useState(false)
+  const appearance = useSyncExternalStore(preferences?.store.subscribe ?? standalone, () => preferences?.store.getSnapshot())
   const compare = !!config
   const [debug, setDebug] = useState(false)
   const [dark, setDark] = useState(false)
@@ -102,6 +122,11 @@ function NativePage({ config }: { config?: SkinMotion }) {
           />
         )}
         <div className="mode">
+          {preferences && !debug && (
+            <button type="button" className="motion-entry" aria-expanded={showSettings} onClick={() => setShowSettings(!showSettings)}>
+              皮肤设置
+            </button>
+          )}
           {compare && (
             <button type="button" className="motion-entry" aria-pressed={debug} onClick={() => setDebug(!debug)}>
               {debug ? '返回组件' : '动效调试'}
@@ -111,6 +136,7 @@ function NativePage({ config }: { config?: SkinMotion }) {
           <Switch label="深色" checked={dark} onChange={setDark} />
         </div>
       </header>
+      {preferences && showSettings && !debug && <preferences.Page />}
       {debug && config ? (
         <MotionLab current={config} dark={dark} />
       ) : (
@@ -125,7 +151,7 @@ function NativePage({ config }: { config?: SkinMotion }) {
             </nav>
           )}
           {compare ? (
-            <Comparison scene={{ group, name }} dark={dark} tone={tone} setTone={setTone} />
+            <Comparison scene={{ group, name }} dark={dark} tone={tone} setTone={setTone} appearance={appearance} />
           ) : (
             <main key={name}>
               <h2>{name}</h2>
@@ -144,7 +170,7 @@ type ThemeHost = {
 }
 
 /** 官方主题只需随文档安装和释放。切换明暗时使用同一套默认图标。 */
-export function mount(install: (host: ThemeHost) => void, installSkin?: InstallSkin, config?: SkinMotion) {
+export function mount(install: (host: ThemeHost) => void, installSkin?: InstallSkin, config?: SkinMotion, preferences?: Preferences) {
   const cleanups: Array<() => void> = []
   install({
     effect: (start) => cleanups.push(start()),
@@ -156,15 +182,15 @@ export function mount(install: (host: ThemeHost) => void, installSkin?: InstallS
   const root = createRoot(document.getElementById('root')!)
   if (installSkin && document.documentElement.hasAttribute('data-preview-pane')) {
     const pane: PaneWindow = window
-    pane.showScene = ({ scene, state, debug }, skinned) => {
+    pane.showScene = ({ scene, state, debug, appearance }, skinned) => {
       root.render(
         <SceneContext.Provider key={scene.name} value={state}>
-          <Pane scene={scene} state={state} skin={skinned || debug ? installSkin : undefined} debug={debug} />
+          <Pane scene={scene} state={state} skin={skinned || debug ? installSkin : undefined} debug={debug} appearance={appearance} />
         </SceneContext.Provider>
       )
     }
   } else {
-    root.render(<NativePage config={config} />)
+    root.render(<NativePage config={config} preferences={preferences} />)
   }
   window.addEventListener('pagehide', (event) => {
     if (event.persisted) return

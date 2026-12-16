@@ -7,7 +7,7 @@ import { dismissAt, replaceAt, type Timeline, type Trial } from './timeline.ts'
 import { Frame } from './workspace.tsx'
 
 export type DebugView = { timeline: Timeline; config: SkinMotion }
-export type InstallSkin = (config?: SkinMotion) => () => void
+export type InstallSkin = (config?: SkinMotion, selection?: SkinMotion) => () => void
 type Pose = { value: number; closing?: 'dismiss' | 'replace'; key: number }
 const tabItems = ['文件', '变更', '历史'].map((label, value) => ({ label, value: String(value), id: `motion-tab-${value}`, panelId: `motion-panel-${value}` }))
 const fileMenu = [

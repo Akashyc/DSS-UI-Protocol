@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useState, type SyntheticEvent } from 'react'
 
 import type { SkinMotion } from '../../../packages/ui/motion.ts'
+import type { SkinAppearance } from '../../../packages/ui/settings.ts'
 import { comparisonDocument } from '../specimen-page.ts'
 import type { Scene } from './client.tsx'
 import type { DebugView } from './motion-demo.tsx'
@@ -9,14 +10,28 @@ import { presetNames } from './timeline.ts'
 
 import './comparison.css'
 
-type View = { scene: Scene; state: SceneState; debug?: DebugView }
+type View = { scene: Scene; state: SceneState; debug?: DebugView; appearance?: SkinAppearance }
 type Debug = { timeline: DebugView['timeline']; current: SkinMotion; draft: SkinMotion; exit: boolean }
 export type PaneWindow = Window & { showScene?: (view: View, skinned: boolean) => void }
 const tones = { default: '默认', jade: '青色', sand: '暖色' }
 export type Tone = keyof typeof tones
 
 /** 两栏各启动一次。切换场景时卸载旧实例，切换明暗和底色时保留交互状态。 */
-export function Comparison({ scene, dark, tone, setTone, debug }: { scene: Scene; dark: boolean; tone?: Tone; setTone?: (tone: Tone) => void; debug?: Debug }) {
+export function Comparison({
+  scene,
+  dark,
+  tone,
+  setTone,
+  debug,
+  appearance
+}: {
+  scene: Scene
+  dark: boolean
+  tone?: Tone
+  setTone?: (tone: Tone) => void
+  debug?: Debug
+  appearance?: SkinAppearance
+}) {
   const { group, name } = scene
   const caption = (skin: SkinMotion) =>
     debug && (
@@ -34,9 +49,9 @@ export function Comparison({ scene, dark, tone, setTone, debug }: { scene: Scene
   const display = useCallback(
     (frame: PaneWindow, skinned: boolean) => {
       const trial = debug && { timeline: debug.timeline, config: skinned ? debug.draft : debug.current }
-      frame.showScene?.({ ...view, debug: trial }, skinned)
+      frame.showScene?.({ ...view, debug: trial, appearance: skinned ? appearance : undefined }, skinned)
     },
-    [view, debug]
+    [view, debug, appearance]
   )
   useLayoutEffect(() => {
     for (const [frame, skinned] of panes) display(frame, skinned)
@@ -65,7 +80,7 @@ export function Comparison({ scene, dark, tone, setTone, debug }: { scene: Scene
       </section>
       <section>
         <header>
-          <h2>{debug ? '调整方案' : process.env.DSS_PREVIEW_NAME}</h2>
+          <h2>{debug ? '调整方案' : appearance?.title || process.env.DSS_PREVIEW_NAME}</h2>
           {debug && caption(debug.draft)}
           {setTone && (
             <div role="group" aria-label="换肤栏底色" className="preview-tones">
