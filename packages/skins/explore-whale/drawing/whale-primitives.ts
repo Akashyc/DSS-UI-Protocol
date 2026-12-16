@@ -292,12 +292,11 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
   const modelCancel = `${editorFooter} > ${modelSecondary}`
   const danger = `${modal} ${primaryButton}${host.part('CustomServers.dangerButton', 'PluginManagerPage.dangerButton')}`
   const uninstall = `${outline}${host.part('PluginManagerPage.danger')}:is([data-plugin-panel] ${host.part('PluginManagerPage.detailActions')} *)`
-  const archive = `${outline}${host.part('WorkspaceBrowser.deleteAction')}`
-  // 只识别单项任务确认框。保留规则页的取消、保存和任务管理页的批量清理语义。
+  const destructiveOutline = `${outline}${host.part('WorkspaceBrowser.deleteAction', 'TaskManagerPage.deleteButton', 'CustomServers.danger')}`
+  // 批量清理没有单项任务的提示段。只有单项确认才通过相邻按钮补充识别。
   const taskDialog = `${modal}${dialogCard}${host.part('TaskManagerPage.confirmDialog')}:has(> div${host.part('TaskManagerPage.confirmContent')} p${host.part('TaskManagerPage.confirmPrompt')})`
   const taskActions = `${taskDialog} > ${host.part('Modal.footer')} > div${host.part('TaskManagerPage.confirmActions')}`
-  const taskDelete = `${taskActions} > ${sharedButton}${host.part('TaskManagerPage.deleteButton')},
-  ${taskActions} > button[data-modal-autofocus]:first-child + ${sharedButton}:last-child`
+  const taskDelete = `${taskActions} > button[data-modal-autofocus]:first-child + ${sharedButton}:last-child`
   // 只在相邻模态框内有归档活动列表时接入。
   const archiveActivity = `ul${host.part('WorkspaceBrowser.archiveActivity')}`
   const archiveCard = `${dialogCard}${host.part('Modal.dialog')}:not([data-shortcut-modal])${outsideLocal}`
@@ -316,7 +315,7 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
     primary: `:where(button):is(${primaryButton},${modelSubmit},${settingsSaveButton})`,
     outline: `:where(button):is(${outline},${documentAction},${settingsShortcutButton},${modelAdd},${providerAdd})`,
     toolbar: `${mainButton}${toolbarPart}`,
-    danger: `:where(button):is(${danger},${modelRemove},${archive},${taskDelete},${uninstall})`
+    danger: `:where(button):is(${danger},${modelRemove},${destructiveOutline},${taskDelete},${uninstall})`
   }
 
   // 反馈类别仍是可选标签，不服从文字操作按钮的尺寸与描边。

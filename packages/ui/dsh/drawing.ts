@@ -4,6 +4,9 @@ import type { SkinValues } from '../style-contract.ts'
 // 普通按钮的装饰与专属绘制共用同一组危险操作和组合按钮排除条件。
 export const exclusions = [
   'CustomServers.dangerButton',
+  'CustomServers.danger',
+  'TaskManagerPage.deleteButton',
+  'WorkspaceBrowser.deleteAction',
   'PluginManagerPage.dangerButton',
   'PluginManagerPage.danger',
   'ModelsSection.dangerButton',

@@ -5,11 +5,10 @@ import { fileURLToPath } from 'node:url'
 import { build, type Metafile } from 'esbuild'
 
 import { skinRequirements } from '../packages/ui/dsh/catalog.ts'
-import type { SkinDefinition } from '../packages/ui/index.ts'
 import { outputDirectory } from './baseline/publish.ts'
 import { escapeHtml } from './preview/markup.ts'
 import { comparisonSources, nativeSources, webStylesheet } from './preview/native/sources.ts'
-import { protocolRoot, skinMetadata, type SkinTarget } from './skin-target.ts'
+import { protocolRoot, type readSkinSource, skinMetadata, type SkinTarget } from './skin-target.ts'
 
 const root = fileURLToPath(protocolRoot)
 
@@ -34,10 +33,12 @@ async function notices(metafile: Metafile) {
 }
 
 /** 编译为可直接从磁盘打开的单页，不请求宿主服务或额外资源。 */
-export async function buildNativePreview(skin?: SkinTarget & { definition: SkinDefinition; exportName?: string; viewEntry?: string }) {
+export async function buildNativePreview(skin?: SkinTarget & Awaited<ReturnType<typeof readSkinSource>>) {
   const name = skin?.manifest.name ?? '原生组件'
   const directory = skin?.manifest.previewDirectory ?? skin?.id ?? 'native'
-  const sheets = skin ? Object.entries(skinRequirements({ ...skin.definition, motion: skin.definition.motion ?? { preset: 'instant' } }).modules) : []
+  const sheets = skin
+    ? Object.entries(skinRequirements({ ...skin.definition, motion: skin.definition.motion ?? { preset: 'instant' } }, skin.drawing).modules)
+    : []
   const imports = sheets.map(([name, ref]) => `import css_${name} from ${JSON.stringify(`${ref.package}/${ref.file}`)}`).join('\n')
   const bindings = sheets.map(([name]) => `${name}:css_${name}`).join(',')
   const settings = skin?.definition.settings

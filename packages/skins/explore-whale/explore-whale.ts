@@ -20,7 +20,6 @@ export function createExploreWhaleSkin(input?: unknown):
 
   const { accent } = parsed.options
   const material = whaleMaterial(accent)
-  const { text } = material
   const square = { radius: 2 }
   const panel = { light: { background: '#f6f7faf5', radius: 4 }, dark: { background: '#0c0e14e6', radius: 4 } }
   const hover = { light: { background: '#14161a0d' }, dark: { background: '#ffffff0f' } }
@@ -38,8 +37,8 @@ export function createExploreWhaleSkin(input?: unknown):
         {
           part: 'button.surface',
           variant: 'primary',
-          light: { foreground: text.light, background: '#0000' },
-          dark: { foreground: text.dark, background: '#0000' }
+          light: { background: '#0000' },
+          dark: { background: '#0000' }
         },
         { part: 'button.surface', state: 'hover', ...hover },
         { part: 'button.surface', state: 'pressed', light: { background: controlPressed.light }, dark: { background: controlPressed.dark } },

@@ -441,7 +441,7 @@ export const modules = {
     progress: 'GqDO8Zqrjhg6mdJEQOL18V',
     sourceChoice: 'P9IK-uFQo_RqoRoLl7xuo0'
   }),
-  CustomServers: sheet('connectors', 'src/client/CustomServers', { dangerButton: 'ZY5hm2w6WGjdjUK1z8rI0h' }),
+  CustomServers: sheet('connectors', 'src/client/CustomServers', { dangerButton: 'ZY5hm2w6WGjdjUK1z8rI0h', danger: 'EnLQ6fhQ3N5lUV3kiYcj9n' }),
   AccountNotifications: sheet('account-notifications', 'src/client/AccountNotifications', { actions: 'djRndqCsvLNbpq4j3R7GtB' }),
   ActionSettingsRow: sheet('action-cards', 'src/client/SettingsRow', { row: 'h8ysR7O8De2uqkBY0HXhEv' }),
   AgentPresetSection: sheet('agent-preset', 'src/client/AgentPresetSection', {

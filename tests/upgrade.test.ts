@@ -19,6 +19,12 @@ test('鲸影的文字开关、语言选择器与分组材质随同一份部位�
   const custom = createExploreWhaleSkin('#438975')
   assert.ok(custom.ok && custom.skin.drawing === skin.drawing)
   const needs = skinRequirements(skin)
+  const parts = Object.fromEntries(Object.keys(needs.uses).map((id) => [id, id.replace('.', '_')]))
+  const { styles } = prepareStyles(skin, { parts, tokens: needs.tokens })
+  for (const id of ['Button.primary', 'ModelsSection.primaryButton', 'SettingsForm.save']) {
+    const control = styles.find(({ requires }) => requires.includes(id))
+    assert.ok(control?.css.includes('color:var(--dss-whale-accent-text)'), id)
+  }
   assert.ok(needs.modules.LanguageRow?.parts.selector)
   assert.ok(needs.tokens.includes('--dsw-alias-settings-card-fill'))
   assert.throws(() => defineSkin({ rules: [], drawing: {} }), /drawing/u)
@@ -35,10 +41,27 @@ test('鲸影的文字开关、语言选择器与分组材质随同一份部位�
   assert.doesNotMatch(partial, /开 · On|关 · Off/u)
   assert.equal(partial.includes('\0'), false)
   assert.match(partial, /\.InputBar_card/u)
+  for (const id of ['CustomServers.danger', 'TaskManagerPage.deleteButton', 'WorkspaceBrowser.deleteAction']) {
+    assert.ok(needs.uses[id]?.includes('drawing'), id)
+    const missing = targets(id)
+    assert.equal(missing.selector(missing.part('Button.button')), '', id)
+  }
   const missing = targets('CustomServers.dangerButton')
   assert.equal(missing.selector(missing.part('Button.button')), '')
   assert.equal(missing.selector(`:is(${missing.part('Switch.switch')},${missing.part('Button.button')})`), ':is(.Switch_switch)')
   assert.equal(missing.selector(`button:not(:is(.danger,${missing.part('CustomServers.dangerButton')}))`), '')
+})
+
+test('构建收集部位时拒绝无效的专属绘制结果', () => {
+  for (const result of [undefined, { css: 12 }, { css: '', mount: 'abc' }]) {
+    const skin = defineSkin({ rules: [] }, [], {
+      render(host) {
+        host.part('LanguageRow.selector')
+        return result as never
+      }
+    })
+    assert.throws(() => skinRequirements(skin), /drawing\.render/u)
+  }
 })
 
 test('重名或状态不一致时只停用受影响的部位', () => {

@@ -45,7 +45,7 @@ function motionPart(part: StylePart) {
 }
 
 /** 渲染时解析登记过的局部名。升级审阅只重放名字，不导入或执行作者代码。 */
-function drawingNeeds(skin: SkinDefinition, saved?: DrawingNeeds) {
+export function drawingNeeds(skin: SkinDefinition, saved?: DrawingNeeds) {
   if (!skin.drawing && saved === undefined) return
   const parts = new Set<string>()
   const tokens = new Set<string>()
@@ -65,7 +65,11 @@ function drawingNeeds(skin: SkinDefinition, saved?: DrawingNeeds) {
     if (!Array.isArray(saved.parts) || !Array.isArray(saved.tokens)) throw new TypeError('drawing 索引无效')
     saved.parts.forEach(request)
     saved.tokens.forEach(token)
-  } else skin.drawing!.render(drawingTargets(request, token))
+  } else {
+    const result = skin.drawing!.render(drawingTargets(request, token))
+    if (!result || typeof result.css !== 'string') throw new TypeError('drawing.render 必须返回包含 CSS 字符串的 { css }')
+    if (result.mount !== undefined && typeof result.mount !== 'function') throw new TypeError('drawing.render 返回的 mount 必须是函数')
+  }
   if (!parts.size) throw new TypeError('drawing 需声明至少一个官方部位')
   return { parts: [...parts], tokens: [...tokens] }
 }

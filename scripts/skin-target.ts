@@ -5,6 +5,7 @@ import { resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 
+import { drawingNeeds } from '../packages/ui/dsh/catalog.ts'
 import { defineSkin } from '../packages/ui/index.ts'
 
 export const protocolRoot = new URL('./', import.meta.resolve('dss-ui-protocol/package.json'))
@@ -155,7 +156,7 @@ export async function readSkinSource({ id, directory }: SkinTarget) {
           if (!Object.hasOwn(definition.settings, key) || !isViewComponent(component)) throw new TypeError(`${id} 的自定义设置控件 ${key} 无效`)
         }
       }
-      return { definition, exportName, viewEntry: view ? fileURLToPath(entry) : undefined }
+      return { definition, exportName, drawing: drawingNeeds(definition), viewEntry: view ? fileURLToPath(entry) : undefined }
     } catch (error) {
       throw inputError(entry, error)
     }

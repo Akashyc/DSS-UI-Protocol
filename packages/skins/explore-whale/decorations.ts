@@ -20,6 +20,7 @@ const selected = `background-color:var(--dss-whale-control-selected);box-shadow:
 
 // 只补通用部位。整面投影、文字开关和弹层材质各由一份绘制规则负责。
 export const decorations: SkinDecoration[] = [
+  { part: 'button.surface', variant: 'primary', css: 'color:var(--dss-whale-accent-text)' },
   { part: 'input.surface', css: whaleInputFrame },
   { part: 'input.surface', state: 'focus', css: whaleInputFocus },
   { part: 'input.surface', state: 'invalid', css: '--dss-whale-field-error:var(--dss-whale-host-danger);border-color:var(--dss-whale-field-error)' },

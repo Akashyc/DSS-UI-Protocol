@@ -24,8 +24,8 @@ export async function readBundleSource(skin: SkinTarget) {
 }
 
 /** 只解析当前定义实际依赖的官方包，组件库和插件共用审阅结果。 */
-export async function prepareSkinBundle(skin: SkinTarget, { definition, exportName }: Awaited<ReturnType<typeof readSkinSource>>) {
-  const needs = skinRequirements(definition)
+export async function prepareSkinBundle(skin: SkinTarget, { definition, exportName, drawing }: Awaited<ReturnType<typeof readSkinSource>>) {
+  const needs = skinRequirements(definition, drawing)
   const owners = new Set(Object.values(needs.modules).map((sheet) => sheet.package))
   const theme = '@deepseek-ai/dsh-client-ui-theme'
   owners.add(theme)
@@ -66,7 +66,7 @@ export async function prepareSkinBundle(skin: SkinTarget, { definition, exportNa
       notes.push(...skinChanges(needs, prior.mapping, mapping, previous.baseline, baseline))
     }
   }
-  const styles = prepareStyles(definition, mapping)
+  const styles = prepareStyles(definition, mapping, false, undefined, needs.drawing)
   const sheets = styles.sheets.map((sheet) => {
     const source = baseline.packages.find((pkg) => pkg.name === sheet.owner)?.modules.find((mod) => mod.file === sheet.file)
     const names = new Set(sheet.classes.map((item) => item.value))
