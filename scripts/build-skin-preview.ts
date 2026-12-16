@@ -5,12 +5,12 @@ import type { SkinPreviewModule } from './preview/gallery-types.ts'
 import { prepareGallery, writeGallery, writeGalleryRecords, type Gallery } from './preview/prepare-gallery.ts'
 import { readSkinDefinition, resolveSkin } from './skin-target.ts'
 
-/** 新作品直接使用原生目录。只有已登记专用图鉴的旧作品需要先编译组件库。 */
+/** 旧图鉴由 preview.ts 识别，清单中的目录别名只决定输出位置。 */
 export async function buildSkinPreview() {
   const skin = await resolveSkin()
   const { id, directory, manifest } = skin
   const previewDirectory = manifest.previewDirectory ?? id
-  if (!manifest.previewDirectory || !existsSync(new URL('preview.ts', directory))) {
+  if (!existsSync(new URL('preview.ts', directory))) {
     return buildNativePreview({ name: manifest.name, previewDirectory, definition: await readSkinDefinition(skin) })
   }
   await import('./build-protocol.ts')
