@@ -4,7 +4,7 @@ import { zh as conversation } from '@deepseek-ai/dsh-client-ui-conversation/src/
 import { Button, Checkbox, ReferenceChip, UserMessageBubble, UserTextRun } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { zh as trajectory } from '@deepseek-ai/dsh-client-ui-trajectory/src/client/locales.ts'
 import { zh as questions } from '@deepseek-ai/dsh-client-ui-user-questions/src/client/locales.ts'
-import { Fragment, useId, type ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 import ApprovalCard from '#preview/host/approval/ApprovalCard'
 import PendingSubmissionBubble from '#preview/host/chat/chat/MessageItem#PendingSubmissionBubble'
@@ -59,10 +59,12 @@ export function Messages() {
     </div>
   )
 }
-function useDisclosure() {
-  const [expanded, change] = useSampleState(`disclosure.${useId()}`, false)
+function useDisclosure(name: string) {
+  const [expanded, change] = useSampleState(name, false)
   return { expanded, toggle: () => change((v) => !v) }
 }
+const useReasonDisclosure = () => useDisclosure('reason.expanded')
+const useToolDisclosure = () => useDisclosure('tools.expanded')
 const processNode = {
   location: { kind: 'turn', turn: { status: 'closed', start: { time: 0 }, end: { time: 6300, data: { reason: { kind: 'completed' } } } } },
   data: { turn: 1, messageCount: 1, toolCallCount: 0, subagentCount: 0 }
@@ -76,7 +78,7 @@ export function Reason() {
         <ReasoningRow
           text={'检查项目结构\n\n已找到工作区和两份文档。'}
           running={false}
-          useDisclosure={useDisclosure}
+          useDisclosure={useReasonDisclosure}
           usePresentation={snapshot({ settledReasoningPreview: true })}
           renderSlot={(_name: string, { text }: { text: string }) => <Text text={text} />}
           t={t}
@@ -106,7 +108,7 @@ export function Tools() {
       useHostInfo={snapshot({ home: '/workspace' })}
       usePresentation={snapshot({ programCallsOpen: true })}
       sessionId="preview"
-      useDisclosure={useDisclosure}
+      useDisclosure={useToolDisclosure}
       cwd="/workspace"
       t={t}
     />

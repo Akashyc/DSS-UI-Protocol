@@ -4,6 +4,8 @@ import {
   createContext,
   useCallback,
   useContext,
+  useLayoutEffect,
+  useMemo,
   useState,
   useSyncExternalStore,
   type ChangeEvent,
@@ -81,6 +83,35 @@ export function useSampleState<T>(name: string, initial: T): [T, Dispatch<SetSta
 export function useTextField(name: string, initial = '') {
   const [value, setValue] = useSampleState(name, initial)
   return { value, onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setValue(event.target.value) }
+}
+
+/** JSON 树按路径定位复制菜单。两栏保留各自的悬停、按钮引用和剪贴板回调。 */
+export function useCopyMenu<T extends { id: string; menuOpen: boolean }>(
+  create: () => {
+    get: () => T | undefined
+    set: (value: T | undefined) => void
+    subscribe: (id: string, notify: () => void) => () => void
+  }
+) {
+  const [local] = useState(create)
+  const [menu, select] = useSampleState<T | undefined>('json.copyMenu', undefined)
+  useLayoutEffect(() => {
+    const current = local.get()
+    if (menu ? !current?.menuOpen || current.id !== menu.id : current?.menuOpen) local.set(menu)
+  }, [local, menu])
+  return useMemo(
+    () =>
+      [
+        {
+          ...local,
+          set(value: T | undefined) {
+            local.set(value)
+            select(value?.menuOpen ? value : undefined)
+          }
+        }
+      ] as const,
+    [local, select]
+  )
 }
 
 type Submenu = { id: string; activated: boolean }

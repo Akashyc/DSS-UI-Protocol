@@ -72,32 +72,41 @@ export const nativeSources: Plugin = {
   }
 }
 
-/** 这些官方菜单没有受控的开合参数。只在编译对照页时接入场景状态，保留各栏的焦点和定位逻辑。 */
-const menuFields: Record<string, string[]> = {
+/** 只在编译对照页时接入官方组件未提供受控参数的状态，保留各栏的焦点和定位逻辑。 */
+const viewFields: Record<string, string[]> = {
   ModelSelect: ['open', 'pane', 'query'],
   PermissionSelect: ['pick', 'open', 'confirmation', 'acknowledged'],
+  QueueDock: ['collapsed', 'editing', 'busy'],
+  JsonBlock: ['open'],
+  JsonTree: ['copyStore', 'expanded'],
   useMenuSubmenu: ['expanded']
 }
 
-function comparisonMenu(path: string) {
+function comparisonSource(path: string) {
   const component = basename(path).split('.')[0]
-  const fields = new Set(menuFields[component])
+  const fields = new Set(viewFields[component])
   const file = sourceFile(path)
-  const view = file.statements.find((node): node is ts.FunctionDeclaration => ts.isFunctionDeclaration(node) && node.name?.text === component)
+  const views = component === 'JsonTree' ? ['JsonTree', 'JsonTreeNode'] : [component]
+  const statements = file.statements.flatMap((node) =>
+    ts.isFunctionDeclaration(node) && node.name && views.includes(node.name.text) ? (node.body?.statements ?? []) : []
+  )
   let source = file.text
   // 从后向前替换选定的 useState 调用，保留其余源码和原始偏移。
-  for (const statement of [...(view?.body?.statements ?? [])].reverse()) {
+  for (const statement of statements.reverse()) {
     if (!ts.isVariableStatement(statement)) continue
     const [{ name, initializer: call }] = statement.declarationList.declarations
     if (!ts.isArrayBindingPattern(name) || !call || !ts.isCallExpression(call) || call.expression.getText(file) !== 'useState' || call.arguments.length !== 1)
       continue
     const field = name.elements[0].getText(file)
     if (!fields.delete(field)) continue
-    const binding = field === 'expanded' ? 'useSubmenuState(options)' : `useSampleState('${component}.${field}', ${call.arguments[0].getText(file)})`
+    const initial = call.arguments[0].getText(file)
+    let binding = `useSampleState('${component}.${field}', ${initial})`
+    if (component === 'useMenuSubmenu') binding = 'useSubmenuState(options)'
+    if (component === 'JsonTree') binding = field === 'copyStore' ? `useCopyMenu(${initial})` : `useSampleState('json.node.' + pathId(path), ${initial})`
     source = source.slice(0, call.getStart(file)) + binding + source.slice(call.end)
   }
   if (fields.size) throw new Error(`请核对 ${component} 的对照状态 ${[...fields].join('、')}`)
-  return `import { useSampleState, useSubmenuState } from '#preview/state'\n${source}`
+  return `import { useSampleState, useSubmenuState, useCopyMenu } from '#preview/state'\n${source}`
 }
 
 export const comparisonSources: Plugin = {
@@ -106,9 +115,10 @@ export const comparisonSources: Plugin = {
     build.onResolve({ filter: /^#preview\/state$/ }, () => ({ path: fileURLToPath(new URL('./sample-state.ts', import.meta.url)) }))
     build.onLoad(
       {
-        filter: /[\\/]dsh-client-ui-(model-selection|permission-presets|primitives)[\\/]src[\\/]client[\\/](ModelSelect|PermissionSelect|useMenuSubmenu)\.tsx?$/
+        filter:
+          /[\\/]dsh-client-ui-[\w-]+[\\/]src[\\/]client[\\/]((queue|markdown)[\\/])?(ModelSelect|PermissionSelect|QueueDock|JsonTree|JsonBlock|useMenuSubmenu)\.tsx?$/
       },
-      ({ path }) => ({ contents: comparisonMenu(path), loader: 'tsx' })
+      ({ path }) => ({ contents: comparisonSource(path), loader: 'tsx' })
     )
   }
 }
