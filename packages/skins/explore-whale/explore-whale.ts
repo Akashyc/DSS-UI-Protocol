@@ -39,11 +39,7 @@ export const whaleModalFrame = `
       &:not(:has([aria-modal="true"]:not(dialog)))::after { transform:${whaleDialogTransform(0)}; opacity:.8; }
     }
   }`
-export const whaleModalPlane = (offset = '') => whaleDialogPlane(offset) + whaleModalFrame
-export const whalePlaneRim = `content:"";position:absolute;inset:2px;pointer-events:none;border-radius:inherit;
-  box-shadow:inset 1px 1px rgb(255 255 255 / .14),inset -1px -1px rgb(12 14 20 / .14),inset 0 0 0 1px var(--dss-whale-edge-3);`
-
-/** 旧终端静态背景的浅色与深色表面。 */
+/** 操作终端静态背景的浅色与深色表面。 */
 export const staticSurfaces = { light: '#F2F3F6', dark: '#1B1C20' } as const
 export const controlPressed = { light: '#d1d6df', dark: '#42464f' } as const
 

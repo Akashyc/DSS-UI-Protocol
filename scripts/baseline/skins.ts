@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 import { skinRequirements } from '../../packages/ui/dsh/catalog.ts'
 import type { ModuleRef } from '../../packages/ui/dsh/modules.ts'
-import { createHostBindings, defineSkin, isHostClass, type HostMapping } from '../../packages/ui/index.ts'
+import { assertHostMapping } from '../../packages/ui/host-bindings.ts'
+import { defineSkin, isHostClass, type HostMapping } from '../../packages/ui/index.ts'
 import { listSkins, readTheme } from '../skin-target.ts'
 import type { nativeBaseline } from './native.ts'
 import { createPartSignature } from './part-signature.ts'
@@ -13,76 +14,32 @@ import { outputDirectory, readInputs } from './publish.ts'
 
 type Baseline = ReturnType<typeof nativeBaseline>
 type Skin = Awaited<ReturnType<typeof listSkins>>[number]
-type Requirements = { modules: Record<string, ModuleRef>; tokens: string[]; together: string[][]; uses?: Record<string, string[]> }
+type Requirements = { modules: Record<string, ModuleRef>; tokens: string[]; uses?: Record<string, string[]> }
 type Failure = { part: string; reason: string; package?: string; file?: string }
 type SkinReport = { schemaVersion: 1; fingerprint: string; skins: { mapping: HostMapping; unavailable: Failure[] }[] }
-
-const record = (value: unknown) => value !== null && typeof value === 'object' && !Array.isArray(value)
-
-/** 只读声明数据，皮肤目录和宿主输入都不能指定更新器要执行的模块。 */
-function requirements(bytes: Buffer, id: string): Requirements {
-  const data: Requirements = JSON.parse(bytes.toString('utf8'))
-  const invalid = () => new Error(`皮肤 ${id} 的 dsh/parts.json 无效`)
-  if (!record(data?.modules) || !Array.isArray(data.tokens) || !Array.isArray(data.together)) throw invalid()
-  const declared = new Set<string>()
-  for (const [key, entry] of Object.entries(data.modules)) {
-    if (
-      !/^[A-Za-z][\w-]*$/u.test(key) ||
-      typeof entry?.package !== 'string' ||
-      !/^(?:@[\w.-]+\/)?[\w.-]+$/u.test(entry.package) ||
-      typeof entry.file !== 'string' ||
-      !/^(?:[\w.-]+\/)*[\w.-]+\.module\.css$/u.test(entry.file) ||
-      entry.file.split('/').some((part) => part === '.' || part === '..') ||
-      !record(entry.parts) ||
-      !Object.keys(entry.parts).length
-    )
-      throw invalid()
-    for (const [local, signature] of Object.entries(entry.parts)) {
-      if (!/^[\w-]+$/u.test(local) || typeof signature !== 'string' || !/^[\w-]{22}$/u.test(signature)) throw invalid()
-      declared.add(`${key}.${local}`)
-    }
-  }
-  if (new Set(data.tokens).size !== data.tokens.length || data.tokens.some((token) => typeof token !== 'string' || !/^--dsw-[\w-]+$/u.test(token)))
-    throw invalid()
-  const grouped = new Set<string>()
-  for (const group of data.together) {
-    if (!Array.isArray(group) || group.length < 2) throw invalid()
-    for (const key of group) {
-      if (!declared.has(key) || grouped.has(key)) throw invalid()
-      grouped.add(key)
-    }
-  }
-  return data
-}
 
 /** 皮肤版本覆盖清单、选择器、交互和设计规则，忽略与绑定无关的图片等资源。 */
 export function readSkin(skin: Skin, selected?: Requirements) {
   const root = fileURLToPath(skin.directory)
   const hash = createHash('sha256')
-  let parts: Buffer | undefined
-  let hasHost = false
   let code = false
   function visit(prefix: string) {
     const dir = join(root, prefix)
     for (const item of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       if (!prefix && ['dist', 'node_modules', '.git'].includes(item.name)) continue
       const name = prefix + item.name
-      if (name === 'dsh') hasHost = true
       if (name === 'index.ts') code = true
       if (item.isDirectory()) visit(`${name}/`)
       else if (!item.isFile()) throw new Error(`皮肤 ${skin.id} 含非普通文件 ${name}`)
       else if (/\.(?:[cm]?[jt]sx?|json|css)$/u.test(name)) {
         const bytes = readFileSync(join(dir, item.name))
         hash.update(name).update('\0').update(createHash('sha256').update(bytes).digest())
-        if (name === 'dsh/parts.json') parts = bytes
       }
     }
   }
   visit('')
-  if (hasHost && !parts) throw new Error(`皮肤 ${skin.id} 缺少 dsh/parts.json`)
   const skinVersion = hash.digest('hex')
   const base = { id: skin.id, name: skin.manifest.name, skinVersion }
-  if (parts) return { ...base, needs: requirements(parts, skin.id) }
   if (selected) return { ...base, needs: selected }
   if (!code) return { ...base, needs: skinRequirements(readTheme(skin.directory).definition) }
 
@@ -102,7 +59,7 @@ export function readSkin(skin: Skin, selected?: Requirements) {
       // 残缺的索引只影响这款作品，不能据此判为没有依赖。
     }
   }
-  return { ...base, pending: true, needs: { modules: {}, tokens: [], together: [] } as Requirements }
+  return { ...base, pending: true, needs: { modules: {}, tokens: [] } as Requirements }
 }
 
 /** 按作品 ID 排序，每次都核对清单、声明与规则内容。 */
@@ -179,22 +136,13 @@ export function prepareSkins(baseline: Baseline, inputs: Awaited<ReturnType<type
         if (result.reason) unavailable.push({ part, package: entry.package, file: entry.file, reason: result.reason })
       }
     }
-    for (const group of needs.together) {
-      const missing = group.find((part) => !parts[part])
-      if (!missing) continue
-      for (const part of group) {
-        if (!parts[part]) continue
-        parts[part] = null
-        unavailable.push({ part, reason: `依赖的 ${missing} 不可用` })
-      }
-    }
     const tokens = needs.tokens.filter((part) => {
       if (host.token(part)) return true
       unavailable.push({ part, reason: '明暗主题缺少唯一的源码或编译值' })
       return false
     })
     const mapping: HostMapping = { schemaVersion: 1, fingerprint, skinId: id, skinVersion, parts, tokens }
-    createHostBindings(mapping, id)
+    assertHostMapping(mapping, id)
     return { mapping, unavailable }
   })
   return { schemaVersion: 1, fingerprint, skins }

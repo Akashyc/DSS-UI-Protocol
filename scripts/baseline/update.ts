@@ -14,9 +14,9 @@ import {
   summary,
   verifiedDelivery
 } from './delivery.ts'
-import { skinChanges } from './diff.ts'
 import { prepareNative, scanNative } from './native.ts'
 import { changes, publish } from './publish.ts'
+import { skinChanges } from './skin-report.ts'
 import { prepareSkins } from './skins.ts'
 
 type Report = ReturnType<typeof prepareSkins>

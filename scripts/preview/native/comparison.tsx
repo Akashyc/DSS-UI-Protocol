@@ -2,13 +2,23 @@ import { useCallback, useLayoutEffect, useMemo, useState, type SyntheticEvent } 
 
 import type { SkinMotion } from '../../../packages/ui/motion.ts'
 import type { SkinAppearance } from '../../../packages/ui/settings.ts'
-import { comparisonDocument } from '../specimen-page.ts'
 import type { Scene } from './client.tsx'
 import type { DebugView } from './motion-demo.tsx'
 import { createSceneState, type SceneState } from './sample-state.ts'
 import { presetNames } from './timeline.ts'
 
 import './comparison.css'
+
+/** 两栏从本页取同一份内联样式和脚本，避免把字体和组件在文件里存三遍。 */
+function comparisonDocument(document: Document) {
+  const style = document.getElementById('preview-style')!
+  const script = document.getElementById('preview-script')!
+  return `<!doctype html>
+<html lang="zh-CN" data-platform="win32" data-preview-pane>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${style.outerHTML}</head>
+<body><div id="root"></div>${script.outerHTML}</body>
+</html>`
+}
 
 type View = { scene: Scene; state: SceneState; debug?: DebugView; appearance?: SkinAppearance }
 type Debug = { timeline: DebugView['timeline']; current: SkinMotion; draft: SkinMotion; exit: boolean }

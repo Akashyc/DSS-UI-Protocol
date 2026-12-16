@@ -1,20 +1,20 @@
 {
   "name": "dss-ui-protocol",
-  "version": "1.2.1",
+  "version": "2.0.0",
   "private": true,
-  "description": "DSS·UI协议：组件契约、通用样式词元、皮肤材质规则与离线对照预览",
+  "description": "DSS·UI协议 · 用一份皮肤定义生成 DSH 双栏预览、独立插件和组件库",
   "license": "MIT",
   "bin": {
     "dss-ui": "./scripts/cli.ts"
   },
   "files": [
-    "dist/tools/**/*.js",
-    "dist/tools/packages/ui/**/*.d.ts",
-    "dist/tools/scripts/baseline/rules.json",
+    "dist/cli/**/*.js",
+    "dist/cli/packages/ui/**/*.d.ts",
     "packages/ui",
+    "!packages/ui/foundation-tokens.ts",
     "scripts/preview/native",
-    "scripts/preview/specimen-page.ts",
-    "tsconfig.build.json"
+    "tsconfig.build.json",
+    "CHANGELOG.md"
   ],
   "type": "module",
   "exports": {
@@ -26,12 +26,12 @@
   },
   "publishConfig": {
     "bin": {
-      "dss-ui": "./dist/tools/scripts/cli.js"
+      "dss-ui": "./dist/cli/scripts/cli.js"
     },
     "exports": {
       ".": {
-        "types": "./dist/tools/packages/ui/index.d.ts",
-        "default": "./dist/tools/packages/ui/index.js"
+        "types": "./dist/cli/packages/ui/index.d.ts",
+        "default": "./dist/cli/packages/ui/index.js"
       },
       "./package.json": "./package.json"
     }
@@ -44,7 +44,7 @@
     "baseline:update": "node scripts/baseline/update.ts",
     "build": "node scripts/build-protocol.ts",
     "build:motion": "node scripts/build-motion.ts",
-    "test:motion": "node --test tests/motion.test.ts tests/motion-consumer.test.ts tests/whale-host-layers.test.ts",
+    "test:motion": "node --test tests/motion.test.ts tests/motion-consumer.test.ts tests/skin-host.test.ts",
     "build:plugin": "node scripts/build-skin-plugin.ts",
     "preview": "node scripts/preview.ts",
     "preview:skin": "node scripts/build-skin-preview.ts",
@@ -54,7 +54,7 @@
     "check": "oxfmt --check . && oxlint . && tsc --noEmit",
     "format": "oxfmt --write .",
     "type-check": "tsc --noEmit",
-    "prepack": "tsc --noCheck --declaration --module NodeNext --target ES2022 --jsx react-jsx --rewriteRelativeImportExtensions --outDir dist/tools scripts/cli.ts && node scripts/baseline/delivery.ts"
+    "prepack": "node scripts/build-tools.ts"
   },
   "dependencies": {
     "@deepseek-ai/cordis": "4.2.0",

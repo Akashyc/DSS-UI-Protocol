@@ -1,20 +1,26 @@
 # DSS·UI协议与皮肤库
 
-本仓包含 DeepSeek Harness（DSH）的皮肤组件库、动效和「探索鲸影」插件。版本见[项目清单](package.json)和[更新日志](CHANGELOG.md)。
+用一份皮肤定义生成 DeepSeek Harness（DSH）独立插件、双栏预览和组件库。先从[示例皮肤](packages/skins/my-skin/)调整一个基础按钮，模型设置的提交按钮会一起更新。要看 TypeScript 怎么画角钉和斜面，可以打开[探索鲸影](packages/skins/explore-whale/)。版本见[项目清单](package.json)和[更新日志](CHANGELOG.md)。
 
 [准备环境](#准备环境) · [独立项目](#独立项目) · [双栏对照](#双栏对照) · [皮肤设置](#皮肤设置与自动保存) · [构建皮肤组件库](#构建皮肤组件库) · [使用组件库](#使用皮肤组件库) · [构建 DSH 皮肤插件](#构建-dsh-皮肤插件)
 
-本版 GitHub Release 提供源码，未附加预编译插件。已有构建好的 Bundle 时，直接在 DSH 中选择整个插件目录即可。
+| 我要做什么   | 从哪里开始                                                                                                                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 使用探索鲸影 | 从 [2.0.0 发行页](https://github.com/Akashyc/DSS-UI-Protocol/releases/tag/v2.0.0) 取 `dsh-skin-explore-whale-2.0.0.zip`，解压后在 DSH 添加本地 Bundle，选择含 `package.json` 和 `cordis.patch.yml` 的目录。 |
+| 自己做皮肤   | 下载 `dss-ui-protocol-2.0.0.tgz`，按[独立项目](#独立项目)安装。先写配色和常用控件，有需要再加代码。                                                                                                         |
+| 迁移旧皮肤   | 先查看[从 1.x 迁移](#从-1x-迁移)，核对原来单独维护的插件、图鉴和自定义样式。                                                                                                                                |
+
+启用鲸影后，在「设置 → 探索鲸影」选择七种预设色之一或输入自定义色。明暗跟随 DSH，恢复默认回到深海蓝。独立插件保存在当前 DSH 的本地存储中，和其他插件各自保留偏好。同一窗口建议只启用一款皮肤。
 
 ## 项目结构
 
 ```text
 packages/ui/                 公共部位契约、颜色工具与样式渲染函数
 packages/motion/             可选的 DOM 与 React 动效入口
-packages/skins/<skin-id>/    各皮肤的样式库及按需提供的图鉴、DSH 适配和插件入口
-native/                      旧图鉴样例、组件资料和来源许可
+packages/skins/<skin-id>/    作品清单、皮肤定义及可选的设置控件、资源
+native/                      升级审阅的冻结样本、清单、来源和许可
 scripts/preview/native/      官方组件源码解析与离线交互页面
-scripts/                     编译样式库、生成图鉴和索引、打包插件
+scripts/                     生成三类产物，维护原生索引和升级报告
 design/                      皮肤视觉规范与动效指南
 ```
 
@@ -22,26 +28,26 @@ design/                      皮肤视觉规范与动效指南
 
 ## 准备环境
 
-使用 Node.js 24 和[项目清单](package.json)指定的 pnpm 12.22.0。在协议仓根目录运行以下命令即可预览探索鲸影。无需同级 DSH 源码、文档仓或在线账号。
+使用 Node.js 24 和[项目清单](package.json)指定的 pnpm 12.22.0。在协议仓根目录运行以下命令。默认作品是 `my-skin`，预览无需安装 DSH 或准备同级源码仓。安装可选的 Motion 依赖后，还可构建鲸影的 React 组件库。
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --dir packages/motion install --frozen-lockfile
 pnpm run preview
+pnpm run preview:whale
 ```
 
 只看原生组件时，在根目录安装依赖后运行 `pnpm run preview:native`，直接打开 `dist/preview/native/index.html`。页面内含官方组件、主题、字体和图标，可断网使用，无需启动 DSH。
 
 页顶可切换明暗和四个目录。全局视觉展示配色、文字、图标与层次。基础控件按 10 类归并尺寸、变体和状态。特殊组件分 5 组展示 18 项。组合场景复用这些实例，提供 7 类交互示例。文件、发送、审批、录音、浏览和终端使用本地示例，不连接真实服务。
 
-运行 `pnpm run preview my-skin` 可同时生成原生页和示例皮肤的双栏页。现有皮肤图鉴和升级检查继续使用仓内的静态样例，图鉴所需的临时文件在生成后清理。预览命令不会重建 `dist/protocol/`。宿主效果需在 DSH 中核对。
+`pnpm run preview` 同时生成原生页和默认作品的双栏页。`pnpm run preview:whale` 只生成 `dist/preview/whale/index.html`。所有作品共用同一个双栏生成器，冻结样本只供[升级核对](#dsh-升级核对)。
 
 ## 独立项目
 
-在协议仓安装依赖后，运行 `pnpm pack --pack-destination dist`。将 `dist/dss-ui-protocol-1.2.1.tgz` 放到自己的项目旁边。项目已有 `package.json` 时，在项目目录运行以下命令。尚未初始化的项目先运行 `pnpm init`。
+从发行页取得工具包，或在协议仓根目录执行 `pnpm pack --pack-destination dist`。将 `dss-ui-protocol-2.0.0.tgz` 放在自己项目的上一级目录。在项目目录运行以下命令，尚未初始化的项目先运行 `pnpm init`，并放好下方的作品文件。
 
 ```sh
-pnpm add -D ../dss-ui-protocol-1.2.1.tgz
+pnpm add -D ../dss-ui-protocol-2.0.0.tgz
 pnpm exec dss-ui preview:skin
 pnpm exec dss-ui build
 pnpm exec dss-ui build:plugin
@@ -59,12 +65,14 @@ pnpm exec dss-ui build:plugin
 
 **实时对照**　运行 `pnpm run preview:skin my-skin --watch` 或 `pnpm exec dss-ui preview:skin --watch`，打开终端显示的本机地址。保存当前作品后页面自动刷新。按 `Ctrl+C` 停止监听。直接打开生成的 HTML 仍能独立使用。
 
-## 从 1.1.x 升级
+## 从 1.x 迁移
 
-- **复制组件库的插件**应重新[构建](#构建皮肤组件库)，整目录替换 `ui/`、所用的 `skins/<skin-id>/` 和依赖的 `motion/`，同时保留组件库根目录的 `package.json` 与许可文件。混用不同版本时，早期协议会拒绝带 `exitEase` 的动作声明。
-- **保存自定义强调色的插件**需自行读取并保留用户偏好。鲸影入口已移除 `readExploreWhaleCustomAccent`。将当前生效的颜色字符串传给 `createExploreWhaleSkin(color)`，只需校验和规范化颜色时使用 `parseExploreWhaleAccent(color)`。切换预设时需保留的自定义色由插件另存。
-- **直接引用内部源码的项目**需将 `packages/ui/notifications.tsx` 的通知逻辑放回自己的页面或服务。用 `pnpm run preview:native` 生成原生交互页，用 `pnpm run preview:skin <skin-id>` 生成皮肤图鉴，避免依赖内部脚本文件名和已移除的 `native/specimens.json`。
-- **独立插件作者**重新[构建 Bundle](#构建-dsh-皮肤插件)即可。请先在 `skin.json` 填好版本和作者。React、React DOM 与官方 UI 模块由宿主提供。
+1. 保留 `skin.json` 的 `id`，独立维护作品版本。把旧 `plugin.ts` 和 `preview.ts` 的外观定义收进 `index.ts`，或用 `theme.json` 表达标准规则。2.0 发现旧入口会列出文件路径并停止，迁移完成后移走这两个文件。
+2. 把 `dsh/parts.json` 和手写选择器换成[公开部位](packages/ui/style-parts.ts)。主按钮用 `button.surface` 配合 `variant: 'primary'`，模型设置和普通提交共用基础规则。颜色计算可继续用 `resolveButtonColors`。旧的 `primaryButtonBindings`、`primaryButtonRules`、`createHostBindings` 和 `HostBindings` 已撤下。
+3. 自定义材质和角钉交给[部位装饰](#部位装饰)，设置交给 `settings` 和 `settingsView`。旧图鉴的演示内容无需移入作品。预览用真实原生组件，右栏试调只在本次页面生效。
+4. 重新生成三类产物，查看 `dist/reports/<作品 ID>.md` 和双栏效果。在当前 DSH 验证后再发版。需要旧构建方式时，可继续使用[1.2.1 源码和历史发行](https://github.com/Akashyc/DSS-UI-Protocol/releases/tag/v1.2.1)。
+
+复制组件库的插件应同步 `ui/`、所用 `skins/<skin-id>/` 和需要的完整 `motion/` 目录，保留根目录下的 `package.json` 与 `LICENSE`。旧鲸影 `dsh/index.js` 由生成的 `host.js` 接替。已有偏好由消费方继续读写，使用 `createExploreWhaleSkin(accent)` 传递所选颜色。
 
 ## 控件索引
 
@@ -105,6 +113,20 @@ export default defineSkin({
   rules: [...theme.rules, { part: 'button.surface', variant: 'primary', state: 'hover', scene: 'dialog.actions', light: { background: false } }]
 })
 ```
+
+### 部位装饰
+
+TypeScript 作者可给 `defineSkin` 传第二个参数。下面的样式只作用于主按钮边框，鼠标、键盘和点击区域继续由原按钮处理。
+
+```ts
+import { defineSkin } from 'dss-ui-protocol'
+
+export const skin = defineSkin({ rules: [{ part: 'button.surface', light: { radius: 2 }, dark: { radius: 2 } }] }, [
+  { part: 'button.surface', variant: 'primary', css: 'box-shadow:inset 0 0 0 1px currentColor' }
+])
+```
+
+装饰可按 `variant`、`state`、`scene`、`when` 和 `media` 限定。`css` 只写部位内的声明，选择器和官方类名留给适配层。用 `pseudo: 'after'` 单画背板时，协议让伪元素脱离布局并穿透指针。作者应避免改变原控件的定位、焦点和点击范围。参考[鲸影装饰](packages/skins/explore-whale/decorations.ts)。JSON 只接收标准规则。
 
 ### 皮肤设置与自动保存
 
@@ -155,12 +177,13 @@ export const settingsView: SkinSettingsView = {
 ## 构建皮肤组件库
 
 ```sh
-pnpm run build explore-whale         # 编译选中皮肤、公共协议及该皮肤可选的 DSH 适配入口
-pnpm run preview:skin explore-whale  # 只生成这款皮肤的离线图鉴
+pnpm --dir packages/motion install --frozen-lockfile  # 使用可选 Motion 时安装
+pnpm run build explore-whale         # 编译鲸影、公共协议及原生窗口适配
+pnpm run preview:skin explore-whale  # 只生成这款皮肤的双栏页
 pnpm run preview:native              # 只生成原生组件交互页
 ```
 
-不传 ID 时默认构建探索鲸影。`dist/protocol/` 是带类型声明和许可的本地 ESM 组件库。每次只重建所选 `skins/<skin-id>/`，按差异更新所用的公共模块，保留其他皮肤。消费方同步时整份替换所用目录，保留根 `package.json` 和 `LICENSE`，使用 Motion 时还要携带下面列出的完整动效目录。
+不传 ID 时默认构建 `my-skin`。`dist/protocol/` 是带类型声明和许可的本地 ESM 组件库。每次只重建所选 `skins/<skin-id>/`，按差异更新所用的公共模块，保留其他皮肤。消费方同步时整份替换所用目录，保留根 `package.json` 和 `LICENSE`，使用 Motion 时还要携带下面列出的完整动效目录。
 
 纯配置皮肤也有组件库入口。从 `skins/my-skin/index.js` 默认导入或按名称导入 `skin`，从 `ui/index.js` 取用接口。下例在 `dist/protocol/` 下运行。
 
@@ -199,26 +222,26 @@ DSH 原生控件用 CSS 和浏览器动画接口。右键菜单从关闭信号�
 
 基础协议独立于动效引擎和 React。皮肤可以省略 `actions`，也可以单独声明 `feedback`、`panel`、`layout`。每项必填 `from`、`to`、`durationMs`，进入曲线 `ease` 可选。退出可独立指定 `exit`、`exitDurationMs` 与 `exitEase`，省略时分别沿用 `from`、`durationMs` 和 `ease`。两条曲线接受相同的具名缓动或四个三次贝塞尔控制点数值。静态皮肤只复制前述目录及根 `LICENSE`，不需要 `motion/`。
 
-选择 Motion 的皮肤源码从 `../../motion/react.ts` 或 `../../motion/dom.ts` 引入，路径随文件层级调整。构建器只为用到的入口打包 Motion。将 React 组件放入可选的 `react.tsx` 入口，可以让皮肤主入口保持独立。也可单独执行 `pnpm run build:motion`。复制到消费仓时应保留 `ui/`、**完整** `motion/`（包括共享分块、声明及 `THIRD-PARTY-NOTICES.txt`），保持相对路径。客户端构建将 React、ReactDOM 及其子路径设为 external。自行将库打进插件时，也须将第三方许可随插件交付。独立插件打包命令按实际导入自动附带许可。
+仓内选择 Motion 的皮肤源码从 `../../motion/react.ts` 或 `../../motion/dom.ts` 引入，路径随文件层级调整。构建器只为用到的入口打包 Motion。将 React 组件放入可选的 `react.tsx` 入口，可以让皮肤主入口保持独立。也可单独执行 `pnpm run build:motion`。复制到消费仓时应保留 `ui/`、**完整** `motion/`（包括共享分块、声明及 `THIRD-PARTY-NOTICES.txt`），保持相对路径。客户端构建将 React、ReactDOM 及其子路径设为 external。自行将库打进插件时，也须将第三方许可随插件交付。独立插件打包命令按实际导入自动附带许可。
 
 - 在 `AnimatePresence` 内部的子组件中调用 `useMotionProps(config, 'panel')`，把结果展开给 `motion.section`。`config` 是皮肤的 `motion` 字段。退出时立即停止交互。普通 DOM 可用 `bindAction(element).playPreset(config, 'menu', 'enter')`，保留同一份绑定用于退出和释放。
 - `motion/react.js` 导出 `motion`、`AnimatePresence`、`useIsPresent`、`useMotionValue` 和 `actionProps(action, reduced)`。把 `AnimatePresence` 放在条件节点外，对 `motion.section` 等展开 `actionProps`。预设时长为毫秒，转换器内部换算为秒。减少动态时传 `true`，直接采用目标态。播放中切换偏好时，可用组件持有的 Motion 值调用 `jump` 结束插值，见[鲸影面板](packages/skins/explore-whale/react.tsx)。
 - `motion/dom.js` 导出原生 `animate` 和 `bindAction(element)`。绑定的 `play(target, action, reduced)` 从当前值转至目标。`playPhase(action, 'enter' | 'exit', reduced)` 按阶段选择目标、时长和曲线。销毁或换肤调用 `dispose()`，撤销绑定及它改过的内联样式。
-- 设计动效时先看[皮肤过渡动画制作指南](design/皮肤过渡动画制作指南.md)。探索鲸影的[动效与系统例外](design/探索鲸影/探索鲸影设计规范.md#6-动效与系统例外)列出自有装饰层和宿主原生节点的控制边界。独立装饰层的样式随 `whaleMotionRules` 导出，由使用方按部位绑定。
-- `pnpm run test:motion` 覆盖公共预设、进退场参数、纯 CSS 皮肤、Motion 双入口和宿主监听的共享与释放。`dist/motion-metafile.json` 供作者检查分块来源，无需随库复制。
+- 设计动效时先看[皮肤过渡动画制作指南](design/皮肤过渡动画制作指南.md)。探索鲸影的[动效与系统例外](design/探索鲸影/探索鲸影设计规范.md#6-动效与系统例外)列出自有装饰层和宿主原生节点的控制边界。
+- `pnpm run test:motion` 覆盖公共预设、进退场参数、纯 CSS 皮肤、Motion 双入口和换色订阅和停用清理。`dist/motion-metafile.json` 供作者检查分块来源，无需随库复制。
 
 ## 使用皮肤组件库
 
 从 `dist/protocol/` 复制构建产物后，按用途选择入口。下表的路径都相对于组件库根目录。
 
-| 入口                                                                            | 适合的场景                                                                        |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [`ui/index.js`](packages/ui/index.ts)                                           | 定义皮肤、渲染部位规则，使用 `accentText` 和 `contrast` 处理文字颜色与对比度      |
-| [`skins/explore-whale/index.js`](packages/skins/explore-whale/index.ts)         | 生成配色、按钮与字段样式，绑定选中线、侧栏、工具反馈和浮层动效                    |
-| [`skins/explore-whale/menu.js`](packages/skins/explore-whale/menu.ts)           | 只需要 `WhaleMenuSurface` 的 React 页面，使用浏览器原生动效，无需加载 Motion 面板 |
-| [`skins/explore-whale/react.js`](packages/skins/explore-whale/react.tsx)        | 需要 `WhalePanelPresence` 的 React 页面，也可从此处引入 `WhaleMenuSurface`        |
-| [`skins/explore-whale/dsh/index.js`](packages/skins/explore-whale/dsh/index.ts) | 在 DSH 窗口接入主题、控件识别和宿主动效                                           |
-| [`ui/dsh/host.js`](packages/ui/dsh/host.ts)                                     | 仅在桌面 Host 端调用 `publishHostBuild`，将清单摘要交给页面                       |
+| 入口                                                                     | 适合的场景                                                                                                                          |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [`ui/index.js`](packages/ui/index.ts)                                    | 定义皮肤、渲染部位规则，使用 `accentText` 和 `contrast` 处理文字颜色与对比度                                                        |
+| [`skins/explore-whale/index.js`](packages/skins/explore-whale/index.ts)  | 生成配色、按钮与字段样式，在自有页面接入滚动条与浮层动效                                                                            |
+| [`skins/explore-whale/menu.js`](packages/skins/explore-whale/menu.ts)    | 只需要 `WhaleMenuSurface` 的 React 页面，使用浏览器原生动效，无需加载 Motion 面板                                                   |
+| [`skins/explore-whale/react.js`](packages/skins/explore-whale/react.tsx) | 需要 `WhalePanelPresence` 的 React 页面，也可从此处引入 `WhaleMenuSurface`                                                          |
+| `skins/<skin-id>/host.js`                                                | 安装了 DSH 时由[构建器](scripts/build-protocol.ts)生成。提供 `currentHostBuild`、`hostKey` 和 `mountSkin`，用于接入或撤销宿主外观。 |
+| [`ui/dsh/host.js`](packages/ui/dsh/host.ts)                              | 仅在桌面 Host 端调用 `publishHostBuild`，将清单摘要交给页面                                                                         |
 
 ### 为自己的页面生成按钮样式
 
@@ -257,18 +280,18 @@ export function SettingsActions({ mode, lite, onSave }: PageProps) {
 
 ### 浮层背景
 
-探索鲸影的菜单、确认框、悬浮详情和浮动工具栏沿用[设置窗口的配色与材质](design/探索鲸影/探索鲸影设计规范.md#2-配色与材质)。浅色底为 `#F6F7FA`，不透明度 96%。深色底为 `#0C0E14`，不透明度 90%。磨砂使用 `blur(12px) saturate(110%)`。文字和图标保持原有对比度。
+探索鲸影的菜单、确认框、悬浮详情和浮动工具栏沿用[设置窗口的配色与材质](design/探索鲸影/探索鲸影设计规范.md#2-配色与材质)。浅色底为 `#F6F7FA`，不透明度 96%。深色底为 `#0C0E14`，不透明度 90%。自有页面的磨砂使用 `blur(12px) saturate(110%)`。文字和图标保持原有对比度。
 
 - **只绘制一层背景。** 自有页面使用 `renderWhaleSurfaces` 时，将 `material.palette` 绑定到主题容器，将 `popover.plate` 绑定到实际遮挡正文的背板。菜单外壳只负责定位和投影。弹窗遮罩只负责压暗周围内容。
-- **按环境切换实底。** DSH 使用 Windows 自定义标题栏、开启轻量模式、系统要求减少透明度或浏览器不支持背景模糊时，保留顶部高光并关闭磨砂。嵌在面板内部的子浮层也使用实底。强制配色由系统接管。
-- **单独生成实底样式。** `renderWhaleSolidSurfaces` 为 `settings.panel`、`dialog.surface`、`popover.plate` 输出实底规则，作用域由 `scopes.lite` 指定。已绑定鲸影配色时沿用主题底色。独立使用时可通过 `--dss-whale-surface-base` 指定底色，省略时采用系统色 `Canvas`。
+- **按环境切换实底。** 自有页面在 Windows 使用自定义标题栏、开启轻量模式、系统要求减少透明度或浏览器不支持背景模糊时，保留顶部高光并关闭磨砂。嵌在面板内部的子浮层也使用实底。强制配色由系统接管。
+- **单独生成实底样式。** `renderWhaleSolidSurfaces` 为 `dialog.surface`、`popover.plate` 输出实底规则，作用域由 `scopes.lite` 指定。已绑定鲸影配色时沿用主题底色。独立使用时可通过 `--dss-whale-surface-base` 指定底色，省略时采用系统色 `Canvas`。
 
 ### 样式与交互的边界
 
 - **控件属性。** `whaleButtonProps(variant, size)` 返回可展开的按钮属性。`whaleInputProps`、`whaleSwitchProps` 的值是绑定到对应元素的属性名，需逐个设置。
-- **样式作用域。** `renderWhaleButtonStyles(scopes)`、`renderWhaleInputStyles(skin, scopes)` 和 `renderWhaleSwitchStyles(skin, scopes)` 返回 CSS 字符串。`scopes` 必填 `base`、`light`、`dark`、`lite` 选择器，可另给 `motion`。图鉴在 Shadow Root 中使用 `:host`。普通页面使用自己的容器选择器。输入框、开关有直接匹配部位属性的基础规则，需要严格隔离时使用独立 Shadow Root。
-- **动效与状态。** 用 `bindWhaleSelection`、`bindWhaleSidebar`、`bindWhaleToolFeedback` 或 `bindWhaleOverlay` 驱动装饰。选中、禁用、焦点与调用结果由控件自身决定。停用时释放绑定，移除挂入的样式。
-- **DSH 原生控件。** 参考[独立插件入口](packages/skins/explore-whale/plugin.ts)。在 `webserver/index-inject` 事件中调用 `publishHostBuild(table)`。页面取得有效映射后，使用同一实例的 `projectPublicTheme`、`exploreWhaleWindowStyles` 和 `installWhaleShellGeometry`，通过 `mountWhaleScheme` 同步明暗。弹窗、设置页和账户通知按需挂载样式。同一文档的同批入口共用监听。停用时释放自己的监听、样式与主题覆盖。
+- **样式作用域。** `renderWhaleButtonStyles(scopes)`、`renderWhaleInputStyles(skin, scopes)` 和 `renderWhaleSwitchStyles(skin, scopes)` 返回 CSS 字符串。`scopes` 必填 `base`、`light`、`dark`、`lite` 选择器，可另给 `motion`。普通页面使用自己的容器选择器。输入框、开关有直接匹配部位属性的基础规则，需要严格隔离时使用独立 Shadow Root。
+- **动效与状态。** 自有浮层可用 `bindWhaleOverlay`，滚动容器可用 `mountWhaleScrollbars`。选中、禁用、焦点与调用结果由控件自身决定。
+- **DSH 原生控件。** 独立插件已包含接入逻辑。自行接入的插件在桌面端通过 `publishHostBuild` 传递宿主标识，客户端在 `ctx.effect` 内调用 `mountSkin(ctx, name, settings)` 并返回清理函数。缺少 DSH 时组件库只生成本地能力，宿主接入需安装 DSH 后重新构建。
 
 ## 构建 DSH 皮肤插件
 
@@ -286,27 +309,29 @@ pnpm run build:plugin my-skin
 
 **生效范围**　[适配表](packages/ui/dsh/targets.ts)识别部位和状态，[模块签名](packages/ui/dsh/modules.ts)用于核对原生样式。宿主启动或插件启用时会核对 DSH 的构建标识。标识缺失、无效或互相矛盾时保留原生外观。核实为另一构建时，按当前窗口的包名与样式文件路径重查局部类、控件结构和状态。匹配唯一的部位继续换肤，缺失或冲突的部位沿用原生外观。
 
-**已有自定义入口**　带 `plugin.ts` 的作品继续使用原来的客户端工厂。已有 `dsh/parts.json` 的作品通过[构建入口](scripts/baseline/bundle.ts)核对 `dist/baseline/` 中的 `manifest.json` 与 `native.json`，仅计算当前作品的映射。两份文件都缺失时仍可构建本地组件库，交付宿主适配前先在协议仓运行 `pnpm run baseline:update`。例如 `pnpm run build:plugin explore-whale` 生成 `dist/plugins/explore-whale/`。
-
-需要归档已构建的鲸影 Bundle 时，在协议仓根目录运行 `npm pack ./dist/plugins/explore-whale --offline --ignore-scripts`。
+**构建鲸影**　在协议仓运行 `pnpm run build:plugin explore-whale`。选择 `dist/plugins/explore-whale/` 即可安装。该插件的版本取自[作品清单](packages/skins/explore-whale/skin.json)，发行版解压后目录名为 `dsh-skin-explore-whale`。
 
 ## DSH 升级核对
 
 1. 在协议仓运行 `pnpm run baseline:update --dry-run`。命令只读安装包和现有基线，列出各款皮肤用到的部位、变量变化和回退项。已有缓存时只解析变化的包。确认后运行 `pnpm run baseline:update` 可更新本地基线。
-2. 按需运行 `pnpm run build:plugin my-skin`，独立项目使用 `pnpm exec dss-ui build:plugin`。只构建选中的作品。[作者报告](scripts/baseline/report.ts)位于 `dist/reports/<作品 ID>.md`，与插件、预览和组件库分开保存。
+2. 按需运行 `pnpm run build:plugin my-skin`，独立项目使用 `pnpm exec dss-ui build:plugin`。只构建选中的作品。[作者报告](scripts/baseline/skin-report.ts)位于 `dist/reports/<作品 ID>.md`，与插件、预览和组件库分开保存。
 3. 在 DSH 中核对实际效果。安装包与工具锁定的构建不同时，插件清单中的 `dss.verifiedHost` 和报告记录本次核对的安装包，三种产物的版本记录仍保留制作时的目标构建。
 
 | 检查结果                     | 作者如何处理                                                                                    |
 | ---------------------------- | ----------------------------------------------------------------------------------------------- |
 | 只有编译前缀或主题默认值变化 | 新协议插件自动匹配。宿主显示正确时无需重发。                                                    |
-| 部位不唯一或主题变量缺失     | 可以发布。报告列出受影响的规则和回退外观。公共适配修正后只重建用到该部位或变量的皮肤。          |
+| 部位不唯一或主题变量缺失     | 先核对报告中的受影响规则和回退外观。修正公共适配后只重建用到该部位或变量的皮肤。                |
 | 结构匹配，外观变化           | 对照实际效果。只有某款皮肤出现偏差时，由作者在该款皮肤里调整。                                  |
 | 配置不兼容                   | 根据文件名和字段路径修改，再构建。例如 `rules[0].part` 指第一条规则的部位。历史发布包保持原样。 |
 
-批量检查直接读取 `theme.json`。仓内 TypeScript 作品在单独构建插件时生成同目录的依赖索引 `<作品 ID>.json`。适配规则更新时，检查器沿用索引中的声明，按当前规则重新计算依赖。作品源码改变或索引缺失、损坏时，检查器提示先构建该作品。批量检查不会执行作者代码。
+批量检查直接读取 `theme.json`。仓内 TypeScript 作品在单独核对宿主并构建插件或组件库时生成同目录的依赖索引 `<作品 ID>.json`。适配规则更新时，检查器沿用索引中的声明，按当前规则重新计算依赖。作品源码改变或索引缺失、损坏时，检查器提示先构建该作品。批量检查不会执行作者代码。
+
+仓内维护者可依次运行 `pnpm run baseline:scan`、`pnpm run baseline:diff`、`pnpm run baseline:audit` 和 `pnpm run baseline:review`，分别查看来源、差异、部位覆盖和候选样本。审阅页面与正式双栏分开。`baseline:update --dry-run` 只预检，只有不带该参数的更新命令才写入新基线。
 
 ## 许可证与第三方标注
 
 本项目原创部分采用 [MIT 许可证](LICENSE)，版权署名为 `Yuu (Akashyc) and DSS-UI-Protocol contributors`。构建时会将该许可证复制到 `dist/protocol/LICENSE` 和所选插件的 `dist/plugins/<skin-id>/LICENSE`。复制组件库或分发插件时保留该文件。
 
 冻结基线来自 DSH-UIUX，其[来源与提交](native/source.json)及[上游 MIT 许可证](native/DSH-UIUX-LICENSE)单独保留，上游版权署名为 `LiuKe`。其他素材、字体、标识等权利仍归各自权利人。添加或分发素材时，请按各自的许可条款附上来源和版权信息。
+
+鲸影沿用 DSS-Operation-UI 的部分材质，保留 Paper Skin contributors 和 Yuu (Akashyc) 的 MIT 署名，见[材质源码](packages/skins/explore-whale/decorations.ts)。可选 Motion 的分发要求见[可选 Motion](#可选-motion)。

@@ -146,13 +146,6 @@ export function mountStyles(ctx: SkinHost, name: string, adapter: Adapter, upgra
     else if (!style.isConnected) document.head.append(style)
   }
 
-  if (settings) {
-    applySettings()
-    document.head.append(variables)
-  }
-  const stop = settings?.subscribe(applySettings)
-  update(adapter.sheets)
-
   const observer = new MutationObserver((records) => {
     const changed = new Set<Sheet>()
     function collect(node: Node, change?: MutationRecord) {
@@ -171,22 +164,38 @@ export function mountStyles(ctx: SkinHost, name: string, adapter: Adapter, upgra
     }
     if (changed.size) update(changed)
   })
-  if (adapter.sheets.length)
-    observer.observe(document.head, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributeFilter: ['data-plugin', 'data-path'],
-      attributeOldValue: true
-    })
-  return () => {
+
+  let stop: (() => void) | undefined
+  function dispose() {
     observer.disconnect()
     stop?.()
-    settings?.finish()
     variables.remove()
-    undoTheme?.()
-    release?.()
     style.remove()
+    release?.()
+    undoTheme?.()
+  }
+  try {
+    if (settings) {
+      applySettings()
+      document.head.append(variables)
+      stop = settings.subscribe(applySettings)
+    }
+    update(adapter.sheets)
+    if (adapter.sheets.length)
+      observer.observe(document.head, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributeFilter: ['data-plugin', 'data-path'],
+        attributeOldValue: true
+      })
+  } catch (error) {
+    dispose()
+    throw error
+  }
+  return () => {
+    dispose()
+    settings?.finish()
   }
 }
 

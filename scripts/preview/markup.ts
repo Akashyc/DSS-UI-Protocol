@@ -18,19 +18,7 @@ export function description(value: string) {
   return materialText(value, true)
 }
 
-/** 只标明皮肤页沿用的原生尺寸说明，皮肤改写的参数和补例保持原样。 */
-export function markNativeParameters(original: string, preview: string) {
-  const descriptions = /<p class="(?:summary|notes)">[^\n]*?<\/p>|<figcaption>[^\n]*?<\/figcaption>|<tr><td><code>[^\n]*?<\/tr>/gu
-  const parameters = new Set(original.match(descriptions)?.filter((text) => /\bR\d+\b|\d+(?:\.\d+)?px\b|\d+\s*×\s*\d+/u.test(text)))
-  const label = '<span class="native-parameter">原生参数</span>'
-  return preview.replace(descriptions, (text) => {
-    if (!parameters.has(text)) return text
-    if (text.startsWith('<tr>')) return text.replace(/<td>(?!.*<td>)/u, `<td>${label}`)
-    return text.replace('>', `>${label}`)
-  })
-}
-
-/** 两种图鉴使用同一套标本例外。计划条的空闲示例只有说明文字，实际没有控件。 */
+/** 原生样本的标本例外。计划条的空闲示例只有说明文字，实际没有控件。 */
 export function specimenException(id: string, body: string) {
   if (id === 'onboarding-illustration' && !/<(?:button|input|select|svg)\b/iu.test(body) && /<img\b/iu.test(body)) return 'asset'
   if (id === 'account-avatar' && /<img\b/iu.test(body) && !/<svg\b/iu.test(body)) return 'asset'

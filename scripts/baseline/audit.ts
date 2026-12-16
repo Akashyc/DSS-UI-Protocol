@@ -42,9 +42,9 @@ export async function auditExtracted(frozen: Frozen, host: Extraction, diff: Ret
   const gallery = auditGallery(frozen, previewRoot)
   const shared = {
     id: 'protocol',
-    name: '公共部位',
+    name: '公共协议',
     skinVersion: ruleVersions().mappingVersion,
-    needs: { modules, tokens: Object.values(themeColors), together: [] }
+    needs: { modules, tokens: Object.values(themeColors) }
   }
   const inputs: Awaited<ReturnType<typeof readSkinInputs>> = [shared, ...(await readSkinInputs())]
   const report = prepareSkins(nativeBaseline(host), inputs)

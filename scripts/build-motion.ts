@@ -20,7 +20,7 @@ export async function motionNotices() {
     const dir = dirname(manifest)
     const license = (await readdir(dir)).find((file) => /^licen[cs]e(?:\.(?:md|txt))?$/iu.test(file))
     if (!license) throw new Error(`找不到 ${name} 的许可证`)
-    packages.set(name, `${name}@${pkg.version}\n${await readFile(join(dir, license), 'utf8')}`)
+    packages.set(name, `${name}@${pkg.version}\n${(await readFile(join(dir, license), 'utf8')).replaceAll('\r\n', '\n')}`)
     for (const dep of Object.keys(pkg.dependencies ?? {})) await collect(dep, manifest)
   }
   await collect('motion', join(source, 'package.json'))

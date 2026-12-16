@@ -1,62 +1,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 
-import type { HostMapping } from '../../packages/ui/host-bindings.ts'
 import { readFrozen } from './catalog.ts'
-import { selectorClasses } from './css.ts'
 import { collectEvidence, type SourceEvidence } from './evidence.ts'
 import { extractHost } from './extract.ts'
-import type { nativeBaseline } from './native.ts'
 import { compareBaseline, summary } from './report.ts'
-import type { readSkin } from './skins.ts'
 import { locateHost, openHost } from './source.ts'
-
-type Baseline = ReturnType<typeof nativeBaseline>
-
-/** 只比较已绑定的部位。值的变化提醒作者看外观，不能据此判断某款皮肤需要修改。 */
-function appearance(baseline: Baseline, needs: ReturnType<typeof readSkin>['needs'], mapping: HostMapping) {
-  const values = new Map<string, string>()
-  for (const { name, light, dark } of baseline.theme?.tokens ?? []) {
-    if (mapping.tokens.includes(name)) values.set(name, JSON.stringify([light?.resolved, dark?.resolved]))
-  }
-  for (const [alias, ref] of Object.entries(needs.modules)) {
-    const sheet = baseline.packages.find((pkg) => pkg.name === ref.package)?.modules.find((item) => item.file === ref.file)
-    if (!sheet) continue
-    const names = new Map(
-      Object.keys(ref.parts).map((local) => {
-        const id = `${alias}.${local}`
-        return [mapping.parts[id], id]
-      })
-    )
-    for (const rule of sheet.compiledRules ?? []) {
-      for (const name of selectorClasses([rule])) {
-        const id = names.get(name)
-        if (id) values.set(id, (values.get(id) ?? '') + JSON.stringify(rule.declarations.map(({ property, value }) => [property, value])))
-      }
-    }
-  }
-  return values
-}
-
-export function skinChanges(needs: ReturnType<typeof readSkin>['needs'], prior: HostMapping, mapping: HostMapping, before: Baseline, after: Baseline) {
-  const previous = appearance(before, needs, prior)
-  const current = appearance(after, needs, mapping)
-  const renamed: string[] = []
-  const visual: string[] = []
-  const defaults: string[] = []
-  const restored: string[] = []
-  for (const [id, value] of current) {
-    if (!previous.has(id)) restored.push(id)
-    else if (previous.get(id) !== value) (id.startsWith('--') ? defaults : visual).push(id)
-    else if (prior.parts[id] !== mapping.parts[id]) renamed.push(id)
-  }
-  const notes: string[] = []
-  if (renamed.length) notes.push(`仅编译类名变化，${'uses' in needs ? '运行时重新匹配' : '请核对自定义适配'} · ${renamed.join('、')}`)
-  if (defaults.length) notes.push(`主题默认值变化，未覆盖的属性随 DSH 更新 · ${defaults.join('、')}`)
-  if (visual.length) notes.push(`请作者对照外观，确认偏差后再调整 · ${visual.join('、')}`)
-  if (restored.length) notes.push(`新增或恢复匹配 · ${restored.join('、')}`)
-  return notes
-}
 
 /** 仅写独立对照目录。发生错误时用失败原因覆盖本次入口，避免沿用前一次成功报告。 */
 function save(report: object, markdown: string) {

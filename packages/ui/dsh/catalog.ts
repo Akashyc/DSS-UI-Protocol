@@ -68,7 +68,7 @@ export function skinRequirements(skin: SkinDefinition) {
     const signatures = modules[name as Module].parts
     requested[name] = { package: owner, file, parts: Object.fromEntries(classes.map(({ key }) => [key, signatures[key]])) }
   }
-  return { modules: requested, tokens: Object.keys(uses).filter((key) => key.startsWith('--')), together: [] as string[][], uses }
+  return { modules: requested, tokens: Object.keys(uses).filter((key) => key.startsWith('--')), uses }
 }
 
 type Sheet = { name: string; owner: string; file: string; classes: { key: string; value: string; exclusion: boolean }[] }

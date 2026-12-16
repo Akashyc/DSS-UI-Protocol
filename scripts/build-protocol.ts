@@ -1,36 +1,42 @@
 import { cp, readFile, rm } from 'node:fs/promises'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { build, transform } from 'esbuild'
 import ts from 'typescript'
 
-import { adapterSource, prepareSkinBundle } from './baseline/bundle.ts'
+import { adapterSource, hostEntry, prepareSkinBundle, readBundleSource } from './baseline/bundle.ts'
 import { changes, outputDirectory, publish } from './baseline/publish.ts'
-import { authorReport } from './baseline/report.ts'
-import { protocolRoot, readSkinSource, resolveSkin, skinAssets, skinMetadata } from './skin-target.ts'
+import { authorReport } from './baseline/skin-report.ts'
+import { HostNotFoundError } from './baseline/source.ts'
+import { protocolRoot, resolveSkin, skinAssets, skinMetadata } from './skin-target.ts'
 
 const skin = await resolveSkin()
 const { id, directory } = skin
-const { hostEntry, define, adapter, settings, report } = await prepareSkinBundle(skin)
+const source = await readBundleSource(skin)
+const {
+  theme,
+  exportName,
+  definition: { settings }
+} = source
+const { adapter, report } = await prepareSkinBundle(skin, source).catch((error) => {
+  if (!(error instanceof HostNotFoundError)) throw error
+  console.warn('未安装 DSH，仅生成本地组件。安装后重新构建可启用宿主样式。')
+  return { adapter: undefined, report: undefined }
+})
 const assets = skinAssets(skin)
 const out = new URL('dist/protocol/', skin.root)
 const target = new URL(`skins/${id}/`, out)
-const deliveryEntry = fileURLToPath(new URL('dsh/delivery.js', target))
 const configPath = fileURLToPath(new URL('tsconfig.build.json', protocolRoot))
 const config = ts.readConfigFile(configPath, ts.sys.readFile)
 if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, '\n'))
 const options = ts.convertCompilerOptionsFromJson(config.config.compilerOptions, fileURLToPath(protocolRoot), configPath)
 const packages = fileURLToPath(new URL('packages/', protocolRoot))
-const entries = [join(packages, 'ui/index.ts')]
+const entries = [join(packages, 'ui/index.ts'), hostEntry]
 const entry = fileURLToPath(new URL('index.ts', directory))
-const code = ts.sys.fileExists(entry)
-if (code) entries.push(entry)
-if (hostEntry) entries.push(hostEntry)
-for (const name of ['dsh/index.ts', 'react.tsx']) {
-  const entry = fileURLToPath(new URL(name, directory))
-  if (ts.sys.fileExists(entry)) entries.push(entry)
-}
+if (exportName) entries.push(entry)
+const react = fileURLToPath(new URL('react.tsx', directory))
+if (ts.sys.fileExists(react)) entries.push(react)
 // 安装后的工具位于 node_modules。TypeScript 默认跳过其中间接引用的模块，须显式加入所用公共源码。
 let program = ts.createProgram(entries, options.options)
 const uiRoot = join(packages, 'ui/').replaceAll('\\', '/')
@@ -61,31 +67,28 @@ const emitted = program.emit(undefined, (file, text, _bom, _error, sources) => {
 })
 if (emitted.emitSkipped || emitted.diagnostics.length)
   throw new Error(ts.formatDiagnosticsWithColorAndContext(emitted.diagnostics, ts.createCompilerHost(options.options)))
-// 自定义插件保留既有组件导出。普通作品的主入口总是交付校验后的定义，同时保留作者的额外导出。
-if (!code || !ts.sys.fileExists(fileURLToPath(new URL('plugin.ts', directory)))) {
-  const { theme, exportName } = await readSkinSource(skin)
-  const output = (name: string) => fileURLToPath(new URL(name, target))
-  let base = 'index.source'
-  while (outputs.some(([path]) => path === output(`${base}.js`))) base += '.source'
-  const forward = exportName ? `export * from './${base}.js'\n` : ''
-  if (exportName) {
-    for (const item of outputs) {
-      if (item[0] === output('index.js')) item[0] = output(`${base}.js`)
-      if (item[0] === output('index.d.ts')) item[0] = output(`${base}.d.ts`)
-    }
+// 主入口统一导出校验过的定义，保留作者额外提供的本地控件。
+const output = (name: string) => fileURLToPath(new URL(name, target))
+let base = 'index.source'
+while (outputs.some(([path]) => path === output(`${base}.js`))) base += '.source'
+const forward = exportName ? `export * from './${base}.js'\n` : ''
+if (exportName) {
+  for (const item of outputs) {
+    if (item[0] === output('index.js')) item[0] = output(`${base}.js`)
+    if (item[0] === output('index.d.ts')) item[0] = output(`${base}.d.ts`)
   }
-  const input = exportName ? `import { ${exportName} as input } from './${base}.js'` : `const input = ${JSON.stringify(theme)}`
-  outputs.push(
-    [
-      output('index.js'),
-      `import { defineSkin } from '../../ui/index.js'
+}
+const input = exportName ? `import { ${exportName} as input } from './${base}.js'` : `const input = ${JSON.stringify(theme)}`
+outputs.push(
+  [
+    output('index.js'),
+    `import { defineSkin } from '../../ui/index.js'
 ${input}
 ${forward}export const skin = defineSkin(input)
 export default skin`
-    ],
-    [output('index.d.ts'), `${forward}export declare const skin: import('../../ui/index.js').SkinDefinition\nexport default skin\n`]
-  )
-}
+  ],
+  [output('index.d.ts'), `${forward}export declare const skin: import('../../ui/index.js').SkinDefinition\nexport default skin\n`]
+)
 const files = new Map<string, Buffer>()
 await Promise.all(
   outputs.map(async ([fileName, text]) => {
@@ -97,8 +100,7 @@ await Promise.all(
             target: 'es2022',
             supported: { 'import-attributes': true },
             minify: true,
-            legalComments: 'inline',
-            define: resolve(fileName) === deliveryEntry ? define : undefined
+            legalComments: 'inline'
           })
         ).code
       : text

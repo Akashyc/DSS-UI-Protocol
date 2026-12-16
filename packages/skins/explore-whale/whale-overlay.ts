@@ -41,7 +41,5 @@ export const whaleOverlayRules: readonly SurfaceRule[] = [
   { part: 'overlay.solid', css: solid },
   { part: 'overlay.dialog-plane', css: whaleDialogPlane() },
   { part: 'overlay.plane', css: whaleFloatPlane },
-  { part: 'overlay.surface', css: whaleOverlaySurface },
-  { part: 'overlay.menu-backing', css: whaleOverlaySurface },
-  { part: 'overlay.modal', css: whaleOverlayPanel }
+  { part: 'overlay.surface', css: whaleOverlaySurface }
 ]

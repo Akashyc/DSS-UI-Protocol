@@ -2,6 +2,21 @@
 
 本文件记录 DSS-UI-Protocol 的公共部位契约、可选 Motion 动效包与随仓皮肤「探索鲸影」的版本变更。
 
+## 2.0.0（2026-12-17）
+
+### 作者
+
+- 一份 `skin.json` 配合 `index.ts` 或 `theme.json` 同时生成双栏预览、独立插件和组件库。默认作品为 `my-skin`。安装 `dss-ui-protocol-2.0.0.tgz` 后可在自己的项目运行 `pnpm exec dss-ui preview:skin`、`build:plugin` 和 `build`。
+- 基础控件按部位、变体、状态和场景继承。TypeScript 可用 `defineSkin` 的第二个参数补充材质和伪元素。常用过渡直接选「柔和」等预设，Motion 仍按需引入。
+- 作者报告列出失配的部位、受影响规则和回退结果。制作工具锁定 DSH `0.3.0-rc.2`，本次安装包核对使用 `0.3.0-rc.3`。插件与宿主组件库另记实际核对的构建。
+- **迁移要求**　旧 `plugin.ts`、`preview.ts` 和作品自带的 `dsh/parts.json` 由统一构建取代。移除旧主按钮和手写宿主绑定接口，旧鲸影窗口入口改为 `skins/explore-whale/host.js`。详见[迁移步骤](README.md#从-1x-迁移)。升级审阅仍保留原生样本、来源与许可。
+
+### 探索鲸影
+
+- 独立插件保留原来的 ID。七种预设色和自定义色在「设置 → 探索鲸影」调整，明暗跟随宿主。选择按插件独立保存，可恢复默认深海蓝。
+- 保留角钉、半透明材质、斜面和选中线。普通控件与开合动效跟随协议。没有可靠关闭信号的菜单和弹窗由宿主关闭。用 `pnpm run preview:whale` 查看原生和鲸影双栏。
+- 下载 `dsh-skin-explore-whale-2.0.0.zip`，解压并在 DSH 选择内含 `package.json` 和 `cordis.patch.yml` 的目录。
+
 ## 1.2.1（2026-12-14）
 
 从 1.2.0 升级时，重新[构建组件库](README.md#构建皮肤组件库)并同步完整的 `skins/explore-whale/` 目录，或重新[构建独立插件](README.md#构建-dsh-皮肤插件)。自有浮层的接入方式见[浮层背景](README.md#浮层背景)。

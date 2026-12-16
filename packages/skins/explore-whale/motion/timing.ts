@@ -24,4 +24,3 @@ export const whaleMenuReplaceMs = whaleMenuAction.exitDurationMs
 export const whaleDialogTransform = (progress: number) => `translateY(${(1 - progress) * 5}px) scale(${0.985 + 0.015 * progress})`
 export const whaleEnterCurve = `cubic-bezier(${whaleActions.panel.ease.join(',')})`
 export const whaleExitCurve = `cubic-bezier(${whaleActions.panel.exitEase.join(',')})`
-export const whaleSelectionMs = resolveMotion(whaleMotion, 'tabs').duration

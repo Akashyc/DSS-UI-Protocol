@@ -35,10 +35,17 @@ async function readTarget(directory: URL, expected?: string) {
     if (typeof manifest[key] !== 'string' || !manifest[key].trim()) throw new Error(`${id}/skin.json 的 ${key} 不能为空。`)
   }
   if (!validId(previewDirectory) || previewDirectory === 'native') throw new Error(`skin.json 的 previewDirectory 无效，收到 ${previewDirectory}`)
+  for (const name of ['plugin.ts', 'preview.ts']) {
+    const file = new URL(name, directory)
+    if (lstatSync(file, { throwIfNoEntry: false }))
+      throw new Error(
+        `${fileURLToPath(file)}:1 是旧版入口。请将样式和装饰迁移到 index.ts 的 defineSkin，设置页改用 settingsView，再移除旧文件。仅使用配置时可改用 theme.json。`
+      )
+  }
   return { id, directory, manifest }
 }
 
-/** 按 ID 稳定列出根目录下带 skin.json 的皮肤，读取全部清单时统一校验图鉴目录。 */
+/** 按 ID 稳定列出根目录下带 skin.json 的皮肤，读取全部清单时统一校验预览目录。 */
 export async function listSkins(root: URL = skins) {
   const base = new URL(root)
   if (!base.pathname.endsWith('/')) base.pathname += '/'
@@ -54,7 +61,7 @@ export async function listSkins(root: URL = skins) {
       const target = await readTarget(directory, id)
       const preview = target.manifest.previewDirectory ?? id
       const other = previews.get(preview)
-      if (other) throw new Error(`皮肤 ${id} 与 ${other} 使用了相同的图鉴目录：${preview}`)
+      if (other) throw new Error(`皮肤 ${id} 与 ${other} 使用了相同的预览目录：${preview}`)
       previews.set(preview, id)
       targets.push(target)
     } catch (error) {
@@ -70,7 +77,7 @@ export async function resolveSkin(args = process.argv.slice(2)) {
     values: { project },
     positionals
   } = parseArgs({ args, allowPositionals: true, options: { project: { type: 'string' } } })
-  const [id = 'explore-whale'] = positionals
+  const [id = 'my-skin'] = positionals
   if (positionals.length > 1 || !validId(id) || (project !== undefined && (!project || positionals.length)))
     throw new Error('用法：[skin-id] 或 --project <皮肤项目目录>')
   if (project) {

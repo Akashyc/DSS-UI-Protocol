@@ -3,9 +3,8 @@ import { cp, mkdir, writeFile } from 'node:fs/promises'
 
 import type { Origin } from '../baseline/catalog.ts'
 import { generateCards } from './cards.ts'
-import type { SkinPreview } from './gallery-types.ts'
 import { renderInventory, type GalleryComponent } from './inventory.ts'
-import { escapeHtml, markNativeParameters } from './markup.ts'
+import { escapeHtml } from './markup.ts'
 import { layoutPages } from './specimen-page.ts'
 import { readGalleryTheme, renderTheme, upstreamTokens, type GalleryTheme } from './theme.ts'
 
@@ -80,36 +79,14 @@ export function prepareGallery(root = new URL('../../native/', import.meta.url),
 }
 
 export type Gallery = ReturnType<typeof prepareGallery>
-type Supplement = { page: string; kind: string; id: string | null }
 
-/** 升级检查要比对两份标本清单。生成皮肤图鉴时无需覆盖原生交互页。 */
-export async function writeGalleryRecords(output: URL, { source, license, report }: Gallery, supplements: Supplement[] = []) {
+/** 只向升级候选目录写原生样本、来源和许可。 */
+export async function writeGallery(output: URL, { pages, assets, source, license, report }: Gallery) {
   await mkdir(output, { recursive: true })
-  const manifest = { schemaVersion: 1, source, ...report, supplements }
+  await cp(assets, new URL('assets/', output), { recursive: true })
+  for (const [name, html] of pages) await writeFile(new URL(name, output), html, 'utf8')
+  const manifest = { schemaVersion: 1, source, ...report, supplements: [] }
   await writeFile(new URL('specimens.json', output), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
   await writeFile(new URL('source.json', output), `${JSON.stringify(source, null, 2)}\n`, 'utf8')
   await writeFile(new URL('DSH-UIUX-LICENSE', output), license, 'utf8')
-}
-
-/** 两种输出共用原生页和逐项记录。只在皮肤渲染完成后收集补例，不能计入原生标本总数。 */
-export async function writeGallery(output: URL, gallery: Gallery, skin?: SkinPreview) {
-  const { pages, assets } = gallery
-  const supplements: Supplement[] = []
-  await mkdir(output, { recursive: true })
-  await cp(assets, new URL('assets/', output), { recursive: true })
-  for (const [name, original] of pages) {
-    let html = skin ? await skin.renderPage(name, original) : original
-    if (skin && layoutPages.includes(name)) {
-      html = markNativeParameters(original, html).replace(
-        /(<\/h1>\s*<p>[^<]*)<\/p>/u,
-        '$1<strong>标有「原生参数」的尺寸和圆角来自 DSH，示例显示当前皮肤的实际外观。</strong></p>'
-      )
-    }
-    for (const [tag, kind] of html.matchAll(/<figure\b[^>]*\sdata-skin-supplement="([^"]+)"[^>]*>/gu)) {
-      supplements.push({ page: name, kind, id: tag.match(/\sid="([^"]+)"/u)?.[1] ?? null })
-    }
-    await writeFile(new URL(name, output), html, 'utf8')
-  }
-  await skin?.finish?.(output)
-  await writeGalleryRecords(output, gallery, supplements)
 }

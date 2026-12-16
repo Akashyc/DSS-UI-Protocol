@@ -28,7 +28,6 @@ test('纯 CSS 皮肤可构建库和独立插件，不安装也不复制可选项
   await writeFile(join(skin, 'theme.json'), '{"rules":[]}')
   await mkdir(join(dir, 'packages/skins/unrelated'))
   await writeFile(join(dir, 'packages/skins/unrelated/skin.json'), '{')
-  await writeFile(join(skin, 'plugin.ts'), `export default () => ({apply(){}})`)
   run(dir, 'scripts/build-protocol.ts', 'css')
   run(dir, 'scripts/build-skin-plugin.ts', 'css')
   assert.deepEqual((await readdir(join(dir, 'dist/protocol'))).sort(), ['LICENSE', 'package.json', 'skins', 'ui'])
@@ -40,7 +39,7 @@ test('纯 CSS 皮肤可构建库和独立插件，不安装也不复制可选项
   assert.deepEqual((await import(pathToFileURL(join(dir, 'dist/protocol/skins/css/index.js')).href)).skin, { rules: [] })
 })
 
-test('使用双入口的独立皮肤插件离开构建仓后只向宿主索取 React', async (t) => {
+test('自定义设置控件使用两种动效入口，独立插件只向宿主索取 React 和原生控件', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'dss-plugin-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const skin = join(dir, 'packages/skins/panel')
@@ -50,8 +49,8 @@ test('使用双入口的独立皮肤插件离开构建仓后只向宿主索取 R
   for (const path of ['node_modules', 'packages/motion/node_modules']) await symlink(join(root, path), join(dir, path), 'junction')
   await writeFile(join(skin, 'skin.json'), '{"id":"panel","name":"Panel","version":"0.1.0","author":"DSS"}')
   await writeFile(
-    join(skin, 'plugin.ts'),
-    `import {motion} from '../../motion/react.ts'; import {animate} from '../../motion/dom.ts'; export default () => ({panel:motion.section,animate})`
+    join(skin, 'index.ts'),
+    `import {motion} from '../../motion/react.ts'; import {animate} from '../../motion/dom.ts'; export const skin = {rules: [], settings: {accent: {type: 'color', label: '颜色', default: '#123456'}}}; export const settingsView = {controls: {accent: () => {if (!motion.section || !animate) throw new Error('missing motion'); return null}}}`
   )
   run(dir, 'scripts/build-skin-plugin.ts', 'panel')
   const bundle = join(dir, 'dist/plugins/panel')
@@ -65,6 +64,7 @@ test('使用双入口的独立皮肤插件离开构建仓后只向宿主索取 R
       __ModuleLoader__: {
         load: ({ factory }: { factory: (load: (id: string) => unknown) => unknown }) =>
           factory((id) => {
+            if (id === '@deepseek-ai/dsh-client-ui-primitives/client') return {}
             assert(['react', 'react/jsx-runtime', 'react-dom'].includes(id), id)
             hostModules.add(id)
             return require(id)
@@ -73,12 +73,12 @@ test('使用双入口的独立皮肤插件离开构建仓后只向宿主索取 R
     }
   })
   assert(hostModules.has('react'))
-  assert(result.panel)
-  assert.equal(typeof result.animate, 'function')
+  assert(result.inject.includes('slots'))
+  assert.equal(typeof result.apply, 'function')
 
   // 组件库共用 motion 目录。单独构建第二款皮肤后，第一款的导入仍须可用。
   await cp(join(root, 'tsconfig.build.json'), join(dir, 'tsconfig.build.json'))
-  await writeFile(join(skin, 'index.ts'), `export { motion } from '../../motion/react.ts'`)
+  await writeFile(join(skin, 'index.ts'), `export const skin = {rules: []}; export { motion } from '../../motion/react.ts'`)
   run(dir, 'scripts/build-protocol.ts', 'panel')
   const protocol = join(dir, 'dist/protocol')
   assert(!(await readdir(join(protocol, 'motion'))).includes('dom.js'))

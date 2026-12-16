@@ -1,5 +1,4 @@
-/** 同一窗口共享滚动反馈，图鉴的独立样例需从各自的 ShadowRoot 接收不冒泡的滚动事件。 */
-export function mountWhaleScrollbars(root: HTMLElement, selector: string, samples: readonly ShadowRoot[] = []) {
+export function mountWhaleScrollbars(root: HTMLElement, selector: string) {
   const doc = root.ownerDocument
   const owner = doc.defaultView
   if (!owner) return
@@ -10,7 +9,7 @@ export function mountWhaleScrollbars(root: HTMLElement, selector: string, sample
   const scrolling = 'data-dss-whale-scrolling'
   const rail = 'data-dss-whale-rail'
   const timers = new Map<HTMLElement, number>()
-  const surface = root === doc.documentElement ? doc : root
+  const surface: EventTarget = root === doc.documentElement ? doc : root
 
   function targetOf(event: Event) {
     const node = event.target === doc ? doc.scrollingElement : event.target
@@ -127,18 +126,15 @@ export function mountWhaleScrollbars(root: HTMLElement, selector: string, sample
     for (const node of timers.keys()) stop(node)
   }
 
-  const scopes: EventTarget[] = [surface, ...samples]
-  for (const scope of scopes) {
-    scope.addEventListener('scroll', onScroll, options)
-    scope.addEventListener('pointerover', enter, options)
-    scope.addEventListener(
-      'pointerout',
-      (event) => {
-        if (event.target === hovered) leave()
-      },
-      options
-    )
-  }
+  surface.addEventListener('scroll', onScroll, options)
+  surface.addEventListener('pointerover', enter, options)
+  surface.addEventListener(
+    'pointerout',
+    (event) => {
+      if (event.target === hovered) leave()
+    },
+    options
+  )
   view.addEventListener('resize', invalidate, options)
   view.addEventListener('blur', clear, { signal: controller.signal })
   forced.addEventListener('change', clear, options)

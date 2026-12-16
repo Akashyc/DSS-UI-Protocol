@@ -1,16 +1,5 @@
 export const layoutPages = ['primitives.html', 'product.html', 'product-shell.html', 'product-dock.html', 'product-panels.html', 'product-settings.html']
 
-/** 两栏从本页取同一份内联样式和脚本，避免把字体和组件在文件里存三遍。 */
-export function comparisonDocument(document: Document) {
-  const style = document.getElementById('preview-style')!
-  const script = document.getElementById('preview-script')!
-  return `<!doctype html>
-<html lang="zh-CN" data-platform="win32" data-preview-pane>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${style.outerHTML}</head>
-<body><div id="root"></div>${script.outerHTML}</body>
-</html>`
-}
-
 const windowCards =
   ':is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding, #desktop-onboarding-entry, #shortcuts-row, #account-notice-stack)'
 const specimenLayout = `<style>
@@ -69,7 +58,7 @@ const specimenOverflow = `<script>
 }
 </script>`
 
-// 在图鉴的 Shadow DOM 内模拟全窗口，原生与皮肤页使用同一份尺寸规则。
+// 在图鉴的 Shadow DOM 内模拟全窗口，尺寸沿用冻结页面的规则。
 const modalLayout = `
 :host > div:has(> .snapshotStatic[role="presentation"]) { min-inline-size: 0; max-inline-size: 100%; }
 @media (width <= 560px) { .snapshotStatic[role="presentation"] { padding-inline: 8px; } }`
@@ -179,7 +168,7 @@ function useStaticWhaleTail(html: string) {
   )
 }
 
-/** 只处理已组装的组件分区，两个图鉴共用同一份展示空间与离线素材适配。 */
+/** 只处理已组装的组件分区，保留原生样本的展示空间与离线素材适配。 */
 export function fitSpecimenPage(name: string, html: string) {
   let page = name === 'product.html' || name === 'product-settings.html' ? useStaticWhaleTail(html) : html
   if (name === 'product-settings.html' || name === 'product-dock.html') page = fitWindowSpecimens(page)
