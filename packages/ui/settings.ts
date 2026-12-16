@@ -4,7 +4,7 @@ import { contrast } from './color.ts'
 import type { MotionPreset, SkinMotion } from './motion.ts'
 import { isSkinValue, skinVariable, type SkinDefinition, type SkinParameter, type SkinParameters, type SkinValues } from './style-contract.ts'
 
-type Config = Pick<SkinDefinition, 'settings' | 'motion'>
+type Config = Pick<SkinDefinition, 'settings' | 'motion' | 'drawing'>
 
 /** 只接收作者开放的键。旧版多出的选项不带入新皮肤，缺项和失效值逐项回到默认。 */
 export function validateSkinSettings(fields: SkinParameters = {}, input?: unknown): SkinValues {
@@ -20,7 +20,7 @@ export function validateSkinSettings(fields: SkinParameters = {}, input?: unknow
 }
 
 /** 返回可作用于任意容器的变量和动效。读取选择、挂载和持久化由调用方决定。 */
-export function applySkinSettings({ settings = {}, motion }: Config, input?: unknown) {
+export function applySkinSettings({ settings = {}, motion, drawing }: Config, input?: unknown) {
   const values = validateSkinSettings(settings, input)
   const variables: Record<string, string> = {}
   let enabled = true
@@ -43,14 +43,14 @@ export function applySkinSettings({ settings = {}, motion }: Config, input?: unk
     else if (field.bind === 'title') title = String(value)
   }
   const effective: SkinMotion | undefined = motion && preset ? { ...motion, preset: enabled ? preset : 'instant' } : undefined
-  return { values, variables: Object.freeze(variables), motion: effective, title }
+  return { values, variables: Object.freeze(variables), motion: effective, title, ...(drawing?.colors && { colors: drawing.colors(values) }) }
 }
 
 export type SkinAppearance = ReturnType<typeof applySkinSettings>
-export function variableSheet({ variables }: SkinAppearance) {
+export function variableSheet({ variables, colors }: SkinAppearance) {
   return `:root{${Object.entries(variables)
     .map(([key, value]) => `${key}:${value}`)
-    .join(';')}}`
+    .join(';')}}${colors ?? ''}`
 }
 
 type Save = (values: SkinValues, changed: readonly string[]) => void | Promise<void>

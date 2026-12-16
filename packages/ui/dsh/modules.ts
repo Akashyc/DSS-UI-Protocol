@@ -12,12 +12,15 @@ export const modules = {
     add: 'rr1JTfVvIRs717AzUlmW_h',
     select: 't4Eg4M5Q5I-d182J4QIZUc',
     notice: 'XoBkm5-o0dPg79zcsDVsOX',
-    scroll: '24N1Eb3nX3s59Mf24ca6RE'
+    scroll: '24N1Eb3nX3s59Mf24ca6RE',
+    modes: 'uSBnNQkuBDDjxlIidqq9WY',
+    tools: 'NKq1snp5SY04jSq0wgW3NS'
   }),
   PermissionSelect: sheet('permission-presets', 'src/client/PermissionSelect', {
     trigger: 'OGnFgOubtl3Oy95wXxgzfd',
     chevronOpen: 'FpBLgMT72dWH407rgl20bM',
-    triggerIcon: '0y4z4WrawzRTpGtTtJMbBt'
+    triggerIcon: '0y4z4WrawzRTpGtTtJMbBt',
+    chevron: 'sT6F0ikxa-sPryffA_63YO'
   }),
   AgentPresetComposerSeat: sheet('agent-preset', 'src/client/AgentPresetComposerSeat', { seat: 'jB4shr8F4XGeMENmxXs88T' }),
   ModelSelect: sheet('model-selection', 'src/client/ModelSelect', {
@@ -32,7 +35,12 @@ export const modules = {
     check: 'jr_osOC7nZfl-7jhi9cMfq',
     searchRow: 'UuAJDgJ5h7g8cprycHl3uH',
     searchClear: 'yJco789wNx-nLPPViQ_qBV',
-    groups: 'wCSYpYSE_kCVf8hH2iQvF8'
+    groups: 'wCSYpYSE_kCVf8hH2iQvF8',
+    cellChevron: 'e7M_bhA8z4f_9xcyWeRFPk',
+    chevron: 'kmwOvuH8uQgXbiyAysgGL8',
+    menu: 'kaNpJs99U_SUpiIsdlv7CR',
+    root: '2L_ktabxmW4Zee0gn3POuk',
+    search: '72iGakXC1C3IL9v3xeWUvq'
   }),
   AttachmentRail: sheet('attachment', 'src/AttachmentRail', {
     root: 'K4lv5rR7vDEyBir_u7EuMu',
@@ -71,7 +79,9 @@ export const modules = {
     panel: 'VubKc4Kz0Hq8Gy3-LK6gXn',
     colorSystem: 'w4MvtcldaJgv68Dm0h4-Qq',
     colorTools: '9ZuCCbPcJJevOLXoGVMEa5',
-    colorMessages: 'jilMs7Ibf84NjWAsfK-kXE'
+    colorMessages: 'jilMs7Ibf84NjWAsfK-kXE',
+    bar: 'owdpsVckfD9YUIksTXxAvj',
+    rows: 'Xckt7Y6Be5FMT08b4wp9Oa'
   }),
   PluginManagerPage: sheet('plugin-manager', 'src/client/PluginManagerPage', {
     addGroup: 'kSkW3org5j6cmhwl0_-nYB',
@@ -84,7 +94,11 @@ export const modules = {
     toolbar: 'ifJF_PpyLwAShpk3Gvh9P0',
     skeletonFill: '9vkem19-TFxIw8MvpfGfKD',
     dangerButton: 'G3RnEqlsLLu6cjISJjGiDb',
-    danger: 'aAyt40o3zWcTf-kONUqbRt'
+    danger: 'aAyt40o3zWcTf-kONUqbRt',
+    addButton: 'IOex3LwBsAacmtUZK2L9kx',
+    bundleToggle: 'FM80b78G33s0p7AQGVYXXO',
+    detailActions: '3KwynYk0tEqJC7pvwCIMIC',
+    optionsRow: 'DODOaiZQJAUYBccUmlLHAl'
   }),
   Button: sheet('primitives', 'src/client/Button', {
     button: 'nqQvimeIDqhtphOWEfRoO_',
@@ -92,7 +106,8 @@ export const modules = {
     ghost: '7iavIVVv-rTqAf6Jxovq0L',
     outline: 'DYAU-Se5_h_dYJLGOdU9-z',
     toolbar: 'e3eIs3mU-QF52BXe3ppoQ3',
-    icon: 'oMoVvfZUfAinkRRawWpvzc'
+    icon: 'oMoVvfZUfAinkRRawWpvzc',
+    sm: 'IO3utwzmOQq3Idb-fp21Kp'
   }),
   ModelsSection: sheet('settings-models', 'src/client/ModelsSection', {
     editorActions: 'zh06vTAxF0ynf_mOqcVYQM',
@@ -106,7 +121,20 @@ export const modules = {
     keyToggle: 'EAGNfTjzedJOfTtyUJTxeY',
     foldToggle: '9Ym4umTdr0xcM-zovOe846',
     input: '-19ivqQHYD4WqV185coKcI',
-    error: '2saYKG_D2hq48wZTmfqrXq'
+    error: '2saYKG_D2hq48wZTmfqrXq',
+    addActions: 'RAEM7Gw4beZLpWGmzlqEmX',
+    addBlock: 'PQqDW5qYXFPKDiWftMbvKX',
+    addModelButton: 'KGq6QBmtmpabAY2mgY3ovu',
+    candidateSearch: 'Het7eVm1pznctenD7pmtaD',
+    editor: 'Gx6t3jMVzNzIYggm4w8jeZ',
+    fold: 'GGvPjeZ0BRCBIlZw5jOM5c',
+    foldBody: 'yCiaW6Cyv7mIiBEkaQ6q4q',
+    helpButton: 'B6xJEm0OP7Ds5MvaIlaTB5',
+    modelReasoningHead: 'mWCjlErVpvCtm8aWLfbvlx',
+    modelReasoningLabel: 'RZB3wSdQ9KO5cRt9Yd3K3d',
+    rowActions: 'iD-VOa_HEziK7YDjBaQK0b',
+    section: '0ALdjMLzNiz2L1yxbS5Q8R',
+    selectInput: 'OHm2Si5EGEy9CFgqPsnwkC'
   }),
   SettingsForm: sheet('primitives', 'src/client/settings-form/SettingsForm', {
     footer: 'lnh6ib32gaRzW4lSBJ16Ze',
@@ -115,7 +143,16 @@ export const modules = {
     failed: 'Q76XvB9-IvmbGxDLG0MKwK'
   }),
   InspectButton: sheet('primitives', 'src/client/InspectButton', { button: 'SXrqQsA41pYvVpGz0D4nLT' }),
+  SearchBlock: sheet('primitives', 'src/client/SearchBlock', {
+    block: 'mM9s0DrEybPUu9gkzjC6Zd',
+    header: '8rjohM3sctOqP4_uBszInh',
+    copyButton: 'LbYxz4c06miBW6-ATQiF9x',
+    lineNumber: '5fM2sEwAHcOVjyWH0vufYk',
+    fileCount: '8dwBq2vWLaYj0ROANTmAXx'
+  }),
+  JsonBlock: sheet('primitives', 'src/client/markdown/JsonBlock', { body: 'lscaq-x2p-lyLroyJaNkcZ', toggle: 'rtHr0NWkFg9Tx0-NOTxZsm' }),
   CodeCard: sheet('primitives', 'src/client/CodeCard', {
+    body: 'W-eztsMvIBUZFonQLmqkUm',
     actions: 'o-vLRXVjdm2NMX5NMPz0Nv',
     action: 'mrCcSRpEjji099QzvST2_3',
     card: '9e59yd7KQtCEme_E3j5YoD',
@@ -136,7 +173,9 @@ export const modules = {
     input: '80O5igex9s1KxVOrYITjvu',
     head: 'RiaALcJJIVGwid_cfmexi0',
     helpButton: '20kqeAsWV9122qAXGwp7eb',
-    invalid: 'xmsx6ReH-JWbEpq3EmSDmd'
+    invalid: 'xmsx6ReH-JWbEpq3EmSDmd',
+    labelGroup: 'ZB90IRrVpSDZakDADft0fS',
+    reset: 'P5kQIzlsxItOtcUr_NEsmv'
   }),
   Checkbox: sheet('primitives', 'src/client/Checkbox', {
     checkbox: 'TZhApSzoXrn2dXMG73xoe0',
@@ -152,7 +191,12 @@ export const modules = {
   }),
   AppearanceRow: sheet('theme', 'src/client/AppearanceRow', { themeCube: 'tyAARVjT_2roNKClDcfrB2' }),
   Pill: sheet('primitives', 'src/client/Pill', { pill: 'h8JLn0Mbk0ne963Pk_Rp2z', interactive: 'Fe75_Y7uxtYxH0nAnRbKyL', active: 'ZzrAOVjKYftrHOZemMI_8t' }),
-  FeedbackDialog: sheet('message-feedback', 'src/client/FeedbackDialog', { categories: '5pb96HNEWrFMcp7xvArLpk', chip: 'uDo9y3EF4UDiLgMXYQHuJD' }),
+  FeedbackDialog: sheet('message-feedback', 'src/client/FeedbackDialog', {
+    categories: '5pb96HNEWrFMcp7xvArLpk',
+    chip: 'uDo9y3EF4UDiLgMXYQHuJD',
+    detail: 'MN_wCpgu5q1y7O2Nhu888K',
+    dialog: 'tdYRJuklejYFR6PVGIiGm5'
+  }),
   SegmentedTabs: sheet('primitives', 'src/client/SegmentedTabs', {
     tabs: 'JolYoNz6sRaBStSiMxJgWL',
     indicator: '7ztPvNPQxrJz0du5d91ttW',
@@ -164,9 +208,15 @@ export const modules = {
     mask: '6zxhEJxJGifb5FA4aK1uOx',
     close: 'YovfJq9iOMuzEJ0IbrWjPv',
     navList: 'QMWNrFZHOUWgXw1m35zoHw',
-    navCell: 'HW2-GJOUMQQ9r_IvD8oM13'
+    navCell: 'HW2-GJOUMQQ9r_IvD8oM13',
+    options: '6MDxjnvcS67tNkgOLJPdqv',
+    triggerRow: 'ZHllLWXiZ2bWbLG1zMkBVh'
   }),
-  AccountMenu: sheet('settings-account', 'src/client/AccountMenu', { root: 'NVHZF9D1PoPz3ddTd0g9JQ', trigger: 'O8UcGdvz_JXhFporPy5Mln' }),
+  AccountMenu: sheet('settings-account', 'src/client/AccountMenu', {
+    root: 'NVHZF9D1PoPz3ddTd0g9JQ',
+    trigger: 'O8UcGdvz_JXhFporPy5Mln',
+    signedOutMenu: 'ulMWusoQ9yWfvgJgg8ufRb'
+  }),
   SidebarRoot: sheet('sidebar', 'src/client/SidebarRoot', {
     newSession: '8IccjGjrdEXeHUgGaqrr-d',
     newSessionRow: 'OjrVQjqRjxT3KbddxDWvO9',
@@ -175,7 +225,23 @@ export const modules = {
     panelEntryActive: 'eh_OFSBfEcMzCeGJ67_cwb',
     root: 'sNBemSLJF80mITnErKHpCV',
     logoRow: 'NAtV_gSDAOub1j5UhwkA5F',
-    collapsed: 'f5s6DDLTc5DWl-avlq-P43'
+    collapsed: 'f5s6DDLTc5DWl-avlq-P43',
+    brand: 'HVPshFP58NepbLNCcZedXy',
+    buildVersion: 'BvyvoKwxEqJyIFdGM6kxeP',
+    fading: 'KX7slJYKQC_NUohEzk1wCF',
+    footArea: '_jDwuIahalz9MLfJH3dPeu',
+    iconButton: 'qk68ypG5lkHVHRJSVhaG57',
+    localBuildBrand: 'LEveAlm6mP8R44gnxoNq9t',
+    moreAnchor: 'kahoUKvU0DOYfIOJp0hYMR',
+    panelEntryWide: 'gVgo_aJxJlrEV3kDX11oQe',
+    panelList: 'eM9E_yON61QH45N1pctKf7',
+    railIn: 'BQYoz4v-mgy6Puu3CZ_2x1',
+    railMark: '85nF3DbTXfVytp9bIv5MAU',
+    regionArea: 'oDeaH-FVTNnTirGsOl4l-V',
+    scrollArea: 'rB8Lyq2lDo6qxxdnkvC2Ls',
+    scrollRegion: '271NFOowG6PoATGxdNSFqR',
+    settingsArea: 'atuB5IbtsomrkFrdXFjHPY',
+    wide: 'CTQRmZyWZokZuZpdGBehmZ'
   }),
   FileTree: sheet('sidebar-files', 'src/client/FileTree', {
     row: 'RsiPA-1HIR4k2I8kmFE6Q-',
@@ -191,12 +257,17 @@ export const modules = {
     sidebarCol: '-dV458Va_k1flntfz2HLMS',
     mainPanel: 'j_SRI9EYff7B6Zjb4EHKK9',
     handle: 'zlmk46vMXBT_XgFOJ9SHD-',
-    drawerMask: 'n93q_7L5TNndQnoCM_Bh0s'
+    drawerMask: 'n93q_7L5TNndQnoCM_Bh0s',
+    centerCol: 'EruQLW1wDsK5GEOQa7tJdH'
   }),
-  ZoomControls: sheet('primitives', 'src/client/ZoomControls', { panel: '6LNhADLmzuKducFNAABwk8' }),
+  ZoomControls: sheet('primitives', 'src/client/ZoomControls', { panel: '6LNhADLmzuKducFNAABwk8', percent: 'RHxxycyR8-ThX6-rf9ukYi' }),
   DropZone: sheet('primitives', 'src/client/DropZone', { zone: 'WtFs8MQOHkgo0pSSxxouvo', card: 'LvTXYYMpPiTJrmJOa7qp7M' }),
   AnimatedRows: sheet('primitives', 'src/client/AnimatedRows', { exits: 'IjXHfKNZBfLEoUgcXpgEYA' }),
-  MenuSurface: sheet('primitives', 'src/client/MenuSurface', { surface: 'jfH-KLeSxzeYxYwA2W_SrB', material: 'BwOqViOUhpvbhoKY8nWH7i' }),
+  MenuSurface: sheet('primitives', 'src/client/MenuSurface', {
+    surface: 'jfH-KLeSxzeYxYwA2W_SrB',
+    material: 'BwOqViOUhpvbhoKY8nWH7i',
+    backing: 'fCevOdyKyUQb3_VbWZJGLT'
+  }),
   Menu: sheet('primitives', 'src/client/Menu', {
     item: 'hOahakcirYxmouraLSpCDF',
     danger: 'tV1QDcm9m_gX7RDaGILyUs',
@@ -204,7 +275,13 @@ export const modules = {
     selectedFill: '0M44iE7V9jITYdQXR6o8-2',
     check: 's5yn9mIaeuflDa4mGITWxp',
     separator: 'TAwKhk4OUC2EzP6xmBNQAe',
-    viewport: 'sFM1lvkmItQgqv9vfyKwAY'
+    viewport: 'sFM1lvkmItQgqv9vfyKwAY',
+    itemIcon: '0OO3HjJrBaBw2I8OwG29oU',
+    itemWrap: 'C-GzBrhNAmGWAypSj0vOCW',
+    list: 'IS7mH0Axy0yNCw9yqZyIuS',
+    portal: 'FznTjWXf2upo3jXQMUz8RC',
+    root: 'M2UufrkyCVW2hYhsg23Rii',
+    submenu: '6Nh3ZFDDsJGb3cJj_30SsK'
   }),
   MenuView: sheet('input-trigger', 'src/client/MenuView', {
     viewport: '4Heli1r9ZlLKcNsHvepWMd',
@@ -221,7 +298,12 @@ export const modules = {
     search: 'MMm4afzJbrTjecwm8bjgto'
   }),
   MenuGroup: sheet('primitives', 'src/client/MenuGroup', { group: 'v_5gx7APh4ujvW1D47cNL1', heading: 'q-Cpc8oNhX0acxTCncjKqO' }),
-  HoverCard: sheet('primitives', 'src/client/HoverCard', { card: '8ABIcGJKTTMmlDl6r1K77Q', surfaceTheme: 'YV75AUIB3EvVaAhdEUuqkr' }),
+  HoverCard: sheet('primitives', 'src/client/HoverCard', {
+    card: '8ABIcGJKTTMmlDl6r1K77Q',
+    surfaceTheme: 'YV75AUIB3EvVaAhdEUuqkr',
+    media: 'GDZ4_MCdL3-BJnc-4bgxP1',
+    preview: 'p0Y4emcUL1g68EsUUIg8E5'
+  }),
   Tooltip: sheet('primitives', 'src/client/Tooltip', { bubble: '026bXV1CD0LVsq9hqgFbA5' }),
   Modal: sheet('primitives', 'src/client/Modal', {
     root: 'Hr1fxD4oJr5oov7Zgyro_0',
@@ -229,7 +311,9 @@ export const modules = {
     mask: 'matkc6dWt_B5-ImhZla--Q',
     footer: 'sZYdcL_cXMEiMWykOk4Am0',
     header: 'beu6fG2BHsp11PbZACgL4x',
-    close: 'acMYSz66IOD7sDSOSyvCF4'
+    close: 'acMYSz66IOD7sDSOSyvCF4',
+    body: 'QZLHr3EDG4wiwVSeXzC8ca',
+    content: 'iyBA9UkyE2-Ac8KF4QQfPH'
   }),
   ImageLightbox: sheet('primitives', 'src/client/ImageLightbox', { mask: 'NKZ-PP0VV_heISJ0ZPGUOl', close: 'Y7MCgvsASWF4cnrBkopdp0' }),
   Toast: sheet('primitives', 'src/client/Toast', { toast: 'ce1lHH90qQEI8nJEjVUeYl' }),
@@ -237,14 +321,19 @@ export const modules = {
   TextShimmer: sheet('primitives', 'src/client/TextShimmer', { sweep: 'FM6vOovJ8TZpxCBZMbKR_7' }),
   Tag: sheet('primitives', 'src/client/Tag', { tag: 'tAu3fYHbqHNG7UjOEa1RYW' }),
   StateDot: sheet('primitives', 'src/client/StateDot', { dot: 's25fCvQMA2jPIBXIbZTM26', spinner: 'jDkfZ8jCJzFJMjGOxJgSrF', step: 'MiuHTLYElfonH4qwD5tMPr' }),
-  ConnectionIndicator: sheet('primitives', 'src/client/ConnectionIndicator', { indicator: 'iydVJZXdIwnTaZiCAaSsO8' }),
+  ConnectionIndicator: sheet('primitives', 'src/client/ConnectionIndicator', {
+    indicator: 'iydVJZXdIwnTaZiCAaSsO8',
+    icon: 'E_1YyLleqmr6Cu6Vf8M7Jq',
+    success: 'A2rzIfuLCXWhnwXkTLUT4Z',
+    warning: '9zPKMmduLeZbqxKCUQJDC0'
+  }),
   AccountAvatar: sheet('settings-account', 'src/client/AccountAvatar', { image: 'SvRZA2y9ZXhXJFuL-Pmo9p' }),
   FileTypeIcon: sheet('primitives', 'src/client/FileTypeIcon', { icon: 'olSJDxSYxtGCmUyPBJ08t9' }),
   PathLabel: sheet('primitives', 'src/client/PathLabel', { path: '9yQxlsMCsbLydPpgUBuxQ1', name: '6M__Y6rAamdtnnB7lEtdjB' }),
   ShortcutKeys: sheet('primitives', 'src/client/ShortcutKeys', { key: 'DhhZDLXTwyOuMnOEYqAqU5' }),
   QuotePreview: sheet('primitives', 'src/client/QuotePreview', { quote: 'BUmXx4iFKGqBCjF6V3JihA' }),
   CommandText: sheet('primitives', 'src/client/CommandText', { text: 'B0qUz3YYwxBAHotD71JpsE' }),
-  TerminalBlock: sheet('primitives', 'src/client/TerminalBlock', { block: 'pgC5bD2qJ6SfznvQyF-yYu' }),
+  TerminalBlock: sheet('primitives', 'src/client/TerminalBlock', { copyButton: 'B5FlZOXb5WRMT1uYxOqxsq', block: 'pgC5bD2qJ6SfznvQyF-yYu' }),
   JsonTree: sheet('primitives', 'src/client/JsonTree', { root: 'hPOTw-b58v5UGm-GQD5NKu' }),
   ImagePreview: sheet('primitives', 'src/client/ImagePreview', { frame: '4Xu3xxFk5uml4nt0GPY-RB' }),
   Marquee: sheet('primitives', 'src/client/Marquee', { text: 'rl8g6HfFwS_n0MPPDtxTv3' }),
@@ -252,7 +341,10 @@ export const modules = {
     sessionRow: 'ea-ivtA2Tzqq77WShgRHZR',
     projectRow: 'skgicZ8Q-ZHmtLng9kky8A',
     renameInput: 'M0aygQWKoNm9xyL7nfAXK9',
-    iconButton: '1QTZzNcYRSyDCURcbaedDu'
+    iconButton: '1QTZzNcYRSyDCURcbaedDu',
+    searchResultRow: 'sV2kohzkbIgENlAgmb3K-W',
+    searchResultTitle: 'rCf3TvQ-JbiWY5PQtqBXEJ',
+    title: 'rpcywuD6i1SHPg3ElZ1xfg'
   }),
   SessionPanel: sheet('session-panel', 'src/client/SessionPanel', { panel: '4xpUZMBrvitPJnLKf2ZnFV', head: 'D20Znk2WBOpEft7ucHHjVD' }),
   dockkit: sheet('dockkit', 'src/client/components/dockkit', {
@@ -264,12 +356,20 @@ export const modules = {
     dockHintCard: 'jaCb2FB-bPxoCoSXMCipCZ',
     tab: 'ZCjJY6fAj56kcV4wdrlBVy',
     tabActive: 'Ah9eDWBj5B6tsR7_bWorY-',
-    iconButton: 'of8LUnw7xVyspFX5aXmajT'
+    iconButton: 'of8LUnw7xVyspFX5aXmajT',
+    tabHostBody: '-L3Z12O6AYhnBytf95OfRr',
+    tabLayout: 'Pk2ddItiD8vKIcP4U13Kwf',
+    tabQuiet: 'aww66gi0e0Qzjgb5tzEoUm',
+    tabTitle: 'jpe1JMoqMTkdkn1Gof05Ue'
   }),
   UserMessageBubble: sheet('primitives', 'src/client/UserMessageBubble', { bubble: 'mXL9z4Be-afINgbKti7nmB' }),
-  MessageItem: sheet('chat', 'src/client/chat/MessageItem', { userRow: 'eEmbG1OnpoTKKtkJ30eFCA' }),
+  MessageItem: sheet('chat', 'src/client/chat/MessageItem', { userRow: 'eEmbG1OnpoTKKtkJ30eFCA', userStack: 'hs82-JHUV2e_Q5p5YbQUO-' }),
   TurnNavigator: sheet('chat', 'src/client/chat/TurnNavigator', { mark: 'fdqAci02pgQWtoQpAQdh_M' }),
-  ReasoningRow: sheet('chat', 'src/client/chat/ReasoningRow', { root: 't0lxHMoNUDJXEfkobvfHmi', title: 'IxEFziOQ7Z76lOYkTNHNV7' }),
+  ReasoningRow: sheet('chat', 'src/client/chat/ReasoningRow', {
+    root: 't0lxHMoNUDJXEfkobvfHmi',
+    title: 'IxEFziOQ7Z76lOYkTNHNV7',
+    thinkBody: '6SnK54jMRkd7E9xJRUZDIu'
+  }),
   TurnProcessNodeView: sheet('chat', 'src/client/chat/TurnProcessNodeView', { root: 'USkLT0CJaBi7y5aYaE9W1P' }),
   ToolCallTree: sheet('tool', 'src/client/tool/ToolCallTree', { nested: 'kc0w7q5Qp_MeU63qf2ez4e' }),
   ToolRow: sheet('tool', 'src/client/tool/components/ToolRow', { root: 'L_wTTj-M0um7fIvxJDkCTk', title: 'pHl02MdAcfdr85KR4ymtHk' }),
@@ -287,11 +387,10 @@ export const modules = {
     customBlock: 'VK7NhyrpobJCO3EFsvgpB8',
     fieldInput: 'SFAOa1k6iCldWiz-WcT_PD'
   }),
-  QuestionReplyView: sheet('user-questions', 'src/client/QuestionReplyView', { answer: 'E8AdNOOBDE32kmHPbNWohp' }),
+  QuestionReplyView: sheet('user-questions', 'src/client/QuestionReplyView', { answer: 'E8AdNOOBDE32kmHPbNWohp', bubble: 'MZEtjDbZrVOchfwZGuxG2G' }),
   ApprovalPanel: sheet('approval', 'src/client/ApprovalPanel', {
     subject: 'yS_jAl7j3tmmBGJoFNxDGN',
     command: 'VTkx12GMyznQkkE8RRk_49',
-    // rc.3 仅为倒计时增加等宽数字，拒绝操作的排除条件仍须精确命中。
     reject: ['toeeXVzW1zTGzr4OjbO-KF', 'FQ0_TYlVykA-bW6znyBN3O']
   }),
   TrajectoryTable: sheet('trajectory', 'src/client/TrajectoryTable', {
@@ -300,7 +399,12 @@ export const modules = {
     selectionRail: 'zinQxUHzdNy4KbcJaypl0B'
   }),
   TrajectoryTimeline: sheet('trajectory', 'src/client/TrajectoryTimeline', { selection: 'EVYoH4Vfwcltrh28_Jbizm' }),
-  TrajectoryToolbar: sheet('trajectory', 'src/client/TrajectoryToolbar', { root: 'GQYlkMrKZOnhlvZQXycGW8', actions: '4-3jSmBUH3NCUB7CNJOCIT' }),
+  TrajectoryToolbar: sheet('trajectory', 'src/client/TrajectoryToolbar', {
+    root: 'GQYlkMrKZOnhlvZQXycGW8',
+    actions: '4-3jSmBUH3NCUB7CNJOCIT',
+    search: '-VRlU9_QTSqC56detQr5AC',
+    searchInput: 'c6yAHWpYdVsFKfL6VvrZDj'
+  }),
   DiffBlock: sheet('primitives', 'src/client/DiffBlock', { line: 'noA_WTSeOys5AkjBLWEjKq', add: 'bl3TkV3UiALKDZM5bb2yhP', del: 'XCv0USJwlkoISBKcYF-Y2E' }),
   FileDiff: sheet('deliverables', 'src/client/FileDiff', {
     add: 'O4K7tNWM1PWyUGiESiX51T',
@@ -314,11 +418,17 @@ export const modules = {
   Browser: sheet('sidebar-browser', 'src/client/view/Browser', {
     addressBox: 'fVIwJIl6FxqiVLQaTKDuWO',
     toolbar: 'I42m40KGqe2c_fDxNvO4e-',
-    tool: 'Nfp1r-4CPn3hBYKVaXysIF'
+    tool: 'Nfp1r-4CPn3hBYKVaXysIF',
+    address: 'uF6l_7eOOgco2gU1K-WbuD',
+    viewport: 'hUujGbfnIlDaWrknuEMDgf'
   }),
   terminal: sheet('sidebar-terminal', 'src/client/terminal', { root: 'nHYmMNC2vq4HTcGUQ64IEo', status: 'nEwpCCEpO3fOTl9BGwshz4' }),
   DatePicker: sheet('schedule', 'src/client/DatePicker', { calendar: 'joJ9x2B12vULx86b32Fbmv', cell: 'UC_Yjnv3idQXe402YTzovM', nav: 'XYoEhYqj8sxxRN0IouT7s4' }),
-  ClockPicker: sheet('schedule', 'src/client/ClockPicker', { column: '1lhf80DnPiFRovWQfnkglz', option: 'erfdd909c_IHtSjoBjsTa6' }),
+  ClockPicker: sheet('schedule', 'src/client/ClockPicker', {
+    column: '1lhf80DnPiFRovWQfnkglz',
+    option: 'erfdd909c_IHtSjoBjsTa6',
+    clock: 'uMHIGwKCIyDjpoGCGNBG_W'
+  }),
   SecretText: sheet('secret-mask', 'src/client/SecretText', {
     secret: 'TYz2i86Na8pWjkHlJNWJZr',
     mask: '6zxhEJxJGifb5FA4aK1uOx',
@@ -326,9 +436,161 @@ export const modules = {
   }),
   VoiceInput: sheet('@deepseek-ai/dsh-experimental-client-ui-voice-input', 'src/client/VoiceInput', {
     waveform: '64rCj3rsatFYYO-xGLavcw',
-    activityMessage: '8fH7JMQg81Bsl9ndULD3JM'
+    activityMessage: '8fH7JMQg81Bsl9ndULD3JM',
+    preferences: 'ip26-AodpeAvfTVrO2lPNN',
+    progress: 'GqDO8Zqrjhg6mdJEQOL18V',
+    sourceChoice: 'P9IK-uFQo_RqoRoLl7xuo0'
   }),
-  CustomServers: sheet('connectors', 'src/client/CustomServers', { dangerButton: 'ZY5hm2w6WGjdjUK1z8rI0h' })
+  CustomServers: sheet('connectors', 'src/client/CustomServers', { dangerButton: 'ZY5hm2w6WGjdjUK1z8rI0h' }),
+  AccountNotifications: sheet('account-notifications', 'src/client/AccountNotifications', { actions: 'djRndqCsvLNbpq4j3R7GtB' }),
+  ActionSettingsRow: sheet('action-cards', 'src/client/SettingsRow', { row: 'h8ysR7O8De2uqkBY0HXhEv' }),
+  AgentPresetSection: sheet('agent-preset', 'src/client/AgentPresetSection', {
+    brokenBadge: 'kCBAyDVIXfZRnB3rLgEzsv',
+    card: 'uXpiJ4mP6Gzfs7-Nb9lJ7o',
+    cardBroken: '23ZxD9FmpJLvwFRMb3cG9g',
+    cardHead: 'LJ2o5tThmOek7tM9AfM9_w',
+    cardIdentity: '_rDHgbxZWbpP2klUX2riF0',
+    cardMain: 'ggWJI9NW8lJn5NyHTS4pH_'
+  }),
+  AssistantMarkdown: sheet('chat', 'src/client/chat/AssistantMarkdown', { body: 'ipRxOt3KP_wp7lP4Ao71P5' }),
+  ChatView: sheet('chat', 'src/client/chat/ChatView', { toBottom: 'DxMMLieyoTjTEYw5xJdtBK', toBottomSlot: '6If5VSPcxsYSHJSKB1Y0vD' }),
+  CodeBlock: sheet('primitives', 'src/client/markdown/CodeBlock', {
+    block: 'JlqcnURNUV4A9zvzgPfkHK',
+    action: 'zEEMCcKqF7Xa7xxEiF4twI',
+    diffFence: 'rtOjTPu47WKPwvgg0vX8tB'
+  }),
+  ConversationRoot: sheet('conversation', 'src/client/skeleton/ConversationRoot', {
+    crumb: 'qSERoXoOwsCvRsB6GAuEUI',
+    embeddedBody: 'PMVT17138fZlb2-CPfGAVF',
+    headerActions: 'L2VoeidRfa5UwDNJOeVF0F',
+    headerUtilities: 'OiVhEEVrrc6yeryra7YWUg',
+    root: '-0tVLjvjwEQT0_v78TbViq',
+    scrollBody: 'c63IClhWcuNHe69Ej1X0bc',
+    titleRow: 'xAalZLFO9eZYiD5nONMi-H'
+  }),
+  DesktopChannelRow: sheet('settings-general', 'src/client/DesktopChannelRow', { row: 'fDx-iAdQPDbkkhOGctxNiu', selector: 'LYJnHFtWCq2Xb2xe8i85gZ' }),
+  DeveloperToolsRow: sheet('settings-general', 'src/client/DeveloperToolsRow', { row: 'v50ksBL-vF1n1AgEBfSmtc' }),
+  DirectoryBrowser: sheet('directory-picker-browse', 'src/client/DirectoryBrowser', {
+    createInput: 'sV_dFlL1JU7tQBorK-XVF2',
+    crumbBar: 'uCbw1uv9G9w8igmaABWiUi',
+    loadingFloat: '4N7t2ZhZstYu599Wm-VWjU',
+    pathInput: 'VOKywGv0yd9nqbcGJojH7E'
+  }),
+  DiscoverSection: sheet('plugin-market', 'src/client/DiscoverSection', { toolbar: 'GB3OOTvAmNm3q_DKSN3WqV' }),
+  Editor: sheet('office-frame-forwarding', 'src/client/Editor', { playbackControls: 'AEQHlxTz3wVtlGHdhJwnzX', viewport: 'Xit25K7HgDcnAW9k5q7c48' }),
+  EnterBehaviorRow: sheet('conversation', 'src/client/settings/EnterBehaviorRow', { row: 'ZE5xhCxPy5rSBB-LdZ40uM', selector: 'hZk5PFyXiHfs7P6hdaRw1j' }),
+  FontFamilyRow: sheet('theme', 'src/client/FontFamilyRow', { field: '7kZNtQy2exST4WNX-ORlvG' }),
+  FontNotice: sheet('sidebar-documentpreview', 'src/client/office/FontNotice', { panel: 'M9S8VHZBCzqDYlypxVQD2o' }),
+  FontSizeRow: sheet('theme', 'src/client/FontSizeRow', {
+    arrow: 'FPBNq-E-Ao45JCa4V0R-_p',
+    arrows: '_oY3Dtxaqf6ml6I7p9A2Sx',
+    control: 'tGIH5rQV1t-lyAEbX_KwN_',
+    expander: 'B8qCn21uPiis-dDWrMr8Nm',
+    row: 'aXQl7-m9dyQ5OLYO2psY-4',
+    stacked: 'g3qCKuJdaKYbVyC9DJrzvA',
+    stepper: '_HnJy3RlF00U8w6ruqlKC6',
+    unit: 'hVKfsLugKHHfTPyv5j2fs4',
+    value: '0p6NVOgqJCRiQjipkK-iev'
+  }),
+  GoalBar: sheet('goal', 'src/client/GoalBar', { bar: 'wEv-CpzqcsqbiUCSf1nfLa' }),
+  GuideBody: sheet('sidebar-right', 'src/client/tabs/guide/GuideBody', {
+    entry: 'SB60RSstwGPpbv2kwvs6br',
+    entryCell: 'U3wnBz7Mq8LH4DSCkf9rMR',
+    entryText: 'tW2LsA8MiAkgJNHUd9457t',
+    hero: 'zNYb_17dK7u6ecL3AJw7Pg',
+    moreAnchor: 'rvT7Hby-tYUIno7aFRpIZw'
+  }),
+  HeaderLeadingControls: sheet('sidebar', 'src/client/HeaderLeadingControls', { controls: 'PxS37i1lWxmkomJZuw0DEu', iconButton: 'zrAzBLvoWq-P8NhWScG5nK' }),
+  Inspector: sheet('@deepseek-ai/dsh-experimental-session-inspector', 'src/client/views/inspector', { typeFilterInput: '3KqkwxnhWqsBs7_zoCm6QX' }),
+  LanguageRow: sheet('@deepseek-ai/dsh-client-locale', 'src/client/LanguageRow', { row: '2R3JLn_j9joRa_nYDgspUP', selector: 'I0K9Py-WYXg1NNQkUEBYD0' }),
+  OnboardingModal: sheet('settings-models', 'src/client/OnboardingModal', { body: 'EHl2yxEYrbOgt5p3Rb4Q8T', content: 'hIm5k5ddAtJLaQ61DC24SW' }),
+  PermissionRow: sheet('permission-presets', 'src/client/PermissionRow', {
+    desc: 'wA1NTXa7E0QLSl617Bc2ws',
+    row: 'nUxj-RXbiSA7hpCcDFaj8x',
+    rowText: '0thJK_RM-iVCqW8Ni0-1dL',
+    selector: 'tNiGyOw4wqPFWwjjJTfbKM'
+  }),
+  PickerPopover: sheet('schedule', 'src/client/PickerPopover', { panel: 'sjdip8IxGVjQDrz-4QJL00' }),
+  PlanModeControl: sheet('plan', 'src/client/PlanModeControl', { chip: '-Lvj5eUvbxgu0GOVMuQtbh' }),
+  PlatformOverlay: sheet('settings-account', 'src/client/PlatformOverlay', { viewport: 'j3Oe4ds148W42ODihztszA' }),
+  PreferenceRow: sheet('chat', 'src/client/settings/PreferenceRow', { row: '6utmK6Z_kU351aAhf3BREM', selector: 'iuTD9ZB5wpPl6Gg_oNnj4N' }),
+  PresetGuideDialog: sheet('agent-preset', 'src/client/PresetGuideDialog', { guideClose: 'uQ_HX0NDgsWhJjfJ1jmByd' }),
+  PreviewSettingsRow: sheet('sidebar-documentpreview', 'src/client/source/SettingsRow', { row: 'Hvfe3x_Th25aZP3ZE6ynuW' }),
+  RecoveryCard: sheet('@deepseek-ai/dsh-session-auto-resume', 'src/client/RecoveryCard', { panel: 'qwm7apUNCRZ7c1KCR3vuX1' }),
+  Reference: sheet('shortcuts', 'src/client/Reference', {
+    invalid: 'TEsQmth8yWC7n1ispNFJ3x',
+    recorder: 'Ffsg50rc7zNiHs_0k8oi1N',
+    searchField: 'RhbxQqpz01uvgpperAx5MS',
+    setting: 'TCx32oVJX66wxGlQUPm4mD'
+  }),
+  ScheduleCatalogAction: sheet('schedule', 'src/client/ScheduleCatalogAction', { menu: 'sCp3bb0p2xkLZOojUztat4' }),
+  SettingsDocumentAction: sheet('settings-general', 'src/client/SettingsDocumentAction', { action: 'J4cSRm_H756S9FyufPjNZ2' }),
+  SidebarRight: sheet('sidebar-right', 'src/client/shell/SidebarRight', { panelBody: 'G1IzBjnm0KRrMlhQBCl3zm' }),
+  StatDialog: sheet('chat', 'src/client/chat/stat-dialog', { panel: 'tltOhmJfZRkDhgBpnL-P3X' }),
+  SubagentLimitsFields: sheet('settings-subagent', 'src/client/SubagentLimitsFields', { limit: '0XDeCRgb4UZuVi-XrZ-zPF', limits: '9iGN1wVYRXJHvI0NfRpX43' }),
+  SubagentModelSelectionFields: sheet('settings-subagent', 'src/client/SubagentModelSelectionFields', {
+    toggleLabel: 'cE5EJgtFjB8br0a4WJ8FiU',
+    toggleRow: 'zUJsU6BUyySCiIhJkOfsUB'
+  }),
+  TaskManagerPage: sheet('schedule', 'src/client/TaskManagerPage', {
+    confirmActions: '8tieh-GnKMkWOXhj6IHb4e',
+    confirmContent: 'Iy7UgrtJ-eeqt9AznF630h',
+    confirmDialog: 'axyxdTQx77xt_7e4V6xDJb',
+    confirmPrompt: 'fUkchJollPA_yo5aox661e',
+    createGroup: 'bIzkdqb5QGB4qbTVi7x2oM',
+    createMore: 'HiwaliJJIYwSxCbHT2B2LE',
+    createPrimary: 'Q7yn8e3QDADAEZ0vk_MDAN',
+    deleteButton: 'G5peFg9DYYyJP9tUTQKeBz',
+    detail: '6aVOztG3lDokUPfUdoKntE',
+    detailHeader: '2ykC1L0a4ZvPoPjWJ_wBrr',
+    editorField: 'm1tPOJbUsFrQYNvXUssh5A',
+    editorHeld: 'ZNLM5nRDtfrmheOGY0IJry',
+    empty: 'vBa5zNIW711s_vIA_g1Sgl',
+    filterTab: 'M0YVf-eD5gHfo2MxvfRZ05',
+    instruction: 'TGDQ8mc1yV_BWLWq3OV0gl',
+    nextRun: '1kWDVP1KB9ul-1n0Nfkcwi',
+    pickerTrigger: 'jrXxJMkbi4VFmh4ssoEcST',
+    recommendation: 'Jdj9IYQCllLCECVcgDx1Yj',
+    row: 'RsiPA-1HIR4k2I8kmFE6Q-',
+    ruleInput: '2yifDK8FDQmSdiUe3RMFc_',
+    ruleIntervalStepper: '801nVinUhilgvkeyBCn33n',
+    ruleRows: 'lGc3vetwh0w2BYaI2kiiXb',
+    ruleValue: 'HuNPeuHaUBxMPwHJv5rM6c',
+    ruleValueFace: 'HkefRlqgzIgmImpAYIjOtY',
+    saveNotice: 'xhvw1ozTLKfOfn6ocCharj',
+    searchField: 'jgkW1pWdMfoHpI52szW6vJ',
+    tabBody: 'ibj3LhlxVK0zOh7K8DT1M6',
+    taskEditor: 'hQ3uQeygxgRYb14aykzGoe'
+  }),
+  TaskMenu: sheet('schedule', 'src/client/TaskMenu', { list: 'JK8rNtTP694hptasYhACTu', viewport: 'VyIbgKgDaZv5yAufCvw-lw' }),
+  TerminalGuide: sheet('sidebar-terminal', 'src/client/TerminalGuide', {
+    entry: 'ugy1DwoRnfalC38hv2QTLJ',
+    main: 'BoD0UHI4WWrc1sYEhDoBOT',
+    menu: 'qqYU5zLFRlqMEItlW2kyTn',
+    text: 'y3lGMDwOVgIS3V61HAzbGg',
+    titleRow: 'wm2Z9KARLNlZ565RbDJEAh',
+    trigger: 'TRW2hDR7WdOdkub5Pj9uhS'
+  }),
+  ToolDetails: sheet('tool', 'src/client/tool/components/ToolDetails', { badge: 'dcA1zET0Mn2U9SBK272O8x' }),
+  Translation: sheet('@deepseek-ai/dsh-experimental-client-ui-cot-translation', 'src/client/Translation', {
+    toolbar: '-cSY4LMWVxwe5_-D3mam30',
+    viewToggle: 't5wzj_KTM3MGAhO98p3Ju4'
+  }),
+  UploadRow: sheet('settings-session-log', 'src/client/UploadRow', { row: 'L8fqUDoQEGZOZC_m1aCSq0' }),
+  WelcomeNotice: sheet('settings-models', 'src/client/WelcomeNotice', { actions: 'H6g4-FmTFTEgE2vLZAdAzb', copy: 'HtCGZGm7Yk92EYSsKA40XJ' }),
+  WorkspaceBrowser: sheet('workspace', 'src/client/rows/WorkspaceBrowser', {
+    archiveActivity: '8RvbSGLVx9X_hiecjJJ_Si',
+    deleteAction: 'ELMtwFuRZihKcudubn_ldP',
+    iconButton: '66GStBetjSGZPviF1K6tXl',
+    listArea: '96AVSwpvEVf2-UKCuiJmx9',
+    renameInput: '1UnmhiCL4rYSI2ONrn6ruf',
+    search: 'PpV4HKYGSCJST8rr-3-0FZ',
+    searchExpanded: 'xTJA8gPZR7A66uSUPbFC3a',
+    searchInput: 'Gk4gTHfqtVBd6RAFGWa5_j',
+    searchTree: 'FxNE4TzX0RrCPq2f1Nm9lL',
+    wide: '2-Fxvq77Z5XcGApiw_MqnU'
+  }),
+  WorktreeProgress: sheet('@deepseek-ai/dsh-experimental-client-ui-forge', 'src/client/WorktreeProgress', { card: '9cejM8VPGRYuc7hB2okHMR' })
 }
 export type Module = keyof typeof modules
 export type ModuleRef = (typeof modules)[Module]

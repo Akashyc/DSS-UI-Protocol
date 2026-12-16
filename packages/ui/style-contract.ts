@@ -1,4 +1,5 @@
 import { isHex } from './color.ts'
+import type { SkinDrawing } from './dsh/drawing.ts'
 import { motionEffects, motionPresets, type MotionControl, type SkinMotion } from './motion.ts'
 import { styleParts, type StylePart, type StyleState } from './style-parts.ts'
 export type { StylePart } from './style-parts.ts'
@@ -75,6 +76,7 @@ export type SkinDefinition = Readonly<{
   global?: SurfaceColors
   rules: readonly SkinRule[]
   decorations?: readonly SkinDecoration[]
+  drawing?: SkinDrawing
   actions?: SkinActions
   motion?: SkinMotion
   settings?: SkinParameters
@@ -371,10 +373,12 @@ function readMotion(value: unknown): SkinMotion {
 }
 
 const definitions = new WeakSet<object>()
-export function defineSkin(input: unknown, decorations?: readonly SkinDecoration[]): SkinDefinition {
+export function defineSkin(input: unknown, decorations?: readonly SkinDecoration[], drawing?: SkinDrawing): SkinDefinition {
+  if (drawing !== undefined && (!drawing || typeof drawing.render !== 'function' || (drawing.colors !== undefined && typeof drawing.colors !== 'function')))
+    throw new TypeError('drawing 需要提供 render 函数，colors 可选')
   if (decorations !== undefined && !Array.isArray(decorations)) throw new TypeError('decorations 应为数组')
   if (record(input) && definitions.has(input)) {
-    if (decorations !== undefined) throw new TypeError('请在首次调用 defineSkin 时传入装饰')
+    if (decorations !== undefined || drawing !== undefined) throw new TypeError('请在首次调用 defineSkin 时传入装饰或专属绘制')
     return input as SkinDefinition
   }
   if (
@@ -401,6 +405,7 @@ export function defineSkin(input: unknown, decorations?: readonly SkinDecoration
   const definition = Object.freeze({
     ...(global === undefined ? {} : { global: readColors(global, 'global', 'global', settings) }),
     rules: Object.freeze(rules),
+    ...(drawing && { drawing }),
     ...(decorations?.length && { decorations: Object.freeze(Array.from(decorations, readDecoration)) }),
     ...(settings && { settings }),
     ...(input.motion === undefined ? {} : { motion: readMotion(input.motion) }),

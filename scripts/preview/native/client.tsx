@@ -71,7 +71,7 @@ const Pane = memo(function Pane({
   return (
     <>
       {appearance && <style>{variableSheet(appearance)}</style>}
-      <main className="catalog sample-page" aria-label={scene.name}>
+      <main className="catalog sample-page" data-slot="main" aria-label={scene.name}>
         <Page />
       </main>
     </>

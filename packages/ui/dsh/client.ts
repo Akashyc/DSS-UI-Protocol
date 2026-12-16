@@ -1,11 +1,17 @@
 import { classSelector, rematchClasses, selectorTokens, type SkinHost } from '../host-bindings.ts'
 import { variableSheet, type SkinSettings } from '../settings.ts'
 import type { prepareStyles } from './catalog.ts'
+import { mountDrawing, type SkinDrawing } from './drawing.ts'
 import type { openPreferences } from './preferences.ts'
 
 type Styles = ReturnType<typeof prepareStyles>
 type Sheet = Styles['sheets'][number] & { reference?: string; tokens?: { name: string; selectors: string[] }[] }
-type Adapter = Omit<Styles, 'sheets'> & { hostKey: string; sheets: Sheet[]; installMotion?: typeof import('./transitions.ts').installMotion }
+type Adapter = Omit<Styles, 'sheets'> & {
+  hostKey: string
+  sheets: Sheet[]
+  draw?: SkinDrawing
+  installMotion?: typeof import('./transitions.ts').installMotion
+}
 type Client = SkinHost & {
   slots: Parameters<typeof openPreferences>[0]
   effect(mount: () => () => void): unknown
@@ -26,6 +32,8 @@ export function mountStyles(ctx: SkinHost, name: string, adapter: Adapter, upgra
   const candidates = new Map<string, { selector: string; current: string }>()
   let undoTheme: (() => void) | undefined
   let applied = ''
+  let drawingKey = ''
+  let unmountDrawing: (() => void) | undefined
   let release: (() => void) | undefined
   let active: NonNullable<Styles['bindings']> = []
 
@@ -141,10 +149,34 @@ export function mountStyles(ctx: SkinHost, name: string, adapter: Adapter, upgra
         animate()
       }
     }
-    if (style.textContent === css) return
-    style.textContent = css
-    if (!css) style.remove()
-    else if (!style.isConnected) document.head.append(style)
+    if (style.textContent !== css) {
+      style.textContent = css
+      if (!css) style.remove()
+      else if (!style.isConnected) document.head.append(style)
+    }
+    const { draw, drawing } = adapter
+    if (draw && drawing) {
+      const selectors = new Map<string, string>()
+      for (const sheet of adapter.sheets)
+        for (const { key, value } of sheet.classes) {
+          const id = `${sheet.name}.${key}`
+          if (matched.has(id)) selectors.set(id, upgraded ? candidates.get(id)!.current : classSelector(value))
+        }
+      // 颜色由设置订阅更新。只有已核实的局部名或词元发生变化时才换绘制层。
+      const next = JSON.stringify([drawing.parts.map((id) => selectors.get(id)), drawing.tokens.filter((name) => matched.has(name))])
+      if (next !== drawingKey) {
+        unmountDrawing?.()
+        unmountDrawing = undefined
+        drawingKey = ''
+        unmountDrawing = mountDrawing(
+          draw,
+          drawing,
+          (id) => selectors.get(id),
+          (name) => matched.has(name)
+        )
+        drawingKey = next
+      }
+    }
   }
 
   const observer = new MutationObserver((records) => {
@@ -172,8 +204,12 @@ export function mountStyles(ctx: SkinHost, name: string, adapter: Adapter, upgra
     stop?.()
     variables.remove()
     style.remove()
-    release?.()
-    undoTheme?.()
+    try {
+      unmountDrawing?.()
+    } finally {
+      release?.()
+      undoTheme?.()
+    }
   }
   try {
     if (settings) {
@@ -213,7 +249,7 @@ export function createSkinPlugin(name: string, adapter: Adapter, preferences?: (
       const key = currentHostBuild(config?.hostBuild?.get())
       if (!key) return
       const settings = preferences?.(ctx.slots)
-      if (adapter.styles.length || adapter.motion || settings || Object.keys(adapter.overrides).length)
+      if (adapter.drawing || adapter.styles.length || adapter.motion || settings || Object.keys(adapter.overrides).length)
         ctx.effect(() => mountStyles(ctx, name, adapter, key !== adapter.hostKey, settings))
     }
   }

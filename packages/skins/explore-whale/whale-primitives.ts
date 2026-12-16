@@ -12,9 +12,8 @@
  * IN THE SOFTWARE.
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
-import { studCorners } from './decorations.ts'
-import { controlPressed, exploreWhaleColors } from './explore-whale.ts'
-import { whaleOverlayRules } from './whale-overlay.ts'
+import { controlPressed, exploreWhaleColors, whaleFloatPlane, whaleModalPlane } from './material.ts'
+import { whaleOverlayPanel, whaleOverlayRules, whaleOverlaySurface, whaleSolidOverlaySurface } from './whale-overlay.ts'
 
 const tint = (percent: number, other = 'transparent') => `color-mix(in srgb, var(--dss-whale-accent) ${percent}%, ${other})`
 // 分开内影和外影，适配端可在消费元素处插入它局部重绑的发丝线，而非继承 body 上已经求值的阴影。
@@ -38,10 +37,11 @@ export function whaleScrollbarBindings(scroller: string, sizeRail = true) {
 }
 
 // 按钮方案对照与实际控件共用危险文字的亮、暗前景。
-const whaleDangerText = ['#a62c3e', '#ff9e98'] as const
+export const whaleDangerText = ['#a62c3e', '#ff9e98'] as const
 
 // C6–148：亮／暗为两份独立设计值。公开主题、用户强调色与背景效果各有自己的所有者。
 const palette = {
+  rule: [exploreWhaleColors.edge2.light, exploreWhaleColors.edge2.dark],
   'layer-2': [exploreWhaleColors.layer2.light, exploreWhaleColors.layer2.dark],
   'layer-3': ['rgb(234 236 239 / 48%)', 'rgb(44 46 52 / 42%)'],
   'edge-3': ['rgb(20 22 26 / 24%)', 'rgb(255 255 255 / 18%)'],
@@ -135,6 +135,7 @@ const plate = 'background:rgb(255 255 255 / 5%); border-radius:2px;'
 const studInk = 'color-mix(in srgb,var(--dss-whale-stud-ink,var(--dsw-alias-label-secondary,var(--dss-whale-host-secondary,currentColor))) 45%,transparent)'
 
 const stud = `linear-gradient(${studInk},${studInk})`
+const studCorners = ['left', 'right'].flatMap((x) => ['top', 'bottom'].map((y) => `${x} 3px ${y} 3px`))
 
 /** 侧栏基准：3px 方钉、离边 3px；可与底漆、顶线一起绘制，不占用伪元素。 */
 export const whaleStuds = studCorners.map((p) => `${stud} ${p} / 3px 3px no-repeat`).join(',')
@@ -149,7 +150,14 @@ export const whaleTextField = `${whaleInputFrame}
   &:where(:has(> input[type="number"])) {border:0;box-shadow:inset 0 0 0 1px var(--dss-whale-edge-3);}
   &${whaleTextFocus} {border-color:var(--dss-whale-field-error,var(--dss-whale-focus-ink));${whaleInputFocus}}`
 
-/** 终端复用的基础材质与本地控件样式。 */
+/** 左上和右下各一枚平直折角。只画在外壳的空闲装饰层，避开子菜单的指针通道和弹窗入场层。 */
+function cornerMarks(width: number, height: number, inset: number) {
+  const line = 'linear-gradient(var(--dss-whale-corner-ink) 0 0)'
+  const marks = ['left top', 'right bottom'].flatMap((corner) => [`${width}px 1px`, `1px ${height}px`].map((size) => `${line} ${corner}/${size} no-repeat`))
+  return `content:"";position:absolute;inset:${inset}px;z-index:2;pointer-events:none;background:${marks.join(',')};`
+}
+
+/** 旧操作终端的基础材质与通用控件终态；部位名称可单独绑定，CSS 仅含声明。 */
 export const whalePrimitiveRules: readonly SurfaceRule[] = [
   ...whaleOverlayRules,
   { part: 'progress.grid', css: 'block-size:4px;border-radius:0;mask-image:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px);' },
@@ -172,11 +180,44 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   },
   paletteFor('light'),
   paletteFor('dark'),
+  { part: 'label.reading', css: '--dsw-alias-label-tertiary:var(--dss-whale-tertiary);' },
   { part: 'material.palette', when: 'lite', css: '--dss-whale-frame-transition:none;' },
   { part: 'typography.prose', css: 'text-shadow:none;' },
-  { part: 'typography.monospace', css: 'text-shadow:none;' },
+  { part: 'typography.monospace', css: 'text-shadow:none;' }, // C1434–1441
+
+  // C717–738、C565–606、C2411–2459、C2593–2635。命中行和子菜单锚点不动。
+  { part: 'menu.surface', css: whaleOverlaySurface },
+  { part: 'menu.group.heading', css: 'color:var(--dss-whale-muted);' },
+  {
+    part: 'menu.group.stuck',
+    css: `background:linear-gradient(var(--dss-whale-edge-3),var(--dss-whale-edge-3)) 8px bottom / calc(100% - 16px) 1px no-repeat,
+      var(--dss-whale-overlay-solid,var(--dss-whale-menu-heading));border-radius:0;`
+  },
+  {
+    part: 'menu.frame',
+    css: `box-shadow:var(--dss-whale-panel-inner),var(--dss-whale-elevation-stroke),var(--dss-whale-menu-outer);
+    &::after {${cornerMarks(11, 11, 2)}opacity:.9;}`
+  },
+  {
+    part: 'menu.frame.child',
+    css: `box-shadow:var(--dss-whale-panel-inner),var(--dss-whale-elevation-stroke),var(--dss-whale-shadow-2);
+    &::after {${cornerMarks(6, 6, 2)}opacity:.66;}`
+  },
+  { part: 'menu.viewport', css: 'scrollbar-width:none;' },
+  { part: 'menu.viewport.scrollbar', css: 'display:none; width:0; height:0;' },
+  { part: 'menu.item', css: 'position:relative; padding-top:5px;' },
+  { part: 'menu.item.idle', css: 'background-color:transparent;' },
+  { part: 'menu.item.hover', css: 'background-color:var(--dss-whale-control-hover); color:var(--dss-whale-host-ink);' },
+  { part: 'menu.item.pressed', css: 'background-color:var(--dss-whale-control-pressed);' },
   { part: 'menu.item.edge', css: 'border-radius:var(--dss-whale-radius-xs);corner-shape:round;' },
+  { part: 'menu.item.icon', css: 'color:var(--dss-whale-host-secondary);' },
+  { part: 'menu.item.danger', css: 'color:var(--dss-whale-danger-text);' },
+  { part: 'menu.item.danger.hot', css: 'background-color:var(--dss-whale-danger-hover);&:active{background-color:var(--dss-whale-danger-pressed);}' },
   { part: 'menu.item.disabled', css: 'background-color:transparent;color:var(--dss-whale-disabled-text);opacity:1;' },
+  { part: 'menu.item.selected.fill', css: 'background-color:var(--dss-whale-control-selected);box-shadow:inset 0 -1px var(--dss-whale-line);' },
+  { part: 'menu.item.selected.check', css: 'color:var(--dss-whale-accent-text);' },
+  { part: 'menu.item.focus', css: 'outline:2px solid var(--dss-whale-focus-ink);outline-offset:-2px;' },
+  { part: 'menu.item.pointer', css: 'transform:none;' },
 
   // 轨道保留原生命中宽度，滑块只在外沿绘制。每个滚动口重置颜色，避免嵌套区域跟随父层亮起。
   {
@@ -204,6 +245,27 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
   { part: 'scrollbar.thumb.y', css: 'background-image:linear-gradient(var(--dss-whale-scroll-y) 0 0);background-size:var(--dss-whale-rail-size) 100%;' },
   { part: 'scrollbar.thumb.hover', css: 'background-image:linear-gradient(var(--dss-whale-scroll-hover) 0 0);' },
   { part: 'scrollbar.thumb.active', css: 'background-image:linear-gradient(var(--dss-whale-scroll-active) 0 0);' },
+
+  // 账户通知保留后层的投影和位移。只有前层显示正文、图标和关闭操作。
+  {
+    part: 'account.notice',
+    css: `${whaleFloatPlane}background-color:var(--dss-whale-menu-lite);border-radius:var(--dss-whale-radius-panel);box-shadow:var(--dss-whale-elevation-panel);`
+  },
+  { part: 'account.notice.covered', css: 'visibility:hidden;' },
+  { part: 'limits.depth-label', css: 'box-sizing:border-box;inline-size:32px;padding-inline:8px;text-align:center;' },
+  { part: 'limits.depth-value', css: 'padding-inline-start:10px;' },
+
+  // C3334–3338、C3382–3398：标准确认板与非输入栏主按钮。保留可用性、焦点和禁用弱化。
+  { part: 'modal.panel', css: whaleOverlayPanel },
+  // 首启、预览版说明与快捷键的内容区自带底距。取消这三类外壳的整板淡入，仅播放外框入场。
+  { part: 'modal.content-inset', css: 'padding-block-end:0;animation-name:none;' },
+  // 这两种确认框只撤销整板淡入，正文和底栏继续使用宿主的原始间距。
+  { part: 'modal.confirmation', css: 'animation-name:none;' },
+  { part: 'modal.plane', css: whaleModalPlane() },
+  { part: 'modal.frame', css: `&::before {${cornerMarks(17, 16, 4)}opacity:.9;}` },
+  // 在宿主给定的 30px 下移位置上旋转，避免覆盖原生定位。
+  { part: 'modal.shortcut-plane', css: whaleModalPlane('translateY(30px)') },
+  { part: 'modal.panel', when: 'lite', css: whaleSolidOverlaySurface },
   {
     part: 'button.primary.outline',
     css: '--dss-whale-button-ink:var(--dss-whale-accent-text);--dss-whale-button-edge:78%;--dss-whale-button-stud:100%;'
@@ -218,9 +280,27 @@ export const whalePrimitiveRules: readonly SurfaceRule[] = [
     border-color:color-mix(in srgb,var(--dss-whale-button-tone) 15%,transparent);
     background:color-mix(in srgb,var(--dss-whale-button-tone) 3%,var(--dss-whale-disabled-surface));`
   },
+  {
+    part: 'button.studs',
+    css: `background-image:${studCorners.map(() => stud).join(',')}; background-position:${studCorners.join(',')};
+    background-size:3px 3px; background-repeat:no-repeat;`
+  },
+  { part: 'button.studs.focus', css: 'outline:2px solid var(--dss-whale-focus-ink); outline-offset:-2px;' },
+
+  // C2211–2218、C3399–3417：真搜索用点与模型设置密钥输入；不改值、显隐或键盘事件。
+  { part: 'search.field', css: whaleTextField },
+  { part: 'search.native-clear', css: 'padding-right:8px;' },
+  { part: 'credential.frame', css: 'position:relative;' },
+  { part: 'credential.field', css: 'max-width:none; padding-right:40px;' },
+  {
+    part: 'credential.reveal',
+    css: 'position:absolute; inset:1px 1px 1px auto; display:inline-flex; align-items:center; justify-content:center; height:auto;'
+  },
 
   // C1178–1219、C2462–2592、C2713–2729：仅匹配已有结构的外层行／操作，不给子开关再画线。
   { part: 'form.action', css: 'position:relative;' },
+  { part: 'form.action.hover', css: 'background-color:var(--dss-whale-button-hover,var(--dss-whale-control-hover));' },
+  { part: 'form.action.press', css: 'background-color:var(--dss-whale-button-pressed,var(--dss-whale-control-pressed));' },
   { part: 'form.row.idle', css: plate },
   { part: 'form.row.corners', css: `content:""; position:absolute; inset:0; pointer-events:none; background:${whaleStuds};` }
 ]

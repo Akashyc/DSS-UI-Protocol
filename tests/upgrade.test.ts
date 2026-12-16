@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { prepareStyles, skinRequirements } from '../packages/ui/dsh/catalog.ts'
+import { drawingTargets } from '../packages/ui/dsh/drawing.ts'
 import { targets } from '../packages/ui/dsh/targets.ts'
 import { rematchClasses } from '../packages/ui/host-bindings.ts'
 import { defineSkin } from '../packages/ui/index.ts'
@@ -11,6 +12,33 @@ const selectors = (prefix: string) => [{ selector: `.${prefix}_primary, .${prefi
 test('只替换编译前缀时，按局部类与状态重新匹配', () => {
   const resolve = rematchClasses(selectors('old'), selectors('next'))
   assert.equal(resolve('primary', 'old_primary'), '.next_primary')
+})
+
+test('鲸影的文字开关、语言选择器与分组材质随同一份部位声明交付', async () => {
+  const { skin, createExploreWhaleSkin } = await import('../packages/skins/explore-whale/index.ts')
+  const custom = createExploreWhaleSkin('#438975')
+  assert.ok(custom.ok && custom.skin.drawing === skin.drawing)
+  const needs = skinRequirements(skin)
+  assert.ok(needs.modules.LanguageRow?.parts.selector)
+  assert.ok(needs.tokens.includes('--dsw-alias-settings-card-fill'))
+  assert.throws(() => defineSkin({ rules: [], drawing: {} }), /drawing/u)
+
+  const targets = (skip?: string) =>
+    drawingTargets(
+      (id) => (id === skip ? undefined : `.${id.replace('.', '_')}`),
+      () => true
+    )
+  const css = skin.drawing!.render(targets()).css
+  assert.match(css, /开 · On/u)
+  assert.match(css, /关 · Off/u)
+  const partial = skin.drawing!.render(targets('Switch.thumb')).css
+  assert.doesNotMatch(partial, /开 · On|关 · Off/u)
+  assert.equal(partial.includes('\0'), false)
+  assert.match(partial, /\.InputBar_card/u)
+  const missing = targets('CustomServers.dangerButton')
+  assert.equal(missing.selector(missing.part('Button.button')), '')
+  assert.equal(missing.selector(`:is(${missing.part('Switch.switch')},${missing.part('Button.button')})`), ':is(.Switch_switch)')
+  assert.equal(missing.selector(`button:not(:is(.danger,${missing.part('CustomServers.dangerButton')}))`), '')
 })
 
 test('重名或状态不一致时只停用受影响的部位', () => {

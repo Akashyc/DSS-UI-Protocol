@@ -34,7 +34,7 @@ async function notices(metafile: Metafile) {
 }
 
 /** 编译为可直接从磁盘打开的单页，不请求宿主服务或额外资源。 */
-export async function buildNativePreview(skin?: SkinTarget & { definition: SkinDefinition; viewEntry?: string }) {
+export async function buildNativePreview(skin?: SkinTarget & { definition: SkinDefinition; exportName?: string; viewEntry?: string }) {
   const name = skin?.manifest.name ?? '原生组件'
   const directory = skin?.manifest.previewDirectory ?? skin?.id ?? 'native'
   const sheets = skin ? Object.entries(skinRequirements({ ...skin.definition, motion: skin.definition.motion ?? { preset: 'instant' } }).modules) : []
@@ -63,7 +63,7 @@ export async function buildNativePreview(skin?: SkinTarget & { definition: SkinD
         ${
           skin
             ? `import { installSkin } from './scripts/preview/native/skin.ts'
-        const definition = ${JSON.stringify(skin.definition)}`
+        ${skin.definition.drawing ? `import { ${skin.exportName} as definition } from ${JSON.stringify(fileURLToPath(new URL('index.ts', skin.directory)))}` : `const definition = ${JSON.stringify(skin.definition)}`}`
             : ''
         }
         ${preferences}

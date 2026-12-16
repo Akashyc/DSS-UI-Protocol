@@ -335,8 +335,9 @@ body {
 .messages .stack {
   align-items: center;
 }
-.messages .stack > :first-child {
-  justify-self: end;
+.messages [data-chat-flow-kind='user'] {
+  display: flex;
+  justify-content: flex-end;
 }
 .activity {
   position: relative;

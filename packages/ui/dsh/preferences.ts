@@ -11,7 +11,7 @@ export function openPreferences(
   slots: Slots,
   id: string,
   name: string,
-  config: Pick<SkinDefinition, 'motion'> & { settings: SkinParameters },
+  config: Pick<SkinDefinition, 'motion' | 'drawing'> & { settings: SkinParameters },
   view?: SkinSettingsView
 ) {
   const key = `dss.skin.${id}`

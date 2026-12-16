@@ -28,7 +28,7 @@ const client = await build({
         ${adapterSource(adapter)}
         ${settings ? "import { openPreferences } from './preferences.ts'" : ''}
         ${viewEntry ? `import { settingsView } from ${JSON.stringify(viewEntry)}` : ''}
-        export const factory = () => createSkinPlugin(${JSON.stringify(name)}, adapter${settings ? `, slots => openPreferences(slots, ${JSON.stringify(name)}, ${JSON.stringify(manifest.name)}, { settings: ${JSON.stringify(settings)}, motion: adapter.motion }${viewEntry ? ', settingsView' : ''})` : ''})`,
+        export const factory = () => createSkinPlugin(${JSON.stringify(name)}, adapter${settings ? `, slots => openPreferences(slots, ${JSON.stringify(name)}, ${JSON.stringify(manifest.name)}, { settings: ${JSON.stringify(settings)}, motion: adapter.motion, drawing:adapter.draw }${viewEntry ? ', settingsView' : ''})` : ''})`,
     resolveDir: dirname(hostEntry)
   },
   platform: 'browser',

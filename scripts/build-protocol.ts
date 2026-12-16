@@ -122,7 +122,7 @@ if (adapter) {
         export function mountSkin(ctx, name, settings) {
           const key = currentHostBuild()
           if (!key) return
-          return mountStyles(ctx, name, adapter, key !== hostKey, settings${settings ? ` ?? createSkinSettings({settings:${JSON.stringify(settings)},motion:adapter.motion})` : ''})
+          return mountStyles(ctx, name, adapter, key !== hostKey, settings${settings ? ` ?? createSkinSettings({settings:${JSON.stringify(settings)},motion:adapter.motion,drawing:adapter.draw})` : ''})
         }`
     },
     platform: 'browser',

@@ -1,4 +1,4 @@
-import { whaleFloatPlane } from './explore-whale.ts'
+import { whaleFloatPlane } from './material.ts'
 
 /** 触发框外缘到单选面板的候选距离（CSS px）。 */
 export const selectionMenuGapPx = 6

@@ -1,7 +1,7 @@
 import { zh as approval } from '@deepseek-ai/dsh-client-ui-approval/src/client/locales.ts'
 import { zh as chat } from '@deepseek-ai/dsh-client-ui-chat/src/client/locale.ts'
 import { zh as conversation } from '@deepseek-ai/dsh-client-ui-conversation/src/client/locales.ts'
-import { Button, Checkbox, ReferenceChip, UserMessageBubble, UserTextRun } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, Checkbox, ReferenceChip, UserTextRun } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { zh as trajectory } from '@deepseek-ai/dsh-client-ui-trajectory/src/client/locales.ts'
 import { zh as questions } from '@deepseek-ai/dsh-client-ui-user-questions/src/client/locales.ts'
 import { Fragment, type ReactNode } from 'react'
@@ -11,6 +11,7 @@ import PendingSubmissionBubble from '#preview/host/chat/chat/MessageItem#Pending
 import ReasoningRow from '#preview/host/chat/chat/ReasoningRow'
 import TurnNavigator from '#preview/host/chat/chat/TurnNavigator'
 import TurnProcessNodeView from '#preview/host/chat/chat/TurnProcessNodeView'
+import UserContent from '#preview/host/chat/chat/UserContent#UserContent'
 import ToolCallTree from '#preview/host/tool/tool/ToolCallTree'
 import TrajectoryView from '#preview/host/trajectory/TrajectoryView'
 import QuestionComposer from '#preview/host/user-questions/QuestionComposer'
@@ -33,13 +34,21 @@ export function Messages() {
   const [item, pick] = useSampleState('messages.item', turns[0])
   const [pending, setPending] = useSampleState('messages.pending', false)
   const bubble = (text: string) => (
-    <UserMessageBubble>
-      <UserTextRun text={text} /> <ReferenceChip appearance={item.turn === 1 ? 'folder' : 'file'} title={item.path} label={item.path} />
-    </UserMessageBubble>
+    <UserContent
+      content={{ text, attachments: [], extraBlocks: [] }}
+      loadImage={noop}
+      renderSlot={noop}
+      renderFactorySlot={() => (
+        <>
+          <UserTextRun text={text} /> <ReferenceChip appearance={item.turn === 1 ? 'folder' : 'file'} title={item.path} label={item.path} />
+        </>
+      )}
+      t={t}
+    />
   )
   return (
     <div className="stack">
-      <div className="messages">
+      <div className="messages" data-chat-flow="">
         {pending ? (
           <PendingSubmissionBubble
             submission={{ text: item.prompt, attachments: [], placement: 'next-turn', time: start }}
@@ -49,7 +58,7 @@ export function Messages() {
           />
         ) : (
           <div className="stack">
-            {bubble(item.prompt)}
+            <div data-chat-flow-kind="user">{bubble(item.prompt)}</div>
             <Text text={item.response} />
           </div>
         )}
@@ -72,7 +81,7 @@ const processNode = {
 export function Reason() {
   const [open, setOpen] = useSampleState('reason.open', true)
   return (
-    <div>
+    <div data-chat-flow="">
       <TurnProcessNodeView node={processNode} turnProcess={{ foldable: true, hasContent: true, open, setOpen }} t={t} />
       {open && (
         <ReasoningRow
@@ -101,17 +110,19 @@ function read(path: string) {
 const tree = { data: { root: { ...read('docs'), subCalls: [read('docs/README.md'), read('docs/计划.md')] } } }
 export function Tools() {
   return (
-    <ToolCallTree
-      node={tree}
-      renderSlot={(_name: string, _props: unknown, { fallback }: { fallback: ReactNode }) => fallback}
-      useContextMenu={() => ({ getTriggerProps: () => ({}) })}
-      useHostInfo={snapshot({ home: '/workspace' })}
-      usePresentation={snapshot({ programCallsOpen: true })}
-      sessionId="preview"
-      useDisclosure={useToolDisclosure}
-      cwd="/workspace"
-      t={t}
-    />
+    <div data-chat-flow="">
+      <ToolCallTree
+        node={tree}
+        renderSlot={(_name: string, _props: unknown, { fallback }: { fallback: ReactNode }) => fallback}
+        useContextMenu={() => ({ getTriggerProps: () => ({}) })}
+        useHostInfo={snapshot({ home: '/workspace' })}
+        usePresentation={snapshot({ programCallsOpen: true })}
+        sessionId="preview"
+        useDisclosure={useToolDisclosure}
+        cwd="/workspace"
+        t={t}
+      />
+    </div>
   )
 }
 const choices = [

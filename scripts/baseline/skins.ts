@@ -52,7 +52,7 @@ export function readSkin(skin: Skin, selected?: Requirements) {
     try {
       const index = JSON.parse(bytes.toString('utf8'))
       if (index?.skinVersion === skinVersion && index.definition) {
-        const needs = skinRequirements(defineSkin(index.definition, index.decorations))
+        const needs = skinRequirements(defineSkin(index.definition, index.decorations), index.drawing)
         return { ...base, needs, skinVersion: createHash('sha256').update(bytes).digest('hex') }
       }
     } catch {

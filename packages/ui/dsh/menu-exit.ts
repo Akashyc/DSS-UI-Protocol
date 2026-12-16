@@ -3,7 +3,9 @@ import { timing } from './motion-css.ts'
 
 /** 只复制当前窗口能重现的普通菜单。锚点、表单和媒体不能交给第二棵可操作的树。 */
 function snapshot(source: HTMLElement, box: DOMRect) {
-  if (!box.width || !box.height || !source.isConnected || globalThis.getComputedStyle(source).visibility !== 'visible') return
+  if (!box.width || !box.height || !source.isConnected) return
+  const style = globalThis.getComputedStyle(source)
+  if (style.visibility !== 'visible') return
   if (source.querySelector('canvas,video,iframe,object,embed,script,style,form,input,select,textarea,[contenteditable]')) return
   const originals = [source, ...source.querySelectorAll('*')]
   if (originals.some((node) => node.localName.includes('-') || node.shadowRoot || node.hasAttribute('is'))) return
@@ -20,14 +22,18 @@ function snapshot(source: HTMLElement, box: DOMRect) {
   copy.inert = true
   copy.setAttribute('aria-hidden', 'true')
   copy.removeAttribute('role')
+  // 旋转后的包围框已包含斜角。副本沿用布局尺寸、对齐中心，避免二次放大后被位置检查撤下。
+  const rotated = style.rotate !== 'none'
+  const width = rotated ? source.offsetWidth : box.width
+  const height = rotated ? source.offsetHeight : box.height
   Object.assign(copy.style, {
     position: 'fixed',
     inset: 'auto',
     margin: '0',
-    left: `${box.left}px`,
-    top: `${box.top}px`,
-    width: `${box.width}px`,
-    height: `${box.height}px`,
+    left: `${box.left + (box.width - width) / 2}px`,
+    top: `${box.top + (box.height - height) / 2}px`,
+    width: `${width}px`,
+    height: `${height}px`,
     boxSizing: 'border-box',
     anchorName: 'none',
     positionAnchor: 'auto',

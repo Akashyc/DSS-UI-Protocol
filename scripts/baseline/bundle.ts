@@ -51,8 +51,9 @@ export async function prepareSkinBundle(skin: SkinTarget, { definition, exportNa
     // 只保留声明结构和显式关闭的属性。展开后的参数配色不参与依赖判断。
     const { global, rules, motion } = definition
     const decorations = definition.decorations?.map(({ part, variant, state, scene }) => ({ part, variant, state, scene, css: 'color:inherit' }))
-    index = JSON.stringify({ skinVersion: readSkin(skin, needs).skinVersion, definition: { global, rules, motion }, decorations }, (_, value) =>
-      typeof value === 'string' && /^(?:#|var\(|color-mix\()/u.test(value) ? '#000' : value
+    index = JSON.stringify(
+      { skinVersion: readSkin(skin, needs).skinVersion, definition: { global, rules, motion }, decorations, drawing: needs.drawing },
+      (_, value) => (typeof value === 'string' && /^(?:#|var\(|color-mix\()/u.test(value) ? '#000' : value)
     )
   }
   const [result] = prepareSkins(baseline, [input]).skins
@@ -83,7 +84,8 @@ export async function prepareSkinBundle(skin: SkinTarget, { definition, exportNa
     return { name: 'theme', owner: theme, file, classes: [], tokens: [{ name, selectors }] }
   })
   const hostKey = buildKey(scan.metadata.map((file) => file.sha256))
-  const adapter = { hostKey, ...styles, sheets: [...sheets, ...variables] }
+  const drawEntry = definition.drawing && exportName ? { entry: fileURLToPath(new URL('index.ts', skin.directory)), exportName } : undefined
+  const adapter = { hostKey, drawEntry, ...styles, sheets: [...sheets, ...variables] }
   const { version, commit, fingerprint } = scan.build
   const total = target.packages.length
   const parsed = plan?.parsed.length ?? total
@@ -93,7 +95,8 @@ export async function prepareSkinBundle(skin: SkinTarget, { definition, exportNa
 }
 
 /** 客户端插件与组件库共用同一份绑定。没有动效的作品不编入过渡运行时。 */
-export function adapterSource(adapter: Awaited<ReturnType<typeof prepareSkinBundle>>['adapter']) {
+export function adapterSource({ drawEntry, ...adapter }: Awaited<ReturnType<typeof prepareSkinBundle>>['adapter']) {
   return `${adapter.motion ? "import { installMotion } from './transitions.ts'" : ''}
-    const adapter = {...${JSON.stringify(adapter)}${adapter.motion ? ',installMotion' : ''}}`
+    ${drawEntry ? `import { ${drawEntry.exportName} as skinSource } from ${JSON.stringify(drawEntry.entry)}` : ''}
+    const adapter = {...${JSON.stringify(adapter)}${adapter.motion ? ',installMotion' : ''}${drawEntry ? ', draw: skinSource.drawing' : ''}}`
 }

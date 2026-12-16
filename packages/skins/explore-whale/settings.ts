@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 
 import type { SkinFieldProps, SkinSettingsView } from '../../ui/index.ts'
-import { exploreWhalePalette } from './explore-whale.ts'
+import { exploreWhalePalette } from './material.ts'
 
 function Accent({ value, change, finish, children }: SkinFieldProps) {
   return createElement(

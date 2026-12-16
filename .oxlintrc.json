@@ -4,9 +4,9 @@
   "env": { "es2024": true, "shared-node-browser": true },
   "ignorePatterns": ["**/.TMP/**", "**/dist/**", "**/coverage/**", "**/vendor/**", "**/*.min.*"],
   "overrides": [
-    { "files": ["scripts/**", "packages/skins/*/preview.ts", "packages/skins/*/preview/**"], "env": { "node": true } },
+    { "files": ["scripts/**"], "env": { "node": true } },
     {
-      "files": ["packages/skins/*/plugin.ts", "packages/skins/*/dsh/**"],
+      "files": ["packages/skins/*/drawing/**"],
       "env": { "browser": true, "node": false }
     },
     { "files": ["**/client/**", "**/client.{js,jsx,ts,tsx}"], "env": { "browser": true } },

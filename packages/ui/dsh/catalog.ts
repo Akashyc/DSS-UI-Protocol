@@ -1,19 +1,12 @@
 import { renderControl, renderSurfaceRules, surfaceStyles } from '../component-surfaces.ts'
 import { classSelector, isHostClass, type HostMapping } from '../host-bindings.ts'
 import type { SkinDefinition, SurfaceStyle, StylePart } from '../style-contract.ts'
+import { drawingTargets, exclusions, type DrawingNeeds } from './drawing.ts'
 import { modules, type Module, type ModuleRef } from './modules.ts'
 import { targets, type Target } from './targets.ts'
 
 export const themeColors = { foreground: '--dsw-alias-label-primary', background: '--dsw-alias-bg-base' }
 const scopes = { base: 'body', light: ':root body:not([data-ds-dark-theme])', dark: ':root body[data-ds-dark-theme]', lite: 'body' }
-const exclusions = [
-  'CustomServers.dangerButton',
-  'PluginManagerPage.dangerButton',
-  'PluginManagerPage.danger',
-  'ModelsSection.dangerButton',
-  'ApprovalPanel.reject',
-  'PluginManagerPage.addGroup'
-]
 
 function rulesFor([, part, , states, variant]: Target, rules: SurfaceStyle[], global: SkinDefinition['global']) {
   const active = rules.filter((rule) => rule.part === part && (!rule.variant || rule.variant === variant) && (!rule.state || states?.[rule.state]))
@@ -51,8 +44,34 @@ function motionPart(part: StylePart) {
   return Object.hasOwn(motionParts, part) ? motionParts[part as keyof typeof motionParts] : undefined
 }
 
+/** 渲染时解析登记过的局部名。升级审阅只重放名字，不导入或执行作者代码。 */
+function drawingNeeds(skin: SkinDefinition, saved?: DrawingNeeds) {
+  if (!skin.drawing && saved === undefined) return
+  const parts = new Set<string>()
+  const tokens = new Set<string>()
+  function request(id: string) {
+    const [module, key] = id.split('.')
+    if (!/^[\w-]+\.[\w-]+$/u.test(id) || !Object.hasOwn(modules, module) || !Object.hasOwn(modules[module as Module].parts, key))
+      throw new TypeError(`drawing 未登记部位 ${id}`)
+    parts.add(id)
+    return `.${module}_${key}`
+  }
+  function token(name: string) {
+    if (!/^--dsw-[\w-]+$/u.test(name)) throw new TypeError(`drawing 主题变量无效 ${name}`)
+    tokens.add(name)
+    return true
+  }
+  if (saved !== undefined) {
+    if (!Array.isArray(saved.parts) || !Array.isArray(saved.tokens)) throw new TypeError('drawing 索引无效')
+    saved.parts.forEach(request)
+    saved.tokens.forEach(token)
+  } else skin.drawing!.render(drawingTargets(request, token))
+  if (!parts.size) throw new TypeError('drawing 需声明至少一个官方部位')
+  return { parts: [...parts], tokens: [...tokens] }
+}
+
 /** 用相同的渲染路径收集依赖。预览编译模块，升级检查只核对实际使用的局部类和变量。 */
-export function skinRequirements(skin: SkinDefinition) {
+export function skinRequirements(skin: SkinDefinition, saved?: DrawingNeeds) {
   const requested: Record<string, ModuleRef> = {}
   const uses: Record<string, string[]> = {}
   function use(id: string, part: string) {
@@ -63,12 +82,12 @@ export function skinRequirements(skin: SkinDefinition) {
   for (const [name, sheet] of Object.entries(modules)) {
     for (const key of Object.keys(sheet.parts)) parts[`${name}.${key}`] = key
   }
-  const { sheets } = prepareStyles(skin, { parts, tokens: Object.values(themeColors) }, false, use)
+  const { sheets, drawing } = prepareStyles(skin, { parts, tokens: Object.values(themeColors) }, false, use, saved)
   for (const { name, owner, file, classes } of sheets) {
     const signatures = modules[name as Module].parts
     requested[name] = { package: owner, file, parts: Object.fromEntries(classes.map(({ key }) => [key, signatures[key]])) }
   }
-  return { modules: requested, tokens: Object.keys(uses).filter((key) => key.startsWith('--')), uses }
+  return { modules: requested, tokens: Object.keys(uses).filter((key) => key.startsWith('--')), uses, ...(drawing && { drawing }) }
 }
 
 type Sheet = { name: string; owner: string; file: string; classes: { key: string; value: string; exclusion: boolean }[] }
@@ -76,7 +95,13 @@ type Block = { requires: string[]; css: string }
 type Style = Block & { fallbacks?: Block[] }
 
 /** 选择器只来自公共适配表。一个目标缺少条件时停用该目标，其他模块仍可工作。 */
-export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, 'parts' | 'tokens'>, preview = false, use?: (id: string, part: string) => void) {
+export function prepareStyles(
+  skin: SkinDefinition,
+  mapping: Pick<HostMapping, 'parts' | 'tokens'>,
+  preview = false,
+  use?: (id: string, part: string) => void,
+  saved?: DrawingNeeds
+) {
   const overrides: Record<string, { light: string; dark: string }> = {}
   const styles: Style[] = []
   for (const key of ['foreground', 'background'] as const) {
@@ -218,5 +243,10 @@ export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, '
     requireSheet(requires, part)
     for (const [key, deps] of optional) if ([...deps].every((id) => first.requires.includes(id))) requireSheet(deps, `${part}:${key}`)
   }
-  return { styles, sheets: [...sheets.values()], overrides, ...(skin.motion && { motion: skin.motion, bindings }) }
+  const drawing = drawingNeeds(skin, saved)
+  if (drawing) {
+    requireSheet(new Set(drawing.parts.filter((id) => isHostClass(mapping.parts[id]))), 'drawing')
+    for (const name of drawing.tokens) use?.(name, 'drawing')
+  }
+  return { styles, sheets: [...sheets.values()], overrides, ...(drawing && { drawing }), ...(skin.motion && { motion: skin.motion, bindings }) }
 }

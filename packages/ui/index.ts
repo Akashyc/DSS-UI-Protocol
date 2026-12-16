@@ -1,6 +1,7 @@
 export { accentText, contrast } from './color.ts'
 export { renderSurfaceRules } from './component-surfaces.ts'
 export type { SurfaceRule, SurfaceBindings, SurfaceScopes } from './component-surfaces.ts'
+export type { DrawingTargets, SkinDrawing } from './dsh/drawing.ts'
 export { isHostClass } from './host-bindings.ts'
 export type { HostMapping, SkinHost } from './host-bindings.ts'
 export { defineSkin, resolveButtonColors, isSkinValue } from './style-contract.ts'
