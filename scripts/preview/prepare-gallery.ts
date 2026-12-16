@@ -80,11 +80,21 @@ export function prepareGallery(root = new URL('../../native/', import.meta.url),
 }
 
 export type Gallery = ReturnType<typeof prepareGallery>
+type Supplement = { page: string; kind: string; id: string | null }
+
+/** 升级检查要比对两份标本清单。生成皮肤图鉴时无需覆盖原生交互页。 */
+export async function writeGalleryRecords(output: URL, { source, license, report }: Gallery, supplements: Supplement[] = []) {
+  await mkdir(output, { recursive: true })
+  const manifest = { schemaVersion: 1, source, ...report, supplements }
+  await writeFile(new URL('specimens.json', output), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+  await writeFile(new URL('source.json', output), `${JSON.stringify(source, null, 2)}\n`, 'utf8')
+  await writeFile(new URL('DSH-UIUX-LICENSE', output), license, 'utf8')
+}
 
 /** 两种输出共用原生页和逐项记录。只在皮肤渲染完成后收集补例，不能计入原生标本总数。 */
 export async function writeGallery(output: URL, gallery: Gallery, skin?: SkinPreview) {
-  const { pages, source, license, assets, report } = gallery
-  const supplements: { page: string; kind: string; id: string | null }[] = []
+  const { pages, assets } = gallery
+  const supplements: Supplement[] = []
   await mkdir(output, { recursive: true })
   await cp(assets, new URL('assets/', output), { recursive: true })
   for (const [name, original] of pages) {
@@ -101,8 +111,5 @@ export async function writeGallery(output: URL, gallery: Gallery, skin?: SkinPre
     await writeFile(new URL(name, output), html, 'utf8')
   }
   await skin?.finish?.(output)
-  const manifest = { schemaVersion: 1, source, ...report, supplements }
-  await writeFile(new URL('specimens.json', output), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
-  await writeFile(new URL('source.json', output), `${JSON.stringify(source, null, 2)}\n`, 'utf8')
-  await writeFile(new URL('DSH-UIUX-LICENSE', output), license, 'utf8')
+  await writeGalleryRecords(output, gallery, supplements)
 }

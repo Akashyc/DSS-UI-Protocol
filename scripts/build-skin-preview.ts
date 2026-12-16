@@ -1,5 +1,5 @@
 import type { SkinPreviewModule } from './preview/gallery-types.ts'
-import { prepareGallery, writeGallery, type Gallery } from './preview/prepare-gallery.ts'
+import { prepareGallery, writeGallery, writeGalleryRecords, type Gallery } from './preview/prepare-gallery.ts'
 import { resolveSkin } from './skin-target.ts'
 
 /** 从已编译的皮肤和共用原生页生成皮肤图鉴，无需预先写出原生目录。 */
@@ -9,6 +9,7 @@ export async function buildSkinPreview(gallery = prepareGallery()) {
   const output = new URL(`../dist/preview/${previewDirectory}/`, import.meta.url)
   const compiledSkinDirectory = new URL(`../dist/protocol/skins/${id}/`, import.meta.url)
   await writeSkinPreview(gallery, directory, compiledSkinDirectory, output)
+  await writeGalleryRecords(new URL('../native/', output), gallery)
   console.log(`已生成${manifest.name}图鉴：dist/preview/${previewDirectory}/index.html（${gallery.pages.size} 页）`)
 }
 

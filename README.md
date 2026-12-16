@@ -12,7 +12,8 @@
 packages/ui/                 公共部位契约、颜色工具与样式渲染函数
 packages/motion/             可选的 DOM 与 React 动效入口
 packages/skins/<skin-id>/    各皮肤的样式库及按需提供的图鉴、DSH 适配和插件入口
-native/                      离线预览输入、组件资料和来源许可
+native/                      旧图鉴样例、组件资料和来源许可
+scripts/preview/native/      官方组件源码解析与离线交互页面
 scripts/                     编译样式库、生成图鉴和索引、打包插件
 design/                      皮肤视觉规范与动效指南
 ```
@@ -29,7 +30,9 @@ pnpm --dir packages/motion install --frozen-lockfile
 pnpm run preview
 ```
 
-离线预览输出到 `dist/preview/`。其中的标本来自仓内资料，不能据此确定当前 DSH 窗口加载的样式。
+只看原生控件时，在根目录安装依赖后运行 `pnpm run preview:native`，直接打开 `dist/preview/native/index.html`。页面内含官方组件、主题、字体和图标，无需启动 DSH。可切换明暗主题，操作按钮、模型设置提交区、复选框、开关、菜单和弹窗。示例只修改页面内的状态。
+
+现有皮肤图鉴和升级检查继续使用仓内的静态样例。离线预览不能代替当前 DSH 窗口的实际适配检查。
 
 ## 从 1.1.x 升级
 
@@ -48,7 +51,7 @@ pnpm run preview
 ```sh
 pnpm run build explore-whale         # 编译选中皮肤、公共协议及该皮肤可选的 DSH 适配入口
 pnpm run preview:skin explore-whale  # 编译选中皮肤并生成其离线图鉴
-pnpm run preview:native              # 只生成原生图鉴
+pnpm run preview:native              # 只生成原生组件交互页
 ```
 
 不传 ID 时默认构建探索鲸影。`dist/protocol/` 是带类型声明和许可的本地 ESM 组件库。每次构建重建公共 `ui/` 和所选 `skins/<skin-id>/`，保留其他皮肤，不自动写入消费仓。消费方同步时整份替换所用目录，保留根 `package.json` 和 `LICENSE`，使用 Motion 时还要携带下面列出的完整动效目录。

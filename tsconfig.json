@@ -9,6 +9,10 @@
     "verbatimModuleSyntax": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
+    "paths": {
+      "#preview/controls/*": ["./node_modules/@deepseek-ai/dsh-client-ui-primitives/lib/types/client/*.d.ts"],
+      "#preview/EditorFooter": ["./node_modules/@deepseek-ai/dsh-client-ui-settings-models/lib/types/client/EditorFooter.d.ts"]
+    },
     "types": ["node", "react"]
   },
   "include": ["packages", "scripts"],

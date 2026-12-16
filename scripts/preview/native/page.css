@@ -1,0 +1,53 @@
+/* 只排布样例，控件和浮层使用官方样式。 */
+body {
+  margin: 0;
+  font: 14px/1.5 var(--dsw-font-family);
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-base);
+}
+
+#root > main {
+  margin: clamp(16px, 7vh, 72px) auto;
+  padding: 0 clamp(16px, 4vw, 32px);
+  max-width: 640px;
+}
+
+#root > main > :is(header, section),
+#root .examples {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#root > main > header {
+  padding-bottom: 24px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+#root > main > header > h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+#root > main > section {
+  border-top: var(--dsh-hairline-width) solid var(--dsw-alias-border-l3);
+  padding: 14px 0;
+  min-height: 38px;
+  flex-wrap: wrap;
+}
+
+#root > main > section > h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--dsw-alias-label-secondary);
+}
+
+#root .examples {
+  margin-left: auto;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
