@@ -2,7 +2,9 @@ import { resolveMotion, type MotionControl, type SkinMotion } from '../motion.ts
 import type { MotionBinding } from './catalog.ts'
 
 export function timing(config: SkinMotion, control: MotionControl, exit = false) {
-  const { effect, duration, ease } = resolveMotion(config, control, exit)
+  const { effect, duration: requested, ease } = resolveMotion(config, control, exit)
+  // shortcut: 宿主面板没有关闭信号，通知只保留 1000 ms，宿主提供完整退场时机后再放宽。
+  const duration = !exit ? requested : control === 'panel' ? 0 : control === 'toast' ? Math.min(1000, requested) : requested
   const easing = `cubic-bezier(${ease})`
   return { effect, duration, easing, css: `${duration}ms ${easing}` }
 }
@@ -34,27 +36,29 @@ export function motionStyles(config: SkinMotion, bindings: MotionBinding[]) {
     return enter
   }
 
-  const button = transition(
-    'button',
-    'button',
-    'color,background-color,border-color,box-shadow',
-    ':is(:hover,:active,:focus-visible)',
-    ':is(:disabled,[aria-disabled="true"])'
-  )
-  const enabled = ':not(:disabled,[aria-disabled="true"])'
-  if (button.duration && button.effect === 'glow')
-    rule('button', `${enabled}:hover`, 'box-shadow:0 0 0 3px color-mix(in srgb,currentColor 12%,transparent) inset')
-  if (button.duration && (button.effect === 'press' || button.effect === 'bounce'))
-    rule('button', `${enabled}:active`, 'box-shadow:inset 0 0 0 3px color-mix(in srgb,currentColor 20%,transparent)')
+  const button = timing(config, 'button')
+  const release = timing(config, 'button', true)
+  const feedback = button.effect === 'color' ? release.effect : button.effect
+  const trigger = feedback === 'press' || feedback === 'bounce' ? ':active' : ':is(:hover,:active,:focus-visible)'
+  transition('button', 'button', 'color,background-color,border-color,box-shadow,background-size', trigger, ':is(:disabled,[aria-disabled="true"])')
+  if ((button.duration || release.duration) && feedback !== 'color') {
+    // 只过渡底纹范围，按下与松开可用不同底纹，保留按钮原有的描边、焦点环和点击区域。
+    function layer(effect: string) {
+      if (effect === 'color') return 'none'
+      if (effect === 'glow') return 'radial-gradient(ellipse farthest-corner,transparent 60%,color-mix(in srgb,currentColor 22%,transparent))'
+      return 'linear-gradient(color-mix(in srgb,currentColor 22%,transparent),transparent 22%,transparent 78%,color-mix(in srgb,currentColor 14%,transparent))'
+    }
+    const enabled = ':not(:disabled,[aria-disabled="true"])'
+    rule('button', enabled, `background-image:${layer(release.effect)};background-repeat:no-repeat;background-position:center;background-size:180% 180%`)
+    rule('button', enabled + trigger, `background-image:${layer(button.effect)};background-size:100% 100%`)
+  }
 
   const input = transition('input', 'input', 'border-color,box-shadow,background-size', ':focus-within', ':disabled')
-  if (input.duration && input.effect === 'line') {
-    rule(
-      'input',
-      '',
-      'background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:bottom center;background-size:0% 2px'
-    )
-    rule('input', ':focus-within', 'background-size:100% 2px')
+  const blur = timing(config, 'input', true)
+  if ((input.duration || blur.duration) && (input.effect === 'line' || blur.effect === 'line')) {
+    const line = (effect: string) => (effect === 'line' ? 'linear-gradient(currentColor,currentColor)' : 'none')
+    rule('input', '', `background-image:${line(blur.effect)};background-repeat:no-repeat;background-position:bottom center;background-size:0% 2px`)
+    rule('input', ':focus-within', `background-image:${line(input.effect)};background-size:100% 2px`)
   }
   transition('track', 'switch', 'background-color', '[aria-checked="true"]', ':disabled')
   transition('thumb', 'switch', 'transform,background-color', ':is([aria-checked="true"] *)', ':is(:disabled *)')
@@ -120,15 +124,10 @@ export function motionStyles(config: SkinMotion, bindings: MotionBinding[]) {
 
   const toast = timing(config, 'toast')
   const fade = timing(config, 'toast', true)
-  // shortcut: 官方通知只保留 1000 ms，宿主提供可靠的关闭信号后再支持更长退场。
   rules.push(
     `@keyframes dss-toast-in{from{${toast.effect === 'slide' ? 'translate:0 -6px' : 'opacity:.75'}}}`,
     `@keyframes dss-toast-out{to{opacity:0;visibility:hidden;${fade.effect === 'slide' ? 'translate:0 -5px' : ''}}}`
   )
-  rule(
-    'toast',
-    '',
-    `animation:dss-toast-in ${toast.css},dss-toast-out ${Math.min(1000, fade.duration)}ms ${fade.easing} var(--dsh-toast-hold,3000ms) forwards!important`
-  )
+  rule('toast', '', `animation:dss-toast-in ${toast.css},dss-toast-out ${fade.css} var(--dsh-toast-hold,3000ms) forwards!important`)
   return { css: rules.join('\n'), menu: select('menu').join(','), rows: select('rows').join(','), tabs: select('tabs').join(',') }
 }

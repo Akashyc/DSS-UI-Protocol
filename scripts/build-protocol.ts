@@ -1,4 +1,4 @@
-import { cp, mkdir, rm, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -60,6 +60,18 @@ await Promise.all(
 )
 const motionRoot = fileURLToPath(new URL('packages/motion/', root)).replaceAll('\\', '/')
 const used = (['dom', 'react'] as const).filter((entry) => program.getSourceFile(`${motionRoot}${entry}.ts`))
+// motion/ 会整体重建，保留其他已构建皮肤仍在引用的入口和共享分块。
+if (used.length === 1) {
+  const other = used[0] === 'dom' ? 'react' : 'dom'
+  const entry = fileURLToPath(new URL(`motion/${other}.js`, out))
+  for (const file of ts.sys.readDirectory(fileURLToPath(new URL('skins/', out)), ['.js', '.d.ts'])) {
+    const imports = ts.preProcessFile(await readFile(file, 'utf8')).importedFiles
+    if (imports.some(({ fileName }) => resolve(dirname(file), fileName) === entry)) {
+      used.push(other)
+      break
+    }
+  }
+}
 if (used.length) {
   const { buildMotion } = await import('./build-motion.ts')
   await buildMotion(used)

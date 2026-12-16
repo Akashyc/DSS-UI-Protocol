@@ -1,9 +1,10 @@
 import { MENU_TRANSITION_MS } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
-import { resolveMotion, type MotionControl, type SkinMotion } from '../../../packages/ui/motion.ts'
+import { timing } from '../../../packages/ui/dsh/motion-css.ts'
+import type { MotionControl, SkinMotion } from '../../../packages/ui/motion.ts'
 
 export const presetNames = { instant: '即时', quick: '轻快', soft: '柔和', spring: '弹性' }
-export type Trial = { from: number; to: number; reset: boolean }
+export type Trial = { from: number; to: number; reset: boolean; interrupted?: { trial: Trial; at: number } }
 export const dismissAt = MENU_TRANSITION_MS.dismiss
 export const replaceAt = MENU_TRANSITION_MS.replace
 
@@ -27,8 +28,11 @@ export class Timeline {
   get replacing() {
     return this.control === 'menu' && this.trial.from !== 0 && this.trial.to !== 0
   }
+  length(skin: SkinMotion) {
+    return timing(skin, this.control, !this.trial.to).duration
+  }
   get duration() {
-    const length = Math.max(...this.schemes.map((skin) => resolveMotion(skin, this.control, this.trial.to === 0).duration))
+    const length = Math.max(...this.schemes.map((skin) => this.length(skin)))
     const minimum = this.control === 'menu' && !this.trial.to ? dismissAt : 0
     return Math.max(this.time, minimum, length + (this.replacing ? replaceAt : 0), 1)
   }
@@ -47,7 +51,8 @@ export class Timeline {
   }
   choose(to: number) {
     if (this.trial.to === to) return
-    this.trial = { from: this.trial.to, to, reset: false }
+    const interrupted = this.time < this.duration ? { trial: this.trial, at: this.time } : undefined
+    this.trial = { from: this.trial.to, to, reset: false, interrupted }
     this.time = 0
     this.play()
   }

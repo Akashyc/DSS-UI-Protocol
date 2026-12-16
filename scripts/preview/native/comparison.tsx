@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useState, type SyntheticEvent } from 'react'
 
-import { resolveMotion, type SkinMotion } from '../../../packages/ui/motion.ts'
+import type { SkinMotion } from '../../../packages/ui/motion.ts'
 import { comparisonDocument } from '../specimen-page.ts'
 import type { Scene } from './client.tsx'
 import type { DebugView } from './motion-demo.tsx'
@@ -21,7 +21,7 @@ export function Comparison({ scene, dark, tone, setTone, debug }: { scene: Scene
   const caption = (skin: SkinMotion) =>
     debug && (
       <small>
-        {presetNames[skin.preset]} · {resolveMotion(skin, debug.timeline.control, debug.exit).duration} ms
+        {presetNames[skin.preset]} · {debug.timeline.control === 'panel' && debug.exit ? '原生关闭' : `${debug.timeline.length(skin)} ms`}
       </small>
     )
   const view = useMemo(() => ({ scene: { group, name }, state: createSceneState() }), [group, name])

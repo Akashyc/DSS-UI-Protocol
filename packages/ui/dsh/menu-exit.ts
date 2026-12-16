@@ -49,7 +49,7 @@ export function watchMenus(selector: string, config: SkinMotion) {
   const exit = timing(config, 'menu', true)
   const open = new Map<HTMLElement, Element | null>()
   const returns = new Map<HTMLElement, Animation>()
-  let leaving: { source: HTMLElement; owner: Element | null; copy: HTMLElement; animation: Animation } | undefined
+  let leaving: { source: HTMLElement; owner: Element | null; copy: HTMLElement; box: DOMRect; animation: Animation } | undefined
 
   // DSH 对同一触发点的重开也会先发 replace。只在关闭途中且来自原触发点时继续保留画面。
   let point: { x: number; y: number } | undefined
@@ -83,7 +83,7 @@ export function watchMenus(selector: string, config: SkinMotion) {
     if (!leaving) return
     const { source, copy } = leaving
     const a = node.getBoundingClientRect()
-    const b = copy.getBoundingClientRect()
+    const b = leaving.box
     const same = node === source || (node.textContent === copy.textContent && owner === leaving.owner && Math.hypot(a.x - b.x, a.y - b.y) <= 4)
     if (same && enter.duration) {
       // 回交时整幅画面已在折返，背板不再从头播放进入。
@@ -123,7 +123,7 @@ export function watchMenus(selector: string, config: SkinMotion) {
     if (exit.effect === 'expand') end.clipPath = 'inset(0 0 25% round 10px)'
     const animation = copy.animate([{ opacity }, end], { duration: exit.duration * opacity, easing: exit.easing, fill: 'both' })
     animation.startTime = start
-    leaving = { source: node, owner: open.get(node)!, copy, animation }
+    leaving = { source: node, owner: open.get(node)!, copy, box, animation }
     node.dataset.dssMenuHidden = ''
     animation.onfinish = () => {
       if (leaving?.copy === copy) clearCopy()

@@ -10,6 +10,13 @@ export function bindAction(element: HTMLElement | SVGElement) {
   let animation: ReturnType<typeof animateElement> | undefined
   let disposed = false
   let stopWatching: (() => void) | undefined
+  function restore(except?: ActionFrame) {
+    for (const [key, [value, priority]] of previous) {
+      if (except && Object.hasOwn(except, key)) continue
+      element.style.setProperty(key, value, priority)
+      previous.delete(key)
+    }
+  }
   function play(target: ActionFrame, action: SkinAction, reduced = false) {
     if (disposed) return
     const instant = reduced || !action.durationMs
@@ -32,6 +39,9 @@ export function bindAction(element: HTMLElement | SVGElement) {
           if (prefersInstant()) animation?.complete()
         })
       const action = motionAction(config, control)
+      animation?.stop()
+      animation = undefined
+      restore(action.to)
       if (!previous.size && phase === 'enter') play(action.from, action, true)
       playPhase(action, phase, reduced || prefersInstant())
     },
@@ -42,8 +52,7 @@ export function bindAction(element: HTMLElement | SVGElement) {
       stopWatching?.()
       animation?.cancel()
       animation = undefined
-      for (const [key, [value, priority]] of previous) element.style.setProperty(key, value, priority)
-      previous.clear()
+      restore()
     }
   }
   function playPhase(action: SkinAction, phase: 'enter' | 'exit', reduced = false) {

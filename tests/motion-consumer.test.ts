@@ -69,6 +69,20 @@ test('使用双入口的独立皮肤插件离开构建仓后只向宿主索取 R
   assert(hostModules.has('react'))
   assert(result.panel)
   assert.equal(typeof result.animate, 'function')
+
+  // 组件库共用 motion 目录。单独构建第二款皮肤后，第一款的导入仍须可用。
+  await cp(join(root, 'tsconfig.build.json'), join(dir, 'tsconfig.build.json'))
+  await writeFile(join(skin, 'index.ts'), `export { motion } from '../../motion/react.ts'`)
+  run(dir, 'scripts/build-protocol.ts', 'panel')
+  const protocol = join(dir, 'dist/protocol')
+  assert(!(await readdir(join(protocol, 'motion'))).includes('dom.js'))
+  const toolbar = join(dir, 'packages/skins/toolbar')
+  await mkdir(toolbar)
+  await writeFile(join(toolbar, 'skin.json'), '{"id":"toolbar","name":"Toolbar"}')
+  await writeFile(join(toolbar, 'index.ts'), `export { bindAction } from '../../motion/dom.ts'`)
+  run(dir, 'scripts/build-protocol.ts', 'toolbar')
+  assert((await import(pathToFileURL(join(protocol, 'skins/panel/index.js')).href)).motion.section)
+  assert.equal(typeof (await import(pathToFileURL(join(protocol, 'skins/toolbar/index.js')).href)).bindAction, 'function')
 })
 
 test('只复制产物和宿主 React 即可严格编译和执行双入口', async (t) => {
@@ -111,15 +125,17 @@ test('只复制产物和宿主 React 即可严格编译和执行双入口', asyn
   let opacity = '.7'
   const binding = bindAction({
     style: {
-      getPropertyValue: () => opacity,
+      getPropertyValue: (key: string) => (key === 'opacity' ? opacity : ''),
       getPropertyPriority: () => '',
-      setProperty: (_key: string, value: string) => {
-        opacity = value
+      setProperty: (key: string, value: string) => {
+        if (key === 'opacity') opacity = value
       }
     }
   })
-  binding.playPreset({ preset: 'soft' }, 'list', 'exit', true)
+  binding.playPreset({ preset: 'soft' }, 'panel', 'exit', true)
   assert.equal(opacity, '0')
+  binding.playPreset({ preset: 'soft', overrides: { panel: { effect: 'scale', exitEffect: 'scale' } } }, 'panel', 'enter', true)
+  assert.equal(opacity, '.7')
   binding.play(panel.to, panel, true)
   assert.equal(opacity, '1')
   binding.playPhase(panel, 'exit', true)

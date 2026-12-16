@@ -154,25 +154,24 @@ function Demo({ pose, timeline }: { pose: Pose; timeline: Timeline }) {
 export function MotionDemo({ debug, install }: { debug: DebugView; install: InstallSkin }) {
   const { timeline: clock, config } = debug
   const [pose, setPose] = useState<Pose>()
+  const sceneKey = useRef(0)
   useLayoutEffect(() => {
     let trial: Trial | undefined
     let clear: (() => void) | undefined
-    let key = 0
     let closed = false
     let disposed = false
     let pending = false
     const show = (value: number, closing?: Pose['closing']) => {
-      flushSync(() => setPose({ value, closing, key }))
+      flushSync(() => setPose({ value, closing, key: sceneKey.current }))
       globalThis.document.body.getBoundingClientRect()
     }
-    function sample() {
-      if (disposed || pending) return
-      const { from, to } = clock.trial
-      if (!closed && clock.control === 'menu' && from && (!to || clock.replacing) && clock.time >= (to ? replaceAt : dismissAt)) {
+    function sample({ from, to }: Trial, at: number) {
+      const replacing = clock.control === 'menu' && from !== 0 && to !== 0
+      if (!closed && clock.control === 'menu' && from && at >= (to ? replaceAt : dismissAt)) {
         closed = true
         show(to)
       }
-      const time = clock.time - (closed && clock.replacing ? replaceAt : 0)
+      const time = at - (closed && replacing ? replaceAt : 0)
       for (const animation of globalThis.document.getAnimations()) {
         const end = animation.effect?.getComputedTiming().endTime
         if (typeof end !== 'number' || !Number.isFinite(end) || !end) continue
@@ -184,19 +183,28 @@ export function MotionDemo({ debug, install }: { debug: DebugView; install: Inst
         }
       }
     }
-    function sync() {
+    async function sync() {
       if (disposed) return
       const next = clock.trial
-      if (trial === next) return sample()
+      if (trial === next) {
+        if (!pending) sample(next, clock.time)
+        return
+      }
       const reset = !trial || next.reset
       trial = next
-      closed = false
       pending = true
+      const steps: { trial: Trial; at?: number }[] = [{ trial: next }]
       if (reset) {
+        // 后退或换参数时先重放被打断的动作，保留折返那一帧的实际位置和剩余行程。
+        let first = next
+        while (first.interrupted) {
+          steps.push(first.interrupted)
+          first = first.interrupted.trial
+        }
         clear?.()
         clear = install(config)
-        key++
-        show(next.from)
+        sceneKey.current++
+        show(first.from)
         // 官方列表在容器收到首次输入后才对增删进行动画处理。
         if (clock.control === 'list')
           globalThis.document.querySelector('.motion-list .list')?.dispatchEvent(new globalThis.KeyboardEvent('keydown', { bubbles: true }))
@@ -204,14 +212,19 @@ export function MotionDemo({ debug, install }: { debug: DebugView; install: Inst
           if (animation.effect?.getComputedTiming().iterations === 1) animation.finish()
         }
       }
-      // 先让适配层绑定刚打开的菜单，再发送关闭信号。不要用延时猜测两个窗口的渲染速度。
-      queueMicrotask(() => {
+      // 每次渲染后让原生适配层先收到节点变化，再推进下一步。
+      for (const { trial: step, at } of steps.reverse()) {
+        await Promise.resolve()
         if (disposed || trial !== next) return
-        if (clock.control === 'menu' && next.from) show(next.from, next.to ? 'replace' : 'dismiss')
-        else show(next.to)
-        pending = false
-        queueMicrotask(sample)
-      })
+        closed = false
+        if (clock.control === 'menu' && step.from) show(step.from, step.to ? 'replace' : 'dismiss')
+        else show(step.to)
+        await Promise.resolve()
+        if (disposed || trial !== next) return
+        sample(step, at ?? clock.time)
+        if (at !== undefined) globalThis.document.body.getBoundingClientRect()
+      }
+      pending = false
     }
     const stop = clock.listen(sync)
     queueMicrotask(sync)
