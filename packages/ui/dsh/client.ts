@@ -34,7 +34,7 @@ function mountStyles(ctx: Client, adapter: Adapter) {
       const id = `${name}.${key}`
       const selector = `.${CSS.escape(value)}`
       const primary = id === 'Button.primary' || id === 'ModelsSection.primaryButton'
-      // 尚未出现的危险操作模块仍保留排除条件，不借用其他包的同名类。
+      // 尚未出现的危险操作和组合按钮仍保留排除条件，不借用其他包的同名类。
       if ((!sheets.length && exclusion) || (names.has(selector) && (!primary || selectors.has(`${selector}:hover:not(:disabled)`)))) matched.add(id)
       else matched.delete(id)
     }
@@ -45,7 +45,7 @@ function mountStyles(ctx: Client, adapter: Adapter) {
     for (const sheet of changed) match(sheet, owners)
     const css = adapter.styles
       .filter(({ requires }) => requires.every((name) => matched.has(name)))
-      .map((entry) => entry.css)
+      .map((entry) => (entry.withoutDialog !== undefined && !matched.has('Modal.footer') ? entry.withoutDialog : entry.css))
       .join('\n')
     if (style.textContent === css) return
     style.textContent = css

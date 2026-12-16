@@ -63,6 +63,7 @@ export const targets: readonly Target[] = [
   ['ContextMeter', 'hover.surface', '.panel'],
 
   // 操作。菜单触发器、可选标签、开关和危险操作不走普通按钮配色。
+  ['PluginManagerPage', 'button.surface', '.addGroup[role="group"] button:is(.addPrimary,.addMore)', action, 'primary'],
   ['Button', 'button.surface', 'button.button.primary', action, 'primary'],
   ['Button', 'button.surface', 'button.button.ghost', action, 'ghost'],
   ['Button', 'button.surface', 'button.button.outline', action, 'outline'],
@@ -108,7 +109,8 @@ export const targets: readonly Target[] = [
     '.checkbox .control > input[type="checkbox"]',
     { ...action, checked: ':checked:not(:indeterminate)', mixed: ':indeterminate' }
   ],
-  ['Checkbox', 'checkbox.mark', '.control > input:checked + .mark'],
+  ['Checkbox', 'checkbox.mark', '.control > input:checked:not(:indeterminate) + .mark'],
+  ['Checkbox', 'checkbox.mark', '.control > input:indeterminate ~ .dash'],
   ['Switch', 'switch.track', 'button.switch[role="switch"]', { ...action, checked: '[aria-checked="true"]' }],
   ['Switch', 'switch.thumb', '.switch[role="switch"] .thumb', { checked: ':is([aria-checked="true"] *)', disabled: ':is(button:disabled *)' }],
   ['SegmentedControl', 'segment.surface', '.control[role="tablist"]'],
@@ -127,7 +129,7 @@ export const targets: readonly Target[] = [
   ['SettingsRoot', 'icon.button', '.panel button.close', action],
   ['SettingsRoot', 'navigation.item', '.navList button.navCell', { ...action, selected: '[aria-current="true"]' }],
   ['AccountMenu', 'select.trigger', '.root button.trigger[aria-haspopup="menu"]', trigger],
-  ['SidebarRoot', 'navigation.item', '.panelEntry button.panelRow', { ...action, selected: '[aria-current="page"]' }],
+  ['SidebarRoot', 'navigation.item', '.panelEntry:has(button.panelRow)', { ...action, focus: ':has(:focus-visible)', selected: '.panelEntryActive' }],
   [
     'FileTree',
     'tree.item',
@@ -148,8 +150,14 @@ export const targets: readonly Target[] = [
   ['SettingsForm', 'form.group', '.form'],
   ['fields', 'form.field', '.field'],
   ['DropZone', 'drop.surface', '.zone .card'],
-  ['MenuSurface', 'menu.surface', '.surface[data-menu-material] > .material[aria-hidden="true"]'],
+  ['MenuSurface', 'menu.surface', '.surface[data-menu-material]:has(> .material[aria-hidden="true"])'],
   ['Menu', 'menu.item', 'button.item:not(.danger)', { ...action, selected: ':is(.selected,.selectedFill,[aria-checked="true"])' }],
+  ['MenuView', 'menu.item', '[data-trigger-menu] .viewport[role="listbox"] .item[role="option"]', { selected: '[aria-selected="true"]' }],
+  ['MenuView', 'menu.group', '[data-trigger-menu] :is(.groupTitle,.sectionTitle)[role="presentation"]'],
+  ['MenuView', 'navigation.item', '[data-trigger-menu] button.crumb', { ...action, selected: '[aria-current="location"]' }],
+  ['MenuView', 'loading.skeleton', '[data-trigger-menu] .skeletonBar'],
+  ['MenuView', 'scroll.thumb', '[data-trigger-menu] .viewport', { hover: ':hover' }],
+  ['MenuView', 'scroll.track', '[data-trigger-menu] .viewport'],
   ['PopupSelectView', 'menu.item', '.viewport[role="listbox"] .row[role="option"]', selectable],
   ['PopupSelectView', 'menu.check', '.row[role="option"] .check'],
   ['PopupSelectView', 'input.surface', 'input.search', field],
@@ -262,7 +270,13 @@ export const targets: readonly Target[] = [
     '[data-option-row] .option[role="radio"] .number',
     { checked: ':is([aria-checked="true"] *)', focus: ':is(button:focus-visible *)', disabled: ':is(button:disabled *)' }
   ],
-  ['QuestionComposer', 'checkbox.control', '.option[role="checkbox"] .checkbox', { checked: '.checkboxChecked', disabled: ':is(button:disabled *)' }],
+  [
+    'QuestionComposer',
+    'checkbox.control',
+    ':is(.option[role="checkbox"],.customRow) .checkbox::before',
+    { checked: '.checkboxChecked', disabled: ':is(button:disabled *)' }
+  ],
+  ['QuestionComposer', 'checkbox.mark', '.checkbox.checkboxChecked > svg'],
   [
     'QuestionComposer',
     'input.surface',

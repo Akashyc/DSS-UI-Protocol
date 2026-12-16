@@ -73,6 +73,19 @@ export const modules = {
     colorTools: '9ZuCCbPcJJevOLXoGVMEa5',
     colorMessages: 'jilMs7Ibf84NjWAsfK-kXE'
   }),
+  PluginManagerPage: sheet('plugin-manager', 'src/client/PluginManagerPage', {
+    addGroup: 'kSkW3org5j6cmhwl0_-nYB',
+    addPrimary: '-86WLj5lXmkBdgsiKSOOVy',
+    addMore: 'y_7-fprXmxseRXRnje5W7W',
+    card: 'GSdRPUaXtHjdbqKQwdYOMr',
+    rows: 'NV_vKtcHKcZYnYidQqg0NU',
+    row: 'dtWA0eVlwnnF_Ln0yd01sb',
+    rowFailure: 'B0ChWYuD09a1F5tpldK7hR',
+    toolbar: 'ifJF_PpyLwAShpk3Gvh9P0',
+    skeletonFill: '9vkem19-TFxIw8MvpfGfKD',
+    dangerButton: 'G3RnEqlsLLu6cjISJjGiDb',
+    danger: 'aAyt40o3zWcTf-kONUqbRt'
+  }),
   Button: sheet('primitives', 'src/client/Button', {
     button: 'nqQvimeIDqhtphOWEfRoO_',
     primary: 'DEsOqufj-NmPZOZt-OH-x9',
@@ -128,7 +141,8 @@ export const modules = {
   Checkbox: sheet('primitives', 'src/client/Checkbox', {
     checkbox: 'TZhApSzoXrn2dXMG73xoe0',
     control: 'YM55ztEXKjP4OjfRFc7bYs',
-    mark: 'sBDRh78naUMall-wAqQrFY'
+    mark: 'sBDRh78naUMall-wAqQrFY',
+    dash: 'PtMCdbDX08CCVY6H69Cpd9'
   }),
   Switch: sheet('primitives', 'src/client/Switch', { switch: 'PibFS4zHxrlcCoHKzpf_z4', thumb: 'YIH9qE6MLgxHDFUil7bowl' }),
   SegmentedControl: sheet('primitives', 'src/client/SegmentedControl', {
@@ -156,6 +170,7 @@ export const modules = {
   SidebarRoot: sheet('sidebar', 'src/client/SidebarRoot', {
     panelEntry: '4RiIcW8VX4_r5GuI18RCNU',
     panelRow: 'U9GEmGryZ_rDzg4absgYdP',
+    panelEntryActive: 'eh_OFSBfEcMzCeGJ67_cwb',
     root: 'sNBemSLJF80mITnErKHpCV',
     logoRow: 'NAtV_gSDAOub1j5UhwkA5F',
     collapsed: 'f5s6DDLTc5DWl-avlq-P43'
@@ -175,15 +190,6 @@ export const modules = {
     handle: 'zlmk46vMXBT_XgFOJ9SHD-',
     drawerMask: 'n93q_7L5TNndQnoCM_Bh0s'
   }),
-  PluginManagerPage: sheet('plugin-manager', 'src/client/PluginManagerPage', {
-    card: 'GSdRPUaXtHjdbqKQwdYOMr',
-    rows: 'NV_vKtcHKcZYnYidQqg0NU',
-    row: 'dtWA0eVlwnnF_Ln0yd01sb',
-    rowFailure: 'B0ChWYuD09a1F5tpldK7hR',
-    toolbar: 'ifJF_PpyLwAShpk3Gvh9P0',
-    skeletonFill: '9vkem19-TFxIw8MvpfGfKD',
-    dangerButton: 'G3RnEqlsLLu6cjISJjGiDb'
-  }),
   ZoomControls: sheet('primitives', 'src/client/ZoomControls', { panel: '6LNhADLmzuKducFNAABwk8' }),
   DropZone: sheet('primitives', 'src/client/DropZone', { zone: 'WtFs8MQOHkgo0pSSxxouvo', card: 'LvTXYYMpPiTJrmJOa7qp7M' }),
   MenuSurface: sheet('primitives', 'src/client/MenuSurface', { surface: 'jfH-KLeSxzeYxYwA2W_SrB', material: 'BwOqViOUhpvbhoKY8nWH7i' }),
@@ -195,6 +201,14 @@ export const modules = {
     check: 's5yn9mIaeuflDa4mGITWxp',
     separator: 'TAwKhk4OUC2EzP6xmBNQAe',
     viewport: 'sFM1lvkmItQgqv9vfyKwAY'
+  }),
+  MenuView: sheet('input-trigger', 'src/client/MenuView', {
+    viewport: '4Heli1r9ZlLKcNsHvepWMd',
+    item: '4y4Nq9m8Nuo_zCYnekK4fv',
+    groupTitle: 'UzTraZ1CJr-VcJl-u0NqAz',
+    sectionTitle: 'C9oxTCRIa9tIrj00xPnLnc',
+    crumb: 'y1YlGHGXQ6TG3J75R6QXWB',
+    skeletonBar: 'mtD8949FNse52sfMDodA61'
   }),
   PopupSelectView: sheet('commands', 'src/client/PopupSelectView', {
     viewport: '7VchwXu0jEt4Ez-SQNQpoV',
@@ -263,6 +277,7 @@ export const modules = {
     optionLabel: 'dcsAoNEL9n55yrUL0ev5tf',
     option: 'm-NskPMh33K_FrevwZc3jQ',
     number: 'I7eERAK0S0RwlTb1N-10YK',
+    customRow: '4LrjymratMxe3aqvvJs9ol',
     checkbox: 'aUjRPC95bPgFRNhIDdPKBN',
     checkboxChecked: 'UqCd9R_W2AVfMO3uStRacn',
     customBlock: 'VK7NhyrpobJCO3EFsvgpB8',

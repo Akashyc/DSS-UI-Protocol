@@ -52,7 +52,6 @@ function declaration(part: StylePart, key: Property, value: string | number, sta
   if (part === 'scroll.thumb') return `--dsh-scrollbar-thumb${state === 'hover' ? '-hover' : ''}:${value};`
   if (part === 'frame.divider' && key === 'background') return `background:linear-gradient(${value},${value}) center/2px 100% no-repeat;`
   if (key === 'radius') return `border-radius:${value}px;`
-  if (part === 'composer.surface' && (key === 'decoration' || key === 'border')) return `--dsw-elevation-stroke-color:${value};`
   if (key === 'decoration') {
     if (part === 'file.guide') return `box-shadow:inset 1px 0 ${value};`
     return `box-shadow:inset 0 0 0 1px ${value};`
@@ -62,7 +61,7 @@ function declaration(part: StylePart, key: Property, value: string | number, sta
 }
 
 type Conditions = Partial<Record<StyleState | StyleScene, string>>
-const statePriority = ['hover', 'pressed', 'focus', 'disabled', 'invalid', 'busy']
+const statePriority = ['hover', 'pressed', 'selected', 'checked', 'mixed', 'expanded', 'active', 'dragging', 'focus', 'disabled', 'invalid', 'busy']
 function order(rule: SurfaceStyle) {
   const rank = rule.state ? statePriority.indexOf(rule.state) + 2 : 0
   return (rule.scene ? 32 : 0) + rank * 2 + (rule.variant ? 1 : 0)
@@ -75,7 +74,7 @@ export function renderControl(
   conditions: Conditions,
   rules: readonly SurfaceStyle[],
   scopes: SurfaceScopes,
-  properties: Partial<Record<Property, string>> = {}
+  properties: Partial<Record<Property, string | false>> = {}
 ) {
   const suffix = selector.match(/::[\w-]+$/u)?.[0] ?? ''
   const element = selector.slice(0, selector.length - suffix.length)
@@ -101,7 +100,7 @@ export function renderControl(
       const grouped = new Map<string, string>()
       for (const key of Object.keys(rule[when] ?? {}) as Property[]) {
         const value = rule[when]?.[key]
-        if (value === false || value === undefined) continue
+        if (value === false || value === undefined || properties[key] === false) continue
         const exclusions = layers.slice(i + 1).filter((next) => next.rule[when]?.[key] === false && (part !== 'scroll.thumb' || next.rule.state === rule.state))
         if (exclusions.some((next) => !next.guard)) continue
         const keepFocus = key === 'decoration' && rule.state !== 'focus' && conditions.focus === ':focus-visible' ? ':not(:focus-visible)' : ''

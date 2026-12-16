@@ -52,12 +52,23 @@ pnpm run preview
 
 运行 `pnpm run preview:skin my-skin`，打开 `dist/preview/my-skin/index.html`。左栏显示 DSH 原生外观，右栏应用示例皮肤。两栏共用目录和明暗开关。
 
-- 在「基础控件 → 操作」依次悬停右栏的「保存」和「提交」。示例皮肤只调整这两种主按钮的悬停配色。右栏顶部可临时试调底色，点「默认」恢复，试调不会改写皮肤文件。
+- 在「基础控件 → 操作」悬停右栏的「保存」和「提交」，核对同一条主按钮规则的效果。右栏顶部可临时试调底色，点「默认」恢复。试调不会改写皮肤文件。
 - 在「基础控件 → 浮层」打开菜单或弹窗。两栏同步显示，在操作栏按 Esc 返回触发按钮。切换场景会清除当前示例的操作状态。
+- 在「特殊组件 → 会话输入」键入文字，切换模型，再发送和停止。输入卡只画一层外框。下方文件和图片展示同一套上传进度颜色。预览只在页面内回显，不发送请求。
 
-[示例皮肤](packages/skins/my-skin/)只需两份文件。[skin.json](packages/skins/my-skin/skin.json) 填写与目录同名的 `id`、名称 `name`、版本 `version` 和作者 `author`。[theme.json](packages/skins/my-skin/theme.json) 的 `button.surface` 规则同时作用于通用主按钮和模型设置的提交按钮。改完配色后重新运行预览命令即可，无需先构建组件库。
+[示例皮肤](packages/skins/my-skin/)只需两份文件。[skin.json](packages/skins/my-skin/skin.json) 填写与目录同名的 `id`、名称 `name`、版本 `version` 和作者 `author`。[theme.json](packages/skins/my-skin/theme.json) 演示完整目录。新皮肤可以只写需要改的部位，例如下列定义就能改输入卡的聚焦描边。
 
-每个明暗主题都可以单独指定 `foreground` 和 `background`。依次从 `global`、控件、`variant`、`state` 和 `scene` 继承。省略的颜色沿用上一层，写 `false` 恢复该属性的原生颜色。当前开放的场景为弹窗操作区 `dialog.actions`。
+```json
+{
+  "rules": [{ "part": "composer.surface", "state": "focus", "light": { "border": "#00806f" }, "dark": { "border": "#55dbbf" } }]
+}
+```
+
+在[部位和状态表](packages/ui/style-parts.ts)查找 `part` 和 `state`。同类按钮用 `button.surface`，选择器用 `select.trigger`，命令候选和菜单选项共用 `menu.item`。组合场景复用这些部位。改完后重新运行预览命令即可，无需先构建组件库。
+
+`light` 和 `dark` 可单独填写。常用属性有前景 `foreground`、底色 `background`、边线 `border`、装饰线 `decoration` 和像素圆角 `radius`。颜色使用十六进制。特定部位受[校验规则](packages/ui/style-contract.ts)限制，例如敏感文本遮罩只接受前景色。
+
+同一属性依次从全局配色、控件、变体 `variant`、状态 `state` 和场景 `scene` 继承。省略表示继承，写 `false` 恢复该范围内的原生值。按钮、图标按钮和选择器触发器支持弹窗操作区 `dialog.actions`、输入卡 `composer` 和工具栏 `toolbar`。
 
 需要用代码时，在同目录添加 `index.ts`，默认导出或具名导出 `skin`。工具只读取代码导出的最终定义。纯代码可以直接把规则写入 `defineSkin({ rules: [...] })`，也可以像下面这样保留配置，只在弹窗中取消浅色悬停底色。
 
@@ -164,11 +175,11 @@ export function SettingsActions({ mode, lite, onSave }: PageProps) {
 pnpm run build:plugin my-skin
 ```
 
-[打包器](scripts/build-skin-plugin.ts)读取作品版本，按[公共适配规则](packages/ui/dsh/buttons.ts)核对本机安装包，生成 `dist/plugins/my-skin/`。目录内含宿主与客户端入口、包清单、Cordis 补丁、图标、中英文元数据、许可文件和可选的 `assets/`。无需手写 `plugin.ts` 或 `dsh/parts.json`，也无需先构建组件库。
+[打包器](scripts/build-skin-plugin.ts)读取作品版本，按[公共适配规则](packages/ui/dsh/catalog.ts)核对本机安装包，生成 `dist/plugins/my-skin/`。目录内含宿主与客户端入口、包清单、Cordis 补丁、图标、中英文元数据、许可文件和可选的 `assets/`。无需手写 `plugin.ts` 或 `dsh/parts.json`，也无需先构建组件库。
 
-**在 DSH 里查看**　添加本地 Bundle 时，选择包含 `package.json` 和 `cordis.patch.yml` 的整个 `dist/plugins/my-skin/` 目录。启用「示例皮肤」，分别悬停插件页的「添加插件」和「设置 → 模型」里的「保存」。两处浅色时为青绿色，深色时为薄荷绿。无需点击保存。停用后两处恢复原生配色。
+**在 DSH 里查看**　添加本地 Bundle 时，选择包含 `package.json` 和 `cordis.patch.yml` 的整个 `dist/plugins/my-skin/` 目录。启用「示例皮肤」后，先看输入卡和模型菜单，再分别悬停插件页的「添加插件」和「设置 → 模型」里的「保存」。两处浅色时为青绿色，深色时为薄荷绿。无需点击保存。停用后检查原生外观是否恢复。
 
-**生效范围**　示例只改主按钮的悬停色。宿主启动或插件启用时会核对 DSH 的构建标识。标识缺失或与目标不符时保留原生外观。单个样式模块无法确认时，只跳过依赖它的规则。
+**生效范围**　[适配表](packages/ui/dsh/targets.ts)识别部位和状态，[模块签名](packages/ui/dsh/modules.ts)用于核对原生样式。宿主启动或插件启用时会核对 DSH 的构建标识。标识缺失或与目标不符时保留原生外观。单个样式模块无法确认时，只跳过依赖它的规则。
 
 **已有自定义入口**　带 `plugin.ts` 的作品继续使用原来的客户端工厂。未声明作品版本时沿用协议仓版本。已有 `dsh/` 适配的作品仍需完整的宿主适配构建数据。例如 `pnpm run build:plugin explore-whale` 生成 `dist/plugins/explore-whale/`。
 
