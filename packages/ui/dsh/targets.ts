@@ -65,11 +65,12 @@ export const targets: readonly Target[] = [
   // 操作。菜单触发器、可选标签、开关和危险操作不走普通按钮配色。
   ['PluginManagerPage', 'button.surface', '.addGroup[role="group"] button:is(.addPrimary,.addMore)', action, 'primary'],
   ['Button', 'button.surface', 'button.button.primary', action, 'primary'],
-  ['Button', 'button.surface', 'button.button.ghost', action, 'ghost'],
+  ['Button', 'button.surface', 'button.button.ghost:not([aria-label]:has(> svg:only-child))', action, 'ghost'],
   ['Button', 'button.surface', 'button.button.outline', action, 'outline'],
   ['Button', 'button.surface', 'button.button.toolbar:not(:has(> svg:only-child))', action, 'toolbar'],
   ['Button', 'button.icon', 'button.button > .icon'],
   ['Button', 'icon.button', 'button.button.toolbar:has(> svg:only-child)', action],
+  ['Button', 'icon.button', 'button.button.ghost[aria-label]:has(> svg:only-child)', action],
   ['Button', 'select.trigger', 'button.button[aria-haspopup="menu"]', trigger],
   ['ModelsSection', 'button.surface', '.editorActions > button.primaryButton', action, 'primary'],
   ['ModelsSection', 'button.surface', '.editorActions > button.secondaryButton:not(.dangerButton)', action, 'outline'],
@@ -129,6 +130,7 @@ export const targets: readonly Target[] = [
   ['SettingsRoot', 'icon.button', '.panel button.close', action],
   ['SettingsRoot', 'navigation.item', '.navList button.navCell', { ...action, selected: '[aria-current="true"]' }],
   ['AccountMenu', 'select.trigger', '.root button.trigger[aria-haspopup="menu"]', trigger],
+  ['SidebarRoot', 'button.surface', '.newSessionRow button.newSession', action, 'ghost'],
   ['SidebarRoot', 'navigation.item', '.panelEntry:has(button.panelRow)', { ...action, focus: ':has(:focus-visible)', selected: '.panelEntryActive' }],
   [
     'FileTree',

@@ -12,6 +12,7 @@
  * IN THE SOFTWARE.
  */
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
+import { studCorners } from './decorations.ts'
 import { controlPressed, exploreWhaleColors, whaleFloatPlane, whaleModalPlane } from './explore-whale.ts'
 import { whaleOverlayPanel, whaleOverlayRules, whaleOverlaySurface, whaleSolidOverlaySurface } from './whale-overlay.ts'
 
@@ -134,7 +135,6 @@ const plate = 'background:rgb(255 255 255 / 5%); border-radius:2px;'
 const studInk = 'color-mix(in srgb,var(--dss-whale-stud-ink,var(--dsw-alias-label-secondary,var(--dss-whale-host-secondary,currentColor))) 45%,transparent)'
 
 const stud = `linear-gradient(${studInk},${studInk})`
-const studCorners = ['left', 'right'].flatMap((x) => ['top', 'bottom'].map((y) => `${x} 3px ${y} 3px`))
 
 /** 侧栏基准：3px 方钉、离边 3px；可与底漆、顶线一起绘制，不占用伪元素。 */
 export const whaleStuds = studCorners.map((p) => `${stud} ${p} / 3px 3px no-repeat`).join(',')

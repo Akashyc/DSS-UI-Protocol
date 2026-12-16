@@ -1,6 +1,7 @@
 import { accentText, contrast, fromOklch, toOklch } from '../../ui/color.ts'
 import { defineSkin, type SkinDefinition } from '../../ui/index.ts'
-import { whaleActions, whaleDialogTransform, whaleEnterCurve } from './motion/timing.ts'
+import { decorations } from './decorations.ts'
+import { whaleActions, whaleDialogTransform, whaleEnterCurve, whaleMotion } from './motion/timing.ts'
 
 export { whaleActions }
 
@@ -153,18 +154,73 @@ export function createExploreWhaleSkin(input?: unknown):
   if (!parsed.ok) return parsed
 
   const { accent } = parsed.options
-  // 旧 material.css:3382–3397 的最终覆盖：普通主按钮镂空，发送键是独立部位。
   const text = { light: accentText(accent, 'light', controlPressed), dark: accentText(accent, 'dark', controlPressed) }
-  const pair = (mode: 'light' | 'dark', background: string) => ({ foreground: text[mode], background })
-  const skin = defineSkin({
-    actions: whaleActions,
-    rules: [
-      { part: 'input.surface', property: 'borderColor', state: 'focus', value: accent },
-      { part: 'switch.track', property: 'backgroundColor', state: 'checked', value: accent },
-      { part: 'button.surface', variant: 'primary', light: pair('light', '#0000'), dark: pair('dark', '#0000') },
-      { part: 'button.surface', variant: 'primary', state: 'hover', light: pair('light', '#14161a0d'), dark: pair('dark', '#ffffff0f') }
-    ]
-  })
+  const square = { radius: 2 }
+  const panel = { light: { background: '#f6f7faf5', radius: 4 }, dark: { background: '#0c0e14e6', radius: 4 } }
+  const hover = { light: { background: '#14161a0d' }, dark: { background: '#ffffff0f' } }
+  const skin = defineSkin(
+    {
+      actions: whaleActions,
+      motion: whaleMotion,
+      settings: { accent: { type: 'color', label: '强调色', default: accent } },
+      global: {
+        light: { foreground: exploreWhaleColors.label.light, background: staticSurfaces.light },
+        dark: { foreground: exploreWhaleColors.label.dark, background: staticSurfaces.dark }
+      },
+      rules: [
+        { part: 'button.surface', light: square, dark: square },
+        {
+          part: 'button.surface',
+          variant: 'primary',
+          light: { foreground: text.light, background: '#0000' },
+          dark: { foreground: text.dark, background: '#0000' }
+        },
+        { part: 'button.surface', state: 'hover', ...hover },
+        { part: 'button.surface', state: 'pressed', light: { background: controlPressed.light }, dark: { background: controlPressed.dark } },
+        { part: 'button.surface', state: 'disabled', light: { ...square, decoration: '#14161a24' }, dark: { ...square, decoration: '#ffffff2b' } },
+        {
+          part: 'input.surface',
+          light: { ...square, background: '#ffffff94', decoration: '#14161a2b' },
+          dark: { ...square, background: '#1b1c2085', decoration: '#ffffff21' }
+        },
+        { part: 'input.surface', property: 'borderColor', state: 'focus', value: '$accent' },
+        { part: 'select.trigger', light: square, dark: square },
+        { part: 'select.trigger', state: 'hover', ...hover },
+        { part: 'switch.track', light: square, dark: square },
+        { part: 'switch.track', property: 'backgroundColor', state: 'checked', value: '$accent' },
+        { part: 'switch.thumb', light: square, dark: square },
+        { part: 'checkbox.control', light: square, dark: square },
+        { part: 'checkbox.control', state: 'checked', light: { background: '$accent' }, dark: { background: '$accent' } },
+        {
+          part: 'composer.action',
+          light: { ...square, background: '$accent', foreground: '#ffffff/$accent' },
+          dark: { ...square, background: '$accent', foreground: '#ffffff/$accent' }
+        },
+        {
+          part: 'composer.surface',
+          light: { background: '#ffffffbc', border: '#14161a2b', radius: 4 },
+          dark: { background: '#1b1c20c2', border: '#ffffff21', radius: 4 }
+        },
+        { part: 'sidebar.surface', light: { background: '#f0f1f480' }, dark: { background: '#11121573' } },
+        { part: 'navigation.item', state: 'hover', ...hover },
+        { part: 'segment.surface', light: square, dark: square },
+        { part: 'segment.indicator', light: square, dark: square },
+        { part: 'menu.surface', ...panel },
+        { part: 'menu.item', light: square, dark: square },
+        { part: 'menu.item', state: 'hover', ...hover },
+        { part: 'dialog.surface', ...panel },
+        { part: 'dialog.mask', light: { background: '#16192442' }, dark: { background: '#00000070' } },
+        { part: 'hover.surface', ...panel },
+        {
+          part: 'toast.surface',
+          light: { foreground: '#f2f4f7', background: '#1b1c20f5', radius: 4 },
+          dark: { foreground: '#14181b', background: '#f2f3f6f5', radius: 4 }
+        },
+        { part: 'progress.fill', light: { background: '$accent' }, dark: { background: '$accent' } }
+      ]
+    },
+    decorations(whaleProjection)
+  )
   const material = {
     ...exploreWhaleColors,
     brand: { light: text.light, dark: accent },

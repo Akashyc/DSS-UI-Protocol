@@ -13,6 +13,7 @@ export type {
   ButtonColorRule,
   ButtonVariant,
   SkinDefinition,
+  SkinDecoration,
   SkinParameter,
   SkinParameters,
   SkinValue,

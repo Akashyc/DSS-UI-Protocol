@@ -1,4 +1,4 @@
-import type { ColorLayer, SkinDefinition, StyleScene, SurfaceStyle } from './style-contract.ts'
+import type { ColorLayer, SkinDefinition, SkinDecoration, StyleScene, SurfaceStyle } from './style-contract.ts'
 import type { StylePart, StyleState } from './style-parts.ts'
 
 /** 仓内受信任的组件材质，不是文件格式或第三方 CSS 插件入口。用户设置不能提供声明或选择器。 */
@@ -12,11 +12,16 @@ export type SurfaceScopes = Readonly<{ base: string; light: string; dark: string
 
 /** 旧式单色声明和分明暗的规则只在此处合流。 */
 export function surfaceStyles(skin: SkinDefinition): SurfaceStyle[] {
-  return skin.rules.map((rule) => {
+  const styles = skin.rules.map((rule) => {
     if (!rule.property) return rule
     const layer = rule.property === 'borderColor' ? { border: rule.value } : { background: rule.value }
     return { part: rule.part, state: rule.state, light: layer, dark: layer } as SurfaceStyle
   })
+  return skin.decorations ? [...styles, ...skin.decorations] : styles
+}
+
+function isDecoration(rule: SurfaceStyle): rule is SkinDecoration {
+  return 'css' in rule
 }
 
 type Property = keyof ColorLayer
@@ -70,6 +75,16 @@ export function renderControl(
   const bindings: Record<string, string> = {}
   for (const when of ['light', 'dark'] as const) {
     for (const [i, { rule, guard }] of layers.entries()) {
+      if (isDecoration(rule)) {
+        if ((rule.when && rule.when !== when) || (rule.pseudo && suffix)) continue
+        const key = String(output.length)
+        bindings[key] = element + (guard ? `:where(${guard})` : '') + (rule.pseudo ? `::${rule.pseudo}` : suffix)
+        let css = rule.pseudo ? `content:"";${rule.css};position:absolute!important;pointer-events:none!important;` : rule.css
+        if (rule.state === 'hover') css = `@media (hover: hover) {${css}}`
+        if (rule.media) css = `@media ${rule.media} {${css}}`
+        output.push({ part: key, when, css })
+        continue
+      }
       const grouped = new Map<string, string>()
       for (const key of Object.keys(rule[when] ?? {}) as Property[]) {
         const value = rule[when]?.[key]

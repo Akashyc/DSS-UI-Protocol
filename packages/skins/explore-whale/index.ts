@@ -1,3 +1,9 @@
+import { createExploreWhaleSkin } from './explore-whale.ts'
+
+const built = createExploreWhaleSkin()
+if (!built.ok) throw new Error(built.error)
+export const skin = built.skin
+export { settingsView } from './settings.ts'
 export * from './explore-whale.ts'
 export { bindWhaleSidebar, bindWhaleToolFeedback } from './motion/feedback.ts'
 export { bindWhaleOverlay, type WhaleOverlay } from './motion/overlay.ts'

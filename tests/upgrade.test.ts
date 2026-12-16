@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { prepareStyles } from '../packages/ui/dsh/catalog.ts'
+import { prepareStyles, skinRequirements } from '../packages/ui/dsh/catalog.ts'
 import { rematchClasses } from '../packages/ui/host-bindings.ts'
 import { defineSkin } from '../packages/ui/index.ts'
 
@@ -46,4 +46,22 @@ test('展开箭头失配只退出展开样式，保留触发按钮和悬停样�
 
 test('协议不支持的部位定位到对应规则字段', () => {
   assert.throws(() => defineSkin({ rules: [{ part: 'button.obsolete', light: { background: '#abc' } }] }), /rules\[0\]\.part.*button\.obsolete/u)
+})
+
+test('代码装饰只能落在已声明部位，配置不能注入选择器', () => {
+  const decoration = { part: 'button.surface', variant: 'outline', pseudo: 'after', css: 'color:red' } as const
+  assert.throws(() => defineSkin({ rules: [], decorations: [decoration] }), /decorations/u)
+  assert.throws(() => defineSkin({ rules: [] }, [{ ...decoration, css: 'color:red} body {display:none' }]), /decorations\[0\]\.css/u)
+  const skin = defineSkin({ rules: [] }, [decoration])
+  const parts: Record<string, string | null> = {}
+  for (const [owner, sheet] of Object.entries(skinRequirements(skin).modules))
+    for (const key of Object.keys(sheet.parts)) parts[`${owner}.${key}`] = `${owner}_${key}`
+  const render = () =>
+    prepareStyles(skin, { parts, tokens: [] })
+      .styles.map((entry) => entry.css)
+      .join('')
+  assert.match(render(), /button:not\([^{}]*\.ApprovalPanel_reject[^{}]*\.Button_outline[^{}]*::after[^{}]*\{[^{}]*pointer-events:none!important/u)
+  parts['ApprovalPanel.reject'] = null
+  assert.doesNotMatch(render(), /\.Button_outline/u)
+  assert.match(render(), /\.ModelsSection_secondaryButton/u)
 })

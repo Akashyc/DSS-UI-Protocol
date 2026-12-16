@@ -1,5 +1,5 @@
 // createPartSignature 对既有组件结构和状态的核对结果。编译类名从使用方自己的构建取得。
-function sheet(owner: string, path: string, parts: Record<string, string>) {
+function sheet(owner: string, path: string, parts: Record<string, string | string[]>) {
   return { package: owner.startsWith('@') ? owner : `@deepseek-ai/dsh-client-ui-${owner}`, file: `${path}.module.css`, parts }
 }
 
@@ -168,6 +168,8 @@ export const modules = {
   }),
   AccountMenu: sheet('settings-account', 'src/client/AccountMenu', { root: 'NVHZF9D1PoPz3ddTd0g9JQ', trigger: 'O8UcGdvz_JXhFporPy5Mln' }),
   SidebarRoot: sheet('sidebar', 'src/client/SidebarRoot', {
+    newSession: '8IccjGjrdEXeHUgGaqrr-d',
+    newSessionRow: 'OjrVQjqRjxT3KbddxDWvO9',
     panelEntry: '4RiIcW8VX4_r5GuI18RCNU',
     panelRow: 'U9GEmGryZ_rDzg4absgYdP',
     panelEntryActive: 'eh_OFSBfEcMzCeGJ67_cwb',
@@ -289,7 +291,8 @@ export const modules = {
   ApprovalPanel: sheet('approval', 'src/client/ApprovalPanel', {
     subject: 'yS_jAl7j3tmmBGJoFNxDGN',
     command: 'VTkx12GMyznQkkE8RRk_49',
-    reject: 'toeeXVzW1zTGzr4OjbO-KF'
+    // rc.3 仅为倒计时增加等宽数字，拒绝操作的排除条件仍须精确命中。
+    reject: ['toeeXVzW1zTGzr4OjbO-KF', 'FQ0_TYlVykA-bW6znyBN3O']
   }),
   TrajectoryTable: sheet('trajectory', 'src/client/TrajectoryTable', {
     turnLabel: '9IeI7FTUOcXgyHhWk054UD',
@@ -328,3 +331,4 @@ export const modules = {
   CustomServers: sheet('connectors', 'src/client/CustomServers', { dangerButton: 'ZY5hm2w6WGjdjUK1z8rI0h' })
 }
 export type Module = keyof typeof modules
+export type ModuleRef = (typeof modules)[Module]

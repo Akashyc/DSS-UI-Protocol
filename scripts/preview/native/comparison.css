@@ -5,7 +5,8 @@
   grid-template-rows: auto minmax(0, 1fr);
   box-sizing: border-box;
   height: 100dvh;
-  max-width: 1840px;
+  /* 给左右两栏分别留出桌面模式的空间。 */
+  max-width: 2080px;
   padding-bottom: var(--pad);
 }
 .compare-catalog:has(> .dss-skin-settings) {

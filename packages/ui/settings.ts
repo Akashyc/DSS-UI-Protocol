@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 
 import { contrast } from './color.ts'
 import type { MotionPreset, SkinMotion } from './motion.ts'
@@ -140,6 +140,8 @@ export function createSkinSettings(config: Config, initial?: unknown, save?: Sav
 
 export type SkinSettings = ReturnType<typeof createSkinSettings>
 export type SkinFieldProps = {
+  /** 局部控件可以在原生输入旁补充操作，沿用原来的连续预览和保存时机。 */
+  children?: ReactNode
   field: SkinParameter
   value: SkinValues[string]
   change: (value: unknown) => boolean

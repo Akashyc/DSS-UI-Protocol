@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { skinRequirements } from '../../packages/ui/dsh/catalog.ts'
+import type { ModuleRef } from '../../packages/ui/dsh/modules.ts'
 import { createHostBindings, defineSkin, isHostClass, type HostMapping } from '../../packages/ui/index.ts'
 import { listSkins, readTheme } from '../skin-target.ts'
 import type { nativeBaseline } from './native.ts'
@@ -12,7 +13,6 @@ import { outputDirectory, readInputs } from './publish.ts'
 
 type Baseline = ReturnType<typeof nativeBaseline>
 type Skin = Awaited<ReturnType<typeof listSkins>>[number]
-type ModuleRef = { package: string; file: string; parts: Record<string, string> }
 type Requirements = { modules: Record<string, ModuleRef>; tokens: string[]; together: string[][]; uses?: Record<string, string[]> }
 type Failure = { part: string; reason: string; package?: string; file?: string }
 type SkinReport = { schemaVersion: 1; fingerprint: string; skins: { mapping: HostMapping; unavailable: Failure[] }[] }
@@ -95,7 +95,7 @@ export function readSkin(skin: Skin, selected?: Requirements) {
     try {
       const index = JSON.parse(bytes.toString('utf8'))
       if (index?.skinVersion === skinVersion && index.definition) {
-        const needs = skinRequirements(defineSkin(index.definition))
+        const needs = skinRequirements(defineSkin(index.definition, index.decorations))
         return { ...base, needs, skinVersion: createHash('sha256').update(bytes).digest('hex') }
       }
     } catch {
@@ -147,7 +147,9 @@ function hostIndex(baseline: Baseline) {
       if (!sheet || !item) return { reason: '包、模块或部位已移除或移动' }
       if (item.status !== 'mapped' || !isHostClass(item.className)) return { reason: '没有有效编译名' }
       if (item.candidates.length !== 1 || compiled.get(item.className) !== item) return { reason: '编译名不唯一' }
-      if (sheet.signature(local) !== entry.parts[local]) return { reason: '控件结构或状态关系变化' }
+      const expected = entry.parts[local]
+      const signature = sheet.signature(local)
+      if (typeof expected === 'string' ? signature !== expected : !expected.includes(signature)) return { reason: '控件结构或状态关系变化' }
       return { className: item.className }
     },
     token(name: string) {

@@ -128,13 +128,13 @@ export function createSettingsPage(name: string, fields: SkinParameters, store: 
         </div>
         <div className="dss-fields">
           {Object.entries(fields).map(([key, field]) => {
-            const Field = view?.controls?.[key] ?? Control
+            const Field = view?.controls?.[key]
+            const props: SkinFieldProps = { field, value: values[key], change: (value) => change(key, value), finish: () => finish(key) }
+            const control = <Control {...props} />
             return (
               <div key={key} className="dss-field">
                 <span>{field.label}</span>
-                <div className="dss-value">
-                  <Field field={field} value={values[key]} change={(value) => change(key, value)} finish={() => finish(key)} />
-                </div>
+                <div className="dss-value">{Field ? <Field {...props}>{control}</Field> : control}</div>
               </div>
             )
           })}

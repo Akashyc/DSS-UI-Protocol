@@ -1,7 +1,7 @@
 import { renderControl, renderSurfaceRules, surfaceStyles } from '../component-surfaces.ts'
 import { classSelector, isHostClass, type HostMapping } from '../host-bindings.ts'
 import type { SkinDefinition, SurfaceStyle, StylePart } from '../style-contract.ts'
-import { modules, type Module } from './modules.ts'
+import { modules, type Module, type ModuleRef } from './modules.ts'
 import { targets, type Target } from './targets.ts'
 
 export const themeColors = { foreground: '--dsw-alias-label-primary', background: '--dsw-alias-bg-base' }
@@ -53,7 +53,7 @@ function motionPart(part: StylePart) {
 
 /** 用相同的渲染路径收集依赖。预览编译模块，升级检查只核对实际使用的局部类和变量。 */
 export function skinRequirements(skin: SkinDefinition) {
-  const requested: Record<string, { package: string; file: string; parts: Record<string, string> }> = {}
+  const requested: Record<string, ModuleRef> = {}
   const uses: Record<string, string[]> = {}
   function use(id: string, part: string) {
     const list = (uses[id] ??= [])
@@ -65,7 +65,7 @@ export function skinRequirements(skin: SkinDefinition) {
   }
   const { sheets } = prepareStyles(skin, { parts, tokens: Object.values(themeColors) }, false, use)
   for (const { name, owner, file, classes } of sheets) {
-    const signatures = modules[name as Module].parts as Record<string, string>
+    const signatures = modules[name as Module].parts
     requested[name] = { package: owner, file, parts: Object.fromEntries(classes.map(({ key }) => [key, signatures[key]])) }
   }
   return { modules: requested, tokens: Object.keys(uses).filter((key) => key.startsWith('--')), together: [] as string[][], uses }

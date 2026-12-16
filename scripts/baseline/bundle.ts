@@ -46,7 +46,8 @@ async function prepareAdapter(skin: SkinTarget) {
   if (exportName && skin.root.href === protocolRoot.href) {
     // 只保留声明结构和显式关闭的属性。展开后的参数配色不参与依赖判断。
     const { global, rules, motion } = definition
-    index = JSON.stringify({ skinVersion: readSkin(skin, needs).skinVersion, definition: { global, rules, motion } }, (_, value) =>
+    const decorations = definition.decorations?.map(({ part, variant, state, scene }) => ({ part, variant, state, scene, css: 'color:inherit' }))
+    index = JSON.stringify({ skinVersion: readSkin(skin, needs).skinVersion, definition: { global, rules, motion }, decorations }, (_, value) =>
       typeof value === 'string' && /^(?:#|var\(|color-mix\()/u.test(value) ? '#000' : value
     )
   }

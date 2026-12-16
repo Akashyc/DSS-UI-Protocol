@@ -26,6 +26,15 @@ type RuleFor<P extends StylePart> = SurfaceColors &
   }>
 export type ButtonColorRule = RuleFor<'button.surface'>
 export type SurfaceStyle = { [P in StylePart]: RuleFor<P> }[StylePart]
+export type SkinDecoration = SurfaceStyle &
+  Readonly<{
+    light?: never
+    dark?: never
+    css: string
+    pseudo?: 'before' | 'after'
+    when?: 'light' | 'dark'
+    media?: string
+  }>
 export type SkinRule =
   | SurfaceStyle
   | {
@@ -65,6 +74,7 @@ export type SkinValues = Readonly<Record<string, SkinValue>>
 export type SkinDefinition = Readonly<{
   global?: SurfaceColors
   rules: readonly SkinRule[]
+  decorations?: readonly SkinDecoration[]
   actions?: SkinActions
   motion?: SkinMotion
   settings?: SkinParameters
@@ -230,6 +240,31 @@ function readColors({ light, dark }: Record<string, unknown>, label: string, par
   })
 }
 
+function checkTarget({ part, state, variant, scene }: Record<string, unknown>, label: string) {
+  if (typeof part !== 'string' || !Object.hasOwn(styleParts, part)) throw new TypeError(`${label}.part 不支持部位 ${String(part)}`)
+  if (variant !== undefined && (part !== 'button.surface' || !isButtonVariant(variant))) throw new TypeError(`${label}.variant 不适用于 ${part}`)
+  if (state !== undefined && !(styleParts[part as StylePart] as readonly StyleState[]).some((name) => name === state))
+    throw new TypeError(`${label}.state 不适用于 ${part}`)
+  if (
+    scene !== undefined &&
+    (!['button.surface', 'icon.button', 'select.trigger'].includes(part) || (scene !== 'dialog.actions' && scene !== 'composer' && scene !== 'toolbar'))
+  )
+    throw new TypeError(`${label}.scene 不适用于 ${part}`)
+}
+
+/** 代码入口只提交声明。控件、状态和伪元素仍由公共部位表定位。 */
+function readDecoration(item: SkinDecoration, index: number): SkinDecoration {
+  const label = `decorations[${index}]`
+  if (!record(item)) throw new TypeError(`${label}必须是对象`)
+  hasOnly(item, ['part', 'variant', 'state', 'scene', 'when', 'media', 'pseudo', 'css'], `${label}.`)
+  checkTarget(item, label)
+  if (item.when !== undefined && item.when !== 'light' && item.when !== 'dark') throw new TypeError(`${label}.when 只支持 light 和 dark`)
+  if (item.pseudo !== undefined && item.pseudo !== 'before' && item.pseudo !== 'after') throw new TypeError(`${label}.pseudo 只支持 before 和 after`)
+  if (item.media !== undefined && (!named(item.media) || !/^[a-z\d():. -]+$/iu.test(item.media))) throw new TypeError(`${label}.media 应为媒体查询条件`)
+  if (!named(item.css) || /[{}@<>]|\/\*|--dsw-/iu.test(item.css) || !item.css.includes(':')) throw new TypeError(`${label}.css 应为部位内的样式声明`)
+  return Object.freeze({ ...item })
+}
+
 function readRule(item: unknown, index: number, settings?: SkinParameters): SkinRule {
   const label = `rules[${index}]`
   if (!record(item)) throw new TypeError(`${label}必须是对象`)
@@ -242,16 +277,8 @@ function readRule(item: unknown, index: number, settings?: SkinParameters): Skin
   ) {
     return Object.freeze({ part, property, value: readColor(value, `${label}.value`, settings), ...(state === undefined ? {} : { state }) }) as SkinRule
   }
-  if (typeof part !== 'string' || !Object.hasOwn(styleParts, part)) throw new TypeError(`${label}.part 不支持部位 ${String(part)}`)
   hasOnly(item, ['part', 'variant', 'state', 'scene', 'light', 'dark'], `${label}.`)
-  if (variant !== undefined && (part !== 'button.surface' || !isButtonVariant(variant))) throw new TypeError(`${label}.variant 不适用于 ${part}`)
-  if (state !== undefined && !(styleParts[part as StylePart] as readonly StyleState[]).some((name) => name === state))
-    throw new TypeError(`${label}.state 不适用于 ${part}`)
-  if (
-    scene !== undefined &&
-    (!['button.surface', 'icon.button', 'select.trigger'].includes(part) || (scene !== 'dialog.actions' && scene !== 'composer' && scene !== 'toolbar'))
-  )
-    throw new TypeError(`${label}.scene 不适用于 ${part}`)
+  checkTarget(item, label)
   return Object.freeze({
     part,
     ...(variant === undefined ? {} : { variant }),
@@ -341,8 +368,12 @@ function readMotion(value: unknown): SkinMotion {
 }
 
 const definitions = new WeakSet<object>()
-export function defineSkin(input: unknown): SkinDefinition {
-  if (record(input) && definitions.has(input)) return input as SkinDefinition
+export function defineSkin(input: unknown, decorations?: readonly SkinDecoration[]): SkinDefinition {
+  if (decorations !== undefined && !Array.isArray(decorations)) throw new TypeError('decorations 应为数组')
+  if (record(input) && definitions.has(input)) {
+    if (decorations !== undefined) throw new TypeError('请在首次调用 defineSkin 时传入装饰')
+    return input as SkinDefinition
+  }
   if (
     !record(input) ||
     !hasOnly(input, ['global', 'rules', 'actions', 'motion', 'settings'], '') ||
@@ -367,6 +398,7 @@ export function defineSkin(input: unknown): SkinDefinition {
   const definition = Object.freeze({
     ...(global === undefined ? {} : { global: readColors(global, 'global', 'global', settings) }),
     rules: Object.freeze(rules),
+    ...(decorations?.length && { decorations: Object.freeze(Array.from(decorations, readDecoration)) }),
     ...(settings && { settings }),
     ...(input.motion === undefined ? {} : { motion: readMotion(input.motion) }),
     ...(input.actions === undefined ? {} : { actions: readActions(input.actions) })
