@@ -1,3 +1,5 @@
+import { resolveButtonColors, type SkinDefinition, type SurfaceColors } from './style-contract.ts'
+
 /** 仓内受信任的组件材质，不是文件格式或第三方 CSS 插件入口。用户设置不能提供声明或选择器。 */
 export type SurfaceRule = Readonly<{
   part: string
@@ -6,6 +8,33 @@ export type SurfaceRule = Readonly<{
 }>
 export type SurfaceBindings = Readonly<Record<string, string>>
 export type SurfaceScopes = Readonly<{ base: string; light: string; dark: string; lite: string; motion?: string }>
+
+function colors(layer: SurfaceColors['light']) {
+  return (layer?.foreground ? `color:${layer.foreground};` : '') + (layer?.background ? `background-color:${layer.background};` : '')
+}
+
+/** 仅在有覆盖时分开场景。互斥状态让被显式关闭的属性回到 DSH 原生值。 */
+export function primaryButtonRules(skin: SkinDefinition): SurfaceRule[] {
+  const rules: SurfaceRule[] = []
+  const split = skin.rules.some((rule) => rule.part === 'button.surface' && rule.scene === 'dialog.actions' && (!rule.variant || rule.variant === 'primary'))
+  for (const scene of split ? ([undefined, 'dialog.actions'] as const) : [undefined]) {
+    const part = split ? `button.surface:${scene ?? 'outside'}` : 'button.surface'
+    const base = resolveButtonColors(skin, { variant: 'primary', scene })
+    const hover = resolveButtonColors(skin, { variant: 'primary', scene, state: 'hover' })
+    for (const when of ['light', 'dark'] as const) {
+      const normal = colors(base[when])
+      const active = colors(hover[when])
+      if (normal === active) {
+        if (normal) rules.push({ part, when, css: normal })
+        continue
+      }
+      const idle = normal ? `&:not(:hover) {${normal}} @media (hover: none) {${normal}}` : ''
+      const feedback = active ? `@media (hover: hover) {&:hover {${active}}}` : ''
+      rules.push({ part, when, css: idle + feedback })
+    }
+  }
+  return rules
+}
 
 // 拆最外层的选择器列表；属性引号、:is()、:not()、:has() 内的逗号不是新目标。
 function scopedTargets(scope: string, list: string) {

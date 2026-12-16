@@ -18,6 +18,39 @@ export function isHostClass(value: unknown): value is string {
   return typeof value === 'string' && /^[\w-]+$/u.test(value) && value !== '-'
 }
 
+function classSelector(name: string) {
+  return `.${name.replace(/^(-?)(\d)/u, '$1\\3$2 ')}`
+}
+
+/** 原生按钮和模型编辑器各自确认身份。排除危险操作所需的类缺失时，仅停用对应实现。 */
+export function primaryButtonBindings(classes: {
+  button: string
+  primary: string
+  editorActions: string
+  primaryButton: string
+  connectorDanger: string
+  pluginDanger: string
+  modalFooter: string
+}): SurfaceBindings {
+  const { button, primary, editorActions, primaryButton, connectorDanger, pluginDanger, modalFooter } = classes
+  const targets: string[] = []
+  if ([button, primary, connectorDanger, pluginDanger].every(isHostClass)) {
+    targets.push(`${classSelector(button)}${classSelector(primary)}:not(${classSelector(connectorDanger)},${classSelector(pluginDanger)})`)
+  }
+  if (isHostClass(editorActions) && isHostClass(primaryButton)) {
+    targets.push(`${classSelector(editorActions)} > ${classSelector(primaryButton)}`)
+  }
+  if (!targets.length) return {}
+  const enabled = `button:is(${targets.join(',')}):not(:disabled,[aria-disabled="true"],[aria-pressed],[role]:not([role="button"]),.danger)`
+  const bindings: Record<string, string> = { 'button.surface': enabled }
+  if (isHostClass(modalFooter)) {
+    const footer = classSelector(modalFooter)
+    bindings['button.surface:outside'] = `${enabled}:not(${footer} *)`
+    bindings['button.surface:dialog.actions'] = `${footer} ${enabled}`
+  }
+  return bindings
+}
+
 /** 只处理皮肤自己组装的选择器。正向条件保留独立备选，排除条件缺失时整支退出，不能放宽 :not。 */
 function prune(selector: string) {
   if (!selector.includes(missing)) return selector
@@ -74,7 +107,7 @@ export function createHostBindings(mapping: HostMapping, skinId: string, mapping
   const classes = new Map<string, string>()
   for (const [id, name] of Object.entries(mapping.parts)) {
     if (!identifier.test(id) || !(name === null || isHostClass(name))) throw new Error('无效的宿主部位或编译名')
-    if (name) classes.set(id, `.${name.replace(/^(-?)(\d)/u, '$1\\3$2 ')}`)
+    if (name) classes.set(id, classSelector(name))
   }
   const tokens = new Set(mapping.tokens)
 

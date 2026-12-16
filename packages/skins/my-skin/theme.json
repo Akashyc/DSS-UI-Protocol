@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "part": "button.surface",
+      "variant": "primary",
+      "state": "hover",
+      "light": { "foreground": "#ffffff", "background": "#115e59" },
+      "dark": { "foreground": "#042f2e", "background": "#5eead4" }
+    }
+  ]
+}

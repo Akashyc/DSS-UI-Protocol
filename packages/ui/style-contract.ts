@@ -8,13 +8,15 @@ export type ButtonVariant = (typeof buttonVariants)[number]
 type SingleColorPart = keyof typeof properties
 export type StylePart = SingleColorPart | 'button.surface'
 export type ButtonColorPair = Readonly<{ foreground: string; background: string }>
-export type ButtonColorRule = Readonly<{
-  part: 'button.surface'
-  variant: ButtonVariant
-  state?: 'hover'
-  light: ButtonColorPair
-  dark: ButtonColorPair
-}>
+type ColorLayer = Readonly<Partial<Record<keyof ButtonColorPair, string | false>>>
+export type SurfaceColors = Readonly<{ light?: ColorLayer; dark?: ColorLayer }>
+export type ButtonColorRule = SurfaceColors &
+  Readonly<{
+    part: 'button.surface'
+    variant?: ButtonVariant
+    state?: 'hover'
+    scene?: 'dialog.actions'
+  }>
 export type SkinRule =
   | ButtonColorRule
   | {
@@ -37,7 +39,7 @@ export type SkinAction = Readonly<{
   exitEase?: ActionEase
 }>
 export type SkinActions = Readonly<Partial<Record<'feedback' | 'panel' | 'layout', SkinAction>>>
-export type SkinDefinition = Readonly<{ rules: readonly SkinRule[]; actions?: SkinActions }>
+export type SkinDefinition = Readonly<{ global?: SurfaceColors; rules: readonly SkinRule[]; actions?: SkinActions }>
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const isSingleColorPart = (part: unknown): part is SingleColorPart => typeof part === 'string' && Object.hasOwn(properties, part)
@@ -50,11 +52,21 @@ function readColor(value: unknown, label: string): string {
   return value.toLowerCase()
 }
 
-function readPair(value: unknown, label: string): ButtonColorPair {
-  if (!record(value) || !hasOnly(value, ['foreground', 'background']) || !Object.hasOwn(value, 'foreground') || !Object.hasOwn(value, 'background')) {
-    throw new TypeError(`${label}必须成对声明前景和背景`)
+function readLayer(value: unknown, label: string): ColorLayer {
+  if (!record(value) || !hasOnly(value, ['foreground', 'background']) || !Object.keys(value).length) throw new TypeError(`${label}只支持前景和背景`)
+  const layer: Partial<Record<keyof ButtonColorPair, string | false>> = {}
+  for (const key of ['foreground', 'background'] as const) {
+    if (Object.hasOwn(value, key)) layer[key] = value[key] === false ? false : readColor(value[key], `${label} ${key}`)
   }
-  return Object.freeze({ foreground: readColor(value.foreground, `${label}前景`), background: readColor(value.background, `${label}背景`) })
+  return Object.freeze(layer)
+}
+
+function readColors({ light, dark }: Record<string, unknown>, label: string): SurfaceColors {
+  if (light === undefined && dark === undefined) throw new TypeError(`${label}缺少亮色或暗色配色`)
+  return Object.freeze({
+    ...(light === undefined ? {} : { light: readLayer(light, `${label}亮色`) }),
+    ...(dark === undefined ? {} : { dark: readLayer(dark, `${label}暗色`) })
+  })
 }
 
 function readRule(item: unknown, index: number): SkinRule {
@@ -62,16 +74,21 @@ function readRule(item: unknown, index: number): SkinRule {
   if (!record(item)) throw new TypeError(`${label}必须是对象`)
   const { part, state } = item
   if (part === 'button.surface') {
-    const { variant, light, dark } = item
-    if (!hasOnly(item, ['part', 'variant', 'state', 'light', 'dark']) || !isButtonVariant(variant) || (state !== undefined && state !== 'hover')) {
-      throw new TypeError(`${label}的按钮配色必须指定变体及亮暗配对，状态仅支持 hover`)
+    const { variant, scene } = item
+    if (
+      !hasOnly(item, ['part', 'variant', 'state', 'scene', 'light', 'dark']) ||
+      (variant !== undefined && !isButtonVariant(variant)) ||
+      (state !== undefined && state !== 'hover') ||
+      (scene !== undefined && scene !== 'dialog.actions')
+    ) {
+      throw new TypeError(`${label}的按钮属性、变体、状态或场景不受支持`)
     }
     return Object.freeze({
       part,
-      variant,
+      ...(variant === undefined ? {} : { variant }),
       ...(state === undefined ? {} : { state }),
-      light: readPair(light, `${label}亮色`),
-      dark: readPair(dark, `${label}暗色`)
+      ...(scene === undefined ? {} : { scene }),
+      ...readColors(item, label)
     })
   }
   const { property, value } = item
@@ -127,17 +144,49 @@ function readActions(value: unknown): SkinActions {
   }
   return Object.freeze(result)
 }
+
+// 代码入口可直接导出 defineSkin 的冻结结果。普通对象和 JSON 仍须完整校验。
+const definitions = new WeakSet<object>()
 export function defineSkin(input: unknown): SkinDefinition {
-  if (!record(input) || !Object.hasOwn(input, 'rules') || !hasOnly(input, ['rules', 'actions']) || !Array.isArray(input.rules)) {
-    throw new TypeError('皮肤声明必须包含 rules 数组，仅支持可选的 actions')
+  if (record(input) && definitions.has(input)) return input as SkinDefinition
+  if (!record(input) || !Object.hasOwn(input, 'rules') || !hasOnly(input, ['global', 'rules', 'actions']) || !Array.isArray(input.rules)) {
+    throw new TypeError('皮肤声明必须包含 rules 数组，可选 global 和 actions')
   }
+  const { global } = input
+  if (global !== undefined && (!record(global) || !hasOnly(global, ['light', 'dark']))) throw new TypeError('全局配色只支持 light 和 dark')
   const seen = new Set<string>()
   const rules = Array.from(input.rules, (item: unknown, index): SkinRule => {
     const rule = readRule(item, index)
-    const key = rule.part === 'button.surface' ? `${rule.part}/${rule.variant}/${rule.state ?? ''}` : `${rule.part}/${rule.state ?? ''}`
+    const key = rule.part === 'button.surface' ? [rule.part, rule.variant, rule.state, rule.scene].join('/') : `${rule.part}/${rule.state ?? ''}`
     if (seen.has(key)) throw new TypeError(`重复的样式规则：${key}`)
     seen.add(key)
     return rule
   })
-  return Object.freeze({ rules: Object.freeze(rules), ...(input.actions === undefined ? {} : { actions: readActions(input.actions) }) })
+  const definition = Object.freeze({
+    ...(global === undefined ? {} : { global: readColors(global, '全局') }),
+    rules: Object.freeze(rules),
+    ...(input.actions === undefined ? {} : { actions: readActions(input.actions) })
+  })
+  definitions.add(definition)
+  return definition
+}
+
+/** 场景优先于状态，状态优先于变体。同一层只替换写明的属性，false 留给原生样式。 */
+export function resolveButtonColors(skin: SkinDefinition, target: Pick<ButtonColorRule, 'variant' | 'state' | 'scene'>): SurfaceColors {
+  const layers = skin.rules.filter(
+    (rule): rule is ButtonColorRule =>
+      rule.part === 'button.surface' &&
+      (!rule.variant || rule.variant === target.variant) &&
+      (!rule.state || rule.state === target.state) &&
+      (!rule.scene || rule.scene === target.scene)
+  )
+  const order = (rule: ButtonColorRule) => (rule.scene ? 4 : 0) + (rule.state ? 2 : 0) + (rule.variant ? 1 : 0)
+  layers.sort((a, b) => order(a) - order(b))
+  const light = { ...skin.global?.light }
+  const dark = { ...skin.global?.dark }
+  for (const rule of layers) {
+    Object.assign(light, rule.light)
+    Object.assign(dark, rule.dark)
+  }
+  return { light, dark }
 }

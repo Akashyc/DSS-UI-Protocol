@@ -45,7 +45,7 @@ function NativePage() {
       <header className="catalog-bar">
         <h1>
           <IconLayersOutlineRegular size={23} />
-          原生组件
+          {process.env.DSS_PREVIEW_NAME}
         </h1>
         <SegmentedTabs
           items={tabs}

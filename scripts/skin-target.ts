@@ -1,10 +1,12 @@
-import { readFile, readdir } from 'node:fs/promises'
+import { readFile, readdir, stat } from 'node:fs/promises'
+
+import { defineSkin } from '../packages/ui/index.ts'
 
 const skins = new URL('../packages/skins/', import.meta.url)
 const validId = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(value) && !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/u.test(value)
 
-type SkinManifest = { id: string; name: string; previewDirectory?: string }
+type SkinManifest = { id: string; name: string; version?: string; author?: string; previewDirectory?: string }
 
 /** 按 ID 稳定列出根目录下带 skin.json 的皮肤，读取全部清单时统一校验图鉴目录。 */
 export async function listSkins(root: URL = skins) {
@@ -45,4 +47,20 @@ export async function resolveSkin(args = process.argv.slice(2)) {
   const target = targets.find((skin) => skin.id === id)
   if (!target) throw new Error(`未找到皮肤 ${id}。可选：${targets.map((skin) => skin.id).join('、')}`)
   return target
+}
+
+/** 代码入口决定是否读取配置。入口内部依赖缺失时保留原始错误，不回退到配置。 */
+export async function readSkinDefinition({ id, directory, manifest }: Awaited<ReturnType<typeof resolveSkin>>) {
+  for (const key of ['version', 'author'] as const) {
+    if (typeof manifest[key] !== 'string' || !manifest[key].trim()) throw new Error(`${id}/skin.json 的 ${key} 不能为空。`)
+  }
+  const entry = new URL('index.ts', directory)
+  const code = await stat(entry).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  if (code) {
+    const module = await import(entry.href)
+    return defineSkin(module.default ?? module.skin)
+  }
+  return defineSkin(JSON.parse(await readFile(new URL('theme.json', directory), 'utf8')))
 }

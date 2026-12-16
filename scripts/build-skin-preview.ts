@@ -1,13 +1,20 @@
+import { existsSync } from 'node:fs'
+
+import { buildNativePreview } from './build-native-preview.ts'
 import type { SkinPreviewModule } from './preview/gallery-types.ts'
 import { prepareGallery, writeGallery, writeGalleryRecords, type Gallery } from './preview/prepare-gallery.ts'
-import { resolveSkin } from './skin-target.ts'
+import { readSkinDefinition, resolveSkin } from './skin-target.ts'
 
-/** 皮肤预览命令才编译现用皮肤，候选审阅沿用独立的编译目录。 */
+/** 新作品直接使用原生目录。只有已登记专用图鉴的旧作品需要先编译组件库。 */
 export async function buildSkinPreview() {
+  const skin = await resolveSkin()
+  const { id, directory, manifest } = skin
+  const previewDirectory = manifest.previewDirectory ?? id
+  if (!manifest.previewDirectory || !existsSync(new URL('preview.ts', directory))) {
+    return buildNativePreview({ name: manifest.name, previewDirectory, definition: await readSkinDefinition(skin) })
+  }
   await import('./build-protocol.ts')
   const gallery = prepareGallery()
-  const { id, directory, manifest } = await resolveSkin()
-  const previewDirectory = manifest.previewDirectory ?? id
   const output = new URL(`../dist/preview/${previewDirectory}/`, import.meta.url)
   const compiledSkinDirectory = new URL(`../dist/protocol/skins/${id}/`, import.meta.url)
   await writeSkinPreview(gallery, directory, compiledSkinDirectory, output)

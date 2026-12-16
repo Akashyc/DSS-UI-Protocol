@@ -1,9 +1,9 @@
 export { accentText, contrast } from './color.ts'
-export { renderSurfaceRules } from './component-surfaces.ts'
+export { primaryButtonRules, renderSurfaceRules } from './component-surfaces.ts'
 export type { SurfaceRule, SurfaceBindings, SurfaceScopes } from './component-surfaces.ts'
-export { createHostBindings, isHostClass } from './host-bindings.ts'
+export { createHostBindings, isHostClass, primaryButtonBindings } from './host-bindings.ts'
 export type { HostBindings, HostMapping } from './host-bindings.ts'
-export { defineSkin } from './style-contract.ts'
+export { defineSkin, resolveButtonColors } from './style-contract.ts'
 export type {
   ActionFrame,
   SkinAction,
@@ -13,5 +13,6 @@ export type {
   ButtonVariant,
   SkinDefinition,
   SkinRule,
-  StylePart
+  StylePart,
+  SurfaceColors
 } from './style-contract.ts'

@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 
 import { build, type Metafile } from 'esbuild'
 
+import { primaryButtonRules, type SkinDefinition } from '../packages/ui/index.ts'
+import { escapeHtml } from './preview/markup.ts'
 import { nativeSources, webStylesheet } from './preview/native/sources.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -29,7 +31,9 @@ async function notices(metafile: Metafile) {
 }
 
 /** 编译为可直接从磁盘打开的单页，不请求宿主服务或额外资源。 */
-export async function buildNativePreview() {
+export async function buildNativePreview(skin?: { name: string; previewDirectory: string; definition: SkinDefinition }) {
+  const name = skin?.name ?? '原生组件'
+  const directory = skin?.previewDirectory ?? 'native'
   const { outputFiles, metafile } = await build({
     absWorkingDir: root,
     stdin: {
@@ -39,15 +43,18 @@ export async function buildNativePreview() {
         import { installThemeStyles } from '@deepseek-ai/dsh-client-ui-theme/src/client/styles.ts'
         import { installIconSprite } from '@deepseek-ai/dsh-client-ui-theme/src/client/icon-sprite.ts'
         import { mount } from './scripts/preview/native/client.tsx'
+        ${skin ? `import { installSkin } from './scripts/preview/native/skin.ts'` : ''}
         mount(host => {
           installThemeStyles(host)
           installIconSprite(host)
+          ${skin ? `host.effect(() => installSkin(${JSON.stringify(primaryButtonRules(skin.definition))}))` : ''}
         })
       `
     },
     plugins: [nativeSources],
     define: {
       'process.env.DSH_CLIENT_TITLE': JSON.stringify('DSH · 原生组件'),
+      'process.env.DSS_PREVIEW_NAME': JSON.stringify(name),
       'process.env.DSH_CLIENT_VERSION': 'undefined',
       'process.env.DSH_CLIENT_COMMIT_HASH': 'undefined',
       'process.env.DSH_CLIENT_GIT_DIRTY': 'undefined'
@@ -75,7 +82,7 @@ export async function buildNativePreview() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
-<title>DSH · 原生组件</title>
+<title>DSH · ${escapeHtml(name)}</title>
 <style>${css}</style>
 </head>
 <body>
@@ -87,10 +94,10 @@ ${await notices(metafile)}
 </body>
 </html>
 `
-  const output = join(root, 'dist/preview/native')
+  const output = join(root, 'dist/preview', directory)
   await mkdir(output, { recursive: true })
   await writeFile(join(output, 'index.html'), html)
-  console.log('已生成原生组件离线预览：dist/preview/native/index.html')
+  console.log(`已生成${name}离线预览：dist/preview/${directory}/index.html`)
 }
 
 if (import.meta.main) await buildNativePreview()
