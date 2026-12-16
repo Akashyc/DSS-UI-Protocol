@@ -66,9 +66,12 @@ export async function generateCandidate(scratch: URL, materials: URL, data: Prop
 /** 两份候选始终标注为预览。只有核对完成且实际采用时，才把现用页面的来源说明切换为正式措辞。 */
 export function adoptedFiles(files: Map<string, Buffer>) {
   const active = new Map(files)
-  // 静态首页只供候选审阅，现用首页由 preview:native 生成。
-  active.delete('dist/preview/native/index.html')
   for (const [name, body] of active) {
+    // 原生静态页和字体只留在候选目录。正式目录只接收审阅记录和许可。
+    if (name.startsWith('dist/preview/native/')) {
+      if (!/^dist\/preview\/native\/(?:specimens\.json|source\.json|DSH-UIUX-LICENSE)$/u.test(name)) active.delete(name)
+      continue
+    }
     if (!/^dist\/preview\/[^/]+\/[^/]+\.html$/u.test(name)) continue
     const html = body
       .toString('utf8')

@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -10,15 +10,21 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 
 /** 只随页面保留实际打包的依赖许可，包括网页入口字体。 */
 async function notices(metafile: Metafile) {
-  const files = new Set<string>()
+  const directories = new Set<string>()
   for (const output of Object.values(metafile.outputs)) {
     for (const input of Object.keys(output.inputs)) {
       const directory = input.match(/^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//u)?.[1]
-      if (directory) files.add(join(root, directory, directory.endsWith('/clsx') ? 'license' : 'LICENSE'))
+      if (directory && !input.startsWith('controls:')) directories.add(join(root, directory))
     }
   }
-  files.add(fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-web-frontend/dist/assets/fonts/Montserrat-OFL.txt')))
-  const texts = await Promise.all(Array.from(files, (file) => readFile(file, 'utf8')))
+  const texts = await Promise.all(
+    Array.from(directories, async (directory) => {
+      const license = (await readdir(directory)).find((name) => /^licen[cs]e(?:\.(?:md|txt))?$/iu.test(name))
+      if (!license) throw new Error(`未找到预览依赖的许可文件 ${directory}`)
+      return readFile(join(directory, license), 'utf8')
+    })
+  )
+  texts.push(await readFile(new URL(import.meta.resolve('@deepseek-ai/dsh-web-frontend/dist/assets/fonts/Montserrat-OFL.txt')), 'utf8'))
   return [...new Set(texts)].join('\n\n').replaceAll('-->', '-- >')
 }
 
@@ -40,11 +46,18 @@ export async function buildNativePreview() {
       `
     },
     plugins: [nativeSources],
+    define: {
+      'process.env.DSH_CLIENT_TITLE': JSON.stringify('DSH · 原生组件'),
+      'process.env.DSH_CLIENT_VERSION': 'undefined',
+      'process.env.DSH_CLIENT_COMMIT_HASH': 'undefined',
+      'process.env.DSH_CLIENT_GIT_DIRTY': 'undefined'
+    },
     nodePaths: [join(root, 'node_modules')],
     platform: 'browser',
     target: 'es2022',
     jsx: 'automatic',
-    loader: { '.woff2': 'dataurl', '.png': 'dataurl', '.svg': 'dataurl' },
+    loader: { '.woff2': 'dataurl', '.woff': 'dataurl', '.ttf': 'dataurl', '.png': 'dataurl', '.svg': 'dataurl' },
+    charset: 'utf8',
     bundle: true,
     minify: true,
     write: false,
@@ -55,6 +68,7 @@ export async function buildNativePreview() {
   const css = outputFiles.find((file) => file.path.endsWith('.css'))?.text
   const script = outputFiles.find((file) => file.path.endsWith('.js'))?.text
   if (!css || !script || outputFiles.length !== 2) throw new Error('原生预览需要完整的内联样式和脚本')
+  if (script.includes('__ModuleLoader__')) throw new Error('原生预览不能使用宿主模块加载器')
   const html = `<!doctype html>
 <html lang="zh-CN" data-platform="win32">
 <head>

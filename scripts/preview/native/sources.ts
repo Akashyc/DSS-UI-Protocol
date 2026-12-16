@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { basename, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import type { Plugin } from 'esbuild'
@@ -8,16 +8,22 @@ import ts from 'typescript'
 const primitives = '@deepseek-ai/dsh-client-ui-primitives'
 const client = dirname(fileURLToPath(import.meta.resolve(`${primitives}/src/client/index.ts`)))
 
-/** 按公开导出定位源文件。直接打包总入口会连带解析 Markdown、公式与代码高亮等无关依赖。 */
+function sourceFile(file: string) {
+  return ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest)
+}
+
+/** 总入口只作索引，预览与官方组件内部的引用共用这个索引。 */
 function controlSources() {
-  const entry = resolve(client, 'index.ts')
-  const file = ts.createSourceFile(entry, readFileSync(entry, 'utf8'), ts.ScriptTarget.Latest)
   const sources = new Map<string, string>()
-  for (const item of file.statements) {
+  for (const item of sourceFile(resolve(client, 'index.ts')).statements) {
     if (!ts.isExportDeclaration(item) || item.isTypeOnly || !item.moduleSpecifier || !ts.isStringLiteral(item.moduleSpecifier)) continue
-    if (!item.exportClause || !ts.isNamedExports(item.exportClause)) continue
-    for (const symbol of item.exportClause.elements) {
-      if (!symbol.isTypeOnly) sources.set(symbol.name.text, resolve(client, item.moduleSpecifier.text))
+    const path = item.moduleSpecifier.text
+    if (item.exportClause && ts.isNamedExports(item.exportClause)) {
+      for (const symbol of item.exportClause.elements) {
+        if (!symbol.isTypeOnly) sources.set(symbol.name.text, path)
+      }
+    } else if (path === './icons/index.tsx') {
+      sources.set('*', path)
     }
   }
   return sources
@@ -27,20 +33,42 @@ export const nativeSources: Plugin = {
   name: 'dsh-native-preview',
   setup(build) {
     const controls = controlSources()
-    build.onResolve({ filter: /^#preview\/controls\// }, ({ path }) => {
-      const name = path.slice('#preview/controls/'.length)
-      const source = controls.get(name)
-      if (!source) throw new Error(`在 ${primitives} 的公开导出中找不到控件 ${name}`)
-      return { path: source }
+    build.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-primitives\/client$/ }, ({ importer }) => ({
+      path: importer,
+      namespace: 'controls'
+    }))
+    build.onLoad({ filter: /.*/, namespace: 'controls' }, ({ path }) => {
+      const lines = new Set<string>()
+      for (const item of sourceFile(path).statements) {
+        if (!ts.isImportDeclaration(item) || !ts.isStringLiteral(item.moduleSpecifier) || item.moduleSpecifier.text !== `${primitives}/client`) continue
+        const clause = item.importClause
+        if (!clause || clause.isTypeOnly) continue
+        if (!clause.namedBindings || !ts.isNamedImports(clause.namedBindings) || clause.name) throw new Error(`请按名称导入控件 ${path}`)
+        for (const symbol of clause.namedBindings.elements) {
+          if (symbol.isTypeOnly) continue
+          const name = (symbol.propertyName ?? symbol.name).text
+          const source = controls.get(name) ?? controls.get('*')
+          if (!source) throw new Error(`找不到官方控件 ${name}，引用方 ${path}`)
+          lines.add(`export { ${name} } from ${JSON.stringify(source)}`)
+        }
+      }
+      return { contents: [...lines].join('\n'), resolveDir: client }
     })
     build.onResolve({ filter: /^#preview\/EditorFooter$/ }, () => ({
       path: fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-client-ui-settings-models/src/client/EditorFooter.tsx'))
     }))
-    // 官方主题只从基础控件包读取 ICON_SYMBOLS。不能让 /client 回到宿主加载器。
-    build.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-primitives\/client$/ }, ({ importer }) => {
-      if (!importer.endsWith('icon-sprite.ts')) throw new Error(`请先核实 ${importer} 使用的基础控件导出`)
-      return { path: resolve(client, 'icons/index.tsx') }
+    // 业务组件由 DSH 插槽系统注入参数，预览只加载具名视图和本地示例。
+    build.onResolve({ filter: /^#preview\/host\// }, ({ path }) => ({ path, namespace: 'host-view' }))
+    build.onLoad({ filter: /.*/, namespace: 'host-view' }, ({ path }) => {
+      const [group, ...parts] = path.slice('#preview/host/'.length).split('/')
+      const pkg = group === 'voice-input' ? 'dsh-experimental-client-ui-voice-input' : `dsh-client-ui-${group}`
+      const entry = `@deepseek-ai/${pkg}/src/client/${parts.join('/')}.tsx`
+      const name = group === 'sidebar-terminal' ? 'TerminalBody' : basename(path)
+      return { contents: `export { ${name} as default } from ${JSON.stringify(entry)}`, resolveDir: client }
     })
+    build.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-slots\/client$/ }, () => ({
+      path: fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-client-ui-slots/src/client/index.ts'))
+    }))
   }
 }
 

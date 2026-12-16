@@ -30,7 +30,9 @@ pnpm --dir packages/motion install --frozen-lockfile
 pnpm run preview
 ```
 
-只看原生控件时，在根目录安装依赖后运行 `pnpm run preview:native`，直接打开 `dist/preview/native/index.html`。页面内含官方组件、主题、字体和图标，无需启动 DSH。可切换明暗主题，操作按钮、模型设置提交区、复选框、开关、菜单和弹窗。示例只修改页面内的状态。
+只看原生组件时，在根目录安装依赖后运行 `pnpm run preview:native`，直接打开 `dist/preview/native/index.html`。页面内含官方组件、主题、字体和图标，可断网使用，无需启动 DSH。
+
+页顶可切换明暗和四个目录。全局视觉展示配色、文字、图标与层次。基础控件按 10 类归并尺寸、变体和状态。特殊组件分 5 组展示 18 项。组合场景复用这些实例，提供 7 类交互示例。文件、发送、审批、录音、浏览和终端使用本地示例，不连接真实服务。
 
 现有皮肤图鉴和升级检查继续使用仓内的静态样例。离线预览不能代替当前 DSH 窗口的实际适配检查。
 

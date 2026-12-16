@@ -2,8 +2,10 @@ import type { SkinPreviewModule } from './preview/gallery-types.ts'
 import { prepareGallery, writeGallery, writeGalleryRecords, type Gallery } from './preview/prepare-gallery.ts'
 import { resolveSkin } from './skin-target.ts'
 
-/** 从已编译的皮肤和共用原生页生成皮肤图鉴，无需预先写出原生目录。 */
-export async function buildSkinPreview(gallery = prepareGallery()) {
+/** 皮肤预览命令才编译现用皮肤，候选审阅沿用独立的编译目录。 */
+export async function buildSkinPreview() {
+  await import('./build-protocol.ts')
+  const gallery = prepareGallery()
   const { id, directory, manifest } = await resolveSkin()
   const previewDirectory = manifest.previewDirectory ?? id
   const output = new URL(`../dist/preview/${previewDirectory}/`, import.meta.url)
