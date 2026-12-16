@@ -1,6 +1,6 @@
 import { IconLayersOutlineRegular, SegmentedTabs, Switch, type SegmentedTab } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { FONT_SIZE_SPECS } from '@deepseek-ai/dsh-client-ui-theme/src/theme-settings.ts'
-import { useLayoutEffect, useState, type ComponentType } from 'react'
+import { useInsertionEffect, useLayoutEffect, useState, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { basePages, Visuals } from './basics.tsx'
@@ -31,7 +31,8 @@ function NativePage() {
   const name = keys[index]
   const Page = pages[name]
 
-  useLayoutEffect(() => {
+  // 先更新主题，让终端等视图在本次布局阶段读到新的颜色。
+  useInsertionEffect(() => {
     document.body.toggleAttribute('data-ds-dark-theme', dark)
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
   }, [dark])

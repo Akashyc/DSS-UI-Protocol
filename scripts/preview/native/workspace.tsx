@@ -148,16 +148,16 @@ function Side({ collapsed, width, toggle }: { collapsed: boolean; width: number;
       selectPanel={set}
       startSession={() => set('new')}
       trackEntryClick={noop}
-      t={labels({ ...sidebar, 'brand.localBuild': 'DSH' })}
+      t={labels(sidebar)}
       renderFactorySlot={(name: string) => (name === 'sidebar.panel.icon' ? <IconFolderOpenOutlineRegular size={16} /> : null)}
-      renderSlot={(name: string, _props: unknown, opts?: { fallback?: ReactNode }) =>
+      renderSlot={(name: string, _props: unknown, opts?: { fallback?: ReactNode; children?: ReactNode }) =>
         name === 'sidebar.settings' ? (
           <Button aria-label="设置" onClick={() => set('settings')}>
             <IconSettingsOutlineRegular size={16} />
             {!collapsed && '设置'}
           </Button>
         ) : (
-          opts?.fallback
+          (opts?.fallback ?? opts?.children)
         )
       }
     />

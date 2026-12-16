@@ -4,7 +4,7 @@ import { accessZh as permissions } from '@deepseek-ai/dsh-client-ui-permission-p
 import { Button, UserMessageBubble } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { registerPlainText } from '@lexical/plain-text'
 import { $getRoot, createEditor, $getSelection, $isRangeSelection } from 'lexical'
-import { useEffect, useState, type ReactNode, type HTMLAttributes } from 'react'
+import { useEffect, useState, useRef, type ReactNode, type HTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 
 import ComposerAttachments from '#preview/host/attachment/ComposerAttachments'
@@ -87,6 +87,57 @@ function Permissions() {
     />
   )
 }
+function message(text: string, id: number) {
+  return { id: String(id), source: { kind: 'user' }, content: [{ type: 'text', text }] }
+}
+type Message = ReturnType<typeof message>
+type QueueAction = { kind: 'remove' | 'steer' } | { kind: 'edit'; content: Message['content'] }
+
+// 输入卡和附件示例使用同一个官方队列视图，每个场景的消息互相独立。
+function useMessages(running: boolean, initial: Message[] = []) {
+  const [items, update] = useState(initial)
+  const [sent, show] = useState<Message[]>([])
+  const nextId = useRef(initial.length)
+  function submit(text: string, mode: 'queue' | 'steer') {
+    const row = message(text, nextId.current++)
+    if (running && mode === 'queue') update([...items, row])
+    else show([...sent, row])
+  }
+  function steerQueue() {
+    show([...sent, ...items])
+    update([])
+  }
+  async function updateQueue(id: string, action: QueueAction) {
+    if (action.kind === 'edit') {
+      update(items.map((row) => (row.id === id ? { ...row, content: action.content } : row)))
+      return
+    }
+    if (action.kind === 'steer') show([...sent, ...items.filter((row) => row.id === id)])
+    update(items.filter((row) => row.id !== id))
+  }
+  function reset() {
+    update(initial)
+    show([])
+  }
+  const view = (
+    <>
+      {sent.map((item) => (
+        <UserMessageBubble key={item.id}>{item.content.map((block) => block.text).join('')}</UserMessageBubble>
+      ))}
+      <QueueDock
+        useSession={snapshot({ pendingSubmissions: [], running, subagent: null })}
+        useProjection={() => ({ 'next-turn': items })}
+        updateQueue={updateQueue}
+        t={t}
+        appendToDraft={() => false}
+        notify={noop}
+        renderFactorySlot={(_name: string, { text }: { text: string }) => text}
+      />
+    </>
+  )
+  return { items, submit, steerQueue, reset, view }
+}
+
 export function Composer() {
   const [editor] = useState(() =>
     createEditor({
@@ -98,7 +149,7 @@ export function Composer() {
   )
   const [draft, setDraft] = useState('')
   const [running, setRunning] = useState(false)
-  const [sent, show] = useState('')
+  const messages = useMessages(running)
   useEffect(() => {
     const stop = registerPlainText(editor)
     const unlisten = editor.registerUpdateListener(({ editorState }) => setDraft(editorState.read(() => $getRoot().getTextContent())))
@@ -110,7 +161,12 @@ export function Composer() {
   const keyboard = {
     editor,
     bindFilePicker: () => noop,
-    arbitrate: () => 'pass',
+    arbitrate: (key: string, composing: boolean) => {
+      if (key !== 'escape' || composing || !running) return 'pass'
+      setRunning(false)
+      return 'consumed'
+    },
+    steerQueue: messages.steerQueue,
     space: () => false,
     recallHistory: () => false,
     dismissPopup: noop,
@@ -119,21 +175,21 @@ export function Composer() {
         const range = $getSelection()
         if ($isRangeSelection(range)) range.insertRawText(text)
       }),
-    submit: () => {
+    submit: (mode: 'queue' | 'steer') => {
       if (!draft.trim()) return
-      show(draft)
+      messages.submit(draft, mode)
       setRunning(true)
       editor.update(() => $getRoot().clear())
     }
   }
   return (
     <div className="stack">
-      {sent && <UserMessageBubble>{sent}</UserMessageBubble>}
+      {messages.view}
       <InputBar
         sessionId="preview"
         variant="normal"
         useSession={snapshot({ running, openState: 'open', pendingSubmissions: [], subagent: null })}
-        useInput={snapshot({ draft, phase: 'plain', queue: [], attachmentIds: [] })}
+        useInput={snapshot({ draft, phase: 'plain', queue: messages.items, attachmentIds: [] })}
         keyboard={keyboard}
         inputActions={{}}
         registerFileIntake={() => noop}
@@ -160,9 +216,9 @@ const files = [
   { id: 'readme', kind: 'file', file: { name: 'README.md', size: 3402 } },
   { id: 'brief', kind: 'file', file: { name: '计划.pdf', size: 240010 } }
 ]
-const queue = ['核对预览目录', '整理变更记录'].map((text, i) => ({ id: String(i), source: { kind: 'user' }, content: [{ type: 'text', text }] }))
+const queue = ['核对预览目录', '整理变更记录'].map(message)
 function Attachments() {
-  const [items, update] = useState(queue)
+  const messages = useMessages(true, queue)
   const [attached, reset] = useState(files)
   return (
     <div className="stack">
@@ -174,23 +230,11 @@ function Attachments() {
         t={t}
         onRemoveAttachment={(id: string) => reset((f) => f.filter((x) => x.id !== id))}
       />
-      <QueueDock
-        useSession={snapshot({ pendingSubmissions: [], running: true, subagent: null })}
-        useProjection={() => ({ 'next-turn': items })}
-        updateQueue={async (id: string, action: { kind: string; content: (typeof queue)[number]['content'] }) =>
-          update((rows) =>
-            action.kind === 'edit' ? rows.map((row) => (row.id === id ? { ...row, content: action.content } : row)) : rows.filter((x) => x.id !== id)
-          )
-        }
-        t={t}
-        appendToDraft={() => false}
-        notify={noop}
-        renderFactorySlot={(_name: string, { text }: { text: string }) => text}
-      />
-      {(items.length < queue.length || attached.length < files.length) && (
+      {messages.view}
+      {(messages.items.length < queue.length || attached.length < files.length) && (
         <Button
           onClick={() => {
-            update(queue)
+            messages.reset()
             reset(files)
           }}
         >

@@ -9,6 +9,7 @@ import { Fragment, useState, type ReactNode } from 'react'
 import ApprovalCard from '#preview/host/approval/ApprovalCard'
 import ReasoningRow from '#preview/host/chat/chat/ReasoningRow'
 import TurnNavigator from '#preview/host/chat/chat/TurnNavigator'
+import TurnProcessNodeView from '#preview/host/chat/chat/TurnProcessNodeView'
 import ToolCallTree from '#preview/host/tool/tool/ToolCallTree'
 import TrajectoryTimeline from '#preview/host/trajectory/TrajectoryTimeline'
 import QuestionComposer from '#preview/host/user-questions/QuestionComposer'
@@ -40,16 +41,26 @@ function useDisclosure() {
   const [expanded, change] = useState(false)
   return { expanded, toggle: () => change((v) => !v) }
 }
+const processNode = {
+  location: { kind: 'turn', turn: { status: 'closed', start: { time: 0 }, end: { time: 6300, data: { reason: { kind: 'completed' } } } } },
+  data: { turn: 1, messageCount: 1, toolCallCount: 0, subagentCount: 0 }
+}
 export function Reason() {
+  const [open, setOpen] = useState(true)
   return (
-    <ReasoningRow
-      text={'检查项目结构\n\n已找到工作区和两份文档。'}
-      running={false}
-      useDisclosure={useDisclosure}
-      usePresentation={snapshot({ settledReasoningPreview: true })}
-      renderSlot={(_name: string, { text }: { text: string }) => <Text text={text} />}
-      t={t}
-    />
+    <div>
+      <TurnProcessNodeView node={processNode} turnProcess={{ foldable: true, hasContent: true, open, setOpen }} t={t} />
+      {open && (
+        <ReasoningRow
+          text={'检查项目结构\n\n已找到工作区和两份文档。'}
+          running={false}
+          useDisclosure={useDisclosure}
+          usePresentation={snapshot({ settledReasoningPreview: true })}
+          renderSlot={(_name: string, { text }: { text: string }) => <Text text={text} />}
+          t={t}
+        />
+      )}
+    </div>
   )
 }
 function read(path: string) {
@@ -101,7 +112,7 @@ export function Ask() {
     )
   return (
     <QuestionComposer
-      t={labels({ ...questions, submit: '提交' })}
+      t={labels(questions)}
       matched={{
         key: 'example',
         questions: choices,
@@ -113,7 +124,7 @@ export function Ask() {
         snapshot: () => card,
         withdrawn: () => false,
         answer: async ({ answers }: { answers: { selected: string[]; custom?: string }[] }) =>
-          finish(answers.flatMap((a) => a.custom || a.selected).join('、') || '已回答'),
+          finish(answers.flatMap(({ selected, custom }) => (custom ? [...selected, custom] : selected)).join('、') || '已回答'),
         dismiss: async () => finish((value) => value || '已取消')
       }}
       useStore={snapshot({ progressByRequest: { example: progress } })}
