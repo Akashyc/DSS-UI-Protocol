@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { skinRequirements } from '../../packages/ui/dsh/catalog.ts'
-import { createHostBindings, isHostClass, type HostMapping } from '../../packages/ui/index.ts'
+import { createHostBindings, defineSkin, isHostClass, type HostMapping } from '../../packages/ui/index.ts'
 import { listSkins, readTheme } from '../skin-target.ts'
 import type { nativeBaseline } from './native.ts'
 import { createPartSignature } from './part-signature.ts'
@@ -56,7 +56,7 @@ function requirements(bytes: Buffer, id: string): Requirements {
 }
 
 /** 皮肤版本覆盖清单、选择器、交互和设计规则，忽略与绑定无关的图片等资源。 */
-export function readSkin(skin: Skin, selected?: Requirements, mappingVersion?: string) {
+export function readSkin(skin: Skin, selected?: Requirements) {
   const root = fileURLToPath(skin.directory)
   const hash = createHash('sha256')
   let parts: Buffer | undefined
@@ -71,7 +71,7 @@ export function readSkin(skin: Skin, selected?: Requirements, mappingVersion?: s
       if (name === 'index.ts') code = true
       if (item.isDirectory()) visit(`${name}/`)
       else if (!item.isFile()) throw new Error(`皮肤 ${skin.id} 含非普通文件 ${name}`)
-      else if (/\.(?:tsx?|json|css)$/u.test(name)) {
+      else if (/\.(?:[cm]?[jt]sx?|json|css)$/u.test(name)) {
         const bytes = readFileSync(join(dir, item.name))
         hash.update(name).update('\0').update(createHash('sha256').update(bytes).digest())
         if (name === 'dsh/parts.json') parts = bytes
@@ -94,8 +94,8 @@ export function readSkin(skin: Skin, selected?: Requirements, mappingVersion?: s
   if (bytes) {
     try {
       const index = JSON.parse(bytes.toString('utf8'))
-      if (index?.skinVersion === skinVersion && (!mappingVersion || index.mappingVersion === mappingVersion)) {
-        const needs = requirements(bytes, skin.id)
+      if (index?.skinVersion === skinVersion && index.definition) {
+        const needs = skinRequirements(defineSkin(index.definition))
         return { ...base, needs, skinVersion: createHash('sha256').update(bytes).digest('hex') }
       }
     } catch {
@@ -106,8 +106,8 @@ export function readSkin(skin: Skin, selected?: Requirements, mappingVersion?: s
 }
 
 /** 按作品 ID 排序，每次都核对清单、声明与规则内容。 */
-export async function readSkinInputs(directory?: URL, mappingVersion?: string) {
-  return (await listSkins(directory)).map((skin) => readSkin(skin, undefined, mappingVersion))
+export async function readSkinInputs(directory?: URL) {
+  return (await listSkins(directory)).map((skin) => readSkin(skin))
 }
 
 /** 同名项记作歧义，不能让后读到的条目覆盖在先的条目。 */

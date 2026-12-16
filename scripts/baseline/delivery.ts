@@ -57,14 +57,14 @@ export function readOutputs(root: URL) {
   return readInputs(root, Object.values(paths))
 }
 
-export function projectSkins(root: URL, mappingVersion: string) {
-  return readSkinInputs(pathToFileURL(join(fileURLToPath(root), 'packages', 'skins')), mappingVersion)
+export function projectSkins(root: URL) {
+  return readSkinInputs(pathToFileURL(join(fileURLToPath(root), 'packages', 'skins')))
 }
 
 /** 显示每个失败目标及撤下的范围，状态和组合条件仍由皮肤维护。 */
 export function fallbacks({ mapping, unavailable }: Mappings['skins'][number]) {
   return unavailable.map(({ part, reason, package: pkg, file }) => {
-    const scope = part.startsWith('--') ? '明暗主题沿用原生值' : '该部位全部状态沿用原生样式与交互'
+    const scope = part.startsWith('--') ? '明暗主题沿用原生值' : '仅跳过依赖此部位的覆盖，其他样式和原生交互保留'
     return `- ${mapping.skinId} · ${part}${file ? `（${pkg}/${file}）` : ''} · ${reason} · ${scope}`
   })
 }

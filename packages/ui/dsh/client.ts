@@ -25,6 +25,7 @@ function mountStyles(ctx: Client, name: string, adapter: Adapter, upgraded: bool
   const style = document.createElement('style')
   const matched = new Set<string>()
   const replacements = new Map<string, string>()
+  const candidates = new Map<string, { selector: string; current: string }>()
   let undoTheme: (() => void) | undefined
   let applied = ''
   let release: (() => void) | undefined
@@ -69,14 +70,12 @@ function mountStyles(ctx: Client, name: string, adapter: Adapter, upgraded: bool
     for (const { key, value, exclusion } of classes) {
       const id = `${name}.${key}`
       const selector = classSelector(value)
-      replacements.delete(selector)
       if (upgraded) {
         // 未启用的可选模块没有对应节点。用空匹配保留排除位置，模块加载后再核对实际类名。
         const current = !sheets.length && !owners.has(owner) && exclusion ? ':not(*)' : rematch?.(key, value)
-        if (current) {
-          matched.add(id)
-          if (current !== selector) replacements.set(selector, current)
-        } else matched.delete(id)
+        matched.delete(id)
+        if (current) candidates.set(id, { selector, current })
+        else candidates.delete(id)
         continue
       }
       const primary = id === 'Button.primary' || id === 'ModelsSection.primaryButton'
@@ -110,6 +109,20 @@ function mountStyles(ctx: Client, name: string, adapter: Adapter, upgraded: bool
   function update(changed: Iterable<Sheet>) {
     const owners = new Set(Array.from(ctx.modules.activeRecords(), (record) => record.ownerId))
     for (const sheet of changed) match(sheet, owners)
+    if (upgraded) {
+      // 不同模块也不能把同一编译类认作两个部位。
+      const counts = new Map<string, number>()
+      for (const { current } of candidates.values()) counts.set(current, (counts.get(current) ?? 0) + 1)
+      replacements.clear()
+      for (const [id, { selector, current }] of candidates) {
+        if (current !== ':not(*)' && counts.get(current) !== 1) {
+          matched.delete(id)
+          continue
+        }
+        matched.add(id)
+        if (current !== selector) replacements.set(selector, current)
+      }
+    }
     const overrides = Object.entries(adapter.overrides).filter(([token]) => matched.has(token))
     const enabled = overrides.map(([token]) => token).join(',')
     if (enabled !== applied) {
@@ -117,15 +130,13 @@ function mountStyles(ctx: Client, name: string, adapter: Adapter, upgraded: bool
       undoTheme = enabled ? ctx.theme.overrideTokens(name, Object.fromEntries(overrides)) : undefined
       applied = enabled
     }
+    const available = ({ requires }: { requires: string[] }) => requires.every((id) => matched.has(id))
     const css = adapter.styles
-      .filter(({ requires }) => requires.every((name) => matched.has(name)))
-      .map((entry) => bind(entry.withoutDialog !== undefined && !matched.has('Modal.footer') ? entry.withoutDialog : entry.css))
+      .map((entry) => bind(available(entry) ? entry.css : (entry.fallbacks?.find(available)?.css ?? '')))
       .join('\n')
       .replace(/(--dsw-[\w-]+):[^;{}]*;/gu, (declaration, token) => (matched.has(token) ? declaration : ''))
     if (adapter.motion && adapter.installMotion) {
-      const next = adapter
-        .bindings!.filter(({ requires }) => requires.every((key) => matched.has(key)))
-        .map((binding) => (upgraded ? { ...binding, selector: bind(binding.selector) } : binding))
+      const next = adapter.bindings!.filter(available).map((binding) => (upgraded ? { ...binding, selector: bind(binding.selector) } : binding))
       if (active.length !== next.length || next.some(({ slot, selector }, i) => slot !== active[i].slot || selector !== active[i].selector)) {
         active = next
         animate()

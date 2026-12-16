@@ -159,7 +159,7 @@ type Check = {
   dsh: Pick<Extraction['build'], 'version' | 'commit' | 'fingerprint'>
   result: ReturnType<typeof prepareSkins>['skins'][number]
   needs: ReturnType<typeof skinRequirements>
-  index?: object
+  index?: string
   notes: string[]
 }
 
@@ -192,13 +192,13 @@ export function authorReport(skin: SkinTarget, check: Check | { error: string })
     if (unavailable.length) {
       lines.push('', '| 皮肤规则 | 宿主部位或变量 | 原因 | 回退外观 |', '| --- | --- | --- | --- |')
       for (const { part, reason } of unavailable) {
-        const fallback = part.startsWith('--') ? '该变量沿用原生值' : '该部位沿用原生外观，保留公共配色'
+        const fallback = part.startsWith('--') ? '该变量沿用原生值' : '跳过依赖此部位的覆盖，保留原生外观和公共配色'
         lines.push(`| ${check.needs.uses[part]?.join('、') ?? part} | ${part} | ${reason} | ${fallback} |`)
       }
       lines.push('', '公共适配层负责修正识别规则。修正后只重建用到这些部位或变量的皮肤。')
     }
     lines.push('', '以上结果来自安装包。请在宿主中核对实际外观，已识别部位的边框、材质或动效若有偏差，由作者调整该款皮肤。')
-    if (check.index) files.set(`${id}.json`, Buffer.from(`${JSON.stringify(check.index)}\n`))
+    if (check.index) files.set(`${id}.json`, Buffer.from(`${check.index}\n`))
   }
   files.set(`${id}.md`, Buffer.from(`${lines.join('\n')}\n`))
   publish(changes(skin.root, files, 'dist/reports/'))

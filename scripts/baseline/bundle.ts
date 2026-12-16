@@ -7,7 +7,7 @@ import { prepareStyles, skinRequirements } from '../../packages/ui/dsh/catalog.t
 import { protocolRoot, readSkinSource, type SkinTarget } from '../skin-target.ts'
 import { planExtraction } from './cache.ts'
 import { selectorClasses } from './css.ts'
-import { paths, readDelivery, ruleVersions, verifiedNative } from './delivery.ts'
+import { paths, readDelivery, verifiedNative } from './delivery.ts'
 import { nativeBaseline, scanNative } from './native.ts'
 import { outputDirectory, readInputs } from './publish.ts'
 import { authorReport } from './report.ts'
@@ -42,10 +42,14 @@ async function prepareAdapter(skin: SkinTarget) {
     .update(JSON.stringify([skin.manifest, definition]))
     .digest('hex')
   const input = { id: skin.id, name: skin.manifest.name, skinVersion, needs }
-  const index =
-    exportName && skin.root.href === protocolRoot.href
-      ? { skinVersion: readSkin(skin, needs).skinVersion, mappingVersion: ruleVersions().mappingVersion, ...needs }
-      : undefined
+  let index: string | undefined
+  if (exportName && skin.root.href === protocolRoot.href) {
+    // 只保留声明结构和显式关闭的属性。展开后的参数配色不参与依赖判断。
+    const { global, rules, motion } = definition
+    index = JSON.stringify({ skinVersion: readSkin(skin, needs).skinVersion, definition: { global, rules, motion } }, (_, value) =>
+      typeof value === 'string' && /^(?:#|var\(|color-mix\()/u.test(value) ? '#000' : value
+    )
+  }
   const [result] = prepareSkins(baseline, [input]).skins
   const { mapping } = result
   const notes: string[] = []

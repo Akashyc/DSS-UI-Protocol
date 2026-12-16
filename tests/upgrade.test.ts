@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
+import { prepareStyles } from '../packages/ui/dsh/catalog.ts'
 import { rematchClasses } from '../packages/ui/host-bindings.ts'
 import { defineSkin } from '../packages/ui/index.ts'
 
@@ -17,6 +18,30 @@ test('重名或状态不一致时只停用受影响的部位', () => {
     assert.equal(resolve('primary', 'old_primary'), undefined)
     assert.equal(resolve('input', 'old_input'), '.next_input')
   }
+})
+
+test('无编译前缀的普通类不能接替同名部位', () => {
+  const resolve = rematchClasses([{ selector: '.sg_o6G_icon' }], [{ selector: '.icon' }])
+  assert.equal(resolve('icon', 'sg_o6G_icon'), undefined)
+})
+
+test('展开箭头失配只退出展开样式，保留触发按钮和悬停样式', () => {
+  const skin = defineSkin({
+    rules: [
+      { part: 'select.trigger', light: { background: '#123' } },
+      { part: 'select.trigger', state: 'hover', light: { background: '#456' } },
+      { part: 'select.trigger', state: 'expanded', light: { background: '#789' } }
+    ]
+  })
+  const render = (arrow: string | null) =>
+    prepareStyles(skin, { parts: { 'PermissionSelect.trigger': 'old_trigger', 'PermissionSelect.chevronOpen': arrow }, tokens: [] }).styles
+  const [base] = render(null)
+  assert.match(base?.css ?? '', /\.old_trigger[^{}]*\{[^{}]*#123/u)
+  assert.match(base.css, /:hover[^\n]*#456/u)
+  assert.doesNotMatch(base.css, /#789/u)
+  const [full] = render('old_chevronOpen')
+  assert.match(full.css, /\.old_chevronOpen[^{}]*\{[^{}]*#789/u)
+  assert.deepEqual(full.fallbacks, [base])
 })
 
 test('协议不支持的部位定位到对应规则字段', () => {

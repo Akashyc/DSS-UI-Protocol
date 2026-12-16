@@ -65,7 +65,7 @@ export async function updateBaseline(root: URL, input: string | undefined, dryRu
     finish('核验')
     step = '读取皮肤声明'
     const versions = ruleVersions()
-    const inputs = await projectSkins(root, versions.mappingVersion)
+    const inputs = await projectSkins(root)
     step = '核对交付文件'
     const files = readOutputs(root)
     const previous = verifiedDelivery(files)

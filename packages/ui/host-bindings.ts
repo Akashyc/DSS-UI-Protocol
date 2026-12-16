@@ -42,13 +42,18 @@ function classProfiles(rules: Selectors) {
         members.clear()
         branch = ''
       } else if (text.startsWith('.') && text.length > 1) {
-        const key = text.slice(Math.max(1, text.lastIndexOf('_') + 1))
+        const split = text.lastIndexOf('_')
+        if (split <= 1) {
+          branch += text
+          continue
+        }
+        const key = text.slice(split + 1)
         const entry = profiles.get(key)
         if (entry === undefined) profiles.set(key, { selector: text, branches: new Set() })
         else if (entry?.selector !== text) profiles.set(key, null)
         const current = profiles.get(key)
         if (current) members.add(current.branches)
-        branch += `.${key}`
+        branch += `.@${key}`
       } else branch += text
     }
   }

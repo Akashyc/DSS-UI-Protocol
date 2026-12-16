@@ -72,7 +72,8 @@ export function skinRequirements(skin: SkinDefinition) {
 }
 
 type Sheet = { name: string; owner: string; file: string; classes: { key: string; value: string; exclusion: boolean }[] }
-type Style = { requires: string[]; css: string; withoutDialog?: string }
+type Block = { requires: string[]; css: string }
+type Style = Block & { fallbacks?: Block[] }
 
 /** 选择器只来自公共适配表。一个目标缺少条件时停用该目标，其他模块仍可工作。 */
 export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, 'parts' | 'tokens'>, preview = false, use?: (id: string, part: string) => void) {
@@ -162,8 +163,14 @@ export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, '
           ? resolve(':is(form.toolbar *)')
           : ':is([role="toolbar"] *,[data-plugin-toolbar] *)'
     }
+    const optional = new Map<string, Set<string>>()
     for (const [key, state] of Object.entries(states ?? {})) {
-      if (key === 'disabled' || key === 'invalid' || key === 'focus' || active.some((rule) => rule.state === key)) conditions[key] = resolve(state)
+      // 禁用和错误条件还用于排除其他状态，缺失时不能放宽选择器。
+      const guard = key === 'disabled' || key === 'invalid'
+      if (!guard && key !== 'focus' && !active.some((rule) => rule.state === key)) continue
+      const ids = guard ? requires : new Set<string>()
+      conditions[key] = resolveSelector(name, ids, state)
+      if (!guard && ids.size) optional.set(key, ids)
     }
     if ([...requires].some((id) => !isHostClass(mapping.parts[id]))) continue
     if (part === 'scroll.track') selector += '::-webkit-scrollbar-track'
@@ -185,19 +192,31 @@ export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, '
       properties.decoration = '--dsw-elevation-stroke-color'
     }
 
-    // 弹窗操作区单独校验。弹窗模块尚未加载时，其他位置仍使用基础样式。
-    const normal = active.filter((rule) => rule.scene !== 'dialog.actions')
-    const footer = mapping.parts['Modal.footer']
-    const dialog = normal.length !== active.length && isHostClass(footer)
-    if (dialog) conditions['dialog.actions'] = `:is(${classSelector(footer)} *)`
-    const render = (layers: SurfaceStyle[]) => renderControl(part, selector, conditions, layers, scopes, properties)
-    const css = render(dialog ? active : normal)
-    const withoutDialog = dialog && !preview ? render(normal) : undefined
-    if (!css && !withoutDialog) continue
-    styles.push({ requires: [...requires], css, withoutDialog })
-    if (use) for (const token of css.match(/--dsw-[\w-]+(?=:)/gu) ?? []) use(token, part)
-    if (dialog) requires.add('Modal.footer')
+    if (active.some((rule) => rule.scene === 'dialog.actions')) {
+      const ids = new Set<string>()
+      conditions['dialog.actions'] = `:is(${local(ids, 'Modal.footer')} *)`
+      optional.set('dialog.actions', ids)
+    }
+    // 重新渲染剩余规则，使显式关闭的属性和状态排除条件一起退回上一层。
+    let choices = [{ layers: active, ids: [...requires] }]
+    for (const [key, deps] of optional) {
+      const without = choices.map(({ layers, ids }) => ({ layers: layers.filter((rule) => rule.state !== key && rule.scene !== key), ids }))
+      if ([...deps].some((id) => !isHostClass(mapping.parts[id]))) {
+        choices = without
+        continue
+      }
+      choices = choices.map(({ layers, ids }) => ({ layers, ids: [...ids, ...deps] }))
+      if (!preview) choices.push(...without)
+    }
+    const [first, ...fallbacks] = choices.map(({ layers, ids }) => ({
+      requires: ids,
+      css: renderControl(part, selector, conditions, layers, scopes, properties)
+    }))
+    if (!first.css && !fallbacks.some(({ css }) => css)) continue
+    styles.push(fallbacks.length ? { ...first, fallbacks } : first)
+    if (use) for (const token of first.css.match(/--dsw-[\w-]+(?=:)/gu) ?? []) use(token, part)
     requireSheet(requires, part)
+    for (const [key, deps] of optional) if ([...deps].every((id) => first.requires.includes(id))) requireSheet(deps, `${part}:${key}`)
   }
   return { styles, sheets: [...sheets.values()], overrides, ...(skin.motion && { motion: skin.motion, bindings }) }
 }
