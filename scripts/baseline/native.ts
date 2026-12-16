@@ -1,10 +1,8 @@
 import { createRequire } from 'node:module'
-import { parseArgs } from 'node:util'
 
 import { cacheBytes, planExtraction } from './cache.ts'
 import type { extractHost } from './extract.ts'
 import { scanHost } from './inventory.ts'
-import { changes, outputDirectory, publish, readInputs } from './publish.ts'
 import { locateHost, openHost } from './source.ts'
 
 type Host = ReturnType<typeof extractHost>
@@ -52,9 +50,6 @@ export function nativeBaseline(host: Host) {
   return { schemaVersion: 1, build, metadata, totals, packages, theme, issues }
 }
 
-const baselinePath = 'dist/baseline/native.json'
-const cachePath = 'dist/baseline/native-cache.json'
-
 /** 仅打开一次安装包。逐文件核验后关闭来源，后续提取只使用本轮留存的字节。 */
 export function scanNative(input?: string) {
   const source = openHost(locateHost(input))
@@ -85,49 +80,4 @@ export function prepareNative({ scan, verified }: ReturnType<typeof scanNative>,
   const baseline = nativeBaseline(assembleHost(scan, results))
   const output = Buffer.from(`${JSON.stringify(baseline)}\n`)
   return { baseline, output, cache: cacheBytes(scan, plan, results, output), parsed, reused }
-}
-
-/** 独立命令仍只发布原生基线和按包缓存。 */
-export function generateNativeBaseline(root: URL, input?: string) {
-  outputDirectory(root, 'dist/baseline')
-  const inputs = readInputs(root, [baselinePath, cachePath])
-  const previous = inputs.get(baselinePath)
-  const previousCache = inputs.get(cachePath)
-  const { baseline, output, cache, parsed, reused } = prepareNative(scanNative(input), previous, previousCache)
-  if (output === previous && cache === previousCache) return { baseline, changed: false, parsed, reused }
-  const files = new Map([
-    [baselinePath, output],
-    [cachePath, cache]
-  ])
-  const pending = changes(root, files, '', inputs)
-  publish(pending)
-  return { baseline, changed: pending.some((item) => item.name === baselinePath), parsed, reused }
-}
-
-/** 开发入口，与扫描命令使用同一套来源定位和参数限制。 */
-function run() {
-  const { values } = parseArgs({ options: { source: { type: 'string', multiple: true } } })
-  if (values.source && values.source.length > 1) throw new Error('每次只能指定一个 --source。')
-  const { baseline, changed, parsed, reused } = generateNativeBaseline(new URL('../../', import.meta.url), values.source?.[0])
-  const { build, totals } = baseline
-  console.log(`DSH ${build.version} · ${build.fingerprint}`)
-  console.log(`包解析 · 复用 ${reused} 个 · 重算 ${parsed.length} 个`)
-  console.log(`${totals.packages} 个包 · ${totals.components} 个控件导出 · ${totals.icons} 个图标导出 · ${totals.clientExports} 个客户端入口导出`)
-  console.log(
-    `样式模块 ${totals.compiledModules}/${totals.modules} · 局部类对应 ${totals.mappedClasses}/${totals.localClasses} · 主题变量 ${totals.themeTokens} 个`
-  )
-  console.log(
-    `未确认渲染 ${totals.unconfirmedComponents} 项 · 类名歧义 ${totals.ambiguousClasses} 项 · 缺少编译对应 ${totals.unmappedClasses} 项 · 未决主题值 ${totals.unresolvedTokens} 项`
-  )
-  console.log(`原生基线${changed ? '已生成' : '无变化'}  dist/baseline/native.json · 未切换图鉴或皮肤`)
-}
-
-if (import.meta.main) {
-  try {
-    run()
-  } catch (error) {
-    const reason = (error as NodeJS.ErrnoException).code ?? (error instanceof Error ? error.message : '无法生成原生基线')
-    console.error(`原生基线生成中止，未更新本地数据。${reason}`)
-    process.exitCode = 1
-  }
 }

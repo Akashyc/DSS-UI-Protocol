@@ -1,14 +1,16 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 
-import { auditCoverage } from './audit-coverage.ts'
+import { themeColors } from '../../packages/ui/dsh/catalog.ts'
+import { modules } from '../../packages/ui/dsh/modules.ts'
 import { auditGallery } from './audit-gallery.ts'
-import { auditParts } from './audit-parts.ts'
-import { auditSummary } from './audit-summary.ts'
 import { readFrozen, type Extraction, type Frozen } from './catalog.ts'
+import { mappingLines, ruleVersions } from './delivery.ts'
 import { collectEvidence, type SourceEvidence } from './evidence.ts'
 import { extractHost } from './extract.ts'
+import { nativeBaseline } from './native.ts'
 import { compareBaseline } from './report.ts'
+import { prepareSkins, readSkinInputs } from './skins.ts'
 import { locateHost, openHost } from './source.ts'
 
 /** 只替换覆盖报告。缺少来源时也写出失败原因，避免误用先前构建的候选。 */
@@ -35,52 +37,50 @@ async function audit() {
   }
 }
 
-/** 核对同一构建的绑定和图鉴注入。previewRoot 为带末尾斜杠的图鉴根目录，省略时沿用 dist/preview/。 */
+/** 公共部位直接核对当前的适配表。作品只读配置或与源码摘要一致的依赖记录。 */
 export async function auditExtracted(frozen: Frozen, host: Extraction, diff: ReturnType<typeof compareBaseline>, previewRoot?: URL) {
-  const { auditSkins } = await import('./audit-skin.ts')
-  const skins = await auditSkins()
-  const index = auditParts(host, diff)
-  const reports = skins.map((skin) => ({
-    ...auditCoverage(skin, index, diff),
-    gallery: auditGallery(frozen, skin.previewDirectory, previewRoot)
-  }))
-  const selectors = [
-    ...index.issues,
-    ...reports.flatMap(({ id, bindings }) => bindings.flatMap((binding) => (binding.issue ? [`${id}/${binding.id} · ${binding.issue}`] : [])))
-  ]
-  const review =
-    selectors.length ||
-    reports.some(
-      (row) =>
-        row.gallery.status !== 'available' ||
-        row.bindings.some((binding) => binding.status !== 'exact') ||
-        row.parts.some((part) => part.status !== 'exact') ||
-        row.controls.some((control) => control.status !== 'exact')
-    )
-  return {
-    schemaVersion: 1,
-    status: diff.status === 'ok' && review ? 'review' : diff.status,
-    baseline: diff.baseline,
-    target: diff.target,
-    legacyBindings: diff.dss07.bindingSource,
-    issues: { ...diff.issues, selectors },
-    skins: reports
+  const gallery = auditGallery(frozen, previewRoot)
+  const shared = {
+    id: 'protocol',
+    name: '公共部位',
+    skinVersion: ruleVersions().mappingVersion,
+    needs: { modules, tokens: Object.values(themeColors), together: [] }
   }
+  const inputs: Awaited<ReturnType<typeof readSkinInputs>> = [shared, ...(await readSkinInputs())]
+  const report = prepareSkins(nativeBaseline(host), inputs)
+  const review = gallery.issues.length || report.skins.some((skin, index) => skin.unavailable.length || 'pending' in inputs[index])
+  const status = diff.status === 'ok' && review ? 'review' : diff.status
+  const markdown = [
+    '# 公共部位与皮肤覆盖核对',
+    '',
+    `**${status}**　DSH ${diff.target.version ?? '未知版本'} · ${diff.target.fingerprint}`,
+    '',
+    `原生资料共 ${gallery.cards} 张卡片、${gallery.samples} 个标本。只核对静态来源，未启动宿主。`,
+    ...gallery.issues.map((issue) => `- ${issue}`),
+    ...mappingLines(inputs, report),
+    ''
+  ].join('\n')
+  const [protocol, ...skins] = report.skins.map((skin, index) => {
+    const input = inputs[index]
+    return { ...skin, name: input.name, pending: 'pending' in input, uses: input.needs.uses }
+  })
+  return { markdown, data: { schemaVersion: 2, status, baseline: diff.baseline, target: diff.target, issues: diff.issues, gallery, protocol, skins } }
 }
-
-export type AuditReport = Awaited<ReturnType<typeof auditExtracted>>
 
 if (import.meta.main) {
   try {
-    const report = await audit()
-    save(report, auditSummary(report))
-    console.log(`冻结快照 ${report.baseline.commit.slice(0, 12)} → DSH ${report.target.version ?? '未知版本'} · ${report.target.fingerprint}`)
-    for (const { name, totals, gallery } of report.skins) {
-      console.log(name, '绑定', totals.bindings, '部位', totals.parts, '状态', totals.states)
+    const { data: report, markdown } = await audit()
+    save(report, markdown)
+    console.log(`DSH ${report.target.version ?? '未知版本'} · ${report.target.fingerprint}`)
+    console.log(`原生资料 ${report.gallery.cards} 张卡片 · ${report.gallery.samples} 个标本`)
+    for (const { name, mapping, unavailable, pending } of [report.protocol, ...report.skins]) {
+      const parts = Object.values(mapping.parts)
       console.log(
-        `共用变量 ${totals.sharedTokens} 项 · 候选映射 ${totals.candidateMappings} 项 · 图鉴注入 ${gallery.totals.injected ?? '待核'} / ${gallery.totals.samples}`
+        name,
+        pending
+          ? 'TypeScript 依赖待单独构建'
+          : `部位 ${parts.filter(Boolean).length}/${parts.length} · 变量 ${mapping.tokens.length} · 局部回退 ${unavailable.length} 项`
       )
-      for (const issue of gallery.issues.slice(0, 3)) console.log(`- ${issue}`)
     }
     console.log(`覆盖报告  dist/baseline/audit.md、audit.json · ${report.status} · 未应用映射，未启动宿主`)
     if (report.status === 'incomplete') process.exitCode = 1
@@ -90,7 +90,7 @@ if (import.meta.main) {
       (error instanceof SyntaxError ? '无法解析来源或绑定' : error instanceof Error ? error.message : '无法核对皮肤覆盖')
     console.error(`核对中止。${reason}`)
     try {
-      save({ schemaVersion: 1, status: 'unavailable', issues: [reason] }, `# 皮肤覆盖核对未完成\n\n${reason}\n`)
+      save({ schemaVersion: 2, status: 'unavailable', issues: [reason] }, `# 皮肤覆盖核对未完成\n\n${reason}\n`)
     } catch {
       console.error('报告无法写入，请勿沿用上次结果。')
     }

@@ -1,7 +1,6 @@
 import type { skinRequirements } from '../../packages/ui/dsh/catalog.ts'
 import { skinMetadata, type SkinTarget } from '../skin-target.ts'
 import { compareTokens, hostModules, type Extraction, type Frozen } from './catalog.ts'
-import { compatibility } from './compatibility.ts'
 import { compareControls } from './controls.ts'
 import type { SourceEvidence } from './evidence.ts'
 import { compareModules } from './parts.ts'
@@ -37,7 +36,6 @@ export function compareBaseline(frozen: Frozen, host: Extraction, proofs: Map<st
     const current = item?.hostPackage === entry.hostModule ? item.clientExports.filter((exp) => exp.name === entry.exportName) : []
     return { ...entry, clientExports: current, status: current.length === 1 ? 'export-found' : 'review', runtimeVerified: false }
   })
-  const dss07 = compatibility(host, modules, proofs)
   const parts = modules.flatMap<{ status: string }>((row) => row.parts)
   const issues = { frozen: frozen.issues, host: host.issues }
   const review =
@@ -47,8 +45,7 @@ export function compareBaseline(frozen: Frozen, host: Extraction, proofs: Map<st
     modules.some((item) => item.status !== 'same-rules') ||
     tokens.some((item) => item.status !== 'same') ||
     cards.some((item) => item.status === 'review') ||
-    plugin.some((item) => item.status === 'review') ||
-    dss07.bindings.some((item) => item.status === 'mismatch' || item.status === 'unknown')
+    plugin.some((item) => item.status === 'review')
   return {
     schemaVersion: 1,
     status: host.status === 'incomplete' ? 'incomplete' : review ? 'review' : 'ok',
@@ -67,7 +64,6 @@ export function compareBaseline(frozen: Frozen, host: Extraction, proofs: Map<st
       plugin: counts(plugin)
     },
     issues,
-    dss07,
     components,
     modules,
     tokens,
@@ -80,29 +76,13 @@ type Report = ReturnType<typeof compareBaseline>
 
 /** 报告展示指定来源的标识和受影响部位。源码引用和客户端入口的存在不能代替宿主交互验收。 */
 export function summary(report: Report) {
-  const { baseline, target, totals, dss07 } = report
+  const { baseline, target, totals } = report
   const ids = totals.components.byStatus
-  const bound = dss07.bindings.filter((row) => row.status === 'mismatch').length
-  const format = (values: string[]) => [...new Set(values)].join('、') || '—'
   const code = (value: string) =>
     `\`${value
       .replaceAll('`', '&#96;')
       .replaceAll('|', '&#124;')
       .replace(/[\r\n]/gu, ' ')}\``
-  const status: Record<string, string> = {
-    matches: '类名符合',
-    mismatch: '类名失配',
-    unbound: '无直接约束',
-    unknown: '待核',
-    style: '声明变化',
-    state: '选择器或条件变化',
-    renamed: '仅类名变化',
-    'target-only': '仅有目标样式表',
-    'same-rules': '规则一致',
-    ambiguous: '有歧义',
-    removed: '已移除',
-    added: '清单新增'
-  }
   const rows = [
     '# DSH 原生样式基线对照',
     '',
@@ -110,27 +90,6 @@ export function summary(report: Report) {
     '',
     `- 构建指纹 ${target.fingerprint}`,
     `- 冻结图鉴 ${baseline.source} @ ${baseline.commit}，快照 ${baseline.dshSourceDate}，DSH 发行版${baseline.dshVersion ?? '未指定'}。`,
-    `- 鲸影按钮与开关单独对照 Windows ${dss07.bindingSource.version} 的绑定。图鉴规则与皮肤类名分开取证。`,
-    '',
-    '## DSS-07 按钮与开关',
-    '',
-    `下列 ${dss07.bindings.length} 个部位中，${bound} 个已有类名条件与目标构建不符。仅判断指定规则，未验证运行时命中。`,
-    '',
-    '| 控件及部位 | 鲸影现用类名或片段 | 本机类名 | 类名条件 | 与冻结图鉴对照 |',
-    '| --- | --- | --- | --- | --- |',
-    ...dss07.bindings.map(
-      (row) =>
-        `| ${row.name} / ${row.local} | ${format(row.refs.map((ref) => code(ref.value)))} | ${row.current ? code(row.current) : '待核'} | ${status[row.status]} | ${status[row.rules] ?? row.rules} |`
-    ),
-    '',
-    '主操作和下拉键分别核对。保留一般纯图标键、导航和插件自有区域的排除规则。源码列只表示静态候选，不能证明最终渲染结构。',
-    '',
-    '| 页面控件 | 页面部位类名 | 源码候选 | 需要核对 |',
-    '| --- | --- | --- | --- |',
-    ...dss07.controls.map(
-      (row) =>
-        `| ${row.label} | ${row.current ? code(row.current) : '—'} | ${format(row.sites.map((site) => code(`${site.file}#L${site.line} ${site.tag} ${site.variant ?? ''}`.trim())))} | ${row.boundary} |`
-    ),
     '',
     '## 清单与资料',
     '',

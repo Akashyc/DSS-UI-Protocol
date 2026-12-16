@@ -52,17 +52,17 @@ function markdown(report: UpdateReport) {
     )
   }
   if (candidate) {
-    const { added, renamed, mapped, totals, tokens, skin, coverage } = candidate
+    const { added, renamed, mapped, totals, tokens, coverage } = candidate
     lines.push(
       '## 本轮候选',
       '',
       `- ${totals.components} 个控件，${tokens} 个主题变量。${added.length} 个新增导出单列在 update.json 的 candidate.added。`,
       `- ${totals.cards} 张卡片，${totals.samples} 个标本。${totals.missingComponents} 个控件缺样例，${totals.assets} 例仅图像，${totals.notRendered} 例未渲染。`,
-      `- ${renamed.length} 个部位仅编译名变化，${mapped} 条直接绑定映射。皮肤覆盖核对结果为 ${coverage}，未改动皮肤选择器。`,
+      `- ${renamed.length} 个部位仅编译名变化，${mapped} 个公共部位可匹配。皮肤覆盖核对结果为 ${coverage}，未改动皮肤选择器。`,
       '- [扫描](candidate/scan.json) · [提取](candidate/extract.json) · [差异和来源](candidate/diff.md) · [绑定与状态](candidate/audit.md)',
-      `- [控件索引](candidate/dist/reference/dsh-native-components.json) · [构建映射](candidate/native/data/host-mappings.json) · [原生图鉴](candidate/dist/preview/native/index.html) · [鲸影图鉴](candidate/dist/preview/${skin}/index.html)`,
+      `- [控件索引](candidate/dist/reference/dsh-native-components.json) · [构建映射](candidate/native/data/host-mappings.json) · [原生图鉴](candidate/dist/preview/native/index.html)`,
       '',
-      '候选图鉴复用仓内标本和样式模板。待核项沿用能保留的原资料。图鉴注入与宿主实机生效分别验收。',
+      '候选图鉴复用仓内标本和样式模板。待核项沿用能保留的原资料。样本核对与宿主实机生效分别验收。',
       ''
     )
   } else lines.push('本轮没有可供采用的完整候选。请勿沿用此前生成的文件判断本次结果。', '')

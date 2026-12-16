@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs'
 import { posix } from 'node:path'
 
 import { readGalleryTheme } from '../preview/theme.ts'
-import type { AuditReport } from './audit.ts'
 import { hostModules, moduleId, type Extraction, type Frozen, type FrozenComponent, type Origin } from './catalog.ts'
 import type { compareBaseline } from './report.ts'
 
@@ -205,13 +204,4 @@ export function candidateModules(host: Extraction, frozen: Frozen) {
     }
   }
   return modules
-}
-
-/** 只保留可复现的直接关联，证据来自当前类名还是可追溯的旧名由差异报告说明。 */
-export function candidateMappings(host: Extraction, audit: AuditReport, modules: Frozen['modules']) {
-  const skins = audit.skins.map(({ id, candidate }) => ({
-    id,
-    mappings: candidate.mappings.map(({ part, control, className, bindings }) => ({ part, control, className, bindings }))
-  }))
-  return { schemaVersion: 1, fingerprint: host.build.fingerprint, modules, skins }
 }

@@ -8,7 +8,7 @@ import { createHostBindings, defineSkin, isHostClass, type HostMapping } from '.
 import { listSkins, readTheme } from '../skin-target.ts'
 import type { nativeBaseline } from './native.ts'
 import { createPartSignature } from './part-signature.ts'
-import { changes, outputDirectory, publish, readInputs } from './publish.ts'
+import { outputDirectory, readInputs } from './publish.ts'
 
 type Baseline = ReturnType<typeof nativeBaseline>
 type Skin = Awaited<ReturnType<typeof listSkins>>[number]
@@ -196,40 +196,4 @@ export function prepareSkins(baseline: Baseline, inputs: Awaited<ReturnType<type
     return { mapping, unavailable }
   })
   return { schemaVersion: 1, fingerprint, skins }
-}
-
-/** 从当前基线解析全部作品，结果可直接交给各皮肤工厂，不写文件或接触宿主。 */
-export async function adaptSkins(baseline: Baseline, directory?: URL) {
-  return prepareSkins(baseline, await readSkinInputs(directory))
-}
-
-/** 开发入口只把已经提取好的原生基线投影到皮肤，不切换使用处。 */
-async function run() {
-  if (process.argv.length !== 2) throw new Error('用法 node scripts/baseline/skins.ts')
-  const root = new URL('../../', import.meta.url)
-  const source = 'dist/baseline/native.json'
-  const target = 'dist/baseline/skins.json'
-  outputDirectory(root, 'dist/baseline')
-  const inputs = readInputs(root, [source, target])
-  const data = inputs.get(source)
-  if (!data) throw new Error('请先生成原生基线')
-  const result = await adaptSkins(JSON.parse(data.toString('utf8')))
-  const files = new Map([
-    [source, data],
-    [target, Buffer.from(`${JSON.stringify(result)}\n`)]
-  ])
-  const pending = changes(root, files, '', inputs)
-  publish(pending)
-  console.log(`DSH ${result.fingerprint} · ${result.skins.length} 款皮肤 · 映射${pending.length ? '已生成' : '无变化'}`)
-  for (const { mapping, unavailable } of result.skins) {
-    const active = Object.values(mapping.parts).filter(Boolean).length
-    console.log(`${mapping.skinId} · ${active} 个部位 · ${mapping.tokens.length} 个主题变量 · ${unavailable.length} 项局部回退`)
-  }
-}
-
-if (import.meta.main) {
-  run().catch((error) => {
-    console.error('皮肤适配中止。', error.message)
-    process.exitCode = 1
-  })
 }

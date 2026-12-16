@@ -78,11 +78,10 @@ function diff() {
     const host = extractHost(source, (name) => collectEvidence(records, name))
     const report = compareBaseline(frozen, host, records)
     save(report, summary(report))
-    const { totals, status, dss07 } = report
+    const { totals, status } = report
     console.log(`冻结快照 ${frozen.source.commit.slice(0, 12)} → DSH ${host.build.version ?? '未知版本'} · ${host.build.fingerprint}`)
     console.log(`冻结控件 ${totals.frozenComponents} 项 · ${totals.cards.total} 张卡 · ${totals.specimens} 个标本 · ${totals.plugin.total} 条插件证据`)
     console.log('控件', totals.components.byStatus, '样式模块', totals.modules.byStatus, '部位', totals.parts.byStatus)
-    console.log(`DSS-07 共 ${dss07.bindings.filter((row) => row.status === 'mismatch').length} 个部位的既有类名条件失配。未启动宿主。`)
     console.log(`对照报告  dist/baseline/diff.md、diff.json · ${status} · 未更换基线`)
     if (status === 'incomplete') process.exitCode = 1
   } finally {

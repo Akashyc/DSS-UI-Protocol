@@ -1,34 +1,15 @@
 import { readFileSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 
-import type { Gallery } from '../preview/prepare-gallery.ts'
+import { prepareGallery, type Gallery } from '../preview/prepare-gallery.ts'
 import type { Frozen } from './catalog.ts'
 
 type FrozenCard = Frozen['materials']['cards'][number]
-type Manifest = Gallery['report'] & { schemaVersion: number; source: Frozen['source'] }
+type Manifest = Gallery['report'] & { schemaVersion: number; source: Gallery['source'] }
 type PreviewCard = Manifest['cards'][number]
-type Coverage = Pick<PreviewCard, 'page' | 'id' | 'samples'> & {
-  themed: number
-  exceptions?: { sample: number; reason: 'asset' | 'not-rendered' }[]
-}
-type Card = Pick<Coverage, 'page' | 'id' | 'samples'> & {
-  key: string
-  injected: number | null
-  status: 'injected' | 'partial' | 'none' | 'unknown'
-}
-
-/** 只读已有记录。缺文件或无效 JSON 时不触发图鉴生成。 */
-function readRecord<T>(root: URL, path: string, issues: string[]): T | null {
-  try {
-    return JSON.parse(readFileSync(new URL(path, root), 'utf8')) as T
-  } catch {
-    issues.push(`无法读取或解析 ${path}`)
-    return null
-  }
-}
 
 /** 以冻结页面和卡片锚点为准，重复记录不按出现顺序取舍。 */
-function indexCards<T extends Pick<Card, 'page' | 'id'>>(rows: T[], expected: Set<string>, name: string, issues: string[]) {
+function indexCards<T extends Pick<PreviewCard, 'page' | 'id'>>(rows: T[], expected: Set<string>, name: string, issues: string[]) {
   const byKey = new Map<string, T | null>()
   for (const row of rows) {
     const key = `${row?.page}#${row?.id}`
@@ -66,53 +47,28 @@ function matchesCard(card: FrozenCard, preview: PreviewCard) {
   )
 }
 
-/** 仅图像与未渲染标本仍占原始序号，但不能计入注入数。 */
-function matchesCoverage(card: PreviewCard, row: Coverage) {
-  const exceptions = card.specimens.flatMap(({ sample, status }) => (status === 'rendered' ? [] : [{ sample, reason: status }]))
-  return (
-    row.samples === card.samples &&
-    Number.isInteger(row.themed) &&
-    row.themed >= 0 &&
-    row.themed <= card.samples - exceptions.length &&
-    isDeepStrictEqual(row.exceptions ?? [], exceptions)
-  )
-}
-
-/** 只报告离线标本注入数量，不能据此判定宿主控件或任一部位实际命中。 */
-export function auditGallery(frozen: Frozen, previewDirectory: string, root = new URL('../../dist/preview/', import.meta.url)) {
+/** 常规审计在内存中核对原始标本，升级审阅读回本轮生成的候选清单。 */
+export function auditGallery(frozen: Frozen, candidate?: URL) {
   const issues: string[] = []
   const originals = frozen.materials.cards
   const expected = new Set(originals.map(({ page, id }) => `${page}#${id}`))
   const samples = originals.reduce((sum, card) => sum + card.specimens.length, 0)
-  const native = readRecord<Manifest>(root, 'native/specimens.json', issues)
-  const skin = readRecord<Manifest>(root, `${previewDirectory}/specimens.json`, issues)
-  const coverage = readRecord<Coverage[]>(root, `${previewDirectory}/coverage.json`, issues)
-  const available = native !== null && skin !== null && Array.isArray(native.cards) && Array.isArray(skin.cards) && Array.isArray(coverage)
-  if (!available && !issues.length) issues.push('图鉴缺少标本或注入记录列表')
-  const aligned = [native, skin].every((data) => data?.schemaVersion === 1 && isDeepStrictEqual(data.source, frozen.source))
-  if (available && !aligned) issues.push('原生或皮肤图鉴的清单版本、冻结来源不匹配')
-  if (available && aligned && [native, skin].some((data) => data?.totals?.cards !== originals.length || data?.totals?.samples !== samples)) {
-    issues.push('图鉴卡片或标本总数与冻结记录不匹配')
+  let native: Manifest
+  if (candidate) {
+    native = JSON.parse(readFileSync(new URL('native/specimens.json', candidate), 'utf8'))
+  } else {
+    const { source, report } = prepareGallery()
+    native = { schemaVersion: 1, source, ...report }
   }
-  const readable = available && aligned
+  if (native.schemaVersion !== 1 || !isDeepStrictEqual(native.source, frozen.source)) issues.push('图鉴的清单版本或冻结来源不匹配')
+  if (native.totals?.cards !== originals.length || native.totals?.samples !== samples) issues.push('卡片或标本总数与冻结记录不匹配')
   const baseline = indexCards(originals, expected, '冻结资料', issues)
-  const before = indexCards(readable ? native.cards : [], expected, '原生图鉴', issues)
-  const after = indexCards(readable ? skin.cards : [], expected, '皮肤图鉴', issues)
-  const counts = indexCards(readable ? coverage : [], expected, '注入清单', issues)
-  const cards = originals.map<Card>((original) => {
-    const { page, id, specimens } = original
-    const key = `${page}#${id}`
-    const card = { key, page, id, samples: specimens.length }
-    const preview = before.get(key)
-    const row = counts.get(key)
+  const cards = indexCards(native.cards, expected, '原生图鉴', issues)
+  for (const original of originals) {
+    const key = `${original.page}#${original.id}`
+    const card = cards.get(key)
     const unique = baseline.get(key) && originals.filter((item) => item.reference === original.reference).length === 1
-    if (!unique || !preview || !row || !matchesCard(original, preview) || !isDeepStrictEqual(preview, after.get(key)) || !matchesCoverage(preview, row)) {
-      if (readable) issues.push(`${key} 的标本或注入记录缺失、重复或不匹配`)
-      return { ...card, injected: null, status: 'unknown' }
-    }
-    return { ...card, injected: row.themed, status: row.themed === card.samples ? 'injected' : row.themed ? 'partial' : 'none' }
-  })
-  const status: 'available' | 'review' | 'unavailable' = !available ? 'unavailable' : issues.length ? 'review' : 'available'
-  const injected = status === 'available' ? cards.reduce((sum, card) => sum + (card.injected ?? 0), 0) : null
-  return { status, issues, totals: { cards: cards.length, samples, injected }, cards }
+    if (!unique || !card || !matchesCard(original, card)) issues.push(`${key} 的标本缺失、重复或不匹配`)
+  }
+  return { issues, cards: originals.length, samples }
 }

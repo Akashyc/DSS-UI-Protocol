@@ -80,6 +80,12 @@ export function summary(build: Build, packages: number, inputs: Inputs, report: 
     '',
     `映射版本 ${mappingVersion}`
   ]
+  lines.push(...mappingLines(inputs, report))
+  return Buffer.from(`${lines.join('\n')}\n`)
+}
+
+export function mappingLines(inputs: Inputs, report: Mappings) {
+  const lines: string[] = []
   for (const [index, skin] of report.skins.entries()) {
     const { mapping, unavailable } = skin
     if ('pending' in inputs[index]) {
@@ -97,7 +103,7 @@ export function summary(build: Build, packages: number, inputs: Inputs, report: 
     )
     if (unavailable.length) lines.push('', ...fallbacks(skin))
   }
-  return Buffer.from(`${lines.join('\n')}\n`)
+  return lines
 }
 
 export function makeManifest(versions: Versions, report: Mappings, native: Buffer, cache: Buffer, skins: Buffer, summary: Buffer) {
