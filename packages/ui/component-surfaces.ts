@@ -76,7 +76,7 @@ export function renderControl(
   for (const when of ['light', 'dark'] as const) {
     for (const [i, { rule, guard }] of layers.entries()) {
       if (isDecoration(rule)) {
-        if ((rule.when && rule.when !== when) || (rule.pseudo && suffix)) continue
+        if (rule.when && rule.when !== when) continue
         const key = String(output.length)
         bindings[key] = element + (guard ? `:where(${guard})` : '') + (rule.pseudo ? `::${rule.pseudo}` : suffix)
         let css = rule.pseudo ? `content:"";${rule.css};position:absolute!important;pointer-events:none!important;` : rule.css

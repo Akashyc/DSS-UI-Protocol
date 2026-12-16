@@ -65,20 +65,21 @@ export function mountStyles(ctx: SkinHost, name: string, adapter: Adapter, upgra
         }
       }
     }
+    const inactive = !sheets.length && !owners.has(owner)
     for (const { key, value, exclusion } of classes) {
       const id = `${name}.${key}`
       const selector = classSelector(value)
       if (upgraded) {
         // 未启用的可选模块没有对应节点。用空匹配保留排除位置，模块加载后再核对实际类名。
-        const current = !sheets.length && !owners.has(owner) && exclusion ? ':not(*)' : rematch?.(key, value)
+        const current = inactive && exclusion ? ':not(*)' : rematch?.(key, value)
         matched.delete(id)
         if (current) candidates.set(id, { selector, current })
         else candidates.delete(id)
         continue
       }
       const primary = id === 'Button.primary' || id === 'ModelsSection.primaryButton'
-      // 尚未出现的危险操作和组合按钮仍保留排除条件，不借用其他包的同名类。
-      if ((!sheets.length && exclusion) || (exact.has(selector) && (!primary || exact.has(`${selector}:hover:not(:disabled)`)))) matched.add(id)
+      // 只有尚未激活的模块可以缺表。已激活的模块须验证实际的排除类。
+      if ((inactive && exclusion) || (exact.has(selector) && (!primary || exact.has(`${selector}:hover:not(:disabled)`)))) matched.add(id)
       else matched.delete(id)
     }
   }

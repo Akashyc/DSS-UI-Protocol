@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { prepareStyles, skinRequirements } from '../packages/ui/dsh/catalog.ts'
+import { targets } from '../packages/ui/dsh/targets.ts'
 import { rematchClasses } from '../packages/ui/host-bindings.ts'
 import { defineSkin } from '../packages/ui/index.ts'
 
@@ -52,6 +53,9 @@ test('代码装饰只能落在已声明部位，配置不能注入选择器', ()
   const decoration = { part: 'button.surface', variant: 'outline', pseudo: 'after', css: 'color:red' } as const
   assert.throws(() => defineSkin({ rules: [], decorations: [decoration] }), /decorations/u)
   assert.throws(() => defineSkin({ rules: [] }, [{ ...decoration, css: 'color:red} body {display:none' }]), /decorations\[0\]\.css/u)
+  const partsWithPseudo = targets.filter(([, , selector]) => selector.includes('::')).map(([, part]) => part)
+  for (const part of [...partsWithPseudo, 'scroll.track', 'scroll.thumb'] as const)
+    assert.throws(() => defineSkin({ rules: [] }, [{ part, pseudo: 'after', css: 'color:red' }]), /decorations\[0\]\.pseudo/u, part)
   const skin = defineSkin({ rules: [] }, [decoration])
   const parts: Record<string, string | null> = {}
   for (const [owner, sheet] of Object.entries(skinRequirements(skin).modules))

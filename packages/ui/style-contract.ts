@@ -260,6 +260,9 @@ function readDecoration(item: SkinDecoration, index: number): SkinDecoration {
   checkTarget(item, label)
   if (item.when !== undefined && item.when !== 'light' && item.when !== 'dark') throw new TypeError(`${label}.when 只支持 light 和 dark`)
   if (item.pseudo !== undefined && item.pseudo !== 'before' && item.pseudo !== 'after') throw new TypeError(`${label}.pseudo 只支持 before 和 after`)
+  // 这些部位本身已是伪元素，或由宿主滚动条绘制，无法再挂一层。
+  if (item.pseudo && ['input.placeholder', 'checkbox.control', 'dialog.mask', 'turn.marker', 'scroll.track', 'scroll.thumb'].includes(item.part))
+    throw new TypeError(`${label}.pseudo 不适用于 ${item.part}，请直接为该部位声明样式`)
   if (item.media !== undefined && (!named(item.media) || !/^[a-z\d():. -]+$/iu.test(item.media))) throw new TypeError(`${label}.media 应为媒体查询条件`)
   if (!named(item.css) || /[{}@<>]|\/\*|--dsw-/iu.test(item.css) || !item.css.includes(':')) throw new TypeError(`${label}.css 应为部位内的样式声明`)
   return Object.freeze({ ...item })

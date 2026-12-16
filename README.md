@@ -83,6 +83,8 @@ pnpm exec dss-ui build:plugin
 
 复制组件库的插件应同步 `ui/`、所用 `skins/<skin-id>/` 和需要的完整 `motion/` 目录，保留根目录下的 `package.json` 与 `LICENSE`。旧鲸影 `dsh/index.js` 由生成的 `host.js` 接替。已有偏好由消费方继续读写，使用 `createExploreWhaleSkin(accent)` 传递所选颜色。
 
+**无 React 的服务端**　鲸影的 `index.js` 会导出设置控件，需要 React。只校验颜色或读取色板时，从 `skins/explore-whale/explore-whale.js` 导入 `parseExploreWhaleAccent`、`exploreWhalePalette` 或 `createExploreWhaleSkin`。桌面端构建标识仍使用 `ui/dsh/host.js`。
+
 ## 控件索引
 
 - **给 Agent 提供控件索引。** 运行 `pnpm run reference`，把 `dist/reference/dsh-native-components.json` 复制到插件仓的开发资料目录，并在该仓 `AGENTS.md` 指明位置。无需把索引或图鉴打入插件。
@@ -135,7 +137,7 @@ export const skin = defineSkin({ rules: [{ part: 'button.surface', light: { radi
 ])
 ```
 
-装饰可按 `variant`、`state`、`scene`、`when` 和 `media` 限定。`css` 只写部位内的声明，选择器和官方类名留给适配层。用 `pseudo: 'after'` 单画背板时，协议让伪元素脱离布局并穿透指针。作者应避免改变原控件的定位、焦点和点击范围。参考[鲸影装饰](packages/skins/explore-whale/decorations.ts)。JSON 只接收标准规则。
+装饰可按 `variant`、`state`、`scene`、`when` 和 `media` 限定。`css` 只写部位内的声明，选择器和官方类名留给适配层。用 `pseudo: 'after'` 单画背板时，协议让伪元素脱离布局并穿透指针。占位文字、复选框、弹窗遮罩、回合标记和滚动条等部位已有伪元素或由浏览器绘制，不能再附加 `pseudo`。磨砂与斜面应落在装饰背板上，避免改变原控件和内部浮层的定位、焦点和点击范围。参考[鲸影装饰](packages/skins/explore-whale/decorations.ts)。JSON 只接收标准规则。
 
 ### 皮肤设置与自动保存
 
@@ -335,7 +337,9 @@ pnpm run build:plugin my-skin
 
 批量检查直接读取 `theme.json`。仓内 TypeScript 作品在单独核对宿主并构建插件或组件库时生成同目录的依赖索引 `<作品 ID>.json`。适配规则更新时，检查器沿用索引中的声明，按当前规则重新计算依赖。作品源码改变或索引缺失、损坏时，检查器提示先构建该作品。批量检查不会执行作者代码。
 
-仓内维护者可依次运行 `pnpm run baseline:scan`、`pnpm run baseline:diff`、`pnpm run baseline:audit` 和 `pnpm run baseline:review`，分别查看来源、差异、部位覆盖和候选样本。审阅页面与正式双栏分开。`baseline:update --dry-run` 只预检，只有不带该参数的更新命令才写入新基线。
+仓内维护者可用 `pnpm run baseline:scan`、`pnpm run baseline:diff` 和 `pnpm run baseline:audit` 查看来源、差异与部位覆盖。**只查看候选样本时运行 `pnpm run baseline:review --dry-run`**。候选图鉴保存在 `dist/baseline/candidate/`，核对结果见 `dist/baseline/update.md`。正式预览保持原样。
+
+确认采用冻结资料时才去掉 `--dry-run`。没有阻塞项时，`pnpm run baseline:review` 会写回 `native/source.json`、`native/data/` 下的清单和映射、`packages/ui/foundation-tokens.ts` 与 `dist/reference/` 下的开发索引。该操作与上文 `baseline:update` 更新的当前安装包适配基线分开。
 
 ## 许可证与第三方标注
 

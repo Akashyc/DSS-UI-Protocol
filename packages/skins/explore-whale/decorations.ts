@@ -41,13 +41,6 @@ export function decorations(p: typeof whaleProjection): SkinDecoration[] {
     { part: 'segment.indicator', css: selected },
     { part: 'tabs.indicator', css: `background:transparent;box-shadow:inset 0 -3px ${line}` },
     { part: 'sidebar.surface', css: 'position:relative' },
-    { part: 'composer.surface', css: 'isolation:isolate' },
-    {
-      part: 'composer.surface',
-      pseudo: 'before',
-      media: '(prefers-reduced-transparency:no-preference)',
-      css: 'inset:0;z-index:-1;border-radius:inherit;backdrop-filter:blur(18px) saturate(130%)'
-    },
     { part: 'sidebar.surface', state: 'collapsed', css: '--whale-side-transform:none' },
     { part: 'progress.fill', css: 'mask-image:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px)' }
   ]
@@ -55,8 +48,17 @@ export function decorations(p: typeof whaleProjection): SkinDecoration[] {
     result.push({ part, state: 'selected', css: selected })
   for (const part of ['button.surface', 'select.trigger', 'switch.track', 'checkbox.control', 'icon.button', 'input.surface', 'composer.surface'] as const)
     result.push({ part, state: 'focus', css: `outline:2px solid ${line};outline-offset:-2px` })
-  for (const part of ['dialog.surface', 'hover.surface', 'toast.surface'] as const)
-    result.push({ part, media: '(prefers-reduced-transparency:no-preference)', css: 'backdrop-filter:blur(18px) saturate(130%)' })
+  // 磨砂会改变固定定位后代的坐标原点，只让伪元素承载滤镜。
+  for (const part of ['composer.surface', 'dialog.surface', 'hover.surface', 'toast.surface'] as const)
+    result.push(
+      { part, css: 'isolation:isolate;backdrop-filter:none' },
+      {
+        part,
+        pseudo: 'before',
+        media: '(prefers-reduced-transparency:no-preference)',
+        css: 'inset:0;z-index:-1;border-radius:inherit;backdrop-filter:blur(18px) saturate(130%)'
+      }
+    )
   for (const part of ['input.surface', 'sidebar.surface', 'composer.surface', 'dialog.surface', 'hover.surface', 'menu.surface', 'toast.surface'] as const) {
     const inverted = part === 'toast.surface'
     const media = '(prefers-reduced-transparency:reduce)'
