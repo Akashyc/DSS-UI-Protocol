@@ -1,6 +1,6 @@
 # DSS·UI协议与皮肤库
 
-用一份皮肤定义生成 DeepSeek Harness（DSH）独立插件、双栏预览和组件库。先从[示例皮肤](packages/skins/my-skin/)调整一个基础按钮，模型设置的提交按钮会一起更新。要看 TypeScript 怎么画角钉和斜面，可以打开[探索鲸影](packages/skins/explore-whale/)。版本见[项目清单](package.json)和[更新日志](CHANGELOG.md)。
+用一份皮肤定义生成 DeepSeek Harness（DSH）独立插件、双栏预览和组件库。先从[示例皮肤](packages/skins/my-skin/)调整一个基础按钮，模型设置的提交按钮会一起更新。要看 TypeScript 怎么画角钉、文字开关和整窗斜面，可以打开[探索鲸影](packages/skins/explore-whale/)。版本见[项目清单](package.json)和[更新日志](CHANGELOG.md)。
 
 [准备环境](#准备环境) · [独立项目](#独立项目) · [双栏对照](#双栏对照) · [皮肤设置](#皮肤设置与自动保存) · [构建皮肤组件库](#构建皮肤组件库) · [使用组件库](#使用皮肤组件库) · [构建 DSH 皮肤插件](#构建-dsh-皮肤插件)
 
@@ -78,7 +78,7 @@ pnpm exec dss-ui build:plugin
 
 1. 保留 `skin.json` 的 `id`，独立维护作品版本。把旧 `plugin.ts` 和 `preview.ts` 的外观定义收进 `index.ts`，或用 `theme.json` 表达标准规则。2.0 发现旧入口会列出文件路径并停止，迁移完成后移走这两个文件。
 2. 把 `dsh/parts.json` 和手写选择器换成[公开部位](packages/ui/style-parts.ts)。主按钮用 `button.surface` 配合 `variant: 'primary'`，模型设置和普通提交共用基础规则。颜色计算可继续用 `resolveButtonColors`。旧的 `primaryButtonBindings`、`primaryButtonRules`、`createHostBindings` 和 `HostBindings` 已撤下。
-3. 自定义材质和角钉交给[部位装饰](#部位装饰)，设置交给 `settings` 和 `settingsView`。旧图鉴的演示内容无需移入作品。预览用真实原生组件，右栏试调只在本次页面生效。
+3. 自定义材质和角钉交给[部位装饰](#部位装饰)，整窗或动态效果可用[专属绘制](#typescript-专属绘制)。设置交给 `settings` 和 `settingsView`。旧图鉴的演示内容无需移入作品。预览用真实原生组件，右栏试调只在本次页面生效。
 4. 重新生成三类产物，查看 `dist/reports/<作品 ID>.md` 和双栏效果。在当前 DSH 验证后再发版。需要旧构建方式时，可继续使用[1.2.1 源码和历史发行](https://github.com/Akashyc/DSS-UI-Protocol/releases/tag/v1.2.1)。
 
 复制组件库的插件应同步 `ui/`、所用 `skins/<skin-id>/` 和需要的完整 `motion/` 目录，保留根目录下的 `package.json` 与 `LICENSE`。旧鲸影 `dsh/index.js` 由生成的 `host.js` 接替。已有偏好由消费方继续读写，使用 `createExploreWhaleSkin(accent)` 传递所选颜色。
@@ -137,7 +137,27 @@ export const skin = defineSkin({ rules: [{ part: 'button.surface', light: { radi
 ])
 ```
 
-装饰可按 `variant`、`state`、`scene`、`when` 和 `media` 限定。`css` 只写部位内的声明，选择器和官方类名留给适配层。用 `pseudo: 'after'` 单画背板时，协议让伪元素脱离布局并穿透指针。占位文字、复选框、弹窗遮罩、回合标记和滚动条等部位已有伪元素或由浏览器绘制，不能再附加 `pseudo`。磨砂与斜面应落在装饰背板上，避免改变原控件和内部浮层的定位、焦点和点击范围。参考[鲸影装饰](packages/skins/explore-whale/decorations.ts)。JSON 只接收标准规则。
+装饰可按 `variant`、`state`、`scene`、`when` 和 `media` 限定。`css` 只写部位内的声明，选择器和官方类名留给适配层。用 `pseudo: 'after'` 单画背板时，协议让伪元素脱离布局并穿透指针。占位文字、复选框、弹窗遮罩、回合标记和滚动条等部位已有伪元素或由浏览器绘制，不能再附加 `pseudo`。局部磨砂与斜面优先落在装饰背板上，避免改变原控件和内部浮层的定位、焦点和点击范围。参考[鲸影装饰](packages/skins/explore-whale/decorations.ts)。JSON 只接收标准规则。
+
+### TypeScript 专属绘制
+
+大部分作品只需规则和部位装饰。需要改写开关面板、让整窗内容随外框倾斜，或在宿主的选中项之间移动同一条线时，可给 `defineSkin` 传第三个参数。下面用语言选择器示范如何只在正确部位可用时绘制。
+
+```ts
+import { defineSkin } from 'dss-ui-protocol'
+
+export const skin = defineSkin({ rules: [] }, [], {
+  render(host) {
+    const language = host.selector(host.part('LanguageRow.selector'))
+    return { css: language ? `body ${language} { border-radius: 2px; }` : '' }
+  }
+})
+```
+
+- `render(host)` 在构建时执行一次依赖收集，预览和宿主会再次调用。保持纯函数，不在这里读取页面。用 `part` 向[官方部位表](packages/ui/dsh/modules.ts)声明依赖。每次执行都声明全部可能使用的部位，避免根据页面状态临时拼接部位名。
+- 单条选择器经 `selector` 处理，批量使用 `bindings`。检查返回值再写样式或查询节点。失配时跳过该分支，缺失排除条件时放弃整条受影响的规则。向宿主变量写值前用 `host.token('--dsw-…')` 核对。升级报告将这些依赖标作 `drawing`。
+- 返回的 `css` 由协议安装与撤回。可选的 `mount(body)` 在样式生效后执行，须返回清理函数，撤回本层注册的监听、标记和动画。遇到初始化异常先释放已取得的资源。整窗透视要处理视口定位的子浮层，不能改变原生焦点、交互和滚动。
+- 可选的 `colors(values)` 根据已校验的设置值返回配色样式。只拼接确定有效的颜色。参考[鲸影的绘制与撤销](packages/skins/explore-whale/drawing/window.ts)和[配色计算](packages/skins/explore-whale/material.ts)。专属绘制会执行作者代码，JSON 入口只接受声明式配置。
 
 ### 皮肤设置与自动保存
 
