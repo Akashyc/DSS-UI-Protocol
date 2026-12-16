@@ -22,6 +22,52 @@ export function classSelector(name: string) {
   return `.${name.replace(/^(-?)(\d)/u, '$1\\3$2 ')}`
 }
 
+// 属性、字符串和 :global 中的点号不代表这个模块的局部类。
+export const selectorTokens =
+  /\[(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\]"'])*\]|:global\((?:[^()]|\([^()]*\))*\)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\.(?!\d)(?:[\w-]|\\[\da-f]{1,6}(?:\r\n|[ \t\n\r\f])?)+|\\.|[^[(,)."'\\:]+|./gisu
+
+/** 按最外层逗号拆分。媒体条件、祖先、同级关系和状态都参与比较，忽略编译器生成的前缀和声明值。 */
+type Selectors = Iterable<{ selector: string; scope?: string }>
+function classProfiles(rules: Selectors) {
+  const profiles = new Map<string, { selector: string; branches: Set<string> } | null>()
+  for (const { selector, scope = '' } of rules) {
+    const members = new Set<Set<string>>()
+    let branch = ''
+    let depth = 0
+    for (const [text] of `${selector},`.matchAll(selectorTokens)) {
+      if (text === '(') depth++
+      if (text === ')') depth--
+      if (text === ',' && !depth) {
+        for (const member of members) member.add(scope + branch.trim())
+        members.clear()
+        branch = ''
+      } else if (text.startsWith('.') && text.length > 1) {
+        const key = text.slice(Math.max(1, text.lastIndexOf('_') + 1))
+        const entry = profiles.get(key)
+        if (entry === undefined) profiles.set(key, { selector: text, branches: new Set() })
+        else if (entry?.selector !== text) profiles.set(key, null)
+        const current = profiles.get(key)
+        if (current) members.add(current.branches)
+        branch += `.${key}`
+      } else branch += text
+    }
+  }
+  return profiles
+}
+
+/** 只认同一文件中唯一且结构一致的局部类。两边使用同一浏览器解析，避免 CSS 序列化差异。 */
+export function rematchClasses(expected: Selectors, actual: Selectors) {
+  const before = classProfiles(expected)
+  const after = classProfiles(actual)
+  return (key: string, value: string) => {
+    const original = before.get(key)
+    const current = after.get(key)
+    if (!original || !current || original.selector !== classSelector(value) || original.branches.size !== current.branches.size) return
+    for (const branch of original.branches) if (!current.branches.has(branch)) return
+    return current.selector
+  }
+}
+
 /** 原生按钮和模型编辑器各自确认身份。排除危险操作所需的类缺失时，仅停用对应实现。 */
 export function primaryButtonBindings(classes: {
   button: string

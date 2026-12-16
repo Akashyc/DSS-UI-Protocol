@@ -6,11 +6,12 @@ import { build } from 'esbuild'
 
 import { prepareSkinBundle } from './baseline/bundle.ts'
 import { outputDirectory } from './baseline/publish.ts'
+import { authorReport } from './baseline/report.ts'
 import { protocolRoot, resolveSkin, skinAssets, skinMetadata } from './skin-target.ts'
 
 const skin = await resolveSkin()
 const { id, directory, manifest } = skin
-const { hostEntry, define, adapter, settings, viewEntry } = await prepareSkinBundle(skin, 'plugin')
+const { hostEntry, define, adapter, settings, viewEntry, report } = await prepareSkinBundle(skin, 'plugin')
 const name = `dsh-skin-${id}`
 const output = new URL(`dist/plugins/${id}/`, skin.root)
 const external = ['react', 'react-dom', '@deepseek-ai/dsh-client-ui-*']
@@ -80,10 +81,11 @@ const files = {
     '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><path fill="#8796ae" d="m6 21 12 6 12-6v3l-12 6-12-6z"/><path fill="#607da8" d="m6 15 12-6 12 6-12 6z"/></svg>\n'
 }
 const assets = skinAssets(skin)
+const meta = skinMetadata(skin)
 const pkg = {
   name,
   version: manifest.version,
-  dss: skinMetadata(skin),
+  dss: { ...meta, ...(report && report.dsh.fingerprint !== meta.dsh.fingerprint && { verifiedHost: report.dsh }) },
   private: true,
   type: 'module',
   exports: { '.': './index.js', './client': './client.js', './locale/*.json': './locale/*.json', './icon': './icon.svg' },
@@ -95,4 +97,5 @@ await rm(output, { recursive: true, force: true })
 await mkdir(new URL('locale/', output), { recursive: true })
 if (assets) await cp(assets, new URL('assets/', output), { recursive: true })
 for (const [path, content] of Object.entries({ ...files, 'package.json': json(pkg) })) await writeFile(new URL(path, output), content)
+if (report) authorReport(skin, report)
 console.log(`已构建 ${name}：${fileURLToPath(output)}`)

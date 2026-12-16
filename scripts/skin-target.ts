@@ -15,15 +15,26 @@ const validId = (value: unknown): value is string =>
 
 type SkinManifest = { id: string; name: string; version: string; author: string; previewDirectory?: string }
 
+function inputError(file: URL, cause: unknown) {
+  return new Error(`${fileURLToPath(file)} · ${cause instanceof Error ? cause.message : '内容无效'}`, { cause })
+}
+
 async function readTarget(directory: URL, expected?: string) {
-  const manifest: SkinManifest = JSON.parse(await readFile(new URL('skin.json', directory), 'utf8'))
+  const file = new URL('skin.json', directory)
+  let manifest: SkinManifest
+  try {
+    manifest = JSON.parse(await readFile(file, 'utf8'))
+  } catch (error) {
+    if (error instanceof SyntaxError) throw inputError(file, error)
+    throw error
+  }
   if (!validId(manifest?.id) || (expected && manifest.id !== expected))
     throw new Error(`${fileURLToPath(directory)}skin.json 的 id 必须有效${expected ? '且与目录名相同' : ''}。`)
   const { id, previewDirectory = id } = manifest
   for (const key of ['name', 'version', 'author'] as const) {
     if (typeof manifest[key] !== 'string' || !manifest[key].trim()) throw new Error(`${id}/skin.json 的 ${key} 不能为空。`)
   }
-  if (!validId(previewDirectory) || previewDirectory === 'native') throw new Error(`无效的图鉴目录：${previewDirectory}`)
+  if (!validId(previewDirectory) || previewDirectory === 'native') throw new Error(`skin.json 的 previewDirectory 无效，收到 ${previewDirectory}`)
   return { id, directory, manifest }
 }
 
@@ -90,6 +101,17 @@ function isViewComponent(value: unknown) {
   return value.$$typeof === Symbol.for('react.memo') || value.$$typeof === Symbol.for('react.forward_ref')
 }
 
+/** 批量检查仅读 JSON。TypeScript 的依赖由选中该作品的构建提供。 */
+export function readTheme(directory: URL) {
+  const file = new URL('theme.json', directory)
+  try {
+    const theme = JSON.parse(readFileSync(file, 'utf8'))
+    return { definition: defineSkin(theme), theme }
+  } catch (error) {
+    throw inputError(file, error)
+  }
+}
+
 /** 代码入口决定是否读取配置。入口内部依赖缺失时保留原始错误，不回退到配置。 */
 export async function readSkinSource({ id, directory }: SkinTarget) {
   const entry = new URL('index.ts', directory)
@@ -104,20 +126,24 @@ export async function readSkinSource({ id, directory }: SkinTarget) {
         return next(specifier === 'dss-ui-protocol' ? sdk : specifier, context)
       }
     })
-    const module = await import(entry.href).finally(() => hooks.deregister())
-    const exportName = module.default == null ? 'skin' : 'default'
-    const definition = defineSkin(module[exportName])
-    const view = module.settingsView
-    if (view !== undefined) {
-      if (!definition.settings || !view || typeof view !== 'object' || !(view.Page || view.controls))
-        throw new TypeError(`${id} 的 settingsView 需要已声明的参数和 Page 或 controls`)
-      if (view.Page !== undefined && !isViewComponent(view.Page)) throw new TypeError(`${id} 的 Page 应为组件`)
-      for (const [key, component] of Object.entries(view.controls ?? {})) {
-        if (!Object.hasOwn(definition.settings, key) || !isViewComponent(component)) throw new TypeError(`${id} 的自定义设置控件 ${key} 无效`)
+    try {
+      const module = await import(entry.href).finally(() => hooks.deregister())
+      const exportName = module.default == null ? 'skin' : 'default'
+      const definition = defineSkin(module[exportName])
+      const view = module.settingsView
+      if (view !== undefined) {
+        if (!definition.settings || !view || typeof view !== 'object' || !(view.Page || view.controls))
+          throw new TypeError(`${id} 的 settingsView 需要已声明的参数和 Page 或 controls`)
+        if (view.Page !== undefined && !isViewComponent(view.Page)) throw new TypeError(`${id} 的 Page 应为组件`)
+        for (const [key, component] of Object.entries(view.controls ?? {})) {
+          if (!Object.hasOwn(definition.settings, key) || !isViewComponent(component)) throw new TypeError(`${id} 的自定义设置控件 ${key} 无效`)
+        }
       }
+      return { definition, exportName, viewEntry: view ? fileURLToPath(entry) : undefined }
+    } catch (error) {
+      throw inputError(entry, error)
     }
-    return { definition, exportName, viewEntry: view ? fileURLToPath(entry) : undefined }
   }
-  const theme = JSON.parse(await readFile(new URL('theme.json', directory), 'utf8'))
-  return { definition: defineSkin(theme), theme, viewEntry: undefined }
+  const { theme, definition } = readTheme(directory)
+  return { definition, theme, viewEntry: undefined }
 }

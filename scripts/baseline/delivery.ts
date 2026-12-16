@@ -32,7 +32,20 @@ export function ruleVersions(): { parserVersion: string; mappingVersion: string 
   if (import.meta.filename.endsWith('.js')) return JSON.parse(readFileSync(new URL('./rules.json', import.meta.url), 'utf8'))
   const parserVersion = parserDigest()
   const hash = createHash('sha256').update(parserVersion)
-  for (const file of ['../skin-target', 'skins', 'part-signature', 'css', '../../packages/ui/host-bindings', 'delivery']) {
+  for (const file of [
+    '../skin-target',
+    'skins',
+    'part-signature',
+    'css',
+    '../../packages/ui/host-bindings',
+    '../../packages/ui/dsh/catalog',
+    '../../packages/ui/dsh/modules',
+    '../../packages/ui/dsh/targets',
+    '../../packages/ui/component-surfaces',
+    '../../packages/ui/style-contract',
+    '../../packages/ui/style-parts',
+    'delivery'
+  ]) {
     hash.update(file).update(readFileSync(new URL(`./${file}.ts`, import.meta.url)))
   }
   return { parserVersion, mappingVersion: hash.digest('hex') }
@@ -44,8 +57,8 @@ export function readOutputs(root: URL) {
   return readInputs(root, Object.values(paths))
 }
 
-export function projectSkins(root: URL) {
-  return readSkinInputs(pathToFileURL(join(fileURLToPath(root), 'packages', 'skins')))
+export function projectSkins(root: URL, mappingVersion: string) {
+  return readSkinInputs(pathToFileURL(join(fileURLToPath(root), 'packages', 'skins')), mappingVersion)
 }
 
 /** 显示每个失败目标及撤下的范围，状态和组合条件仍由皮肤维护。 */
@@ -69,6 +82,10 @@ export function summary(build: Build, packages: number, inputs: Inputs, report: 
   ]
   for (const [index, skin] of report.skins.entries()) {
     const { mapping, unavailable } = skin
+    if ('pending' in inputs[index]) {
+      lines.push('', `## ${inputs[index].name}（${mapping.skinId}）`, '', `TypeScript 依赖待核对，请先运行 pnpm run build:plugin ${mapping.skinId}。`)
+      continue
+    }
     const parts = Object.values(mapping.parts)
     lines.push(
       '',
@@ -93,7 +110,7 @@ export function makeManifest(versions: Versions, report: Mappings, native: Buffe
   }
 }
 
-function verifiedNative(files: ReturnType<typeof readOutputs>) {
+export function verifiedNative(files: ReturnType<typeof readOutputs>) {
   const manifestBytes = files.get(paths.manifest)
   const native = files.get(paths.native)
   if (!manifestBytes || !native) return
@@ -137,7 +154,7 @@ export function verifiedDelivery(files: ReturnType<typeof readOutputs>) {
       if (mapping.fingerprint !== fingerprint || mapping.skinVersion !== skin.skinVersion || !Array.isArray(unavailable)) return
       createHostBindings(mapping, skin.id)
     }
-    return { manifest, report, hostDigests }
+    return { manifest, report, hostDigests, baseline: native.baseline }
   } catch {
     return
   }

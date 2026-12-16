@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import { build, type Metafile } from 'esbuild'
 
-import { skinModules } from '../packages/ui/dsh/catalog.ts'
+import { skinRequirements } from '../packages/ui/dsh/catalog.ts'
 import type { SkinDefinition } from '../packages/ui/index.ts'
 import { outputDirectory } from './baseline/publish.ts'
 import { escapeHtml } from './preview/markup.ts'
@@ -37,7 +37,7 @@ async function notices(metafile: Metafile) {
 export async function buildNativePreview(skin?: SkinTarget & { definition: SkinDefinition; viewEntry?: string }) {
   const name = skin?.manifest.name ?? '原生组件'
   const directory = skin?.manifest.previewDirectory ?? skin?.id ?? 'native'
-  const sheets = skin ? Object.entries(skinModules({ ...skin.definition, motion: skin.definition.motion ?? { preset: 'instant' } })) : []
+  const sheets = skin ? Object.entries(skinRequirements({ ...skin.definition, motion: skin.definition.motion ?? { preset: 'instant' } }).modules) : []
   const imports = sheets.map(([name, ref]) => `import css_${name} from ${JSON.stringify(`${ref.package}/${ref.file}`)}`).join('\n')
   const bindings = sheets.map(([name]) => `${name}:css_${name}`).join(',')
   const settings = skin?.definition.settings

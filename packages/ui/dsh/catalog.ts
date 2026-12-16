@@ -12,8 +12,7 @@ const exclusions = [
   'PluginManagerPage.danger',
   'ModelsSection.dangerButton',
   'ApprovalPanel.reject',
-  'PluginManagerPage.addPrimary',
-  'PluginManagerPage.addMore'
+  'PluginManagerPage.addGroup'
 ]
 
 function rulesFor([, part, , states, variant]: Target, rules: SurfaceStyle[], global: SkinDefinition['global']) {
@@ -52,31 +51,31 @@ function motionPart(part: StylePart) {
   return Object.hasOwn(motionParts, part) ? motionParts[part as keyof typeof motionParts] : undefined
 }
 
-/** 预览只引入本次用到的官方样式。构建插件时对相同模块核对宿主签名。 */
-export function skinModules(skin: SkinDefinition) {
-  const used = new Set<Module>()
-  const rules = surfaceStyles(skin)
-  for (const target of targets) {
-    const [name] = target
-    if (name === 'Preview') continue
-    const active = rulesFor(target, rules, skin.global)
-    if (!active.length && !(skin.motion && motionPart(target[1]))) continue
-    used.add(name)
-    if (name === 'Button') for (const part of exclusions) used.add(part.split('.')[0] as Module)
-    if (active.some((rule) => rule.scene === 'dialog.actions')) used.add('Modal')
+/** 用相同的渲染路径收集依赖。预览编译模块，升级检查只核对实际使用的局部类和变量。 */
+export function skinRequirements(skin: SkinDefinition) {
+  const requested: Record<string, { package: string; file: string; parts: Record<string, string> }> = {}
+  const uses: Record<string, string[]> = {}
+  function use(id: string, part: string) {
+    const list = (uses[id] ??= [])
+    if (!list.includes(part)) list.push(part)
   }
-  if (skin.motion) {
-    used.add('AppFrame')
-    used.add('AnimatedRows')
+  const parts: Record<string, string> = {}
+  for (const [name, sheet] of Object.entries(modules)) {
+    for (const key of Object.keys(sheet.parts)) parts[`${name}.${key}`] = key
   }
-  return Object.fromEntries([...used].map((name) => [name, modules[name]]))
+  const { sheets } = prepareStyles(skin, { parts, tokens: Object.values(themeColors) }, false, use)
+  for (const { name, owner, file, classes } of sheets) {
+    const signatures = modules[name as Module].parts as Record<string, string>
+    requested[name] = { package: owner, file, parts: Object.fromEntries(classes.map(({ key }) => [key, signatures[key]])) }
+  }
+  return { modules: requested, tokens: Object.keys(uses).filter((key) => key.startsWith('--')), together: [] as string[][], uses }
 }
 
 type Sheet = { name: string; owner: string; file: string; classes: { key: string; value: string; exclusion: boolean }[] }
 type Style = { requires: string[]; css: string; withoutDialog?: string }
 
 /** 选择器只来自公共适配表。一个目标缺少条件时停用该目标，其他模块仍可工作。 */
-export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, 'parts' | 'tokens'>, preview = false) {
+export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, 'parts' | 'tokens'>, preview = false, use?: (id: string, part: string) => void) {
   const overrides: Record<string, { light: string; dark: string }> = {}
   const styles: Style[] = []
   for (const key of ['foreground', 'background'] as const) {
@@ -84,6 +83,7 @@ export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, '
     const dark = skin.global?.dark?.[key]
     const token = themeColors[key]
     if (!mapping.tokens.includes(token)) continue
+    if (light || dark) use?.(token, `global.${key}`)
     if (!preview && light && dark) overrides[token] = { light, dark }
     else
       for (const when of ['light', 'dark'] as const) {
@@ -95,9 +95,10 @@ export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, '
   const rules = surfaceStyles(skin)
   const sheets = new Map<string, Sheet>()
   const bindings: MotionBinding[] = []
-  function requireSheet(ids: Set<string>) {
+  function requireSheet(ids: Set<string>, part: string) {
     if (preview) return
     for (const id of ids) {
+      use?.(id, part)
       const [alias, key] = id.split('.')
       const ref = modules[alias as Module]
       let sheet = sheets.get(alias)
@@ -126,7 +127,7 @@ export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, '
       const selector = resolveSelector(name, requires, template)
       if ([...requires].some((id) => !isHostClass(mapping.parts[id]))) continue
       bindings.push({ slot, selector, requires: [...requires] })
-      requireSheet(requires)
+      requireSheet(requires, `motion.${slot}`)
     }
   }
   for (const target of targets) {
@@ -139,20 +140,31 @@ export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, '
     const resolve = (text: string) => resolveSelector(name, requires, text)
     let selector = resolve(template)
     if (name === 'Button') {
-      const exclude = [...exclusions.map((id) => local(requires, id)), '[class~="danger"]', '[aria-pressed]', '[role]:not([role="button"])']
+      // 组合按钮整体由外框排除，某一段失配不能撤下其他页面的普通按钮。
+      const exclude = [
+        ...exclusions.map((id) => (id === 'PluginManagerPage.addGroup' ? `${local(requires, id)}[role="group"] *` : local(requires, id))),
+        '[class~="danger"]',
+        '[aria-pressed]',
+        '[role]:not([role="button"])'
+      ]
       if (part !== 'select.trigger') exclude.push('[aria-haspopup="menu"]')
       selector = selector.replace('button.', `button:not(${exclude.join(',')}).`)
     }
     if (slot && [...requires].every((id) => isHostClass(mapping.parts[id]))) {
       bindings.push({ slot, selector, requires: [...requires] })
-      requireSheet(requires)
+      requireSheet(requires, part)
     }
     if (!active.length) continue
     const conditions: Record<string, string> = {
       composer: ':is([data-composer-card] *)',
-      toolbar: name === 'Browser' ? resolve(':is(form.toolbar *)') : ':is([role="toolbar"] *,[data-plugin-toolbar] *)'
+      toolbar:
+        name === 'Browser' && active.some((rule) => rule.scene === 'toolbar')
+          ? resolve(':is(form.toolbar *)')
+          : ':is([role="toolbar"] *,[data-plugin-toolbar] *)'
     }
-    for (const [key, state] of Object.entries(states ?? {})) conditions[key] = resolve(state)
+    for (const [key, state] of Object.entries(states ?? {})) {
+      if (key === 'disabled' || key === 'invalid' || key === 'focus' || active.some((rule) => rule.state === key)) conditions[key] = resolve(state)
+    }
     if ([...requires].some((id) => !isHostClass(mapping.parts[id]))) continue
     if (part === 'scroll.track') selector += '::-webkit-scrollbar-track'
     // 同一部位有时由控件自身绘制。例如官方描边按钮用内阴影，原生进度条由浏览器着色。
@@ -183,8 +195,9 @@ export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, '
     const withoutDialog = dialog && !preview ? render(normal) : undefined
     if (!css && !withoutDialog) continue
     styles.push({ requires: [...requires], css, withoutDialog })
+    if (use) for (const token of css.match(/--dsw-[\w-]+(?=:)/gu) ?? []) use(token, part)
     if (dialog) requires.add('Modal.footer')
-    requireSheet(requires)
+    requireSheet(requires, part)
   }
   return { styles, sheets: [...sheets.values()], overrides, ...(skin.motion && { motion: skin.motion, bindings }) }
 }

@@ -1,21 +1,18 @@
 import { createHash } from 'node:crypto'
 
+import { selectorTokens } from '../../packages/ui/host-bindings.ts'
 import { selectorClasses, type StyleRule } from './css.ts'
 import type { nativeBaseline } from './native.ts'
 
 type HostPackage = ReturnType<typeof nativeBaseline>['packages'][number]
 type Sheet = HostPackage['modules'][number]
 
-// 与 CSS 提取器相同，属性、字符串和全局选择器中的点号不表示当前模块的局部类。
-const tokens =
-  /\[(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\]"'])*\]|:global\((?:[^()]|\([^()]*\))*\)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\.(?!\d)(?:[\w-]|\\[\da-f]{1,6}(?:\r\n|[ \t\n\r\f])?)+|\\.|[^[(,)."'\\:]+|./gisu
-
 /** 一行可能合并多个无关选择器。只在最外层逗号处分支，保留函数、前后关系和整组媒体条件。 */
 function indexRule(rule: StyleRule, evidence: Map<string, Set<string>>, compiled?: Map<string, string | null>) {
   const locals = new Set<string>()
   let depth = 0
   let branch = ''
-  for (const [text] of `${rule.selector},`.matchAll(tokens)) {
+  for (const [text] of `${rule.selector},`.matchAll(selectorTokens)) {
     if (text === '(') depth++
     if (text === ')') depth--
     if (text === ',' && depth === 0) {

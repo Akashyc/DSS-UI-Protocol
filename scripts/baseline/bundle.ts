@@ -3,46 +3,93 @@ import { lstatSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { skinModules, prepareStyles, themeColors } from '../../packages/ui/dsh/catalog.ts'
-import { protocolRoot, readSkinSource, skinMetadata, type SkinTarget } from '../skin-target.ts'
-import { paths, readDelivery } from './delivery.ts'
+import { prepareStyles, skinRequirements } from '../../packages/ui/dsh/catalog.ts'
+import { protocolRoot, readSkinSource, type SkinTarget } from '../skin-target.ts'
+import { planExtraction } from './cache.ts'
+import { selectorClasses } from './css.ts'
+import { paths, readDelivery, ruleVersions, verifiedNative } from './delivery.ts'
 import { nativeBaseline, scanNative } from './native.ts'
-import { outputDirectory } from './publish.ts'
-import { prepareSkins } from './skins.ts'
+import { outputDirectory, readInputs } from './publish.ts'
+import { authorReport } from './report.ts'
+import { prepareSkins, readSkin } from './skins.ts'
 
 const buildKey = (digests: string[]) => createHash('sha256').update(digests.join('')).digest('hex')
 
 /** 与预览读取同一个定义。只解析本次需要的官方包，不要求作者先生成旧图鉴或整批交付文件。 */
 async function prepareAdapter(skin: SkinTarget) {
-  const { definition, viewEntry } = await readSkinSource(skin)
-  const needs = { modules: skinModules(definition), tokens: Object.values(themeColors), together: [] }
+  const { definition, viewEntry, exportName } = await readSkinSource(skin).catch((error) => {
+    authorReport(skin, { error: error.message })
+    throw error
+  })
+  const needs = skinRequirements(definition)
   const owners = new Set(Object.values(needs.modules).map((sheet) => sheet.package))
-  owners.add('@deepseek-ai/dsh-client-ui-theme')
+  const theme = '@deepseek-ai/dsh-client-ui-theme'
+  owners.add(theme)
   const { scan, verified } = scanNative()
-  if (scan.build.fingerprint !== skinMetadata(skin).dsh.fingerprint) throw new Error('安装包与本版协议的目标 DSH 构建不符，请核对协议版本。')
-  const packages = scan.packages.filter((pkg) => owners.has(pkg.name))
+  const target = { ...scan, packages: scan.packages.filter((pkg) => owners.has(pkg.name)) }
+  outputDirectory(skin.root, 'dist/baseline', false)
+  const cache = readInputs(skin.root, [paths.cache]).get(paths.cache)
+  // 安装的 CLI 没有源码解析缓存。源码仓沿用 baseline:update 对每个包的独立校验。
+  const plan = cache && import.meta.filename.endsWith('.ts') ? planExtraction(target, cache, undefined) : undefined
   const { assembleHost, extractPackage } = await import('./extract.ts')
   const baseline = nativeBaseline(
     assembleHost(
-      { ...scan, packages },
-      packages.map((pkg) => extractPackage(pkg, verified))
+      target,
+      target.packages.map((pkg, index) => plan?.items[index].cached?.result ?? extractPackage(pkg, verified))
     )
   )
   const skinVersion = createHash('sha256')
     .update(JSON.stringify([skin.manifest, definition]))
     .digest('hex')
-  const [{ mapping, unavailable }] = prepareSkins(baseline, [{ id: skin.id, name: skin.manifest.name, skinVersion, needs }]).skins
-  for (const { part, reason } of unavailable) console.warn(`${part} 沿用原生样式：${reason}`)
+  const input = { id: skin.id, name: skin.manifest.name, skinVersion, needs }
+  const index =
+    exportName && skin.root.href === protocolRoot.href
+      ? { skinVersion: readSkin(skin, needs).skinVersion, mappingVersion: ruleVersions().mappingVersion, ...needs }
+      : undefined
+  const [result] = prepareSkins(baseline, [input]).skins
+  const { mapping } = result
+  const notes: string[] = []
+  if (plan?.parsed.length) {
+    const previous = verifiedNative(readInputs(skin.root, [paths.manifest, paths.native]))
+    if (previous && previous.manifest.fingerprint !== mapping.fingerprint) {
+      const { skinChanges } = await import('./diff.ts')
+      const [prior] = prepareSkins(previous.baseline, [input]).skins
+      notes.push(...skinChanges(needs, prior.mapping, mapping, previous.baseline, baseline))
+    }
+  }
+  const styles = prepareStyles(definition, mapping)
+  const sheets = styles.sheets.map((sheet) => {
+    const source = baseline.packages.find((pkg) => pkg.name === sheet.owner)?.modules.find((mod) => mod.file === sheet.file)
+    const names = new Set(sheet.classes.map((item) => item.value))
+    // 只带用于核对结构的选择器，不复制 DSH 声明、资源或其他控件。
+    const reference = (source?.compiledRules ?? [])
+      .filter((rule) => [...selectorClasses([rule])].some((name) => names.has(name)))
+      .map(({ selector, atRules }) => atRules.reduceRight((css, at) => `${at}{${css}}`, `${selector}{}`))
+      .join('')
+    return { ...sheet, reference }
+  })
+  const variables = mapping.tokens.map((name) => {
+    const token = baseline.theme!.tokens.find((t) => t.name === name)!
+    const { file } = token.light!
+    const selectors = [...new Set([token.light!.selector, token.dark!.selector])]
+    return { name: 'theme', owner: theme, file, classes: [], tokens: [{ name, selectors }] }
+  })
   const hostKey = buildKey(scan.metadata.map((file) => file.sha256))
-  return { adapter: { hostKey, ...prepareStyles(definition, mapping) }, settings: definition.settings, viewEntry }
+  const adapter = { hostKey, ...styles, sheets: [...sheets, ...variables] }
+  const { version, commit, fingerprint } = scan.build
+  const total = target.packages.length
+  const parsed = plan?.parsed.length ?? total
+  const dsh = { version, commit, fingerprint }
+  console.log(`DSH ${version} · 核对 ${total} 个包（重算 ${parsed}，复用 ${total - parsed}）`)
+  return { adapter, settings: definition.settings, viewEntry, dsh, result, needs, index, notes }
 }
 
 export async function prepareSkinBundle(skin: SkinTarget, target: 'library' | 'plugin' = 'library') {
   const { root } = skin
   const hostEntry = join(fileURLToPath(protocolRoot), 'packages/ui/dsh/host.ts')
   if (target === 'plugin' && !lstatSync(new URL('plugin.ts', skin.directory), { throwIfNoEntry: false })) {
-    const { adapter, settings, viewEntry } = await prepareAdapter(skin)
-    return { hostEntry, adapter, settings, viewEntry }
+    const { adapter, settings, viewEntry, ...report } = await prepareAdapter(skin)
+    return { hostEntry, adapter, settings, viewEntry, report }
   }
 
   // 已有自定义入口的作品继续使用原来的交付校验。

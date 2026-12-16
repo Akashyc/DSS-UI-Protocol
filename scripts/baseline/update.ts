@@ -14,6 +14,7 @@ import {
   summary,
   verifiedDelivery
 } from './delivery.ts'
+import { skinChanges } from './diff.ts'
 import { prepareNative, scanNative } from './native.ts'
 import { changes, publish } from './publish.ts'
 import { prepareSkins } from './skins.ts'
@@ -21,15 +22,24 @@ import { prepareSkins } from './skins.ts'
 type Report = ReturnType<typeof prepareSkins>
 type Skins = Awaited<ReturnType<typeof projectSkins>>
 
-function progress(inputs: Skins, report: Report, previous?: Report) {
+function progress(inputs: Skins, report: Report, baseline: ReturnType<typeof prepareNative>['baseline'], previous: ReturnType<typeof verifiedDelivery>) {
   return report.skins.flatMap((skin, index) => {
     const { mapping, unavailable } = skin
-    const prior = previous?.skins.find((item) => item.mapping.skinId === mapping.skinId)?.mapping
+    const old = previous?.report.skins.find((item) => item.mapping.skinId === mapping.skinId)
+    const prior = old?.mapping
     const active = Object.entries(mapping.parts).filter(([, value]) => value !== null)
     const reused = active.filter(([part, value]) => prior?.parts[part] === value).length
-    const name = inputs[index].name
+    const input = inputs[index]
+    const name = `${input.name}（${input.id}）`
+    if ('pending' in input) return [`${name} · TypeScript 依赖待核对，请先运行 pnpm run build:plugin ${input.id}`]
+    let impact: string[] = []
+    if (previous && prior && previous.manifest.fingerprint !== mapping.fingerprint) {
+      impact = skinChanges(input.needs, prior, mapping, previous.baseline, baseline)
+      if (!impact.length && JSON.stringify(old.unavailable) === JSON.stringify(unavailable)) return [`${name} · 使用的变量和部位无变化，无需重建`]
+    }
     return [
       `${name} · 更新 ${active.length - reused} 个部位 · 沿用 ${reused} 个部位 · ${mapping.tokens.length} 个主题变量 · 局部回退 ${unavailable.length} 项`,
+      ...impact,
       ...fallbacks(skin)
     ]
   })
@@ -54,9 +64,9 @@ export async function updateBaseline(root: URL, input: string | undefined, dryRu
     const { build, totals } = host.scan
     finish('核验')
     step = '读取皮肤声明'
-    const inputs = await projectSkins(root)
-    step = '核对交付文件'
     const versions = ruleVersions()
+    const inputs = await projectSkins(root, versions.mappingVersion)
+    step = '核对交付文件'
     const files = readOutputs(root)
     const previous = verifiedDelivery(files)
     const sameBuild = previous && matchesBuild(previous.manifest, build.fingerprint, versions)
@@ -65,7 +75,8 @@ export async function updateBaseline(root: URL, input: string | undefined, dryRu
     const common = { build, packages: totals.packages, skins: inputs.length, dryRun, timings }
     if (sameBuild && matchesSkins(previous.manifest, inputs) && matchesCache(previous.manifest, cache)) {
       finish('核对基线与皮肤')
-      return { ...common, status: 'unchanged', parsed: 0, changed: [], details: [] }
+      const details = inputs.filter((input) => 'pending' in input).map(({ id }) => `${id} · TypeScript 依赖待核对，请先运行 pnpm run build:plugin ${id}`)
+      return { ...common, status: 'unchanged', parsed: 0, changed: [], details }
     }
     finish('核对输入')
     step = '解析原生基线'
@@ -76,7 +87,7 @@ export async function updateBaseline(root: URL, input: string | undefined, dryRu
     const report = prepareSkins(result.baseline, inputs, reusable)
     const skins = json(report)
     const brief = summary(build, totals.packages, inputs, report, versions.mappingVersion)
-    const details = progress(inputs, report, previous?.report)
+    const details = progress(inputs, report, result.baseline, previous)
     finish('适配')
     step = '校验交付数据'
     const manifest = makeManifest(versions, report, result.output, result.cache, skins, brief)

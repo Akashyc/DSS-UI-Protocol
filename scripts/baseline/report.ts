@@ -1,8 +1,12 @@
+import type { skinRequirements } from '../../packages/ui/dsh/catalog.ts'
+import { skinMetadata, type SkinTarget } from '../skin-target.ts'
 import { compareTokens, hostModules, type Extraction, type Frozen } from './catalog.ts'
 import { compatibility } from './compatibility.ts'
 import { compareControls } from './controls.ts'
 import type { SourceEvidence } from './evidence.ts'
 import { compareModules } from './parts.ts'
+import { changes, publish } from './publish.ts'
+import type { prepareSkins } from './skins.ts'
 
 /** 每条记录只计入一个主状态。样式细节可同时含多项变化，不与控件和标本混计。 */
 function counts(rows: readonly { status: string }[]) {
@@ -149,4 +153,54 @@ export function summary(report: Report) {
     '同目录 diff.json 保留逐项状态、原始来源、卡片与标本引用、插件调用证据和缺口。新增只表示冻结清单未收录。'
   ]
   return `${rows.join('\n')}\n`
+}
+
+type Check = {
+  dsh: Pick<Extraction['build'], 'version' | 'commit' | 'fingerprint'>
+  result: ReturnType<typeof prepareSkins>['skins'][number]
+  needs: ReturnType<typeof skinRequirements>
+  index?: object
+  notes: string[]
+}
+
+/** 作者报告只写入选中作品的开发目录。失败时替换旧结论，保留上一次可用的交付物。 */
+export function authorReport(skin: SkinTarget, check: Check | { error: string }) {
+  const { id, version, protocolVersion, dsh } = skinMetadata(skin)
+  const target = 'error' in check ? dsh : check.dsh
+  const lines = [
+    `# ${id} · 适配报告`,
+    '',
+    `皮肤 ${version} · UI 协议 ${protocolVersion} · 目标 DSH ${target.version}（${target.commit?.slice(0, 12)}）`,
+    '',
+    `构建指纹 ${target.fingerprint}`,
+    ...(target.fingerprint === dsh.fingerprint
+      ? []
+      : ['', `预览和组件库使用工具锁定的 DSH ${dsh.version}（${dsh.commit.slice(0, 12)}）。插件已按上述安装包核对。`]),
+    ''
+  ]
+  const files = new Map<string, Buffer>()
+  if ('error' in check) {
+    lines.push('**请修正配置后重新构建。** 本次未生成插件，也未核对安装包。', '', ...check.error.split('\n').map((line) => `    ${line}`))
+  } else {
+    const { mapping, unavailable } = check.result
+    const parts = Object.values(mapping.parts)
+    const counts = []
+    if (parts.length) counts.push(`${parts.filter(Boolean).length}/${parts.length} 个部位`)
+    if (check.needs.tokens.length) counts.push(`${mapping.tokens.length}/${check.needs.tokens.length} 个主题变量`)
+    lines.push(`**可以发布。** ${counts.length ? `已匹配 ${counts.join('、')}` : '未声明需要核对的宿主部位或变量'}。`)
+    if (check.notes.length) lines.push('', ...check.notes.map((note) => `- ${note}`))
+    if (unavailable.length) {
+      lines.push('', '| 皮肤规则 | 宿主部位或变量 | 原因 | 回退外观 |', '| --- | --- | --- | --- |')
+      for (const { part, reason } of unavailable) {
+        const fallback = part.startsWith('--') ? '该变量沿用原生值' : '该部位沿用原生外观，保留公共配色'
+        lines.push(`| ${check.needs.uses[part]?.join('、') ?? part} | ${part} | ${reason} | ${fallback} |`)
+      }
+      lines.push('', '公共适配层负责修正识别规则。修正后只重建用到这些部位或变量的皮肤。')
+    }
+    lines.push('', '以上结果来自安装包。请在宿主中核对实际外观，已识别部位的边框、材质或动效若有偏差，由作者调整该款皮肤。')
+    if (check.index) files.set(`${id}.json`, Buffer.from(`${JSON.stringify(check.index)}\n`))
+  }
+  files.set(`${id}.md`, Buffer.from(`${lines.join('\n')}\n`))
+  publish(changes(skin.root, files, 'dist/reports/'))
+  console.log(`作者报告 dist/reports/${id}.md`)
 }

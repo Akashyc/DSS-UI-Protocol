@@ -3,8 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { skinRequirements } from '../../packages/ui/dsh/catalog.ts'
 import { createHostBindings, isHostClass, type HostMapping } from '../../packages/ui/index.ts'
-import { listSkins } from '../skin-target.ts'
+import { listSkins, readTheme } from '../skin-target.ts'
 import type { nativeBaseline } from './native.ts'
 import { createPartSignature } from './part-signature.ts'
 import { changes, outputDirectory, publish, readInputs } from './publish.ts'
@@ -12,7 +13,7 @@ import { changes, outputDirectory, publish, readInputs } from './publish.ts'
 type Baseline = ReturnType<typeof nativeBaseline>
 type Skin = Awaited<ReturnType<typeof listSkins>>[number]
 type ModuleRef = { package: string; file: string; parts: Record<string, string> }
-type Requirements = { modules: Record<string, ModuleRef>; tokens: string[]; together: string[][] }
+type Requirements = { modules: Record<string, ModuleRef>; tokens: string[]; together: string[][]; uses?: Record<string, string[]> }
 type Failure = { part: string; reason: string; package?: string; file?: string }
 type SkinReport = { schemaVersion: 1; fingerprint: string; skins: { mapping: HostMapping; unavailable: Failure[] }[] }
 
@@ -55,17 +56,19 @@ function requirements(bytes: Buffer, id: string): Requirements {
 }
 
 /** 皮肤版本覆盖清单、选择器、交互和设计规则，忽略与绑定无关的图片等资源。 */
-export function readSkin(skin: Skin) {
+export function readSkin(skin: Skin, selected?: Requirements, mappingVersion?: string) {
   const root = fileURLToPath(skin.directory)
   const hash = createHash('sha256')
   let parts: Buffer | undefined
   let hasHost = false
+  let code = false
   function visit(prefix: string) {
     const dir = join(root, prefix)
     for (const item of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       if (!prefix && ['dist', 'node_modules', '.git'].includes(item.name)) continue
       const name = prefix + item.name
       if (name === 'dsh') hasHost = true
+      if (name === 'index.ts') code = true
       if (item.isDirectory()) visit(`${name}/`)
       else if (!item.isFile()) throw new Error(`皮肤 ${skin.id} 含非普通文件 ${name}`)
       else if (/\.(?:tsx?|json|css)$/u.test(name)) {
@@ -77,13 +80,34 @@ export function readSkin(skin: Skin) {
   }
   visit('')
   if (hasHost && !parts) throw new Error(`皮肤 ${skin.id} 缺少 dsh/parts.json`)
-  const needs: Requirements = parts ? requirements(parts, skin.id) : { modules: {}, tokens: [], together: [] }
-  return { id: skin.id, name: skin.manifest.name, skinVersion: hash.digest('hex'), needs }
+  const skinVersion = hash.digest('hex')
+  const base = { id: skin.id, name: skin.manifest.name, skinVersion }
+  if (parts) return { ...base, needs: requirements(parts, skin.id) }
+  if (selected) return { ...base, needs: selected }
+  if (!code) return { ...base, needs: skinRequirements(readTheme(skin.directory).definition) }
+
+  // 整批扫描不执行作品代码，只使用这份源码上次独立构建时导出的声明。
+  const project = new URL('../../../', skin.directory)
+  const path = `dist/reports/${skin.id}.json`
+  outputDirectory(project, 'dist/reports', false)
+  const bytes = readInputs(project, [path]).get(path)
+  if (bytes) {
+    try {
+      const index = JSON.parse(bytes.toString('utf8'))
+      if (index?.skinVersion === skinVersion && (!mappingVersion || index.mappingVersion === mappingVersion)) {
+        const needs = requirements(bytes, skin.id)
+        return { ...base, needs, skinVersion: createHash('sha256').update(bytes).digest('hex') }
+      }
+    } catch {
+      // 残缺的索引只影响这款作品，不能据此判为没有依赖。
+    }
+  }
+  return { ...base, pending: true, needs: { modules: {}, tokens: [], together: [] } as Requirements }
 }
 
 /** 按作品 ID 排序，每次都核对清单、声明与规则内容。 */
-export async function readSkinInputs(directory?: URL) {
-  return (await listSkins(directory)).map(readSkin)
+export async function readSkinInputs(directory?: URL, mappingVersion?: string) {
+  return (await listSkins(directory)).map((skin) => readSkin(skin, undefined, mappingVersion))
 }
 
 /** 同名项记作歧义，不能让后读到的条目覆盖在先的条目。 */
