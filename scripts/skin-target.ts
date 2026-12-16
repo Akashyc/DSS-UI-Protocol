@@ -105,7 +105,8 @@ export async function readSkinSource({ id, directory }: SkinTarget) {
       }
     })
     const module = await import(entry.href).finally(() => hooks.deregister())
-    const definition = defineSkin(module.default ?? module.skin)
+    const exportName = module.default == null ? 'skin' : 'default'
+    const definition = defineSkin(module[exportName])
     const view = module.settingsView
     if (view !== undefined) {
       if (!definition.settings || !view || typeof view !== 'object' || !(view.Page || view.controls))
@@ -115,7 +116,7 @@ export async function readSkinSource({ id, directory }: SkinTarget) {
         if (!Object.hasOwn(definition.settings, key) || !isViewComponent(component)) throw new TypeError(`${id} 的自定义设置控件 ${key} 无效`)
       }
     }
-    return { definition, viewEntry: view ? fileURLToPath(entry) : undefined }
+    return { definition, exportName, viewEntry: view ? fileURLToPath(entry) : undefined }
   }
   const theme = JSON.parse(await readFile(new URL('theme.json', directory), 'utf8'))
   return { definition: defineSkin(theme), theme, viewEntry: undefined }

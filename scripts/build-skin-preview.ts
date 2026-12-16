@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { build } from 'esbuild'
 
+import { outputDirectory, readInputs } from './baseline/publish.ts'
 import { motionNotices } from './build-motion.ts'
 import { buildNativePreview } from './build-native-preview.ts'
 import type { SkinPreviewModule } from './preview/gallery-types.ts'
@@ -15,11 +16,21 @@ export async function buildSkinPreview(target?: Awaited<ReturnType<typeof resolv
   const skin = target ?? (await resolveSkin())
   const { id, directory, manifest } = skin
   const previewDirectory = manifest.previewDirectory ?? id
-  if (!existsSync(new URL('preview.ts', directory))) {
+  const legacy = existsSync(new URL('preview.ts', directory))
+  const output = new URL(`dist/preview/${previewDirectory}/`, skin.root)
+  outputDirectory(skin.root, `dist/preview/${previewDirectory}`, false)
+  // 只核对本次要写入的目录。早期图鉴没有作品标记，用标本清单与单页预览区分。
+  const files = readInputs(output, ['skin.json', 'index.html'])
+  const record = files.get('skin.json')
+  const page = files.get('index.html')?.toString('utf8', 0, 4096)
+  const meta = page?.match(/<meta name="dss-skin" content="([^"]+)">/u)?.[1]
+  const owner = record ? JSON.parse(record.toString('utf8')).id : meta && JSON.parse(meta.replaceAll('&quot;', '"')).id
+  if (owner ? owner !== id : page && legacy !== existsSync(new URL('specimens.json', output)))
+    throw new Error(`预览目录 ${previewDirectory} 已属于其他作品，请更换预览目录。`)
+  if (!legacy) {
     return buildNativePreview({ ...skin, ...(await readSkinSource(skin)) })
   }
   const gallery = prepareGallery()
-  const output = new URL(`dist/preview/${previewDirectory}/`, skin.root)
   const dist = new URL('dist/', skin.root)
   await mkdir(dist, { recursive: true })
   const scratch = await mkdtemp(fileURLToPath(new URL('.gallery-', dist)))

@@ -23,22 +23,8 @@ const options = ts.convertCompilerOptionsFromJson(config.config.compilerOptions,
 const packages = fileURLToPath(new URL('packages/', protocolRoot))
 const entries = [join(packages, 'ui/index.ts')]
 const entry = fileURLToPath(new URL('index.ts', directory))
-const outputs: Array<[string, string]> = []
-if (ts.sys.fileExists(entry)) {
-  entries.push(entry)
-  if (!ts.sys.fileExists(fileURLToPath(new URL('plugin.ts', directory)))) await readSkinSource(skin)
-} else {
-  const { theme } = await readSkinSource(skin)
-  outputs.push(
-    [
-      fileURLToPath(new URL('index.js', target)),
-      `import { defineSkin } from '../../ui/index.js'
-export const skin = defineSkin(${JSON.stringify(theme)})
-export default skin`
-    ],
-    [fileURLToPath(new URL('index.d.ts', target)), "export declare const skin: import('../../ui/index.js').SkinDefinition\nexport default skin\n"]
-  )
-}
+const code = ts.sys.fileExists(entry)
+if (code) entries.push(entry)
 if (hostEntry) entries.push(hostEntry)
 for (const name of ['dsh/index.ts', 'react.tsx']) {
   const entry = fileURLToPath(new URL(name, directory))
@@ -55,6 +41,7 @@ const ownRoot = fileURLToPath(directory).replaceAll('\\', '/')
 const packageRoot = packages.replaceAll('\\', '/')
 const motionRoot = `${packageRoot}motion/`
 // 按源文件归属映射输出，避免独立项目和工具的共同父目录进入交付路径。
+const outputs: Array<[string, string]> = []
 const emitted = program.emit(undefined, (file, text, _bom, _error, sources) => {
   const source = sources?.[0].fileName.replaceAll('\\', '/')
   if (!source) throw new Error(`找不到 ${file} 的源文件`)
@@ -73,6 +60,31 @@ const emitted = program.emit(undefined, (file, text, _bom, _error, sources) => {
 })
 if (emitted.emitSkipped || emitted.diagnostics.length)
   throw new Error(ts.formatDiagnosticsWithColorAndContext(emitted.diagnostics, ts.createCompilerHost(options.options)))
+// 自定义插件保留既有组件导出。普通作品的主入口总是交付校验后的定义，同时保留作者的额外导出。
+if (!code || !ts.sys.fileExists(fileURLToPath(new URL('plugin.ts', directory)))) {
+  const { theme, exportName } = await readSkinSource(skin)
+  const output = (name: string) => fileURLToPath(new URL(name, target))
+  let base = 'index.source'
+  while (outputs.some(([path]) => path === output(`${base}.js`))) base += '.source'
+  const forward = exportName ? `export * from './${base}.js'\n` : ''
+  if (exportName) {
+    for (const item of outputs) {
+      if (item[0] === output('index.js')) item[0] = output(`${base}.js`)
+      if (item[0] === output('index.d.ts')) item[0] = output(`${base}.d.ts`)
+    }
+  }
+  const input = exportName ? `import { ${exportName} as input } from './${base}.js'` : `const input = ${JSON.stringify(theme)}`
+  outputs.push(
+    [
+      output('index.js'),
+      `import { defineSkin } from '../../ui/index.js'
+${input}
+${forward}export const skin = defineSkin(input)
+export default skin`
+    ],
+    [output('index.d.ts'), `${forward}export declare const skin: import('../../ui/index.js').SkinDefinition\nexport default skin\n`]
+  )
+}
 const files = new Map<string, Buffer>()
 await Promise.all(
   outputs.map(async ([fileName, text]) => {

@@ -85,10 +85,12 @@ test('使用双入口的独立皮肤插件离开构建仓后只向宿主索取 R
   const toolbar = join(dir, 'packages/skins/toolbar')
   await mkdir(toolbar)
   await writeFile(join(toolbar, 'skin.json'), '{"id":"toolbar","name":"Toolbar","version":"0.1.0","author":"DSS"}')
-  await writeFile(join(toolbar, 'index.ts'), `export const skin = {rules: []}; export { bindAction } from '../../motion/dom.ts'`)
+  await writeFile(join(toolbar, 'index.ts'), `export const skin = {motion: {preset: 'soft'}}; export { bindAction } from '../../motion/dom.ts'`)
   run(dir, 'scripts/build-protocol.ts', 'toolbar')
   assert((await import(pathToFileURL(join(protocol, 'skins/panel/index.js')).href)).motion.section)
-  assert.equal(typeof (await import(pathToFileURL(join(protocol, 'skins/toolbar/index.js')).href)).bindAction, 'function')
+  const library = await import(pathToFileURL(join(protocol, 'skins/toolbar/index.js')).href)
+  assert.equal(typeof library.bindAction, 'function')
+  assert.deepEqual(library.skin.rules, [])
 })
 
 test('只复制产物和宿主 React 即可严格编译和执行双入口', async (t) => {
