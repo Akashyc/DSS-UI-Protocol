@@ -1,7 +1,7 @@
 import { zh as conversation } from '@deepseek-ai/dsh-client-ui-conversation/src/client/locales.ts'
 import { zh as model } from '@deepseek-ai/dsh-client-ui-model-selection/src/client/locales.ts'
 import { accessZh as permissions } from '@deepseek-ai/dsh-client-ui-permission-presets/src/client/locales.ts'
-import { Button, UserMessageBubble } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, QuotePreview, UserMessageBubble } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { registerPlainText } from '@lexical/plain-text'
 import { $getRoot, createEditor, $getSelection, $isRangeSelection } from 'lexical'
 import { useEffect, useState, useRef, type ReactNode, type HTMLAttributes } from 'react'
@@ -138,6 +138,7 @@ function useMessages(running: boolean, initial: Message[] = []) {
   return { items, submit, steerQueue, reset, view }
 }
 
+const quote = { title: 'src/theme.ts', label: 'theme.ts', detail: '第 1 行', body: "const theme = 'light'" }
 export function Composer() {
   const [editor] = useState(() =>
     createEditor({
@@ -148,6 +149,7 @@ export function Composer() {
     })
   )
   const [draft, setDraft] = useState('')
+  const [quoted, setQuoted] = useState(true)
   const [running, setRunning] = useState(false)
   const messages = useMessages(running)
   useEffect(() => {
@@ -177,7 +179,8 @@ export function Composer() {
       }),
     submit: (mode: 'queue' | 'steer') => {
       if (!draft.trim()) return
-      messages.submit(draft, mode)
+      messages.submit(quoted ? `${quote.label} · ${quote.body}\n${draft}` : draft, mode)
+      setQuoted(false)
       setRunning(true)
       editor.update(() => $getRoot().clear())
     }
@@ -188,6 +191,15 @@ export function Composer() {
       <InputBar
         sessionId="preview"
         variant="normal"
+        accessory={
+          quoted ? (
+            <QuotePreview text={quote.body} summary={quote} removal={{ label: '移除引用', onRemove: () => setQuoted(false) }} />
+          ) : (
+            <Button size="sm" onClick={() => setQuoted(true)}>
+              引用 theme.ts
+            </Button>
+          )
+        }
         useSession={snapshot({ running, openState: 'open', pendingSubmissions: [], subagent: null })}
         useInput={snapshot({ draft, phase: 'plain', queue: messages.items, attachmentIds: [] })}
         keyboard={keyboard}

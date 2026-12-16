@@ -60,10 +60,10 @@ export const nativeSources: Plugin = {
     // 业务组件由 DSH 插槽系统注入参数，预览只加载具名视图和本地示例。
     build.onResolve({ filter: /^#preview\/host\// }, ({ path }) => ({ path, namespace: 'host-view' }))
     build.onLoad({ filter: /.*/, namespace: 'host-view' }, ({ path }) => {
-      const [group, ...parts] = path.slice('#preview/host/'.length).split('/')
+      const [view, name = basename(view)] = path.slice('#preview/host/'.length).split('#')
+      const [group, ...parts] = view.split('/')
       const pkg = group === 'voice-input' ? 'dsh-experimental-client-ui-voice-input' : `dsh-client-ui-${group}`
       const entry = `@deepseek-ai/${pkg}/src/client/${parts.join('/')}.tsx`
-      const name = group === 'sidebar-terminal' ? 'TerminalBody' : basename(path)
       return { contents: `export { ${name} as default } from ${JSON.stringify(entry)}`, resolveDir: client }
     })
     build.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-slots\/client$/ }, () => ({

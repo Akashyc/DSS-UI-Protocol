@@ -1,17 +1,25 @@
+import { zh as deliverables } from '@deepseek-ai/dsh-client-ui-deliverables/src/client/locales.ts'
 import {
+  Checkbox,
   CodeBlock,
   CommandText,
   ImageLightbox,
   SearchBlock,
   WebBlock,
   DiffBlock,
+  JsonBlock,
   JsonTree,
   MarkdownText,
   ReadBlock,
+  SegmentedControl,
   TerminalBlock
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { useState } from 'react'
+import { structuredPatch } from 'diff'
+import { useId, useState } from 'react'
 
+import FileDiff from '#preview/host/deliverables/FileDiff'
+
+import { labels as localize, noop } from './fixtures.ts'
 import { Sample } from './shared.tsx'
 
 const toolbar = { codeLabel: '代码', wrapLabel: '自动换行', unwrapLabel: '取消换行' }
@@ -23,8 +31,39 @@ const example = "const theme = 'light'\nconst size = 14\nexport { theme, size }"
 export function Text({ text }: { text: string }) {
   return <MarkdownText text={text} labels={{ code: copy, footnotes: '脚注' }} />
 }
+const change = {
+  path: 'src/theme.ts',
+  oldText: `${example}\n`,
+  newText: `${example.replace('light', 'dark').replace('14', '16\nexport const compact = true')}\n`
+}
+const comparison = {
+  kind: 'text',
+  path: change.path,
+  before: true,
+  after: true,
+  hunks: structuredPatch(change.path, change.path, change.oldText, change.newText).hunks
+}
 export function Changes() {
-  return <DiffBlock diffs={[{ path: 'src/theme.ts', oldText: example, newText: example.replace('light', 'dark').replace('14', '16') }]} labels={labels} />
+  const [mode, setMode] = useState('双栏')
+  return (
+    <div className="stack">
+      <div className="line">
+        <span>{mode !== '行内' && change.path}</span>
+        <SegmentedControl
+          id={useId()}
+          label="差异视图"
+          options={['行内', '单栏', '双栏'].map((value) => ({ value, label: value }))}
+          value={mode}
+          onChange={setMode}
+        />
+      </div>
+      {mode === '行内' ? (
+        <DiffBlock diffs={[change]} labels={labels} />
+      ) : (
+        <FileDiff state={comparison} split={mode === '双栏'} wrap retry={noop} t={localize(deliverables)} />
+      )}
+    </div>
+  )
 }
 export function Source() {
   return (
@@ -58,25 +97,36 @@ export function Terminal() {
     />
   )
 }
+const config = { theme: 'light', fontSize: 14, states: ['默认', '悬停', '禁用'], enabled: true }
 export function Tree() {
+  const [long, setLong] = useState(false)
   return (
-    <JsonTree
-      label="配置"
-      data={{ theme: 'light', fontSize: 14, states: ['默认', '悬停', '禁用'], enabled: true }}
-      expandTopLevel
-      labels={{
-        copyValue: '复制值',
-        copyJson: '复制 JSON',
-        copyPath: '复制路径',
-        copyPrettyJson: '复制格式化结果',
-        copyCompactJson: '复制紧凑结果',
-        copied: '已复制',
-        copyFailed: '复制失败',
-        collapseNode: '折叠',
-        expandNode: '展开',
-        copyButtonTitle: (s) => s
-      }}
-    />
+    <div className="stack">
+      <JsonTree
+        label="配置"
+        data={config}
+        expandTopLevel
+        labels={{
+          copyValue: '复制值',
+          copyJson: '复制 JSON',
+          copyPath: '复制路径',
+          copyPrettyJson: '复制格式化结果',
+          copyCompactJson: '复制紧凑结果',
+          copied: '已复制',
+          copyFailed: '复制失败',
+          collapseNode: '折叠',
+          expandNode: '展开',
+          copyButtonTitle: (s) => s
+        }}
+      />
+      <Checkbox label="长数据" checked={long} onChange={setLong} />
+      <JsonBlock
+        label={long ? '配置列表' : '配置详情'}
+        payload={long ? Array.from({ length: 180 }, () => config) : config}
+        defaultOpen
+        truncatedLabel={(total) => `已截断，共 ${total} 个字符`}
+      />
+    </div>
   )
 }
 const picture = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 160"><path fill="#bcd5ef" d="M0 0h300v160H0z"/><circle fill="#fff1c5" cx="210" cy="48" r="28"/><path fill="#7699bb" d="M0 160V95l72-44 108 89 73-57 47 38v39z"/><path fill="#284e76" d="M0 160v-37l49-28 81 35 74-29 96 52v7z"/></svg>')}`
@@ -130,7 +180,7 @@ export function Content() {
       <Sample name="富文本" wide>
         <Text
           text={
-            '### 项目记录\n\n选择 **主题**，调整 `fontSize`。\n\n- 浅色\n- 深色\n\n> 跟随系统\n\n| 名称 | 字号 |\n| --- | --- |\n| 正文 | 14 |\n| 标题 | 20 |'
+            '### 项目记录\n\n选择 **主题**，调整 `fontSize`。\n\n- 浅色\n- 深色\n\n> 跟随系统\n\n| 名称 | 字号 |\n| --- | --- |\n| 正文 | 14 |\n| 标题 | 20 |\n\n```math\nr = \\frac{20}{14} \\approx 1.43\n```'
           }
         />
       </Sample>
@@ -146,7 +196,7 @@ export function Content() {
       <Sample name="终端输出" wide>
         <Terminal />
       </Sample>
-      <Sample name="JSON 树" wide>
+      <Sample name="JSON 树与折叠块" wide>
         <Tree />
       </Sample>
     </>

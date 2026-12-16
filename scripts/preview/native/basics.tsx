@@ -32,7 +32,9 @@ import {
   Pill,
   SegmentedControl,
   SegmentedTabs,
+  SettingsForm,
   SettingsSecretField,
+  SettingsValueField,
   ShortcutKeys,
   StateDot,
   Switch,
@@ -405,12 +407,68 @@ function Navigation() {
   )
 }
 
+export function Form() {
+  const [mode, setMode] = useState('可编辑')
+  const [saved, save] = useState('10')
+  const [draft, setDraft] = useState('20')
+  const writable = mode !== '只读'
+  const text = writable ? draft : saved
+  const validDraft = /^[1-9]\d?$/u.test(draft)
+  const invalid = writable && !validDraft
+  function edit(value: string) {
+    setDraft(value)
+    setMode('可编辑')
+  }
+  return (
+    <div className="panel stack">
+      <SegmentedControl
+        id={useId()}
+        label="表单状态"
+        options={['可编辑', '只读', '保存失败'].map((value) => ({ value, label: value }))}
+        value={mode}
+        onChange={(next) => {
+          if (next === '保存失败' && (!validDraft || draft === saved)) setDraft(saved === '20' ? '30' : '20')
+          setMode(next)
+        }}
+      />
+      <SettingsForm
+        labels={{ unavailable: '设置不可用', readOnly: '设置为只读', saveFailed: '保存失败，请重试', save: '保存', saving: '正在保存' }}
+        state={{ available: true, writable, dirty: text !== saved, invalid, saving: false, failed: mode === '保存失败' }}
+        onSave={() => {
+          save(draft)
+          setMode('可编辑')
+        }}
+        onDiscard={noop}
+      >
+        <SettingsValueField
+          id={useId()}
+          label="每页条数"
+          help={{ label: '每页条数说明', content: '默认每页显示 10 条记录。' }}
+          numeric
+          text={text}
+          overridden={text !== '10'}
+          overriddenLabel="自定义"
+          resetLabel="重置"
+          invalid={invalid}
+          invalidLabel="请输入 1 到 99 的整数"
+          disabled={!writable}
+          onEdit={edit}
+          onReset={() => edit('10')}
+        />
+      </SettingsForm>
+    </div>
+  )
+}
+
 function Containers() {
   const [items, setItems] = useState([1, 2])
   const [drag, setDrag] = useState(false)
   return (
     <>
-      <Sample name="面板与表单" wide>
+      <Sample name="设置表单" wide>
+        <Form />
+      </Sample>
+      <Sample name="面板" wide>
         <div className="panel stack">
           <SecretField />
           <div className="line">

@@ -1,17 +1,18 @@
 import { zh as approval } from '@deepseek-ai/dsh-client-ui-approval/src/client/locales.ts'
 import { zh as chat } from '@deepseek-ai/dsh-client-ui-chat/src/client/locale.ts'
 import { zh as conversation } from '@deepseek-ai/dsh-client-ui-conversation/src/client/locales.ts'
-import { Button, Tag, UserMessageBubble } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, Checkbox, ReferenceChip, UserMessageBubble, UserTextRun } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { zh as trajectory } from '@deepseek-ai/dsh-client-ui-trajectory/src/client/locales.ts'
 import { zh as questions } from '@deepseek-ai/dsh-client-ui-user-questions/src/client/locales.ts'
 import { Fragment, useState, type ReactNode } from 'react'
 
 import ApprovalCard from '#preview/host/approval/ApprovalCard'
+import PendingSubmissionBubble from '#preview/host/chat/chat/MessageItem#PendingSubmissionBubble'
 import ReasoningRow from '#preview/host/chat/chat/ReasoningRow'
 import TurnNavigator from '#preview/host/chat/chat/TurnNavigator'
 import TurnProcessNodeView from '#preview/host/chat/chat/TurnProcessNodeView'
 import ToolCallTree from '#preview/host/tool/tool/ToolCallTree'
-import TrajectoryTimeline from '#preview/host/trajectory/TrajectoryTimeline'
+import TrajectoryView from '#preview/host/trajectory/TrajectoryView'
 import QuestionComposer from '#preview/host/user-questions/QuestionComposer'
 
 import { Text } from './content.tsx'
@@ -19,21 +20,41 @@ import { labels, noop, snapshot } from './fixtures.ts'
 import { Sample } from './shared.tsx'
 
 const t = labels({ ...conversation, ...chat })
+const start = 1760000000000
 const turns = ['查看项目目录', '检查配色', '整理预览清单'].map((prompt, i) => ({
   prompt,
-  response: ['找到 3 个文件。', '已选中浅色。', '目录已整理。'][i],
+  path: ['docs', 'src/theme.ts', 'docs/README.md'][i],
+  response: ['文档目录包含项目说明和开发计划。', '已选中浅色。', '目录已整理。'][i],
   turn: i + 1,
   anchor: { kind: 'loaded' }
 }))
 export function Messages() {
   const [item, pick] = useState(turns[0])
+  const [pending, setPending] = useState(false)
+  const bubble = (text: string) => (
+    <UserMessageBubble>
+      <UserTextRun text={text} /> <ReferenceChip appearance={item.turn === 1 ? 'folder' : 'file'} title={item.path} label={item.path} />
+    </UserMessageBubble>
+  )
   return (
-    <div className="messages">
-      <div className="stack">
-        <UserMessageBubble>{item.prompt}</UserMessageBubble>
-        <Text text={item.response} />
+    <div className="stack">
+      <div className="messages">
+        {pending ? (
+          <PendingSubmissionBubble
+            submission={{ text: item.prompt, attachments: [], placement: 'next-turn', time: start }}
+            loadImage={noop}
+            t={t}
+            renderFactorySlot={(_name: string, { content }: { content: { text: string } }) => bubble(content.text)}
+          />
+        ) : (
+          <div className="stack">
+            {bubble(item.prompt)}
+            <Text text={item.response} />
+          </div>
+        )}
+        <TurnNavigator items={turns} activeTurn={item.turn} busyTurn={null} onNavigate={pick} t={t} />
       </div>
-      <TurnNavigator items={turns} activeTurn={item.turn} busyTurn={null} onNavigate={pick} t={t} />
+      <Checkbox label="待提交回显" checked={pending} onChange={setPending} />
     </div>
   )
 }
@@ -153,37 +174,74 @@ export function Approve() {
     />
   )
 }
-const records = ['提问', '分析', '读取文件', '整理结果', '回复'].map((text, index) => ({
-  text,
-  index,
-  kind: ['user', 'message', 'tool', 'subtool', 'message'][index],
-  startedAt: 1760000000000 + index * 1200,
-  timeSeconds: 1
-}))
-const trace = [{ turn: 1, groups: [{ cells: records }] }]
+const call = tree.data.root
+const trace = {
+  eventNodes: [
+    { kind: 'user', seq: 1, time: start, source: { kind: 'user' }, content: [{ type: 'text', text: turns[0].prompt }] },
+    {
+      kind: 'assistant',
+      seq: 2,
+      turn: 1,
+      step: 1,
+      time: start + 1200,
+      timing: { stepStartTime: start, firstTokenTime: start + 350 },
+      blocks: [
+        { kind: 'reasoning', text: '先读取项目文档。' },
+        { kind: 'tool-call', ...call }
+      ]
+    },
+    {
+      kind: 'tool-result',
+      seq: 5,
+      callId: call.callId,
+      call,
+      isError: false,
+      callTime: start + 1200,
+      time: start + 3100,
+      content: [{ type: 'text', text: 'README.md、计划.md' }],
+      subCalls: call.subCalls.map((sub, i) => ({
+        kind: 'tool-result',
+        seq: 3 + i,
+        callId: sub.callId,
+        call: sub,
+        isError: false,
+        callTime: start + 1300 + 900 * i,
+        time: start + 2100 + 900 * i,
+        content: [{ type: 'text', text: i === 0 ? '项目说明' : '开发计划' }]
+      }))
+    },
+    {
+      kind: 'assistant',
+      seq: 6,
+      turn: 1,
+      step: 2,
+      time: start + 4800,
+      timing: { stepStartTime: start + 3100, firstTokenTime: start + 3700 },
+      blocks: [{ kind: 'text', text: turns[0].response }]
+    }
+  ],
+  eventLocations: new Map(),
+  callSchemas: new Map(),
+  partial: null,
+  runningCalls: [],
+  requests: []
+}
+const trajectoryLabels = labels(trajectory)
 export function Timeline() {
-  const [selected, set] = useState(0)
-  const [range, change] = useState(null)
+  const [duration, setDuration] = useState(false)
   return (
-    <div className="stack">
-      <TrajectoryTimeline
-        t={labels(trajectory)}
-        turns={trace}
-        range={range}
-        mode="sequence"
-        onRangeChange={change}
-        selectedIndex={selected}
-        onRecordSelect={set}
-        onRecordFocus={set}
+    <div className="frame trajectory">
+      <TrajectoryView
+        useSession={snapshot({ openState: 'open', loadingOlder: false, hasMore: false })}
+        useTrajectory={snapshot(trace)}
+        useDuration={snapshot(duration)}
+        setActualDuration={setDuration}
+        loadOlder={async () => false}
+        loadImage={noop}
+        completeViewRequest={noop}
+        renderSlot={noop}
+        t={trajectoryLabels}
       />
-      <div className="line">
-        {records.map((r) => (
-          <Button size="sm" variant={selected === r.index ? 'primary' : 'ghost'} key={r.index} onClick={() => set(r.index)}>
-            {r.text}
-          </Button>
-        ))}
-        <Tag>{records[selected]?.timeSeconds} s</Tag>
-      </div>
     </div>
   )
 }

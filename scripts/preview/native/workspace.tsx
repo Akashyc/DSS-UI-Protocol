@@ -20,7 +20,7 @@ import SessionPanel from '#preview/host/session-panel/SessionPanel'
 import BrowserBody from '#preview/host/sidebar-browser/view/BrowserBody'
 import PreviewFrame from '#preview/host/sidebar-documentpreview/PreviewFrame'
 import FileTree from '#preview/host/sidebar-files/FileTree'
-import TerminalBody from '#preview/host/sidebar-terminal/terminal'
+import TerminalBody from '#preview/host/sidebar-terminal/terminal#TerminalBody'
 import SidebarRoot from '#preview/host/sidebar/SidebarRoot'
 
 import { Changes, Source, Text } from './content.tsx'

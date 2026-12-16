@@ -14,7 +14,7 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useState } from 'react'
 
-import { Appearance, Notice, SecretField, Toggle } from './basics.tsx'
+import { Appearance, Form, Notice, SecretField, Toggle } from './basics.tsx'
 import { Composer, Models } from './composer.tsx'
 import { Changes, Source, Terminal, Tree, Search, Web } from './content.tsx'
 import { Approve, Ask, Messages, Reason, Timeline, Tools } from './execution.tsx'
@@ -83,6 +83,9 @@ function Settings() {
       </Sample>
       <Sample name="通知">
         <Notice />
+      </Sample>
+      <Sample name="设置表单" wide>
+        <Form />
       </Sample>
     </>
   )

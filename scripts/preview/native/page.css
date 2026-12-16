@@ -297,6 +297,10 @@ body {
 .frame.terminal {
   height: 190px;
 }
+.frame.trajectory {
+  --dsh-composer-height: 0px;
+  height: 400px;
+}
 .window-pair,
 .workspace {
   display: flex;
