@@ -1,6 +1,7 @@
 import { animate as animateElement } from 'motion/mini'
 
-import type { ActionFrame, SkinAction } from '../ui/index.js'
+import { motionAction, type MotionControl, type SkinMotion, type ActionFrame, type SkinAction } from '../ui/index.js'
+import { prefersInstant, watchMotion } from '../ui/motion.js'
 
 export { animate } from 'motion'
 
@@ -8,6 +9,7 @@ export function bindAction(element: HTMLElement | SVGElement) {
   const previous = new Map<string, [string, string]>()
   let animation: ReturnType<typeof animateElement> | undefined
   let disposed = false
+  let stopWatching: (() => void) | undefined
   function play(target: ActionFrame, action: SkinAction, reduced = false) {
     if (disposed) return
     const instant = reduced || !action.durationMs
@@ -23,18 +25,29 @@ export function bindAction(element: HTMLElement | SVGElement) {
   }
   return {
     play,
-    playPhase(action: SkinAction, phase: 'enter' | 'exit', reduced = false) {
-      if (phase === 'enter') play(action.to, action, reduced)
-      else
-        play(action.exit ?? action.from, { ...action, durationMs: action.exitDurationMs ?? action.durationMs, ease: action.exitEase ?? action.ease }, reduced)
+    playPreset(config: SkinMotion, control: MotionControl, phase: 'enter' | 'exit', reduced = false) {
+      if (disposed) return
+      if (!reduced)
+        stopWatching ??= watchMotion(() => {
+          if (prefersInstant()) animation?.complete()
+        })
+      const action = motionAction(config, control)
+      if (!previous.size && phase === 'enter') play(action.from, action, true)
+      playPhase(action, phase, reduced || prefersInstant())
     },
+    playPhase,
     dispose() {
       if (disposed) return
       disposed = true
+      stopWatching?.()
       animation?.cancel()
       animation = undefined
       for (const [key, [value, priority]] of previous) element.style.setProperty(key, value, priority)
       previous.clear()
     }
+  }
+  function playPhase(action: SkinAction, phase: 'enter' | 'exit', reduced = false) {
+    if (phase === 'enter') play(action.to, action, reduced)
+    else play(action.exit ?? action.from, { ...action, durationMs: action.exitDurationMs ?? action.durationMs, ease: action.exitEase ?? action.ease }, reduced)
   }
 }

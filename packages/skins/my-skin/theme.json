@@ -1,4 +1,5 @@
 {
+  "motion": { "preset": "soft" },
   "rules": [
     {
       "part": "composer.surface",

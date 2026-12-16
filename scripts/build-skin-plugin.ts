@@ -18,7 +18,9 @@ if (adapter) inject.push('@deepseek-ai/dsh-client-modules')
 const client = await build({
   stdin: adapter
     ? {
-        contents: `import { createSkinPlugin } from './client.ts'; export const factory = () => createSkinPlugin(${JSON.stringify(name)}, ${JSON.stringify(adapter)})`,
+        contents: `import { createSkinPlugin } from './client.ts'
+        ${adapter.motion ? "import { installMotion } from './transitions.ts'" : ''}
+        export const factory = () => createSkinPlugin(${JSON.stringify(name)}, {...${JSON.stringify(adapter)}${adapter.motion ? ',installMotion' : ''}})`,
         resolveDir: dirname(hostEntry)
       }
     : { contents: "export { default as factory } from './plugin.ts'", resolveDir: fileURLToPath(directory) },

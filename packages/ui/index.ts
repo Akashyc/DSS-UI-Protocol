@@ -20,3 +20,5 @@ export type {
   StylePart,
   SurfaceColors
 } from './style-contract.ts'
+export { motionPresets, motionEffects, resolveMotion, motionAction } from './motion.ts'
+export type { MotionPreset, MotionControl, SkinMotion, MotionOverride, Curve } from './motion.ts'

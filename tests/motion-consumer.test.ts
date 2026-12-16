@@ -84,7 +84,7 @@ test('只复制产物和宿主 React 即可严格编译和执行双入口', asyn
   assert.throws(() => createRequire(join(dir, 'package.json')).resolve('motion'), { code: 'MODULE_NOT_FOUND' })
   await writeFile(
     join(dir, 'consumer.tsx'),
-    `import {actionProps, AnimatePresence, motion, useIsPresent} from './motion/react.js'; import {bindAction, animate} from './motion/dom.js';\nexport const Panel=()=> <AnimatePresence><motion.section {...actionProps({from:{opacity:0},to:{opacity:1},durationMs:250,exitEase:[0.4,0,0.8,0.45]})}>{String(useIsPresent())}</motion.section></AnimatePresence>; export {bindAction,animate};`
+    `import {actionProps, useMotionProps, AnimatePresence, motion, useIsPresent} from './motion/react.js'; import {bindAction, animate} from './motion/dom.js';\nexport const Panel=()=> <AnimatePresence><motion.section {...actionProps({from:{opacity:0},to:{opacity:1},durationMs:250,exitEase:[0.4,0,0.8,0.45]})}>{String(useIsPresent())}</motion.section></AnimatePresence>; export const Preset=()=> <motion.section {...useMotionProps({preset:'soft'},'panel')} />; export {bindAction,animate};`
   )
   run(dir, require.resolve('typescript/bin/tsc'), '--noEmit', '--strict', '--target', 'ES2022', '--module', 'NodeNext', '--jsx', 'react-jsx', 'consumer.tsx')
   const { actionProps } = await import(pathToFileURL(join(dir, 'motion/react.js')).href)
@@ -118,6 +118,8 @@ test('只复制产物和宿主 React 即可严格编译和执行双入口', asyn
       }
     }
   })
+  binding.playPreset({ preset: 'soft' }, 'list', 'exit', true)
+  assert.equal(opacity, '0')
   binding.play(panel.to, panel, true)
   assert.equal(opacity, '1')
   binding.playPhase(panel, 'exit', true)

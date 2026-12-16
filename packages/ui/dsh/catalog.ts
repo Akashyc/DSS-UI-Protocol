@@ -1,6 +1,6 @@
 import { renderControl, renderSurfaceRules, surfaceStyles } from '../component-surfaces.ts'
 import { classSelector, isHostClass, type HostMapping } from '../host-bindings.ts'
-import type { SkinDefinition, SurfaceStyle } from '../style-contract.ts'
+import type { SkinDefinition, SurfaceStyle, StylePart } from '../style-contract.ts'
 import { modules, type Module } from './modules.ts'
 import { targets, type Target } from './targets.ts'
 
@@ -29,6 +29,29 @@ function rulesFor([, part, , states, variant]: Target, rules: SurfaceStyle[], gl
   return active
 }
 
+const motionParts = {
+  'button.surface': 'button',
+  'icon.button': 'button',
+  'composer.action': 'button',
+  'select.trigger': 'button',
+  'input.surface': 'input',
+  'composer.surface': 'input',
+  'switch.track': 'track',
+  'switch.thumb': 'thumb',
+  'tabs.indicator': 'tabs',
+  'segment.indicator': 'tabs',
+  'menu.surface': 'menu',
+  'dialog.surface': 'panel',
+  'dialog.mask': 'mask',
+  'toast.surface': 'toast',
+  'sidebar.surface': 'rail'
+} as const satisfies Partial<Record<StylePart, string>>
+
+export type MotionBinding = { slot: (typeof motionParts)[keyof typeof motionParts] | 'layout' | 'column' | 'rows'; selector: string; requires: string[] }
+function motionPart(part: StylePart) {
+  return Object.hasOwn(motionParts, part) ? motionParts[part as keyof typeof motionParts] : undefined
+}
+
 /** 预览只引入本次用到的官方样式。构建插件时对相同模块核对宿主签名。 */
 export function skinModules(skin: SkinDefinition) {
   const used = new Set<Module>()
@@ -37,10 +60,14 @@ export function skinModules(skin: SkinDefinition) {
     const [name] = target
     if (name === 'Preview') continue
     const active = rulesFor(target, rules, skin.global)
-    if (!active.length) continue
+    if (!active.length && !(skin.motion && motionPart(target[1]))) continue
     used.add(name)
     if (name === 'Button') for (const part of exclusions) used.add(part.split('.')[0] as Module)
     if (active.some((rule) => rule.scene === 'dialog.actions')) used.add('Modal')
+  }
+  if (skin.motion) {
+    used.add('AppFrame')
+    used.add('AnimatedRows')
   }
   return Object.fromEntries([...used].map((name) => [name, modules[name]]))
 }
@@ -67,24 +94,60 @@ export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, '
 
   const rules = surfaceStyles(skin)
   const sheets = new Map<string, Sheet>()
+  const bindings: MotionBinding[] = []
+  function requireSheet(ids: Set<string>) {
+    if (preview) return
+    for (const id of ids) {
+      const [alias, key] = id.split('.')
+      const ref = modules[alias as Module]
+      let sheet = sheets.get(alias)
+      if (!sheet) {
+        sheet = { name: alias, owner: ref.package, file: ref.file, classes: [] }
+        sheets.set(alias, sheet)
+      }
+      if (!sheet.classes.some((entry) => entry.key === key)) sheet.classes.push({ key, value: mapping.parts[id]!, exclusion: exclusions.includes(id) })
+    }
+  }
+  function local(requires: Set<string>, id: string) {
+    requires.add(id)
+    const value = mapping.parts[id]
+    return isHostClass(value) ? classSelector(value) : ''
+  }
+  function resolveSelector(name: string, requires: Set<string>, text: string) {
+    return name === 'Preview' ? text : text.replace(/\.([a-zA-Z_][\w-]*)/gu, (_, key) => local(requires, `${name}.${key}`))
+  }
+  if (skin.motion) {
+    for (const [slot, name, template] of [
+      ['layout', 'AppFrame', '.frame'],
+      ['column', 'AppFrame', '.frame > .sidebarCol'],
+      ['rows', 'AnimatedRows', '.exits[aria-hidden="true"]']
+    ] as const) {
+      const requires = new Set<string>()
+      const selector = resolveSelector(name, requires, template)
+      if ([...requires].some((id) => !isHostClass(mapping.parts[id]))) continue
+      bindings.push({ slot, selector, requires: [...requires] })
+      requireSheet(requires)
+    }
+  }
   for (const target of targets) {
     const [name, part, template, states, variant] = target
     if (name === 'Preview' && !preview) continue
     const active = rulesFor(target, rules, skin.global)
-    if (!active.length) continue
+    const slot = skin.motion && motionPart(part)
+    if (!active.length && !slot) continue
     const requires = new Set<string>()
-    function local(id: string) {
-      requires.add(id)
-      const value = mapping.parts[id]
-      return isHostClass(value) ? classSelector(value) : ''
-    }
-    const resolve = (text: string) => (name === 'Preview' ? text : text.replace(/\.([a-zA-Z_][\w-]*)/gu, (_, key) => local(`${name}.${key}`)))
+    const resolve = (text: string) => resolveSelector(name, requires, text)
     let selector = resolve(template)
     if (name === 'Button') {
-      const exclude = [...exclusions.map(local), '[class~="danger"]', '[aria-pressed]', '[role]:not([role="button"])']
+      const exclude = [...exclusions.map((id) => local(requires, id)), '[class~="danger"]', '[aria-pressed]', '[role]:not([role="button"])']
       if (part !== 'select.trigger') exclude.push('[aria-haspopup="menu"]')
       selector = selector.replace('button.', `button:not(${exclude.join(',')}).`)
     }
+    if (slot && [...requires].every((id) => isHostClass(mapping.parts[id]))) {
+      bindings.push({ slot, selector, requires: [...requires] })
+      requireSheet(requires)
+    }
+    if (!active.length) continue
     const conditions: Record<string, string> = {
       composer: ':is([data-composer-card] *)',
       toolbar: name === 'Browser' ? resolve(':is(form.toolbar *)') : ':is([role="toolbar"] *,[data-plugin-toolbar] *)'
@@ -120,18 +183,8 @@ export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, '
     const withoutDialog = dialog && !preview ? render(normal) : undefined
     if (!css && !withoutDialog) continue
     styles.push({ requires: [...requires], css, withoutDialog })
-    if (preview) continue
     if (dialog) requires.add('Modal.footer')
-    for (const id of requires) {
-      const [alias, key] = id.split('.')
-      const ref = modules[alias as Module]
-      let sheet = sheets.get(alias)
-      if (!sheet) {
-        sheet = { name: alias, owner: ref.package, file: ref.file, classes: [] }
-        sheets.set(alias, sheet)
-      }
-      if (!sheet.classes.some((entry) => entry.key === key)) sheet.classes.push({ key, value: mapping.parts[id]!, exclusion: exclusions.includes(id) })
-    }
+    requireSheet(requires)
   }
-  return { styles, sheets: [...sheets.values()], overrides }
+  return { styles, sheets: [...sheets.values()], overrides, ...(skin.motion && { motion: skin.motion, bindings }) }
 }

@@ -1,4 +1,8 @@
-import type { SkinAction } from '../ui/index.js'
+import { useIsPresent } from 'motion/react'
+import { useSyncExternalStore } from 'react'
+
+import { motionAction, type SkinAction, type SkinMotion, type MotionControl } from '../ui/index.js'
+import { prefersInstant, watchMotion } from '../ui/motion.js'
 
 export { AnimatePresence, motion, useIsPresent, useMotionValue } from 'motion/react'
 
@@ -12,5 +16,15 @@ export function actionProps(action?: SkinAction, reduced = false) {
     animate: to,
     exit: reduced ? to : { ...exit, transition: { duration: exitDurationMs / 1000, ease: exitEase } },
     transition
+  }
+}
+
+/** 放在 AnimatePresence 的子组件中。退出时保留画面并立即交还焦点和点击区域。 */
+export function useMotionProps(config: SkinMotion, control: MotionControl, lite = false) {
+  const present = useIsPresent()
+  const reduced = useSyncExternalStore(watchMotion, prefersInstant, () => true)
+  return {
+    ...actionProps(motionAction(config, control), lite || reduced),
+    ...(!present && { inert: '', 'aria-hidden': true as const, style: { pointerEvents: 'none' as const } })
   }
 }

@@ -491,7 +491,7 @@ function Containers() {
       <Sample name="列表行">
         <AnimatedRows className="list" resetKey="rows" ready rowKeys={items.map(String)}>
           {items.map((i) => (
-            <div className="line" key={i}>
+            <div className="line" key={i} data-row-key={i}>
               分组 {i}
               <Button size="sm" aria-label={`移除分组 ${i}`} onClick={() => setItems((s) => s.filter((n) => n !== i))}>
                 <IconCloseOutlineRegular size={14} />

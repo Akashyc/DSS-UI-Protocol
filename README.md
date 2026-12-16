@@ -93,16 +93,41 @@ pnpm run preview:native              # 只生成原生组件交互页
 
 [构建入口](scripts/baseline/bundle.ts)读取 `dist/baseline/` 的构建数据。没有这组数据时，组件库只提供本地样式与组件。已有数据残缺或过期时，正式构建会在替换产物前停止。
 
+### 公共动效
+
+在 [theme.json](packages/skins/my-skin/theme.json) 里写 `"motion": { "preset": "soft" }` 即可启用柔和过渡。省略 `motion` 保持 DSH 原生动效。可选 `instant`（即时）、`quick`（轻快）、`soft`（柔和）和 `spring`（弹性）。TypeScript 用 `defineSkin` 读取同一份声明。
+
+在双栏页点「动效调试」。左栏保留构建时的参数，右栏试调。暂停后切换预设，拖动时间轴或按上一帧、下一帧，观察同一时刻的差异。选「菜单」后试试在收起途中点「重开」和「替换」。点「导出」得到只含 `motion` 的 JSON，把这一项合入原来的 `theme.json`，保留原有的颜色和样式规则。
+
+例如，让侧栏展开用 380 毫秒、菜单退出用 160 毫秒，其他动作沿用柔和预设。
+
+```json
+{
+  "motion": {
+    "preset": "soft",
+    "overrides": {
+      "sidebar": { "duration": 380 },
+      "menu": { "exitDuration": 160 }
+    }
+  }
+}
+```
+
+[控件与效果表](packages/ui/motion.ts)中的 `button`、`input`、`switch`、`tabs`、`menu`、`panel`、`sidebar`、`list`、`toast` 均可按需调整。`effect`、`duration`、`ease` 分别指定效果、毫秒数和四个贝塞尔曲线参数。退出时用 `exitEffect`、`exitDuration`、`exitEase`。将某一控件设为 `false` 可让它立即到达目标态。轻量模式和系统的减少动态偏好优先。
+
+DSH 原生控件用 CSS 和浏览器动画接口。右键菜单从关闭信号开始淡出，原节点移除后只保留不可交互的画面。没有可靠关闭信号的宿主弹窗沿用原生关闭。作者自行控制的组件可按需接入下面的 Motion 入口。
+
 ### 可选 Motion
 
-基础协议只描述动作，不导入引擎或 React。皮肤可以省略 `actions`，也可以单独声明 `feedback`、`panel`、`layout`。每项必填 `from`、`to`、`durationMs`，进入曲线 `ease` 可选。退出可独立指定 `exit`、`exitDurationMs` 与 `exitEase`，省略时分别沿用 `from`、`durationMs` 和 `ease`。两条曲线接受相同的具名缓动或四个三次贝塞尔控制点数值。静态皮肤只复制前述目录及根 `LICENSE`，不需要 `motion/`。
+基础协议独立于动效引擎和 React。皮肤可以省略 `actions`，也可以单独声明 `feedback`、`panel`、`layout`。每项必填 `from`、`to`、`durationMs`，进入曲线 `ease` 可选。退出可独立指定 `exit`、`exitDurationMs` 与 `exitEase`，省略时分别沿用 `from`、`durationMs` 和 `ease`。两条曲线接受相同的具名缓动或四个三次贝塞尔控制点数值。静态皮肤只复制前述目录及根 `LICENSE`，不需要 `motion/`。
 
-选择 Motion 的皮肤源码从 `../../motion/react.ts` 或 `../../motion/dom.ts` 引入，路径随文件层级调整。构建器按实际导入决定是否生成动效目录。将 React 组件放入可选的 `react.tsx` 入口，可以让皮肤主入口保持独立。也可单独执行 `pnpm run build:motion`。复制到消费仓时应保留 `ui/`、**完整** `motion/`（包括共享分块、声明及 `THIRD-PARTY-NOTICES.txt`），保持相对路径。客户端构建将 React、ReactDOM 及其子路径设为 external。自行将库打进插件时，也须将第三方许可随插件交付。独立插件打包命令按实际导入自动附带许可。
+选择 Motion 的皮肤源码从 `../../motion/react.ts` 或 `../../motion/dom.ts` 引入，路径随文件层级调整。构建器只为用到的入口打包 Motion。将 React 组件放入可选的 `react.tsx` 入口，可以让皮肤主入口保持独立。也可单独执行 `pnpm run build:motion`。复制到消费仓时应保留 `ui/`、**完整** `motion/`（包括共享分块、声明及 `THIRD-PARTY-NOTICES.txt`），保持相对路径。客户端构建将 React、ReactDOM 及其子路径设为 external。自行将库打进插件时，也须将第三方许可随插件交付。独立插件打包命令按实际导入自动附带许可。
 
+- 在 `AnimatePresence` 内部的子组件中调用 `useMotionProps(config, 'panel')`，把结果展开给 `motion.section`。`config` 是皮肤的 `motion` 字段。退出时立即停止交互。普通 DOM 可用 `bindAction(element).playPreset(config, 'menu', 'enter')`，保留同一份绑定用于退出和释放。
 - `motion/react.js` 导出 `motion`、`AnimatePresence`、`useIsPresent`、`useMotionValue` 和 `actionProps(action, reduced)`。把 `AnimatePresence` 放在条件节点外，对 `motion.section` 等展开 `actionProps`。预设时长为毫秒，转换器内部换算为秒。减少动态时传 `true`，直接采用目标态。播放中切换偏好时，可用组件持有的 Motion 值调用 `jump` 结束插值，见[鲸影面板](packages/skins/explore-whale/react.tsx)。
 - `motion/dom.js` 导出原生 `animate` 和 `bindAction(element)`。绑定的 `play(target, action, reduced)` 从当前值转至目标。`playPhase(action, 'enter' | 'exit', reduced)` 按阶段选择目标、时长和曲线。销毁或换肤调用 `dispose()`，撤销绑定及它改过的内联样式。
 - 设计动效时先看[皮肤过渡动画制作指南](design/皮肤过渡动画制作指南.md)。探索鲸影的[动效与系统例外](design/探索鲸影/探索鲸影设计规范.md#6-动效与系统例外)列出自有装饰层和宿主原生节点的控制边界。独立装饰层的样式随 `whaleMotionRules` 导出，由使用方按部位绑定。
-- `pnpm run test:motion` 覆盖动作声明、纯 CSS 皮肤、Motion 双入口和宿主监听的共享与释放。`dist/motion-metafile.json` 供作者检查分块来源，无需随库复制。
+- `pnpm run test:motion` 覆盖公共预设、进退场参数、纯 CSS 皮肤、Motion 双入口和宿主监听的共享与释放。`dist/motion-metafile.json` 供作者检查分块来源，无需随库复制。
 
 ## 使用皮肤组件库
 

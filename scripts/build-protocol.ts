@@ -59,9 +59,10 @@ await Promise.all(
   })
 )
 const motionRoot = fileURLToPath(new URL('packages/motion/', root)).replaceAll('\\', '/')
-if (program.getSourceFiles().some((file) => file.fileName.replaceAll('\\', '/').startsWith(motionRoot))) {
+const used = (['dom', 'react'] as const).filter((entry) => program.getSourceFile(`${motionRoot}${entry}.ts`))
+if (used.length) {
   const { buildMotion } = await import('./build-motion.ts')
-  await buildMotion()
+  await buildMotion(used)
 }
 const assets = new URL('assets/', directory)
 if (

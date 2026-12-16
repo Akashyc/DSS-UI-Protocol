@@ -158,7 +158,7 @@ function Side({ collapsed, width, toggle }: { collapsed: boolean; width: number;
     />
   )
 }
-function Frame() {
+export function Frame({ demo }: { demo?: { open: boolean; toggle: () => void } }) {
   const [layout, update] = useSampleState('frame.layout', {
     viewportWidth: 840,
     sidebar: 238,
@@ -179,15 +179,20 @@ function Frame() {
   return (
     <div className="frame">
       <AppFrame
-        useStore={snapshot({ layoutInfo: layout })}
+        useStore={snapshot({
+          layoutInfo: demo
+            ? { ...layout, viewportWidth: 1080, sidebar: demo.open ? 238 : 0, narrowExpanded: demo.open, rightbarShown: false, rightbarTrack: false }
+            : layout
+        })}
         useSessions={snapshot({ byId: {} })}
         usePanelInfo={snapshot({ activePanelId: null })}
         useFoldedLandscape={snapshot(false)}
         useSidebarOccupied={snapshot(true)}
-        actions={actions}
+        actions={demo ? { ...actions, toggleSidebar: demo.toggle, setViewportWidth: noop } : actions}
         t={() => 'DSH · 原生组件'}
         renderSlot={(name: string, props: { collapsed: boolean; width: number }) => {
-          if (name === 'sidebar') return <Side {...props} toggle={actions.toggleSidebar} />
+          if (name === 'sidebar') return <Side {...props} toggle={demo?.toggle ?? actions.toggleSidebar} />
+          if (demo) return null
           if (name === 'main')
             return (
               <div className="document">

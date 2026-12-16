@@ -9,7 +9,6 @@ import ts from 'typescript'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const source = join(root, 'packages/motion')
 const output = join(root, 'dist/protocol/motion')
-const entries = ['react', 'dom'].map((name) => join(source, `${name}.ts`))
 
 export async function motionNotices() {
   const packages = new Map<string, string>()
@@ -28,7 +27,8 @@ export async function motionNotices() {
   return [...packages.values()].join('\n\n')
 }
 
-export async function buildMotion() {
+export async function buildMotion(requested: ('react' | 'dom')[] = ['react', 'dom']) {
+  const entries = requested.map((name) => join(source, `${name}.ts`))
   const options: ts.CompilerOptions = {
     module: ts.ModuleKind.NodeNext,
     target: ts.ScriptTarget.ES2022,
@@ -95,7 +95,7 @@ export async function buildMotion() {
   }
   await writeFile(join(output, 'THIRD-PARTY-NOTICES.txt'), await motionNotices())
   await writeFile(join(root, 'dist/motion-metafile.json'), JSON.stringify(result.metafile))
-  console.log('已构建 dist/protocol/motion/{react,dom}.js、共享分块、声明和第三方许可')
+  console.log(`已构建 dist/protocol/motion/${requested.join('、')} 及声明和第三方许可`)
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) await buildMotion()

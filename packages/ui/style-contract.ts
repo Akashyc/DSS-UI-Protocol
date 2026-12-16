@@ -1,3 +1,4 @@
+import { motionEffects, motionPresets, type MotionControl, type SkinMotion } from './motion.ts'
 import { styleParts, type StylePart, type StyleState } from './style-parts.ts'
 export type { StylePart } from './style-parts.ts'
 
@@ -46,7 +47,7 @@ export type SkinAction = Readonly<{
   exitEase?: ActionEase
 }>
 export type SkinActions = Readonly<Partial<Record<'feedback' | 'panel' | 'layout', SkinAction>>>
-export type SkinDefinition = Readonly<{ global?: SurfaceColors; rules: readonly SkinRule[]; actions?: SkinActions }>
+export type SkinDefinition = Readonly<{ global?: SurfaceColors; rules: readonly SkinRule[]; actions?: SkinActions; motion?: SkinMotion }>
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const isSingleColorPart = (part: unknown): part is SingleColorPart => typeof part === 'string' && Object.hasOwn(properties, part)
@@ -164,16 +165,54 @@ function readActions(value: unknown): SkinActions {
 }
 
 // 代码入口可直接导出 defineSkin 的冻结结果。普通对象和 JSON 仍须完整校验。
+function readMotion(value: unknown): SkinMotion {
+  if (!record(value) || !Object.hasOwn(value, 'preset') || !hasOnly(value, ['preset', 'overrides'])) throw new TypeError('动效只支持 preset 和 overrides')
+  const preset = motionPresets.find((name) => name === value.preset)
+  if (!preset) throw new TypeError('未知的动效预设')
+  if (value.overrides === undefined) return Object.freeze({ preset })
+  if (!record(value.overrides)) throw new TypeError('动效调整应按控件填写')
+  const overrides: Record<string, unknown> = {}
+  for (const [key, patch] of Object.entries(value.overrides)) {
+    if (!Object.hasOwn(motionEffects, key)) throw new TypeError(`未知的动效控件 ${key}`)
+    if (patch === false) {
+      overrides[key] = false
+      continue
+    }
+    if (!record(patch) || !hasOnly(patch, ['effect', 'duration', 'ease', 'exitEffect', 'exitDuration', 'exitEase']))
+      throw new TypeError(`动效 ${key} 的调整无效`)
+    const options: Record<string, unknown> = {}
+    for (const [name, item] of Object.entries(patch)) {
+      if (name === 'ease' || name === 'exitEase') {
+        if (!Array.isArray(item)) throw new TypeError(`动效 ${key}.${name} 应为四个曲线参数`)
+        options[name] = readEase(item)
+      } else if (name === 'duration' || name === 'exitDuration') {
+        if (typeof item !== 'number' || !Number.isFinite(item) || item < 0) throw new TypeError(`动效 ${key}.${name} 应为非负毫秒数`)
+        options[name] = item
+      } else {
+        if (!motionEffects[key as MotionControl].some((effect) => effect === item)) throw new TypeError(`动效 ${key}.${name} 不支持此效果`)
+        options[name] = item
+      }
+    }
+    overrides[key] = Object.freeze(options)
+  }
+  return Object.freeze({ preset, overrides: Object.freeze(overrides) })
+}
+
 const definitions = new WeakSet<object>()
 export function defineSkin(input: unknown): SkinDefinition {
   if (record(input) && definitions.has(input)) return input as SkinDefinition
-  if (!record(input) || !Object.hasOwn(input, 'rules') || !hasOnly(input, ['global', 'rules', 'actions']) || !Array.isArray(input.rules)) {
-    throw new TypeError('皮肤声明必须包含 rules 数组，可选 global 和 actions')
+  if (
+    !record(input) ||
+    !hasOnly(input, ['global', 'rules', 'actions', 'motion']) ||
+    !((Object.hasOwn(input, 'rules') && Array.isArray(input.rules)) || (input.rules === undefined && input.motion !== undefined)) ||
+    (input.motion !== undefined && !Object.hasOwn(input, 'motion'))
+  ) {
+    throw new TypeError('皮肤声明应包含 rules 数组或 motion，可选 global 和 actions')
   }
   const { global } = input
   if (global !== undefined && (!record(global) || !hasOnly(global, ['light', 'dark']))) throw new TypeError('全局配色只支持 light 和 dark')
   const seen = new Set<string>()
-  const rules = Array.from(input.rules, (item: unknown, index): SkinRule => {
+  const rules = Array.from(input.rules ?? [], (item: unknown, index): SkinRule => {
     const rule = readRule(item, index)
     const key = rule.property ? [rule.part, undefined, rule.state, undefined].join('/') : [rule.part, rule.variant, rule.state, rule.scene].join('/')
     if (seen.has(key)) throw new TypeError(`重复的样式规则：${key}`)
@@ -183,6 +222,7 @@ export function defineSkin(input: unknown): SkinDefinition {
   const definition = Object.freeze({
     ...(global === undefined ? {} : { global: readColors(global, '全局', 'global') }),
     rules: Object.freeze(rules),
+    ...(input.motion === undefined ? {} : { motion: readMotion(input.motion) }),
     ...(input.actions === undefined ? {} : { actions: readActions(input.actions) })
   })
   definitions.add(definition)

@@ -35,7 +35,7 @@ async function notices(metafile: Metafile) {
 export async function buildNativePreview(skin?: { name: string; previewDirectory: string; definition: SkinDefinition }) {
   const name = skin?.name ?? '原生组件'
   const directory = skin?.previewDirectory ?? 'native'
-  const sheets = skin ? Object.entries(skinModules(skin.definition)) : []
+  const sheets = skin ? Object.entries(skinModules({ ...skin.definition, motion: skin.definition.motion ?? { preset: 'instant' } })) : []
   const imports = sheets.map(([name, ref]) => `import css_${name} from ${JSON.stringify(`${ref.package}/${ref.file}`)}`).join('\n')
   const bindings = sheets.map(([name]) => `${name}:css_${name}`).join(',')
   const { outputFiles, metafile } = await build({
@@ -52,7 +52,7 @@ export async function buildNativePreview(skin?: { name: string; previewDirectory
         mount(host => {
           installThemeStyles(host)
           installIconSprite(host)
-        }${skin ? `, () => installSkin(${JSON.stringify(skin.definition)}, {${bindings}})` : ''})
+        }${skin ? `, (motion) => installSkin(${JSON.stringify(skin.definition)}, {${bindings}}, motion), ${JSON.stringify(skin.definition.motion ?? { preset: 'instant' })}` : ''})
       `
     },
     plugins: skin ? [nativeSources, comparisonSources] : [nativeSources],

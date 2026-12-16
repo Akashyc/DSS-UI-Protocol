@@ -186,12 +186,14 @@ export const modules = {
   DisclosureRow: sheet('primitives', 'src/client/DisclosureRow', { header: 'lDyrLywbhWu1o2G8pjavlv', row: 'uVGimTa0GN0AkirVYoepnV' }),
   AppFrame: sheet('layout', 'src/client/AppFrame', {
     frame: 'FMqmINKtYZv_iUe7WEJcB3',
+    sidebarCol: '-dV458Va_k1flntfz2HLMS',
     mainPanel: 'j_SRI9EYff7B6Zjb4EHKK9',
     handle: 'zlmk46vMXBT_XgFOJ9SHD-',
     drawerMask: 'n93q_7L5TNndQnoCM_Bh0s'
   }),
   ZoomControls: sheet('primitives', 'src/client/ZoomControls', { panel: '6LNhADLmzuKducFNAABwk8' }),
   DropZone: sheet('primitives', 'src/client/DropZone', { zone: 'WtFs8MQOHkgo0pSSxxouvo', card: 'LvTXYYMpPiTJrmJOa7qp7M' }),
+  AnimatedRows: sheet('primitives', 'src/client/AnimatedRows', { exits: 'IjXHfKNZBfLEoUgcXpgEYA' }),
   MenuSurface: sheet('primitives', 'src/client/MenuSurface', { surface: 'jfH-KLeSxzeYxYwA2W_SrB', material: 'BwOqViOUhpvbhoKY8nWH7i' }),
   Menu: sheet('primitives', 'src/client/Menu', {
     item: 'hOahakcirYxmouraLSpCDF',

@@ -1,7 +1,7 @@
 import type { prepareStyles } from './catalog.ts'
 
 type Styles = ReturnType<typeof prepareStyles>
-type Adapter = Styles & { hostKey: string }
+type Adapter = Styles & { hostKey: string; installMotion?: typeof import('./transitions.ts').installMotion }
 type Sheet = Styles['sheets'][number]
 type Client = {
   theme: { overrideTokens(source: string, values: Styles['overrides']): () => void }
@@ -13,6 +13,8 @@ type Client = {
 function mountStyles(ctx: Client, adapter: Adapter) {
   const style = document.createElement('style')
   const matched = new Set<string>()
+  let release: (() => void) | undefined
+  let active: NonNullable<Styles['bindings']> = []
 
   function match({ name, owner, file, classes }: Sheet, owners: Set<string>) {
     const sheets = document.head.querySelectorAll<HTMLStyleElement>(`style[data-plugin="${owner}"][data-path="${file}"]`)
@@ -47,6 +49,14 @@ function mountStyles(ctx: Client, adapter: Adapter) {
       .filter(({ requires }) => requires.every((name) => matched.has(name)))
       .map((entry) => (entry.withoutDialog !== undefined && !matched.has('Modal.footer') ? entry.withoutDialog : entry.css))
       .join('\n')
+    if (adapter.motion && adapter.installMotion) {
+      const next = adapter.bindings!.filter(({ requires }) => requires.every((key) => matched.has(key)))
+      if (active.length !== next.length || next.some((binding, i) => binding !== active[i])) {
+        release?.()
+        active = next
+        release = next.length ? adapter.installMotion(adapter.motion, next) : undefined
+      }
+    }
     if (style.textContent === css) return
     style.textContent = css
     if (!css) style.remove()
@@ -83,6 +93,7 @@ function mountStyles(ctx: Client, adapter: Adapter) {
   })
   return () => {
     observer.disconnect()
+    release?.()
     style.remove()
   }
 }
@@ -95,7 +106,7 @@ export function createSkinPlugin(name: string, adapter: Adapter) {
       const current = config?.hostBuild?.get()
       if ((initial ?? current) !== adapter.hostKey || (current !== undefined && current !== adapter.hostKey)) return
       if (Object.keys(adapter.overrides).length) ctx.effect(() => ctx.theme.overrideTokens(name, adapter.overrides))
-      if (adapter.styles.length) ctx.effect(() => mountStyles(ctx, adapter))
+      if (adapter.styles.length || adapter.motion) ctx.effect(() => mountStyles(ctx, adapter))
     }
   }
 }
