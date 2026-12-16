@@ -9,12 +9,19 @@ import { resolveSkin } from './skin-target.ts'
 
 const skin = await resolveSkin()
 const { id, directory, manifest } = skin
-const { hostEntry, define } = await prepareSkinBundle(new URL('../', import.meta.url), skin, 'plugin')
+const { hostEntry, define, adapter } = await prepareSkinBundle(new URL('../', import.meta.url), skin, 'plugin')
 const name = `dsh-skin-${id}`
 const output = new URL(`../dist/plugins/${id}/`, import.meta.url)
-const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+const version = manifest.version ?? JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version
+const inject = ['@deepseek-ai/dsh-client-ui-theme']
+if (adapter) inject.push('@deepseek-ai/dsh-client-modules')
 const client = await build({
-  stdin: { contents: "export { default as factory } from './plugin.ts'", resolveDir: fileURLToPath(directory) },
+  stdin: adapter
+    ? {
+        contents: `import { createSkinPlugin } from './client.ts'; export const factory = () => createSkinPlugin(${JSON.stringify(name)}, ${JSON.stringify(adapter)})`,
+        resolveDir: dirname(hostEntry)
+      }
+    : { contents: "export { default as factory } from './plugin.ts'", resolveDir: fileURLToPath(directory) },
   platform: 'browser',
   target: 'es2022',
   format: 'iife',
@@ -30,11 +37,14 @@ const client = await build({
   footer: { js: 'return skin.factory(require)}});' }
 })
 
-// Host 单独编译，只公开 DSH 的 apply 入口。纯样式皮肤继续使用空入口。
+// 新插件随激活同步宿主标识，已有自定义插件保留原有入口。
 let host = 'export function apply() {}\n'
 if (hostEntry) {
+  const contents = adapter
+    ? "import { apply, createHostConfig } from './host.ts'; export { apply }; export const Config = createHostConfig()"
+    : "export { apply } from './host.ts'"
   const result = await build({
-    stdin: { contents: "export { apply } from './host.ts'", resolveDir: dirname(hostEntry) },
+    stdin: { contents, resolveDir: dirname(hostEntry) },
     platform: 'node',
     target: 'es2022',
     format: 'esm',
@@ -73,7 +83,7 @@ const pkg = {
   type: 'module',
   exports: { '.': './index.js', './client': './client.js', './locale/*.json': './locale/*.json', './icon': './icon.svg' },
   files: [...Object.keys(files), ...(hasAssets ? ['assets/'] : [])],
-  dsh: { bundle: { patch: './cordis.patch.yml' }, client: { platform: 'web', immediately: true, inject: ['@deepseek-ai/dsh-client-ui-theme'] } }
+  dsh: { bundle: { patch: './cordis.patch.yml' }, client: { platform: 'web', immediately: true, inject } }
 }
 await rm(output, { recursive: true, force: true })
 await mkdir(new URL('locale/', output), { recursive: true })

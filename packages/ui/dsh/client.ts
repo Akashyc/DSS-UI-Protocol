@@ -1,0 +1,90 @@
+import type { prepareButtonStyles } from './buttons.ts'
+
+type Styles = ReturnType<typeof prepareButtonStyles>
+type Adapter = Styles & { hostKey: string }
+type Sheet = Styles['sheets'][number]
+type Client = {
+  theme: { overrideTokens(source: string, values: Styles['overrides']): () => void }
+  modules: { activeRecords(): Iterable<{ ownerId: string }> }
+  effect(mount: () => () => void): unknown
+}
+
+/** DSH 在 head 中按包和路径维护样式表。只检查发生变化的表，控件增删和状态交给 CSS。 */
+function mountButtons(ctx: Client, adapter: Adapter) {
+  const style = document.createElement('style')
+  const matched = new Set<string>()
+
+  function match({ name, owner, file, classes }: Sheet, owners: Set<string>) {
+    const sheets = document.head.querySelectorAll<HTMLStyleElement>(`style[data-plugin="${owner}"][data-path="${file}"]`)
+    // 尚未加载的危险操作模块仍保留排除条件。出现不匹配的版本时停用相关分支。
+    if (!sheets.length) return name === 'CustomServers' || name === 'PluginManagerPage'
+    if (sheets.length !== 1 || !owners.has(owner) || !sheets[0].sheet || sheets[0].sheet.disabled) return false
+    const rules = [...sheets[0].sheet.cssRules].flatMap((rule) => (rule instanceof CSSMediaRule ? [...rule.cssRules] : [rule]))
+    const selectors = new Set(rules.filter((rule) => rule instanceof CSSStyleRule).map((rule) => rule.selectorText))
+    return classes.every(({ key, value }) => {
+      if (!value) return false
+      const selector = `.${CSS.escape(value)}`
+      if (!selectors.has(selector)) return false
+      return (key !== 'primary' && key !== 'primaryButton') || selectors.has(`${selector}:hover:not(:disabled)`)
+    })
+  }
+
+  function update(changed: Iterable<Sheet>) {
+    const owners = new Set(Array.from(ctx.modules.activeRecords(), (record) => record.ownerId))
+    for (const sheet of changed) {
+      if (match(sheet, owners)) matched.add(sheet.name)
+      else matched.delete(sheet.name)
+    }
+    const css = adapter.styles
+      .filter(({ requires }) => requires.every((name) => matched.has(name)))
+      .map((entry) => entry.css)
+      .join('\n')
+    if (style.textContent === css) return
+    style.textContent = css
+    if (!css) style.remove()
+    else if (!style.isConnected) document.head.append(style)
+  }
+
+  const observer = new MutationObserver((records) => {
+    const changed = new Set<Sheet>()
+    function collect(node: Node, change?: MutationRecord) {
+      if (!(node instanceof HTMLStyleElement) || node === style) return
+      for (const ref of adapter.sheets) {
+        const owner = node.dataset.plugin === ref.owner || (change?.attributeName === 'data-plugin' && change.oldValue === ref.owner)
+        const path = node.dataset.path === ref.file || (change?.attributeName === 'data-path' && change.oldValue === ref.file)
+        if (owner && path) changed.add(ref)
+      }
+    }
+    for (const record of records) {
+      collect(record.target.parentNode instanceof HTMLStyleElement ? record.target.parentNode : record.target, record)
+      for (const node of record.addedNodes) collect(node)
+      for (const node of record.removedNodes) collect(node)
+    }
+    if (changed.size) update(changed)
+  })
+  update(adapter.sheets)
+  observer.observe(document.head, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributeFilter: ['data-plugin', 'data-path'],
+    attributeOldValue: true
+  })
+  return () => {
+    observer.disconnect()
+    style.remove()
+  }
+}
+
+export function createSkinPlugin(name: string, adapter: Adapter) {
+  return {
+    inject: ['theme', 'modules'],
+    apply(ctx: Client, config?: { hostBuild?: { get(): unknown } }) {
+      const initial = (globalThis as { __DSS_DSH_BUILD__?: unknown }).__DSS_DSH_BUILD__
+      const current = config?.hostBuild?.get()
+      if ((initial ?? current) !== adapter.hostKey || (current !== undefined && current !== adapter.hostKey)) return
+      if (Object.keys(adapter.overrides).length) ctx.effect(() => ctx.theme.overrideTokens(name, adapter.overrides))
+      if (adapter.styles.length) ctx.effect(() => mountButtons(ctx, adapter))
+    }
+  }
+}

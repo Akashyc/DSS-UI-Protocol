@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { basename, dirname, isAbsolute, join, relative } from 'node:path'
 import process from 'node:process'
 
@@ -9,8 +10,7 @@ const localAbsolute = (path: string) =>
   typeof path === 'string' && isAbsolute(path) && !/^[\\/]{2}/u.test(path) && (process.platform !== 'win32' || /^[a-z]:[\\/]/iu.test(path))
 
 /** 只认桌面 Host 自身的入口和运行目录。与构建端按相同顺序核对三份清单，不读取项目或用户配置。 */
-export function publishHostBuild(table: unknown): void {
-  if (!Array.isArray(table) || table.some((row) => row?.kind === 'global' && row.name === name)) return
+function readHostBuild() {
   const [, entry, runtime] = process.argv
   if (!localAbsolute(entry) || !localAbsolute(runtime)) return
   const root = dirname(runtime)
@@ -24,9 +24,28 @@ export function publishHostBuild(table: unknown): void {
       if (!bytes.length) return
       hashes.push(sha256(bytes))
     }
-    table.push({ kind: 'global', name, value: sha256(hashes.join('')) })
+    return sha256(hashes.join(''))
   } catch {
     // 不能确认构建时留给客户端沿用原生显示，不影响页面启动。
+  }
+}
+
+export function publishHostBuild(table: unknown): void {
+  if (!Array.isArray(table) || table.some((row) => row?.kind === 'global' && row.name === name)) return
+  const value = readHostBuild()
+  if (value) table.push({ kind: 'global', name, value })
+}
+
+/** 已打开的桌面窗口不会补发启动注入。用宿主自己的只读常量随插件激活同步同一份标识。 */
+export function createHostConfig(): object | undefined {
+  const build = readHostBuild()
+  if (!build) return
+  try {
+    const schema: typeof import('@deepseek-ai/schemastery').default = createRequire(process.argv[1])('@deepseek-ai/schemastery')
+    return schema.object({ hostBuild: schema.const(build).default(build).hidden().volatile() })
+  } catch {
+    // 宿主不支持配置同步时，只有已取得启动标识的窗口可以换肤。
+    return
   }
 }
 

@@ -158,15 +158,19 @@ export function SettingsActions({ mode, lite, onSave }: PageProps) {
 
 ## 构建 DSH 皮肤插件
 
-**作者**在皮肤目录提供 `plugin.ts`，默认导出 DSH Client 工厂。构建探索鲸影时使用以下命令。
+**构建示例皮肤**　使用与[双栏对照](#双栏对照)相同的 `skin.json` 和 `theme.json`。在安装了目标 DSH 的 Windows 电脑上，从协议仓根目录运行以下命令。
 
 ```sh
-pnpm run build:plugin explore-whale
+pnpm run build:plugin my-skin
 ```
 
-有 `dsh/` 适配的皮肤需要完整的宿主适配构建数据。无宿主适配的皮肤可直接打包。[打包器](scripts/build-skin-plugin.ts)从 `plugin.ts` 直接生成 `dist/plugins/<skin-id>/`，无需先构建组件库。产物包含 Host 与 Client 入口、包清单、Cordis 补丁、图标、中英文元数据、许可文件和皮肤可选的 `assets/`。
+[打包器](scripts/build-skin-plugin.ts)读取作品版本，按[公共适配规则](packages/ui/dsh/buttons.ts)核对本机安装包，生成 `dist/plugins/my-skin/`。目录内含宿主与客户端入口、包清单、Cordis 补丁、图标、中英文元数据、许可文件和可选的 `assets/`。无需手写 `plugin.ts` 或 `dsh/parts.json`，也无需先构建组件库。
 
-**用户**在 DSH 添加本地 Bundle 时，选择含有 `package.json` 和 `cordis.patch.yml` 的整个目录，例如 `dist/plugins/explore-whale/`。
+**在 DSH 里查看**　添加本地 Bundle 时，选择包含 `package.json` 和 `cordis.patch.yml` 的整个 `dist/plugins/my-skin/` 目录。启用「示例皮肤」，分别悬停插件页的「添加插件」和「设置 → 模型」里的「保存」。两处浅色时为青绿色，深色时为薄荷绿。无需点击保存。停用后两处恢复原生配色。
+
+**生效范围**　示例只改主按钮的悬停色。宿主启动或插件启用时会核对 DSH 的构建标识。标识缺失或与目标不符时保留原生外观。单个样式模块无法确认时，只跳过依赖它的规则。
+
+**已有自定义入口**　带 `plugin.ts` 的作品继续使用原来的客户端工厂。未声明作品版本时沿用协议仓版本。已有 `dsh/` 适配的作品仍需完整的宿主适配构建数据。例如 `pnpm run build:plugin explore-whale` 生成 `dist/plugins/explore-whale/`。
 
 需要归档已构建的鲸影 Bundle 时，在协议仓根目录运行 `npm pack ./dist/plugins/explore-whale --offline --ignore-scripts`。
 

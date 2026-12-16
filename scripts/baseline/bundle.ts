@@ -3,17 +3,52 @@ import { lstatSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { buttonModules, prepareButtonStyles, themeColors } from '../../packages/ui/dsh/buttons.ts'
+import { readSkinDefinition, type resolveSkin } from '../skin-target.ts'
 import { paths, readDelivery } from './delivery.ts'
+import { nativeBaseline, scanNative } from './native.ts'
 import { outputDirectory } from './publish.ts'
+import { prepareSkins } from './skins.ts'
 
-/** 构建前核对整批交付，只把选中作品的部位、词元和版本交给客户端。 */
-export async function prepareSkinBundle(root: URL, skin: { id: string; directory: URL }, target: 'library' | 'plugin' = 'library') {
+type Skin = Awaited<ReturnType<typeof resolveSkin>>
+const buildKey = (digests: string[]) => createHash('sha256').update(digests.join('')).digest('hex')
+
+/** 与预览读取同一个定义。只解析本次需要的官方包，不要求作者先生成旧图鉴或整批交付文件。 */
+async function prepareAdapter(skin: Skin) {
+  const definition = await readSkinDefinition(skin)
+  const needs = { modules: buttonModules, tokens: Object.values(themeColors), together: [] }
+  const owners = new Set(Object.values(buttonModules).map((sheet) => sheet.package))
+  owners.add('@deepseek-ai/dsh-client-ui-theme')
+  const { scan, verified } = scanNative()
+  const packages = scan.packages.filter((pkg) => owners.has(pkg.name))
+  const { assembleHost, extractPackage } = await import('./extract.ts')
+  const baseline = nativeBaseline(
+    assembleHost(
+      { ...scan, packages },
+      packages.map((pkg) => extractPackage(pkg, verified))
+    )
+  )
+  const skinVersion = createHash('sha256')
+    .update(JSON.stringify([skin.manifest, definition]))
+    .digest('hex')
+  const [{ mapping, unavailable }] = prepareSkins(baseline, [{ id: skin.id, name: skin.manifest.name, skinVersion, needs }]).skins
+  for (const { part, reason } of unavailable) console.warn(`${part} 沿用原生样式：${reason}`)
+  const hostKey = buildKey(scan.metadata.map((file) => file.sha256))
+  return { hostKey, ...prepareButtonStyles(definition, mapping) }
+}
+
+export async function prepareSkinBundle(root: URL, skin: Skin, target: 'library' | 'plugin' = 'library') {
+  const hostEntry = join(fileURLToPath(root), 'packages/ui/dsh/host.ts')
+  if (target === 'plugin' && !lstatSync(new URL('plugin.ts', skin.directory), { throwIfNoEntry: false })) {
+    return { hostEntry, adapter: await prepareAdapter(skin) }
+  }
+
+  // 已有自定义入口的作品继续使用原来的交付校验。
   const directory = join(fileURLToPath(skin.directory), 'dsh')
   const host = lstatSync(directory, { throwIfNoEntry: false })
   if (!host) return {}
   if (!host.isDirectory() || !lstatSync(join(directory, 'parts.json'), { throwIfNoEntry: false })?.isFile())
     throw new Error(`皮肤 ${skin.id} 的 dsh/parts.json 应为普通文件`)
-  const hostEntry = join(fileURLToPath(root), 'packages/ui/dsh/host.ts')
   const define = { __DSS_SKIN_DELIVERY__: 'undefined' }
   // 干净工作区仍可构建本地组件。交付文件残缺时不能覆盖已有的可用组件库。
   if (target === 'library') {
@@ -30,7 +65,7 @@ export async function prepareSkinBundle(root: URL, skin: { id: string; directory
   const { fingerprint, mappingVersion } = manifest
   const { skinVersion } = manifest.skins[index]
   const { mapping } = report.skins[index]
-  const hostKey = createHash('sha256').update(hostDigests.join('')).digest('hex')
+  const hostKey = buildKey(hostDigests)
   define.__DSS_SKIN_DELIVERY__ = JSON.stringify({ schemaVersion: 1, fingerprint, mappingVersion, skinVersion, hostKey, mapping })
   return { hostEntry, define }
 }
