@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url'
 
 import { build, type Metafile } from 'esbuild'
 
-import { primaryButtonRules, type SkinDefinition } from '../packages/ui/index.ts'
+import { skinModules } from '../packages/ui/dsh/catalog.ts'
+import type { SkinDefinition } from '../packages/ui/index.ts'
 import { escapeHtml } from './preview/markup.ts'
 import { comparisonSources, nativeSources, webStylesheet } from './preview/native/sources.ts'
 
@@ -34,6 +35,9 @@ async function notices(metafile: Metafile) {
 export async function buildNativePreview(skin?: { name: string; previewDirectory: string; definition: SkinDefinition }) {
   const name = skin?.name ?? '原生组件'
   const directory = skin?.previewDirectory ?? 'native'
+  const sheets = skin ? Object.entries(skinModules(skin.definition)) : []
+  const imports = sheets.map(([name, ref]) => `import css_${name} from ${JSON.stringify(`${ref.package}/${ref.file}`)}`).join('\n')
+  const bindings = sheets.map(([name]) => `${name}:css_${name}`).join(',')
   const { outputFiles, metafile } = await build({
     absWorkingDir: root,
     stdin: {
@@ -43,11 +47,12 @@ export async function buildNativePreview(skin?: { name: string; previewDirectory
         import { installThemeStyles } from '@deepseek-ai/dsh-client-ui-theme/src/client/styles.ts'
         import { installIconSprite } from '@deepseek-ai/dsh-client-ui-theme/src/client/icon-sprite.ts'
         import { mount } from './scripts/preview/native/client.tsx'
+        ${imports}
         ${skin ? `import { installSkin } from './scripts/preview/native/skin.ts'` : ''}
         mount(host => {
           installThemeStyles(host)
           installIconSprite(host)
-        }${skin ? `, () => installSkin(${JSON.stringify(primaryButtonRules(skin.definition))})` : ''})
+        }${skin ? `, () => installSkin(${JSON.stringify(skin.definition)}, {${bindings}})` : ''})
       `
     },
     plugins: skin ? [nativeSources, comparisonSources] : [nativeSources],

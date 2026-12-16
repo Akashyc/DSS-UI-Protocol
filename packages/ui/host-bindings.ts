@@ -18,7 +18,7 @@ export function isHostClass(value: unknown): value is string {
   return typeof value === 'string' && /^[\w-]+$/u.test(value) && value !== '-'
 }
 
-function classSelector(name: string) {
+export function classSelector(name: string) {
   return `.${name.replace(/^(-?)(\d)/u, '$1\\3$2 ')}`
 }
 

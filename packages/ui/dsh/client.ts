@@ -1,6 +1,6 @@
-import type { prepareButtonStyles } from './buttons.ts'
+import type { prepareStyles } from './catalog.ts'
 
-type Styles = ReturnType<typeof prepareButtonStyles>
+type Styles = ReturnType<typeof prepareStyles>
 type Adapter = Styles & { hostKey: string }
 type Sheet = Styles['sheets'][number]
 type Client = {
@@ -10,31 +10,39 @@ type Client = {
 }
 
 /** DSH 在 head 中按包和路径维护样式表。只检查发生变化的表，控件增删和状态交给 CSS。 */
-function mountButtons(ctx: Client, adapter: Adapter) {
+function mountStyles(ctx: Client, adapter: Adapter) {
   const style = document.createElement('style')
   const matched = new Set<string>()
 
   function match({ name, owner, file, classes }: Sheet, owners: Set<string>) {
     const sheets = document.head.querySelectorAll<HTMLStyleElement>(`style[data-plugin="${owner}"][data-path="${file}"]`)
-    // 尚未加载的危险操作模块仍保留排除条件。出现不匹配的版本时停用相关分支。
-    if (!sheets.length) return name === 'CustomServers' || name === 'PluginManagerPage'
-    if (sheets.length !== 1 || !owners.has(owner) || !sheets[0].sheet || sheets[0].sheet.disabled) return false
-    const rules = [...sheets[0].sheet.cssRules].flatMap((rule) => (rule instanceof CSSMediaRule ? [...rule.cssRules] : [rule]))
-    const selectors = new Set(rules.filter((rule) => rule instanceof CSSStyleRule).map((rule) => rule.selectorText))
-    return classes.every(({ key, value }) => {
-      if (!value) return false
+    const sheet = sheets.length === 1 && owners.has(owner) ? sheets[0].sheet : null
+    const selectors = new Set<string>()
+    const names = new Set<string>()
+    function collect(rules: CSSRuleList) {
+      for (const rule of rules) {
+        if (rule instanceof CSSStyleRule) {
+          selectors.add(rule.selectorText)
+          for (const [token] of rule.selectorText.matchAll(/\[[^\]]*\]|\.(?:[\w-]|\\[\da-f]{1,6} ?)+/giu)) {
+            if (token.startsWith('.')) names.add(token)
+          }
+        } else if (rule instanceof CSSGroupingRule) collect(rule.cssRules)
+      }
+    }
+    if (sheet && !sheet.disabled) collect(sheet.cssRules)
+    for (const { key, value, exclusion } of classes) {
+      const id = `${name}.${key}`
       const selector = `.${CSS.escape(value)}`
-      if (!selectors.has(selector)) return false
-      return (key !== 'primary' && key !== 'primaryButton') || selectors.has(`${selector}:hover:not(:disabled)`)
-    })
+      const primary = id === 'Button.primary' || id === 'ModelsSection.primaryButton'
+      // 尚未出现的危险操作模块仍保留排除条件，不借用其他包的同名类。
+      if ((!sheets.length && exclusion) || (names.has(selector) && (!primary || selectors.has(`${selector}:hover:not(:disabled)`)))) matched.add(id)
+      else matched.delete(id)
+    }
   }
 
   function update(changed: Iterable<Sheet>) {
     const owners = new Set(Array.from(ctx.modules.activeRecords(), (record) => record.ownerId))
-    for (const sheet of changed) {
-      if (match(sheet, owners)) matched.add(sheet.name)
-      else matched.delete(sheet.name)
-    }
+    for (const sheet of changed) match(sheet, owners)
     const css = adapter.styles
       .filter(({ requires }) => requires.every((name) => matched.has(name)))
       .map((entry) => entry.css)
@@ -87,7 +95,7 @@ export function createSkinPlugin(name: string, adapter: Adapter) {
       const current = config?.hostBuild?.get()
       if ((initial ?? current) !== adapter.hostKey || (current !== undefined && current !== adapter.hostKey)) return
       if (Object.keys(adapter.overrides).length) ctx.effect(() => ctx.theme.overrideTokens(name, adapter.overrides))
-      if (adapter.styles.length) ctx.effect(() => mountButtons(ctx, adapter))
+      if (adapter.styles.length) ctx.effect(() => mountStyles(ctx, adapter))
     }
   }
 }

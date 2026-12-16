@@ -14,7 +14,7 @@ import InputBar from '#preview/host/conversation/skeleton/InputBar'
 import ModelSelect from '#preview/host/model-selection/ModelSelect'
 import PermissionSelect from '#preview/host/permission-presets/PermissionSelect'
 
-import { labels, noop, snapshot } from './fixtures.ts'
+import { labels, noop, picture, snapshot } from './fixtures.ts'
 import { SampleScope, useSampleState } from './sample-state.ts'
 import { Sample } from './shared.tsx'
 
@@ -239,7 +239,8 @@ export function Composer() {
 
 const files = [
   { id: 'readme', kind: 'file', file: { name: 'README.md', size: 3402 } },
-  { id: 'brief', kind: 'file', file: { name: '计划.pdf', size: 240010 } }
+  { id: 'brief', kind: 'file', file: { name: '计划.pdf', size: 240010 } },
+  { id: 'landscape', kind: 'image', file: { name: '山景.svg', size: 340 }, previewUrl: picture }
 ]
 const queue = ['核对预览目录', '整理变更记录'].map(message)
 function Attachments() {
@@ -250,7 +251,11 @@ function Attachments() {
       <ComposerAttachments
         attachments={attached}
         canAcceptDrop={false}
-        uploads={{ readme: { status: 'ready' }, brief: { status: 'uploading', loaded: 6, total: 10 } }}
+        uploads={{
+          readme: { status: 'ready' },
+          brief: { status: 'uploading', loaded: 6, total: 10 },
+          landscape: { status: 'uploading', loaded: 4, total: 10 }
+        }}
         useDocumentPortal={portal}
         t={t}
         onRemoveAttachment={(id: string) => reset((f) => f.filter((x) => x.id !== id))}

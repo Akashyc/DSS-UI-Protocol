@@ -1,3 +1,6 @@
+import { styleParts, type StylePart, type StyleState } from './style-parts.ts'
+export type { StylePart } from './style-parts.ts'
+
 const properties = {
   'input.surface': { property: 'borderColor', state: 'focus' },
   'switch.track': { property: 'backgroundColor', state: 'checked' }
@@ -6,19 +9,23 @@ const buttonVariants = ['primary', 'ghost', 'outline', 'toolbar'] as const
 
 export type ButtonVariant = (typeof buttonVariants)[number]
 type SingleColorPart = keyof typeof properties
-export type StylePart = SingleColorPart | 'button.surface'
 export type ButtonColorPair = Readonly<{ foreground: string; background: string }>
-type ColorLayer = Readonly<Partial<Record<keyof ButtonColorPair, string | false>>>
+export type ColorLayer = Readonly<Partial<Record<'foreground' | 'background' | 'border' | 'decoration', string | false>> & { radius?: number | false }>
 export type SurfaceColors = Readonly<{ light?: ColorLayer; dark?: ColorLayer }>
-export type ButtonColorRule = SurfaceColors &
+export type StyleScene = 'dialog.actions' | 'composer' | 'toolbar'
+type RuleFor<P extends StylePart> = SurfaceColors &
   Readonly<{
-    part: 'button.surface'
-    variant?: ButtonVariant
-    state?: 'hover'
-    scene?: 'dialog.actions'
+    part: P
+    variant?: P extends 'button.surface' ? ButtonVariant : never
+    state?: (typeof styleParts)[P][number]
+    scene?: P extends 'button.surface' | 'icon.button' | 'select.trigger' ? StyleScene : never
+    property?: never
+    value?: never
   }>
+export type ButtonColorRule = RuleFor<'button.surface'>
+export type SurfaceStyle = { [P in StylePart]: RuleFor<P> }[StylePart]
 export type SkinRule =
-  | ButtonColorRule
+  | SurfaceStyle
   | {
       [Part in SingleColorPart]: Readonly<{
         part: Part
@@ -52,55 +59,66 @@ function readColor(value: unknown, label: string): string {
   return value.toLowerCase()
 }
 
-function readLayer(value: unknown, label: string): ColorLayer {
-  if (!record(value) || !hasOnly(value, ['foreground', 'background']) || !Object.keys(value).length) throw new TypeError(`${label}只支持前景和背景`)
-  const layer: Partial<Record<keyof ButtonColorPair, string | false>> = {}
-  for (const key of ['foreground', 'background'] as const) {
-    if (Object.hasOwn(value, key)) layer[key] = value[key] === false ? false : readColor(value[key], `${label} ${key}`)
+const propertyLimits: Partial<Record<StylePart | 'global', readonly string[]>> = {
+  global: ['foreground', 'background'],
+  'secret.mask': ['foreground'],
+  'context.ring': ['foreground'],
+  'context.track': ['foreground'],
+  'radio.control': ['foreground'],
+  'scroll.thumb': ['background'],
+  'scroll.track': ['background']
+}
+
+function readLayer(value: unknown, label: string, part: StylePart | 'global'): ColorLayer {
+  const keys = propertyLimits[part] ?? ['foreground', 'background', 'border', 'decoration', 'radius']
+  if (!record(value) || !hasOnly(value, keys) || !Object.keys(value).length) throw new TypeError(`${label}包含未知样式或为空`)
+  const layer: Record<string, string | number | false> = {}
+  for (const [key, item] of Object.entries(value)) {
+    if (item === false) layer[key] = false
+    else if (key === 'radius') {
+      if (typeof item !== 'number' || !Number.isFinite(item) || item < 0 || item > 999) throw new TypeError(`${label}的圆角应为 0 至 999 像素`)
+      layer[key] = item
+    } else layer[key] = readColor(item, `${label} ${key}`)
   }
   return Object.freeze(layer)
 }
 
-function readColors({ light, dark }: Record<string, unknown>, label: string): SurfaceColors {
+function readColors({ light, dark }: Record<string, unknown>, label: string, part: StylePart | 'global'): SurfaceColors {
   if (light === undefined && dark === undefined) throw new TypeError(`${label}缺少亮色或暗色配色`)
   return Object.freeze({
-    ...(light === undefined ? {} : { light: readLayer(light, `${label}亮色`) }),
-    ...(dark === undefined ? {} : { dark: readLayer(dark, `${label}暗色`) })
+    ...(light === undefined ? {} : { light: readLayer(light, `${label}亮色`, part) }),
+    ...(dark === undefined ? {} : { dark: readLayer(dark, `${label}暗色`, part) })
   })
 }
 
 function readRule(item: unknown, index: number): SkinRule {
   const label = `第 ${index + 1} 条规则`
   if (!record(item)) throw new TypeError(`${label}必须是对象`)
-  const { part, state } = item
-  if (part === 'button.surface') {
-    const { variant, scene } = item
-    if (
-      !hasOnly(item, ['part', 'variant', 'state', 'scene', 'light', 'dark']) ||
-      (variant !== undefined && !isButtonVariant(variant)) ||
-      (state !== undefined && state !== 'hover') ||
-      (scene !== undefined && scene !== 'dialog.actions')
-    ) {
-      throw new TypeError(`${label}的按钮属性、变体、状态或场景不受支持`)
-    }
-    return Object.freeze({
-      part,
-      ...(variant === undefined ? {} : { variant }),
-      ...(state === undefined ? {} : { state }),
-      ...(scene === undefined ? {} : { scene }),
-      ...readColors(item, label)
-    })
-  }
-  const { property, value } = item
+  const { part, state, variant, scene, property, value } = item
   if (
-    !hasOnly(item, ['part', 'property', 'value', 'state']) ||
-    !isSingleColorPart(part) ||
-    property !== properties[part].property ||
-    (state !== undefined && state !== properties[part].state)
+    isSingleColorPart(part) &&
+    hasOnly(item, ['part', 'property', 'value', 'state']) &&
+    property === properties[part].property &&
+    (state === undefined || state === properties[part].state)
   ) {
-    throw new TypeError(`${label}的部位、属性或状态不受支持`)
+    return Object.freeze({ part, property, value: readColor(value, label), ...(state === undefined ? {} : { state }) }) as SkinRule
   }
-  return Object.freeze({ part, property, value: readColor(value, label), ...(state === undefined ? {} : { state }) }) as SkinRule
+  if (typeof part !== 'string' || !Object.hasOwn(styleParts, part)) throw new TypeError(`${label}的部位不受支持`)
+  if (
+    !hasOnly(item, ['part', 'variant', 'state', 'scene', 'light', 'dark']) ||
+    (variant !== undefined && (part !== 'button.surface' || !isButtonVariant(variant))) ||
+    (state !== undefined && !(styleParts[part as StylePart] as readonly StyleState[]).some((name) => name === state)) ||
+    (scene !== undefined &&
+      (!['button.surface', 'icon.button', 'select.trigger'].includes(part) || (scene !== 'dialog.actions' && scene !== 'composer' && scene !== 'toolbar')))
+  )
+    throw new TypeError(`${label}的属性、变体、状态或场景不受支持`)
+  return Object.freeze({
+    part,
+    ...(variant === undefined ? {} : { variant }),
+    ...(state === undefined ? {} : { state }),
+    ...(scene === undefined ? {} : { scene }),
+    ...readColors(item, label, part as StylePart)
+  }) as SurfaceStyle
 }
 
 function readFrame(value: unknown): ActionFrame {
@@ -157,13 +175,13 @@ export function defineSkin(input: unknown): SkinDefinition {
   const seen = new Set<string>()
   const rules = Array.from(input.rules, (item: unknown, index): SkinRule => {
     const rule = readRule(item, index)
-    const key = rule.part === 'button.surface' ? [rule.part, rule.variant, rule.state, rule.scene].join('/') : `${rule.part}/${rule.state ?? ''}`
+    const key = rule.property ? [rule.part, undefined, rule.state, undefined].join('/') : [rule.part, rule.variant, rule.state, rule.scene].join('/')
     if (seen.has(key)) throw new TypeError(`重复的样式规则：${key}`)
     seen.add(key)
     return rule
   })
   const definition = Object.freeze({
-    ...(global === undefined ? {} : { global: readColors(global, '全局') }),
+    ...(global === undefined ? {} : { global: readColors(global, '全局', 'global') }),
     rules: Object.freeze(rules),
     ...(input.actions === undefined ? {} : { actions: readActions(input.actions) })
   })

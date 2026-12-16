@@ -19,7 +19,7 @@ import { useId } from 'react'
 
 import FileDiff from '#preview/host/deliverables/FileDiff'
 
-import { labels as localize, noop } from './fixtures.ts'
+import { labels as localize, noop, picture } from './fixtures.ts'
 import { useSampleState } from './sample-state.ts'
 import { Sample } from './shared.tsx'
 
@@ -130,7 +130,6 @@ export function Tree() {
     </div>
   )
 }
-const picture = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 160"><path fill="#bcd5ef" d="M0 0h300v160H0z"/><circle fill="#fff1c5" cx="210" cy="48" r="28"/><path fill="#7699bb" d="M0 160V95l72-44 108 89 73-57 47 38v39z"/><path fill="#284e76" d="M0 160v-37l49-28 81 35 74-29 96 52v7z"/></svg>')}`
 export function Picture() {
   const [visible, show] = useSampleState('picture.visible', false)
   return (

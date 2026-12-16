@@ -1,0 +1,106 @@
+import { renderControl, renderSurfaceRules, surfaceStyles } from '../component-surfaces.ts'
+import { classSelector, isHostClass, type HostMapping } from '../host-bindings.ts'
+import type { SkinDefinition, SurfaceStyle } from '../style-contract.ts'
+import { modules, type Module } from './modules.ts'
+import { targets, type Target } from './targets.ts'
+
+export const themeColors = { foreground: '--dsw-alias-label-primary', background: '--dsw-alias-bg-base' }
+const scopes = { base: 'body', light: ':root body:not([data-ds-dark-theme])', dark: ':root body[data-ds-dark-theme]', lite: 'body' }
+const danger = ['CustomServers.dangerButton', 'PluginManagerPage.dangerButton', 'ModelsSection.dangerButton', 'ApprovalPanel.reject']
+
+function rulesFor([, part, , states, variant]: Target, rules: SurfaceStyle[], global: SkinDefinition['global']) {
+  const active = rules.filter((rule) => rule.part === part && (!rule.variant || rule.variant === variant) && (!rule.state || states?.[rule.state]))
+  // 共用状态先于专属差异，避免同一部位落到两个选择器，或由作者的书写顺序决定结果。
+  if (part === 'composer.action') {
+    active.unshift(
+      ...rules.filter((rule) => rule.part === 'button.surface' && !rule.variant && !rule.scene && (rule.state === 'focus' || rule.state === 'disabled'))
+    )
+  }
+  if (part === 'model.provider') active.unshift(...rules.filter((rule) => rule.part === 'menu.group'))
+  if (global && variant === 'primary') active.unshift({ part: 'button.surface', ...global })
+  return active
+}
+
+/** 预览只引入本次用到的官方样式。构建插件时对相同模块核对宿主签名。 */
+export function skinModules(skin: SkinDefinition) {
+  const used = new Set<Module>()
+  const rules = surfaceStyles(skin)
+  for (const target of targets) {
+    const [name] = target
+    if (name === 'Preview') continue
+    const active = rulesFor(target, rules, skin.global)
+    if (!active.length) continue
+    used.add(name)
+    if (name === 'Button') for (const part of danger) used.add(part.split('.')[0] as Module)
+    if (active.some((rule) => rule.scene === 'dialog.actions')) used.add('Modal')
+  }
+  return Object.fromEntries([...used].map((name) => [name, modules[name]]))
+}
+
+type Sheet = { name: string; owner: string; file: string; classes: { key: string; value: string; exclusion: boolean }[] }
+type Style = { requires: string[]; css: string }
+
+/** 选择器只来自公共适配表。一个目标缺少条件时停用该目标，其他模块仍可工作。 */
+export function prepareStyles(skin: SkinDefinition, mapping: Pick<HostMapping, 'parts' | 'tokens'>, preview = false) {
+  const overrides: Record<string, { light: string; dark: string }> = {}
+  const styles: Style[] = []
+  for (const key of ['foreground', 'background'] as const) {
+    const light = skin.global?.light?.[key]
+    const dark = skin.global?.dark?.[key]
+    const token = themeColors[key]
+    if (!mapping.tokens.includes(token)) continue
+    if (!preview && light && dark) overrides[token] = { light, dark }
+    else
+      for (const when of ['light', 'dark'] as const) {
+        const value = skin.global?.[when]?.[key]
+        if (value) styles.push({ requires: [], css: renderSurfaceRules([{ part: token, when, css: `${token}:${value};` }], { [token]: ':scope' }, scopes) })
+      }
+  }
+
+  const rules = surfaceStyles(skin)
+  const sheets = new Map<string, Sheet>()
+  for (const target of targets) {
+    const [name, part, template, states, variant] = target
+    if (name === 'Preview' && !preview) continue
+    const active = rulesFor(target, rules, skin.global)
+    if (!active.length) continue
+    const requires = new Set<string>()
+    function local(id: string) {
+      requires.add(id)
+      const value = mapping.parts[id]
+      return isHostClass(value) ? classSelector(value) : ''
+    }
+    const resolve = (text: string) => (name === 'Preview' ? text : text.replace(/\.([a-zA-Z_][\w-]*)/gu, (_, key) => local(`${name}.${key}`)))
+    let selector = resolve(template)
+    if (name === 'Button') {
+      const exclude = [...danger.map(local), '[class~="danger"]', '[aria-pressed]', '[role]:not([role="button"])']
+      if (part !== 'select.trigger') exclude.push('[aria-haspopup="menu"]')
+      selector = selector.replace('button.', `button:not(${exclude.join(',')}).`)
+    }
+    const conditions: Record<string, string> = { composer: ':is([data-composer-card] *)', toolbar: ':is([role="toolbar"] *)' }
+    for (const [key, state] of Object.entries(states ?? {})) conditions[key] = resolve(state)
+    if (active.some((rule) => rule.scene === 'dialog.actions')) conditions['dialog.actions'] = `:is(${local('Modal.footer')} *)`
+    if ([...requires].some((id) => !isHostClass(mapping.parts[id]))) continue
+    if (part === 'scroll.track') selector += '::-webkit-scrollbar-track'
+    // 同一部位有时由控件自身绘制。例如官方描边按钮用内阴影，原生进度条由浏览器着色。
+    const properties: Record<string, string> = {}
+    if (name === 'Preview' && part === 'progress.fill') properties.background = 'accent-color'
+    if (name === 'Preview' && part === 'radio.control') properties.foreground = 'accent-color'
+    if (name === 'Button' && variant === 'outline') properties.border = '--dsh-button-outline-color'
+    const css = renderControl(part, selector, conditions, active, scopes, properties)
+    if (!css) continue
+    styles.push({ requires: [...requires], css })
+    if (preview) continue
+    for (const id of requires) {
+      const [alias, key] = id.split('.')
+      const ref = modules[alias as Module]
+      let sheet = sheets.get(alias)
+      if (!sheet) {
+        sheet = { name: alias, owner: ref.package, file: ref.file, classes: [] }
+        sheets.set(alias, sheet)
+      }
+      if (!sheet.classes.some((entry) => entry.key === key)) sheet.classes.push({ key, value: mapping.parts[id]!, exclusion: danger.includes(id) })
+    }
+  }
+  return { styles, sheets: [...sheets.values()], overrides }
+}

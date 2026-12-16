@@ -52,7 +52,7 @@ import AppearanceRow from '#preview/host/theme/AppearanceRow'
 
 import { Meter } from './composer.tsx'
 import { Content, Picture } from './content.tsx'
-import { labels, noop, snapshot } from './fixtures.ts'
+import { labels, noop, picture, snapshot } from './fixtures.ts'
 import { useSampleState, useTextField } from './sample-state.ts'
 import { Sample, SaveButtons, ModelFooter, MenuSample, Dialog } from './shared.tsx'
 import { Files } from './workspace.tsx'
@@ -621,7 +621,9 @@ function Marks() {
         />
       </Sample>
       <Sample name="头像与徽标">
-        <AccountAvatar avatarFailed={noop} />
+        <span style={{ width: 24, height: 24 }}>
+          <AccountAvatar avatar={{ status: 'ready', url: picture }} avatarFailed={noop} />
+        </span>
         <Tag tone="info">3</Tag>
       </Sample>
       <Sample name="权限图标">

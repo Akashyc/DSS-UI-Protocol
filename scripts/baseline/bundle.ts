@@ -3,7 +3,7 @@ import { lstatSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { buttonModules, prepareButtonStyles, themeColors } from '../../packages/ui/dsh/buttons.ts'
+import { skinModules, prepareStyles, themeColors } from '../../packages/ui/dsh/catalog.ts'
 import { readSkinDefinition, type resolveSkin } from '../skin-target.ts'
 import { paths, readDelivery } from './delivery.ts'
 import { nativeBaseline, scanNative } from './native.ts'
@@ -16,8 +16,8 @@ const buildKey = (digests: string[]) => createHash('sha256').update(digests.join
 /** 与预览读取同一个定义。只解析本次需要的官方包，不要求作者先生成旧图鉴或整批交付文件。 */
 async function prepareAdapter(skin: Skin) {
   const definition = await readSkinDefinition(skin)
-  const needs = { modules: buttonModules, tokens: Object.values(themeColors), together: [] }
-  const owners = new Set(Object.values(buttonModules).map((sheet) => sheet.package))
+  const needs = { modules: skinModules(definition), tokens: Object.values(themeColors), together: [] }
+  const owners = new Set(Object.values(needs.modules).map((sheet) => sheet.package))
   owners.add('@deepseek-ai/dsh-client-ui-theme')
   const { scan, verified } = scanNative()
   const packages = scan.packages.filter((pkg) => owners.has(pkg.name))
@@ -34,7 +34,7 @@ async function prepareAdapter(skin: Skin) {
   const [{ mapping, unavailable }] = prepareSkins(baseline, [{ id: skin.id, name: skin.manifest.name, skinVersion, needs }]).skins
   for (const { part, reason } of unavailable) console.warn(`${part} 沿用原生样式：${reason}`)
   const hostKey = buildKey(scan.metadata.map((file) => file.sha256))
-  return { hostKey, ...prepareButtonStyles(definition, mapping) }
+  return { hostKey, ...prepareStyles(definition, mapping) }
 }
 
 export async function prepareSkinBundle(root: URL, skin: Skin, target: 'library' | 'plugin' = 'library') {

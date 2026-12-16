@@ -80,7 +80,7 @@ export function projectPublicTheme(
     return { mapping, overrides }
   }
   const shared = mapping.find(({ status, token }) => status === 'shared-public' && token === 'brand-primary')
-  if (shared?.rule.part !== 'switch.track' || shared.rule.state !== 'checked') return { overrides: {}, mapping }
+  if (shared?.rule.part !== 'switch.track' || shared.rule.state !== 'checked' || !shared.rule.value) return { overrides: {}, mapping }
   const value = shared.rule.value
   return { overrides: { '--dsw-alias-brand-primary': { light: value, dark: value } }, mapping }
 }

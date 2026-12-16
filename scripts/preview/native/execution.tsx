@@ -168,7 +168,9 @@ export function Approve() {
     <ApprovalCard
       requestKey="demo"
       title="查看示例文档"
-      description="docs/README.md"
+      subject={{ name: '工作区' }}
+      callId="read"
+      renderSlot={() => <code>docs/README.md</code>}
       t={labels(approval)}
       canAnswer={() => true}
       useDocumentPortal={() => Fragment}
