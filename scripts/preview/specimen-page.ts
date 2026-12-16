@@ -1,5 +1,16 @@
 export const layoutPages = ['primitives.html', 'product.html', 'product-shell.html', 'product-dock.html', 'product-panels.html', 'product-settings.html']
 
+/** 两栏从本页取同一份内联样式和脚本，避免把字体和组件在文件里存三遍。 */
+export function comparisonDocument(document: Document) {
+  const style = document.getElementById('preview-style')!
+  const script = document.getElementById('preview-script')!
+  return `<!doctype html>
+<html lang="zh-CN" data-platform="win32" data-preview-pane>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${style.outerHTML}</head>
+<body><div id="root"></div>${script.outerHTML}</body>
+</html>`
+}
+
 const windowCards =
   ':is(#onboarding-modal, #welcome-notice, #shortcut-reference, #platform-overlay, #desktop-onboarding, #desktop-onboarding-entry, #shortcuts-row, #account-notice-stack)'
 const specimenLayout = `<style>

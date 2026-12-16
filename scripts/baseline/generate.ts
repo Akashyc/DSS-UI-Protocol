@@ -1,9 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
 
-import { build } from 'esbuild'
-
-import { motionNotices } from '../build-motion.ts'
 import { buildNativeReference } from '../build-native-reference.ts'
 import { writeSkinPreview } from '../build-skin-preview.ts'
 import { generateTokens } from '../generate-tokens.ts'
@@ -17,20 +13,6 @@ type Proposal = ReturnType<typeof candidateData>
 async function previewSkin(scratch: URL, gallery: ReturnType<typeof prepareGallery>, preview: URL) {
   const { directory, manifest, id } = await resolveSkin(['explore-whale'])
   const compiled = new URL(`protocol/skins/${id}/`, scratch)
-  const motion = new URL('protocol/motion/', scratch)
-  await mkdir(motion, { recursive: true })
-  await writeFile(new URL('THIRD-PARTY-NOTICES.txt', motion), await motionNotices())
-  await writeFile(new URL('protocol/package.json', scratch), '{"type":"module"}\n')
-  await build({
-    entryPoints: [fileURLToPath(new URL('index.ts', directory))],
-    outfile: fileURLToPath(new URL('index.js', compiled)),
-    platform: 'node',
-    target: 'es2022',
-    format: 'esm',
-    bundle: true,
-    external: ['react', 'react-dom'],
-    legalComments: 'inline'
-  })
   const alias = manifest.previewDirectory ?? id
   await writeSkinPreview(gallery, directory, compiled, new URL(`${alias}/`, preview))
   return alias

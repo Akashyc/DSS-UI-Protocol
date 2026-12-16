@@ -4,7 +4,7 @@ import { zh as conversation } from '@deepseek-ai/dsh-client-ui-conversation/src/
 import { Button, Checkbox, ReferenceChip, UserMessageBubble, UserTextRun } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { zh as trajectory } from '@deepseek-ai/dsh-client-ui-trajectory/src/client/locales.ts'
 import { zh as questions } from '@deepseek-ai/dsh-client-ui-user-questions/src/client/locales.ts'
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, useId, type ReactNode } from 'react'
 
 import ApprovalCard from '#preview/host/approval/ApprovalCard'
 import PendingSubmissionBubble from '#preview/host/chat/chat/MessageItem#PendingSubmissionBubble'
@@ -17,6 +17,7 @@ import QuestionComposer from '#preview/host/user-questions/QuestionComposer'
 
 import { Text } from './content.tsx'
 import { labels, noop, snapshot } from './fixtures.ts'
+import { useSampleState } from './sample-state.ts'
 import { Sample } from './shared.tsx'
 
 const t = labels({ ...conversation, ...chat })
@@ -29,8 +30,8 @@ const turns = ['查看项目目录', '检查配色', '整理预览清单'].map((
   anchor: { kind: 'loaded' }
 }))
 export function Messages() {
-  const [item, pick] = useState(turns[0])
-  const [pending, setPending] = useState(false)
+  const [item, pick] = useSampleState('messages.item', turns[0])
+  const [pending, setPending] = useSampleState('messages.pending', false)
   const bubble = (text: string) => (
     <UserMessageBubble>
       <UserTextRun text={text} /> <ReferenceChip appearance={item.turn === 1 ? 'folder' : 'file'} title={item.path} label={item.path} />
@@ -59,7 +60,7 @@ export function Messages() {
   )
 }
 function useDisclosure() {
-  const [expanded, change] = useState(false)
+  const [expanded, change] = useSampleState(`disclosure.${useId()}`, false)
   return { expanded, toggle: () => change((v) => !v) }
 }
 const processNode = {
@@ -67,7 +68,7 @@ const processNode = {
   data: { turn: 1, messageCount: 1, toolCallCount: 0, subagentCount: 0 }
 }
 export function Reason() {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useSampleState('reason.open', true)
   return (
     <div>
       <TurnProcessNodeView node={processNode} turnProcess={{ foldable: true, hasContent: true, open, setOpen }} t={t} />
@@ -117,8 +118,8 @@ const choices = [
 ]
 const card = { closed: false, channel: 'rpc' }
 export function Ask() {
-  const [progress, save] = useState<unknown>()
-  const [answer, finish] = useState('')
+  const [progress, save] = useSampleState<unknown>('ask.progress', undefined)
+  const [answer, finish] = useSampleState('ask.answer', '')
   if (answer)
     return (
       <Button
@@ -155,7 +156,7 @@ export function Ask() {
   )
 }
 export function Approve() {
-  const [answer, choose] = useState('')
+  const [answer, choose] = useSampleState('approve.answer', '')
   const actions = { onAllow: async () => choose('已允许'), onReject: async () => choose('已拒绝') }
   return answer ? (
     <Button variant="outline" onClick={() => choose('')}>
@@ -228,7 +229,7 @@ const trace = {
 }
 const trajectoryLabels = labels(trajectory)
 export function Timeline() {
-  const [duration, setDuration] = useState(false)
+  const [duration, setDuration] = useSampleState('timeline.duration', false)
   return (
     <div className="frame trajectory">
       <TrajectoryView

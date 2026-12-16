@@ -44,7 +44,7 @@ import {
   Tooltip
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { zh as theme } from '@deepseek-ai/dsh-client-ui-theme/src/client/locales.ts'
-import { useId, useState } from 'react'
+import { useId } from 'react'
 
 import AccountAvatar from '#preview/host/settings-account/AccountAvatar'
 import LoadingIndicator from '#preview/host/sidebar-documentpreview/LoadingIndicator'
@@ -53,6 +53,7 @@ import AppearanceRow from '#preview/host/theme/AppearanceRow'
 import { Meter } from './composer.tsx'
 import { Content, Picture } from './content.tsx'
 import { labels, noop, snapshot } from './fixtures.ts'
+import { useSampleState, useTextField } from './sample-state.ts'
 import { Sample, SaveButtons, ModelFooter, MenuSample, Dialog } from './shared.tsx'
 import { Files } from './workspace.tsx'
 
@@ -115,8 +116,8 @@ export function Visuals() {
 }
 
 function ActionMenu() {
-  const [open, setOpen] = useState(false)
-  const [action, setAction] = useState('')
+  const [open, setOpen] = useSampleState('actionMenu.open', false)
+  const [action, setAction] = useSampleState('actionMenu.action', '')
   return (
     <>
       <Menu
@@ -152,7 +153,7 @@ function ActionMenu() {
   )
 }
 function Actions() {
-  const [action, setAction] = useState('')
+  const [action, setAction] = useSampleState('actions.action', '')
   return (
     <>
       <Sample name="按钮">
@@ -221,28 +222,33 @@ function Actions() {
 }
 
 export function SecretField() {
-  const [value, setValue] = useState('')
+  const [value, setValue] = useSampleState('secretField.value', '')
   return (
     <SettingsSecretField id={useId()} label="密钥" text={value} disabled={false} configured={false} hint="输入示例" stateLabel="未配置" onEdit={setValue} />
   )
 }
 
 function Inputs() {
-  const [shown, reveal] = useState(false)
-  const [editing, edit] = useState(false)
-  const [name, rename] = useState('草稿')
-  const [draft, change] = useState(name)
-  const [shortcut, record] = useState('按下快捷键')
+  const single = useTextField('inputs.single')
+  const search = useTextField('inputs.search')
+  const message = useTextField('inputs.message')
+  const password = useTextField('inputs.password', 'sample')
+  const quantity = useTextField('inputs.quantity', '3')
+  const [shown, reveal] = useSampleState('inputs.shown', false)
+  const [editing, edit] = useSampleState('inputs.editing', false)
+  const [name, rename] = useSampleState('inputs.name', '草稿')
+  const [draft, change] = useSampleState('inputs.draft', name)
+  const [shortcut, record] = useSampleState('inputs.shortcut', '按下快捷键')
   return (
     <>
       <Sample name="单行输入">
-        <Input aria-label="单行输入" placeholder="输入名称" />
+        <Input aria-label="单行输入" placeholder="输入名称" {...single} />
       </Sample>
       <Sample name="搜索">
-        <Input type="search" aria-label="搜索" icon={<IconSearchOutlineRegular size={16} />} placeholder="搜索会话" />
+        <Input type="search" aria-label="搜索" icon={<IconSearchOutlineRegular size={16} />} placeholder="搜索会话" {...search} />
       </Sample>
       <Sample name="多行输入">
-        <textarea className="text-area" aria-label="多行输入" rows={3} placeholder="输入消息" />
+        <textarea className="text-area" aria-label="多行输入" rows={3} placeholder="输入消息" {...message} />
       </Sample>
       <Sample name="行内编辑">
         {editing ? (
@@ -269,13 +275,13 @@ function Inputs() {
         )}
       </Sample>
       <Sample name="密码">
-        <Input type={shown ? 'text' : 'password'} aria-label="密码示例" autoComplete="off" defaultValue="sample" />
+        <Input type={shown ? 'text' : 'password'} aria-label="密码示例" autoComplete="off" {...password} />
         <Button aria-label={shown ? '隐藏' : '显示'} onClick={() => reveal(!shown)}>
           {shown ? <IconEyeOffOutlineRegular size={16} /> : <IconEyeOutlineRegular size={16} />}
         </Button>
       </Sample>
       <Sample name="数字步进">
-        <Input type="number" aria-label="数量" min="1" defaultValue="3" />
+        <Input type="number" aria-label="数量" min="1" {...quantity} />
       </Sample>
       <Sample name="快捷键">
         <Input
@@ -298,20 +304,20 @@ function Inputs() {
 }
 
 export function Toggle() {
-  const [on, toggle] = useState(true)
+  const [on, toggle] = useSampleState('toggle.on', true)
   return <Switch label="启用" checked={on} onChange={toggle} />
 }
 
 export function Appearance() {
-  const [preference, change] = useState('system')
+  const [preference, change] = useSampleState('appearance.preference', 'system')
   return <AppearanceRow useStore={snapshot({ preference })} setTheme={change} t={labels(theme)} />
 }
 function Choices() {
-  const [checked, setChecked] = useState(true)
-  const [partial, setPartial] = useState<boolean>()
-  const [option, select] = useState('普通')
-  const [tag, mark] = useState('全部')
-  const [radio, change] = useState('本地')
+  const [checked, setChecked] = useSampleState('choices.checked', true)
+  const [partial, setPartial] = useSampleState<boolean | undefined>('choices.partial', undefined)
+  const [option, select] = useSampleState('choices.option', '普通')
+  const [tag, mark] = useSampleState('choices.tag', '全部')
+  const [radio, change] = useSampleState('choices.radio', '本地')
   return (
     <>
       <Sample name="复选框">
@@ -359,7 +365,7 @@ function Choices() {
 }
 
 function Tabs() {
-  const [current, choose] = useState('文件')
+  const [current, choose] = useSampleState('tabs.current', '文件')
   const id = useId()
   const item = (label: string) => ({ label, value: label, id: id + label, panelId: `${id}panel${label}` })
   const items = [item('文件'), item('变更'), item('历史')] as const
@@ -374,7 +380,7 @@ function Tabs() {
 }
 
 function Folder() {
-  const [open, toggle] = useState(true)
+  const [open, toggle] = useSampleState('folder.open', true)
   return (
     <DisclosureRow icon={<IconFolderOpenOutlineRegular size={16} />} title="项目文档" expandable open={open} expandOnRowClick onToggle={() => toggle(!open)}>
       <PathLabel path="docs/README.md" />
@@ -383,7 +389,7 @@ function Folder() {
 }
 
 function Navigation() {
-  const [path, setPath] = useState(2)
+  const [path, setPath] = useSampleState('navigation.path', 2)
   return (
     <>
       <Sample name="页签">
@@ -408,9 +414,9 @@ function Navigation() {
 }
 
 export function Form() {
-  const [mode, setMode] = useState('可编辑')
-  const [saved, save] = useState('10')
-  const [draft, setDraft] = useState('20')
+  const [mode, setMode] = useSampleState('form.mode', '可编辑')
+  const [saved, save] = useSampleState('form.saved', '10')
+  const [draft, setDraft] = useSampleState('form.draft', '20')
   const writable = mode !== '只读'
   const text = writable ? draft : saved
   const validDraft = /^[1-9]\d?$/u.test(draft)
@@ -461,8 +467,8 @@ export function Form() {
 }
 
 function Containers() {
-  const [items, setItems] = useState([1, 2])
-  const [drag, setDrag] = useState(false)
+  const [items, setItems] = useSampleState('containers.items', [1, 2])
+  const [drag, setDrag] = useSampleState('containers.drag', false)
   return (
     <>
       <Sample name="设置表单" wide>
@@ -541,7 +547,7 @@ function Overlays() {
 }
 
 export function Notice() {
-  const [shown, set] = useState(false)
+  const [shown, set] = useSampleState('notice.shown', false)
   return (
     <>
       <Button variant="outline" onClick={() => set(true)}>
@@ -552,7 +558,8 @@ export function Notice() {
   )
 }
 function Feedback() {
-  const [percent, change] = useState(64)
+  const name = useTextField('feedback.name', '重复名称')
+  const [percent, change] = useSampleState('feedback.percent', 64)
   return (
     <>
       <Sample name="短通知">
@@ -565,7 +572,7 @@ function Feedback() {
         </div>
       </Sample>
       <Sample name="字段错误">
-        <Input aria-label="名称" aria-invalid defaultValue="重复名称" />
+        <Input aria-label="名称" aria-invalid {...name} />
         <span className="danger">名称已存在</span>
       </Sample>
       <Sample name="加载">
@@ -587,7 +594,7 @@ function Feedback() {
   )
 }
 function Marks() {
-  const [offline, set] = useState(true)
+  const [offline, set] = useSampleState('marks.offline', true)
   return (
     <>
       <Sample name="标签">

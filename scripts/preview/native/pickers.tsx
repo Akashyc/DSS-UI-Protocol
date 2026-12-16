@@ -2,7 +2,7 @@ import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { zh as schedule } from '@deepseek-ai/dsh-client-ui-schedule/src/client/task-manager-locales.ts'
 import { zh as secret } from '@deepseek-ai/dsh-client-ui-secret-mask/src/client/locales.ts'
 import { zh as voice } from '@deepseek-ai/dsh-experimental-client-ui-voice-input/src/client/locales.ts'
-import { useRef, useState, type CSSProperties } from 'react'
+import { useRef, type CSSProperties } from 'react'
 
 import ClockPicker from '#preview/host/schedule/ClockPicker'
 import DatePicker from '#preview/host/schedule/DatePicker'
@@ -10,12 +10,13 @@ import SecretText from '#preview/host/secret-mask/SecretText'
 import VoiceInput from '#preview/host/voice-input/VoiceInput'
 
 import { labels, noop, snapshot } from './fixtures.ts'
+import { useSampleState } from './sample-state.ts'
 import { Sample } from './shared.tsx'
 
 const t = labels(schedule)
 function Picker({ clock = false }: { clock?: boolean }) {
-  const [value, change] = useState(clock ? '09:30:00' : '2026-12-16')
-  const [open, toggle] = useState(false)
+  const [value, change] = useSampleState(clock ? 'clock.value' : 'date.value', clock ? '09:30:00' : '2026-12-16')
+  const [open, toggle] = useSampleState(clock ? 'clock.open' : 'date.open', false)
   const anchorRef = useRef<HTMLButtonElement>(null)
   const anchorName = clock ? '--preview-time' : '--preview-date'
   const Panel = clock ? ClockPicker : DatePicker
@@ -66,7 +67,7 @@ const readiness = snapshot({
   }
 })
 function Voice() {
-  const [text, write] = useState('')
+  const [text, write] = useSampleState('voice.text', '')
   return (
     <>
       <VoiceInput

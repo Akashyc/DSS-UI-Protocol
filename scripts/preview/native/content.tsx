@@ -15,11 +15,12 @@ import {
   TerminalBlock
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { structuredPatch } from 'diff'
-import { useId, useState } from 'react'
+import { useId } from 'react'
 
 import FileDiff from '#preview/host/deliverables/FileDiff'
 
 import { labels as localize, noop } from './fixtures.ts'
+import { useSampleState } from './sample-state.ts'
 import { Sample } from './shared.tsx'
 
 const toolbar = { codeLabel: '代码', wrapLabel: '自动换行', unwrapLabel: '取消换行' }
@@ -44,7 +45,7 @@ const comparison = {
   hunks: structuredPatch(change.path, change.path, change.oldText, change.newText).hunks
 }
 export function Changes() {
-  const [mode, setMode] = useState('双栏')
+  const [mode, setMode] = useSampleState('changes.mode', '双栏')
   return (
     <div className="stack">
       <div className="line">
@@ -99,7 +100,7 @@ export function Terminal() {
 }
 const config = { theme: 'light', fontSize: 14, states: ['默认', '悬停', '禁用'], enabled: true }
 export function Tree() {
-  const [long, setLong] = useState(false)
+  const [long, setLong] = useSampleState('tree.long', false)
   return (
     <div className="stack">
       <JsonTree
@@ -131,7 +132,7 @@ export function Tree() {
 }
 const picture = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 160"><path fill="#bcd5ef" d="M0 0h300v160H0z"/><circle fill="#fff1c5" cx="210" cy="48" r="28"/><path fill="#7699bb" d="M0 160V95l72-44 108 89 73-57 47 38v39z"/><path fill="#284e76" d="M0 160v-37l49-28 81 35 74-29 96 52v7z"/></svg>')}`
 export function Picture() {
-  const [visible, show] = useState(false)
+  const [visible, show] = useSampleState('picture.visible', false)
   return (
     <>
       <button className="picture" onClick={() => show(true)} aria-label="预览山景">

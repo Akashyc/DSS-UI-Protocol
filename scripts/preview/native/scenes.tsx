@@ -12,7 +12,6 @@ import {
   Tag,
   useDetailDocumentLabels
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { useState } from 'react'
 
 import { Appearance, Form, Notice, SecretField, Toggle } from './basics.tsx'
 import { Composer, Models } from './composer.tsx'
@@ -20,13 +19,14 @@ import { Changes, Source, Terminal, Tree, Search, Web } from './content.tsx'
 import { Approve, Ask, Messages, Reason, Timeline, Tools } from './execution.tsx'
 import { noop } from './fixtures.ts'
 import { Pickers } from './pickers.tsx'
+import { useSampleState, useTextField } from './sample-state.ts'
 import { MenuSample, ModelFooter, Sample } from './shared.tsx'
 import { Workspace } from './workspace.tsx'
 
 function Risk() {
-  const [open, show] = useState(false)
-  const [acknowledged, check] = useState(false)
-  const [confirmed, confirm] = useState(false)
+  const [open, show] = useSampleState('risk.open', false)
+  const [acknowledged, check] = useSampleState('risk.acknowledged', false)
+  const [confirmed, confirm] = useSampleState('risk.confirmed', false)
   return (
     <>
       <Button
@@ -59,13 +59,14 @@ function Risk() {
 }
 const accounts = ['个人账号', '工作账号'].map((label) => ({ id: label, label }))
 function Settings() {
+  const name = useTextField('settings.name', '示例用户')
   return (
     <>
       <Sample name="外观" wide>
         <Appearance />
       </Sample>
       <Sample name="账号">
-        <Input aria-label="显示名称" defaultValue="示例用户" />
+        <Input aria-label="显示名称" {...name} />
         <MenuSample choices={accounts} />
       </Sample>
       <Sample name="模型">
@@ -95,9 +96,9 @@ const plugins = [
   { title: '终端', Icon: PluginArtworkTerminal }
 ]
 function Market() {
-  const [query, search] = useState('')
-  const [enabled, toggle] = useState(['文档搜索'])
-  const [selected, pick] = useState(plugins[0].title)
+  const [query, search] = useSampleState('market.query', '')
+  const [enabled, toggle] = useSampleState('market.enabled', ['文档搜索'])
+  const [selected, pick] = useSampleState('market.selected', plugins[0].title)
   const copy = useDetailDocumentLabels({
     title: '开始使用',
     loading: '加载中',
@@ -151,7 +152,7 @@ function Chat() {
 }
 function Tasks() {
   const tasks = ['整理需求', '制作样例', '验收']
-  const [checked, set] = useState([0])
+  const [checked, set] = useSampleState('tasks.checked', [0])
   return (
     <>
       <Sample name="任务进度">

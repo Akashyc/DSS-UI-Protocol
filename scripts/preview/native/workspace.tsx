@@ -1,4 +1,3 @@
-import { DockController } from '@deepseek-ai/dsh-client-ui-dockkit/src/client/engine/controller.ts'
 import {
   Button,
   IconFolderOpenOutlineRegular,
@@ -12,7 +11,7 @@ import { zh as browserText } from '@deepseek-ai/dsh-client-ui-sidebar-browser/sr
 import { zh as files } from '@deepseek-ai/dsh-client-ui-sidebar-files/src/client/locales.ts'
 import { zh as terminalText } from '@deepseek-ai/dsh-client-ui-sidebar-terminal/src/client/locales.ts'
 import { zh as sidebar } from '@deepseek-ai/dsh-client-ui-sidebar/src/client/locales.ts'
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 
 import DockSurface from '#preview/host/dockkit/components/DockSurface'
 import AppFrame from '#preview/host/layout/AppFrame'
@@ -25,6 +24,7 @@ import SidebarRoot from '#preview/host/sidebar/SidebarRoot'
 
 import { Changes, Source, Text } from './content.tsx'
 import { labels, noop, snapshot } from './fixtures.ts'
+import { createDock, SceneContext, useSampleState } from './sample-state.ts'
 import { Sample } from './shared.tsx'
 
 const entries = ['docs/README.md', 'docs/计划.md', 'src/theme.ts', 'package.json'].map((path) => ({
@@ -33,8 +33,8 @@ const entries = ['docs/README.md', 'docs/计划.md', 'src/theme.ts', 'package.js
   meta: { kind: 'file' }
 }))
 export function Files({ open }: { open?: (path: string) => void }) {
-  const [expanded, set] = useState(['docs', 'src'])
-  const [current, choose] = useState('docs/README.md')
+  const [expanded, set] = useSampleState('files.expanded', ['docs', 'src'])
+  const [current, choose] = useSampleState('files.current', 'docs/README.md')
   return (
     <FileTree
       root=""
@@ -52,7 +52,7 @@ export function Files({ open }: { open?: (path: string) => void }) {
   )
 }
 function Document({ path = 'docs/README.md' }: { path?: string }) {
-  const [zoom, set] = useState(1)
+  const [zoom, set] = useSampleState('document.zoom', 1)
   return (
     <div className="frame">
       <PreviewFrame
@@ -78,13 +78,8 @@ function Document({ path = 'docs/README.md' }: { path?: string }) {
   )
 }
 function Dock() {
-  const [dock] = useState(
-    () =>
-      new DockController({
-        makeInitialTab: (id) => ({ id, title: 'README.md', contentId: id, kind: 'document' }),
-        makePaneTab: (id) => ({ id, title: '新建标签', contentId: id, kind: 'document' })
-      })
-  )
+  const scene = useContext(SceneContext)
+  const [dock] = useState(scene?.getDock ?? createDock)
   const { state, canSplit } = useSyncExternalStore(dock.subscribe, dock.getSnapshot)
   const intents = useMemo(
     () => ({
@@ -128,7 +123,7 @@ function Dock() {
 }
 
 function Side({ collapsed, width, toggle }: { collapsed: boolean; width: number; toggle: () => void }) {
-  const [active, set] = useState('preview')
+  const [active, set] = useSampleState('side.active', 'preview')
   return (
     <SidebarRoot
       width={width}
@@ -164,7 +159,14 @@ function Side({ collapsed, width, toggle }: { collapsed: boolean; width: number;
   )
 }
 function Frame() {
-  const [layout, update] = useState({ viewportWidth: 840, sidebar: 238, rightbar: 220, rightbarTrack: true, rightbarShown: true, narrowExpanded: true })
+  const [layout, update] = useSampleState('frame.layout', {
+    viewportWidth: 840,
+    sidebar: 238,
+    rightbar: 220,
+    rightbarTrack: true,
+    rightbarShown: true,
+    narrowExpanded: true
+  })
   const actions = useMemo(
     () => ({
       setViewportWidth: (width: number) => update((s) => (s.viewportWidth === width ? s : { ...s, viewportWidth: width })),
@@ -172,7 +174,7 @@ function Frame() {
       setRightbar: (width: number) => update((s) => ({ ...s, rightbar: Math.max(120, width) })),
       toggleSidebar: () => update((s) => ({ ...s, sidebar: s.sidebar ? 0 : 238, narrowExpanded: !s.narrowExpanded }))
     }),
-    []
+    [update]
   )
   return (
     <div className="frame">
@@ -202,7 +204,7 @@ function Frame() {
   )
 }
 function SidebarPanel() {
-  const [collapsed, set] = useState(false)
+  const [collapsed, set] = useSampleState('sidebarPanel.collapsed', false)
   return (
     <div className="window-pair">
       <div style={{ width: collapsed ? 56 : 234 }}>
@@ -262,7 +264,7 @@ export function Shell() {
   )
 }
 export function Workspace() {
-  const [path, set] = useState('docs/README.md')
+  const [path, set] = useSampleState('workspace.path', 'docs/README.md')
   return (
     <div className="stack">
       <div className="workspace">
@@ -278,9 +280,9 @@ const tab = { id: 'preview', visible: true, navigation: {}, actions: { bindComma
 const terminal = { mount: () => noop, acknowledge: noop, write: noop }
 const info = { state: 'exited', exitCode: 0, cols: 40, rows: 7 }
 function PreviewFrames() {
-  const [revision, restart] = useState(1)
-  const [sandbox, setSandbox] = useState(true)
-  const [invalid, showError] = useState(false)
+  const [revision, restart] = useSampleState('previewFrames.revision', 1)
+  const [sandbox, setSandbox] = useSampleState('previewFrames.sandbox', true)
+  const [invalid, showError] = useSampleState('previewFrames.invalid', false)
   return (
     <div className="stack">
       <Document />

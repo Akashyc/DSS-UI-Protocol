@@ -6,7 +6,7 @@ import { build, type Metafile } from 'esbuild'
 
 import { primaryButtonRules, type SkinDefinition } from '../packages/ui/index.ts'
 import { escapeHtml } from './preview/markup.ts'
-import { nativeSources, webStylesheet } from './preview/native/sources.ts'
+import { comparisonSources, nativeSources, webStylesheet } from './preview/native/sources.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 
@@ -47,11 +47,10 @@ export async function buildNativePreview(skin?: { name: string; previewDirectory
         mount(host => {
           installThemeStyles(host)
           installIconSprite(host)
-          ${skin ? `host.effect(() => installSkin(${JSON.stringify(primaryButtonRules(skin.definition))}))` : ''}
-        })
+        }${skin ? `, () => installSkin(${JSON.stringify(primaryButtonRules(skin.definition))})` : ''})
       `
     },
-    plugins: [nativeSources],
+    plugins: skin ? [nativeSources, comparisonSources] : [nativeSources],
     define: {
       'process.env.DSH_CLIENT_TITLE': JSON.stringify('DSH · 原生组件'),
       'process.env.DSS_PREVIEW_NAME': JSON.stringify(name),
@@ -81,13 +80,13 @@ export async function buildNativePreview(skin?: { name: string; previewDirectory
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
-<title>DSH · ${escapeHtml(name)}</title>
-<style>${css}</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';${skin ? " frame-src 'self';" : ''} script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<title>DSH · ${escapeHtml(name)}${skin ? ' · 组件对照' : ''}</title>
+<style id="preview-style">${css}</style>
 </head>
 <body>
 <div id="root"></div>
-<script>${script}</script>
+<script id="preview-script">${script}</script>
 <!--
 ${await notices(metafile)}
 -->

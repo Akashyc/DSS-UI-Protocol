@@ -1,7 +1,9 @@
 import { Button, Menu, Modal, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 
 import { EditorFooter } from '#preview/EditorFooter'
+
+import { useSampleState } from './sample-state.ts'
 
 export function Sample({ name, children, wide = false }: { name: string; children: ReactNode; wide?: boolean }) {
   return (
@@ -15,9 +17,9 @@ export function Sample({ name, children, wide = false }: { name: string; childre
 const modes = ['自动选择', '快速', '深度思考'].map((label) => ({ id: label, label }))
 
 export function MenuSample({ choices = modes }: { choices?: typeof modes }) {
-  const [open, setOpen] = useState(false)
-  const [selected, setSelected] = useState(choices[0].id)
-  const [search, setSearch] = useState('')
+  const [open, setOpen] = useSampleState('menuSample.open', false)
+  const [selected, setSelected] = useSampleState('menuSample.selected', choices[0].id)
+  const [search, setSearch] = useSampleState('menuSample.search', '')
   function close() {
     setOpen(false)
     setSearch('')
@@ -46,7 +48,7 @@ export function MenuSample({ choices = modes }: { choices?: typeof modes }) {
 }
 
 export function SaveButtons() {
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useSampleState('saveButtons.saved', false)
   return (
     <>
       <Button onClick={() => setSaved(false)}>取消</Button>
@@ -57,7 +59,7 @@ export function SaveButtons() {
   )
 }
 export function ModelFooter() {
-  const [submitted, setSubmitted] = useState(false)
+  const [submitted, setSubmitted] = useSampleState('modelFooter.submitted', false)
   return (
     <EditorFooter
       busy={false}
@@ -71,7 +73,7 @@ export function ModelFooter() {
   )
 }
 export function Dialog() {
-  const [dialog, setDialog] = useState(false)
+  const [dialog, setDialog] = useSampleState('dialog.dialog', false)
   return (
     <>
       <Button variant="outline" onClick={() => setDialog(true)}>

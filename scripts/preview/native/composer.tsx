@@ -3,8 +3,8 @@ import { zh as model } from '@deepseek-ai/dsh-client-ui-model-selection/src/clie
 import { accessZh as permissions } from '@deepseek-ai/dsh-client-ui-permission-presets/src/client/locales.ts'
 import { Button, QuotePreview, UserMessageBubble } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { registerPlainText } from '@lexical/plain-text'
-import { $getRoot, createEditor, $getSelection, $isRangeSelection } from 'lexical'
-import { useEffect, useState, useRef, type ReactNode, type HTMLAttributes } from 'react'
+import { $getRoot, createEditor, $getSelection, $isRangeSelection, $createParagraphNode, $createTextNode, SKIP_DOM_SELECTION_TAG } from 'lexical'
+import { useEffect, useState, type ReactNode, type HTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 
 import ComposerAttachments from '#preview/host/attachment/ComposerAttachments'
@@ -15,6 +15,7 @@ import ModelSelect from '#preview/host/model-selection/ModelSelect'
 import PermissionSelect from '#preview/host/permission-presets/PermissionSelect'
 
 import { labels, noop, snapshot } from './fixtures.ts'
+import { SampleScope, useSampleState } from './sample-state.ts'
 import { Sample } from './shared.tsx'
 
 const t = labels(conversation)
@@ -42,7 +43,7 @@ const groups = ['本地模型', '云端模型'].map((name, i) => ({
 }))
 
 export function Models() {
-  const [current, choose] = useState({ provider: '0', model: '0' })
+  const [current, choose] = useSampleState('models.current', { provider: '0', model: '0' })
   const state = { groups, current, status: 'ready', failures: [], error: null, pending: null }
   return (
     <ModelSelect
@@ -76,7 +77,7 @@ const options = [
   { value: 'danger-full-access', name: '完全访问' }
 ]
 function Permissions() {
-  const [currentValue, select] = useState('read-only')
+  const [currentValue, select] = useSampleState('permissions.currentValue', 'read-only')
   return (
     <PermissionSelect
       locked={false}
@@ -95,11 +96,10 @@ type QueueAction = { kind: 'remove' | 'steer' } | { kind: 'edit'; content: Messa
 
 // 输入卡和附件示例使用同一个官方队列视图，每个场景的消息互相独立。
 function useMessages(running: boolean, initial: Message[] = []) {
-  const [items, update] = useState(initial)
-  const [sent, show] = useState<Message[]>([])
-  const nextId = useRef(initial.length)
+  const [items, update] = useSampleState('useMessages.items', initial)
+  const [sent, show] = useSampleState<Message[]>('useMessages.sent', [])
   function submit(text: string, mode: 'queue' | 'steer') {
-    const row = message(text, nextId.current++)
+    const row = message(text, Math.max(-1, ...items.map((m) => +m.id), ...sent.map((m) => +m.id)) + 1)
     if (running && mode === 'queue') update([...items, row])
     else show([...sent, row])
   }
@@ -148,18 +148,31 @@ export function Composer() {
       }
     })
   )
-  const [draft, setDraft] = useState('')
-  const [quoted, setQuoted] = useState(true)
-  const [running, setRunning] = useState(false)
+  const [draft, setDraft] = useSampleState('composer.draft', '')
+  const [quoted, setQuoted] = useSampleState('composer.quoted', true)
+  const [running, setRunning] = useSampleState('composer.running', false)
   const messages = useMessages(running)
   useEffect(() => {
     const stop = registerPlainText(editor)
-    const unlisten = editor.registerUpdateListener(({ editorState }) => setDraft(editorState.read(() => $getRoot().getTextContent())))
+    const unlisten = editor.registerUpdateListener(({ editorState, tags }) => {
+      if (!tags.has('preview-sync')) setDraft(editorState.read(() => $getRoot().getTextContent()))
+    })
     return () => {
       unlisten()
       stop()
     }
-  }, [editor])
+  }, [editor, setDraft])
+  useEffect(() => {
+    if (editor.getEditorState().read(() => $getRoot().getTextContent()) === draft) return
+    editor.update(
+      () => {
+        $getRoot()
+          .clear()
+          .append($createParagraphNode().append($createTextNode(draft)))
+      },
+      { tag: ['preview-sync', SKIP_DOM_SELECTION_TAG] }
+    )
+  }, [draft, editor])
   const keyboard = {
     editor,
     bindFilePicker: () => noop,
@@ -231,7 +244,7 @@ const files = [
 const queue = ['核对预览目录', '整理变更记录'].map(message)
 function Attachments() {
   const messages = useMessages(true, queue)
-  const [attached, reset] = useState(files)
+  const [attached, reset] = useSampleState('attachments.attached', files)
   return (
     <div className="stack">
       <ComposerAttachments
@@ -264,7 +277,9 @@ export function ComposerViews() {
   return (
     <>
       <Sample name="会话输入卡" wide>
-        <Composer />
+        <SampleScope.Provider value="card.">
+          <Composer />
+        </SampleScope.Provider>
       </Sample>
       <Sample name="模型选择菜单">
         <Models />

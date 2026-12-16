@@ -11,8 +11,7 @@ import { resolveSkin } from './skin-target.ts'
 const root = new URL('../', import.meta.url)
 const skin = await resolveSkin()
 const { id, directory } = skin
-// preview 与 preview-skin 通过导入本模块复用组件库构建。
-const { hostEntry, define } = await prepareSkinBundle(root, skin, import.meta.main ? 'library' : 'gallery')
+const { hostEntry, define } = await prepareSkinBundle(root, skin)
 const out = new URL('dist/protocol/', root)
 const target = new URL(`skins/${id}/`, out)
 const deliveryEntry = fileURLToPath(new URL('dsh/delivery.js', target))

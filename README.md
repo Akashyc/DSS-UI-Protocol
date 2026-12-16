@@ -2,7 +2,7 @@
 
 本仓包含 DeepSeek Harness（DSH）的皮肤组件库、动效和「探索鲸影」插件。版本见[项目清单](package.json)和[更新日志](CHANGELOG.md)。
 
-[准备环境](#准备环境) · [预览主按钮](#预览主按钮) · [构建皮肤组件库](#构建皮肤组件库) · [使用组件库](#使用皮肤组件库) · [构建 DSH 皮肤插件](#构建-dsh-皮肤插件)
+[准备环境](#准备环境) · [双栏对照](#双栏对照) · [构建皮肤组件库](#构建皮肤组件库) · [使用组件库](#使用皮肤组件库) · [构建 DSH 皮肤插件](#构建-dsh-皮肤插件)
 
 本版 GitHub Release 提供源码，未附加预编译插件。已有构建好的 Bundle 时，直接在 DSH 中选择整个插件目录即可。
 
@@ -34,7 +34,7 @@ pnpm run preview
 
 页顶可切换明暗和四个目录。全局视觉展示配色、文字、图标与层次。基础控件按 10 类归并尺寸、变体和状态。特殊组件分 5 组展示 18 项。组合场景复用这些实例，提供 7 类交互示例。文件、发送、审批、录音、浏览和终端使用本地示例，不连接真实服务。
 
-现有皮肤图鉴和升级检查继续使用仓内的静态样例。离线预览不能代替当前 DSH 窗口的实际适配检查。
+运行 `pnpm run preview my-skin` 可同时生成原生页和示例皮肤的双栏页。现有皮肤图鉴和升级检查继续使用仓内的静态样例，图鉴所需的临时文件在生成后清理。预览命令不会重建 `dist/protocol/`。宿主效果需在 DSH 中核对。
 
 ## 从 1.1.x 升级
 
@@ -48,9 +48,12 @@ pnpm run preview
 - **给 Agent 提供控件索引。** 运行 `pnpm run reference`，把 `dist/reference/dsh-native-components.json` 复制到插件仓的开发资料目录，并在该仓 `AGENTS.md` 指明位置。无需把索引或图鉴打入插件。
 - **读懂接入证据。** `plugin-use-evidence` 表示已有插件源码使用过该导出。按条目 `host` 中的 Client 工厂 `require`、`dsh.client.external` 和 `usedProps` 接入。`guarded: true` 的导出需先判断是否存在。`reference-only` 条目仅供查阅。`props: []` 表示尚未整理 Props。
 
-## 预览主按钮
+## 双栏对照
 
-运行 `pnpm run preview:skin my-skin`，打开 `dist/preview/my-skin/index.html`。在「基础控件 → 操作」依次悬停「保存」和「提交」，用右上角开关切换明暗。示例只接入主按钮，其他控件保留官方外观。
+运行 `pnpm run preview:skin my-skin`，打开 `dist/preview/my-skin/index.html`。左栏显示 DSH 原生外观，右栏应用示例皮肤。两栏共用目录和明暗开关。
+
+- 在「基础控件 → 操作」依次悬停右栏的「保存」和「提交」。示例皮肤只调整这两种主按钮的悬停配色。右栏顶部可临时试调底色，点「默认」恢复，试调不会改写皮肤文件。
+- 在「基础控件 → 浮层」打开菜单或弹窗。两栏同步显示，在操作栏按 Esc 返回触发按钮。切换场景会清除当前示例的操作状态。
 
 [示例皮肤](packages/skins/my-skin/)只需两份文件。[skin.json](packages/skins/my-skin/skin.json) 填写与目录同名的 `id`、名称 `name`、版本 `version` 和作者 `author`。[theme.json](packages/skins/my-skin/theme.json) 的 `button.surface` 规则同时作用于通用主按钮和模型设置的提交按钮。改完配色后重新运行预览命令即可，无需先构建组件库。
 
@@ -71,7 +74,7 @@ export default defineSkin({
 
 ```sh
 pnpm run build explore-whale         # 编译选中皮肤、公共协议及该皮肤可选的 DSH 适配入口
-pnpm run preview:skin explore-whale  # 编译选中皮肤并生成其离线图鉴
+pnpm run preview:skin explore-whale  # 只生成这款皮肤的离线图鉴
 pnpm run preview:native              # 只生成原生组件交互页
 ```
 
