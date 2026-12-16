@@ -4,7 +4,38 @@
   "private": true,
   "description": "DSS·UI协议：组件契约、通用样式词元、皮肤材质规则与离线对照预览",
   "license": "MIT",
+  "bin": {
+    "dss-ui": "./scripts/cli.ts"
+  },
+  "files": [
+    "dist/tools/**/*.js",
+    "dist/tools/packages/ui/**/*.d.ts",
+    "dist/tools/scripts/baseline/rules.json",
+    "packages/ui",
+    "scripts/preview/native",
+    "scripts/preview/specimen-page.ts",
+    "tsconfig.build.json"
+  ],
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./packages/ui/index.ts",
+      "default": "./packages/ui/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "bin": {
+      "dss-ui": "./dist/tools/scripts/cli.js"
+    },
+    "exports": {
+      ".": {
+        "types": "./dist/tools/packages/ui/index.d.ts",
+        "default": "./dist/tools/packages/ui/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
   "scripts": {
     "baseline:audit": "node scripts/baseline/audit.ts",
     "baseline:diff": "node scripts/baseline/diff.ts",
@@ -22,9 +53,10 @@
     "reference": "node scripts/build-native-reference.ts",
     "check": "oxfmt --check . && oxlint . && tsc --noEmit",
     "format": "oxfmt --write .",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "prepack": "tsc --noCheck --declaration --module NodeNext --target ES2022 --jsx react-jsx --rewriteRelativeImportExtensions --outDir dist/tools scripts/cli.ts && node scripts/baseline/delivery.ts"
   },
-  "devDependencies": {
+  "dependencies": {
     "@deepseek-ai/cordis": "4.2.0",
     "@deepseek-ai/dsh-app-cast": "0.3.0-rc.2",
     "@deepseek-ai/dsh-client-locale": "0.3.0-rc.2",
@@ -155,8 +187,6 @@
     "micromark-factory-space": "2.0.1",
     "micromark-util-classify-character": "2.0.1",
     "micromark-util-decode-string": "2.0.1",
-    "oxfmt": "0.78.0",
-    "oxlint": "1.93.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "shiki": "4.4.3",
@@ -164,5 +194,14 @@
     "typescript": "5.9.3",
     "zustand": "4.5.7"
   },
-  "packageManager": "pnpm@12.22.0"
+  "devDependencies": {
+    "oxfmt": "0.78.0",
+    "oxlint": "1.93.0"
+  },
+  "packageManager": "pnpm@12.22.0",
+  "dssTarget": {
+    "version": "0.3.0-rc.2",
+    "commit": "7196f87a0274d73be3e5317f856286ca0487a298",
+    "fingerprint": "ed79ee6d3a8500225c390c433cd8c06550a365fbc186ac5f8314ef2b01ec7c35"
+  }
 }

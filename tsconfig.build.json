@@ -2,18 +2,19 @@
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "paths": { "dss-ui-protocol": ["./packages/ui/index.ts"] },
     "jsx": "react-jsx",
     "strict": true,
     "verbatimModuleSyntax": true,
-    "rootDir": "packages",
     "outDir": "dist/protocol",
     "declaration": true,
     "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true,
     "types": ["node", "react"]
   },
-  "include": ["packages/ui/index.ts", "packages/skins/*/index.ts", "packages/skins/*/dsh/index.ts"],
+  "include": ["packages/ui/index.ts"],
   "exclude": ["node_modules", "dist"]
 }

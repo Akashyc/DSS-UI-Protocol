@@ -2,7 +2,7 @@
 
 本仓包含 DeepSeek Harness（DSH）的皮肤组件库、动效和「探索鲸影」插件。版本见[项目清单](package.json)和[更新日志](CHANGELOG.md)。
 
-[准备环境](#准备环境) · [双栏对照](#双栏对照) · [皮肤设置](#皮肤设置与自动保存) · [构建皮肤组件库](#构建皮肤组件库) · [使用组件库](#使用皮肤组件库) · [构建 DSH 皮肤插件](#构建-dsh-皮肤插件)
+[准备环境](#准备环境) · [独立项目](#独立项目) · [双栏对照](#双栏对照) · [皮肤设置](#皮肤设置与自动保存) · [构建皮肤组件库](#构建皮肤组件库) · [使用组件库](#使用皮肤组件库) · [构建 DSH 皮肤插件](#构建-dsh-皮肤插件)
 
 本版 GitHub Release 提供源码，未附加预编译插件。已有构建好的 Bundle 时，直接在 DSH 中选择整个插件目录即可。
 
@@ -18,7 +18,7 @@ scripts/                     编译样式库、生成图鉴和索引、打包插
 design/                      皮肤视觉规范与动效指南
 ```
 
-皮肤可以依赖公共协议。[构建器](scripts/build-protocol.ts)按目录和清单发现皮肤，拒绝所选皮肤导入其他皮肤的实现。新增皮肤无需维护中央清单或单独添加构建命令。
+皮肤可以依赖公共协议。[构建器](scripts/build-protocol.ts)按 ID 或项目目录读取选中作品。组件库拒绝导入其他皮肤的实现。新增皮肤无需维护中央清单或单独添加构建命令。
 
 ## 准备环境
 
@@ -36,12 +36,35 @@ pnpm run preview
 
 运行 `pnpm run preview my-skin` 可同时生成原生页和示例皮肤的双栏页。现有皮肤图鉴和升级检查继续使用仓内的静态样例，图鉴所需的临时文件在生成后清理。预览命令不会重建 `dist/protocol/`。宿主效果需在 DSH 中核对。
 
+## 独立项目
+
+在协议仓安装依赖后，运行 `pnpm pack --pack-destination dist`。将 `dist/dss-ui-protocol-1.2.1.tgz` 放到自己的项目旁边。项目已有 `package.json` 时，在项目目录运行以下命令。尚未初始化的项目先运行 `pnpm init`。
+
+```sh
+pnpm add -D ../dss-ui-protocol-1.2.1.tgz
+pnpm exec dss-ui preview:skin
+pnpm exec dss-ui build
+pnpm exec dss-ui build:plugin
+```
+
+首个作品可以直接采用[示例](packages/skins/my-skin/)的 `skin.json` 和 `theme.json`，放在项目根目录。独立项目的目录名可以与作品 ID 不同。用 TypeScript 时，在同目录创建 `index.ts`，从 `dss-ui-protocol` 导入 `defineSkin` 和所需类型。使用 React 编写控件时，在作者项目安装 `react@18` 和 `@types/react@18` 作为开发依赖。
+
+| 产物     | 仓内命令                        | 版本记录                                                     |
+| -------- | ------------------------------- | ------------------------------------------------------------ |
+| 双栏对照 | `pnpm run preview:skin my-skin` | `dist/preview/my-skin/index.html` 的 `meta[name="dss-skin"]` |
+| 组件库   | `pnpm run build my-skin`        | `dist/protocol/skins/my-skin/skin.json`                      |
+| DSH 插件 | `pnpm run build:plugin my-skin` | `dist/plugins/my-skin/package.json` 的 `dss` 字段            |
+
+独立项目默认在当前目录生成 `dist/`。指定其他目录时，仓内和独立命令均可使用 `--project ./作品目录` 代替 ID。三个产物共用 `skin.json` 的 ID 和版本，并记录工具版本与目标 DSH 构建。预览和组件库无需安装 DSH，生成插件时核对目标安装包。作品的 `assets/` 随插件和组件库交付，对照页内嵌所用的样式、字体和图标。
+
+**实时对照**　运行 `pnpm run preview:skin my-skin --watch` 或 `pnpm exec dss-ui preview:skin --watch`，打开终端显示的本机地址。保存当前作品后页面自动刷新。按 `Ctrl+C` 停止监听。直接打开生成的 HTML 仍能独立使用。
+
 ## 从 1.1.x 升级
 
 - **复制组件库的插件**应重新[构建](#构建皮肤组件库)，整目录替换 `ui/`、所用的 `skins/<skin-id>/` 和依赖的 `motion/`，同时保留组件库根目录的 `package.json` 与许可文件。混用不同版本时，早期协议会拒绝带 `exitEase` 的动作声明。
 - **保存自定义强调色的插件**需自行读取并保留用户偏好。鲸影入口已移除 `readExploreWhaleCustomAccent`。将当前生效的颜色字符串传给 `createExploreWhaleSkin(color)`，只需校验和规范化颜色时使用 `parseExploreWhaleAccent(color)`。切换预设时需保留的自定义色由插件另存。
 - **直接引用内部源码的项目**需将 `packages/ui/notifications.tsx` 的通知逻辑放回自己的页面或服务。用 `pnpm run preview:native` 生成原生交互页，用 `pnpm run preview:skin <skin-id>` 生成皮肤图鉴，避免依赖内部脚本文件名和已移除的 `native/specimens.json`。
-- **独立插件作者**重新[构建 Bundle](#构建-dsh-皮肤插件)即可。版本优先读取 `skin.json`。旧作品缺少版本时沿用仓库根 `package.json` 的版本。React 和 ReactDOM 由宿主提供。
+- **独立插件作者**重新[构建 Bundle](#构建-dsh-皮肤插件)即可。请先在 `skin.json` 填好版本和作者。React、React DOM 与官方 UI 模块由宿主提供。
 
 ## 控件索引
 
@@ -56,7 +79,7 @@ pnpm run preview
 - 在「基础控件 → 浮层」打开菜单或弹窗。两栏同步显示，在操作栏按 Esc 返回触发按钮。切换场景会清除当前示例的操作状态。
 - 在「特殊组件 → 会话输入」键入文字，切换模型，再发送和停止。输入卡只画一层外框。下方文件和图片展示同一套上传进度颜色。预览只在页面内回显，不发送请求。
 
-[示例皮肤](packages/skins/my-skin/)只需两份文件。[skin.json](packages/skins/my-skin/skin.json) 填写与目录同名的 `id`、名称 `name`、版本 `version` 和作者 `author`。[theme.json](packages/skins/my-skin/theme.json) 演示完整目录。新皮肤可以只写需要改的部位，例如下列定义就能改输入卡的聚焦描边。
+[示例皮肤](packages/skins/my-skin/)只需两份文件。[skin.json](packages/skins/my-skin/skin.json) 填写 `id`（仓内需与目录同名）、名称 `name`、版本 `version` 和作者 `author`。[theme.json](packages/skins/my-skin/theme.json) 演示完整目录。新皮肤可以只写需要改的部位，例如下列定义就能改输入卡的聚焦描边。
 
 ```json
 {
@@ -73,7 +96,8 @@ pnpm run preview
 需要用代码时，在同目录添加 `index.ts`，默认导出或具名导出 `skin`。工具只读取代码导出的最终定义。纯代码可以直接把规则写入 `defineSkin({ rules: [...] })`，也可以像下面这样保留配置，只在弹窗中取消浅色悬停底色。
 
 ```ts
-import { defineSkin } from '../../ui/index.ts'
+import { defineSkin } from 'dss-ui-protocol'
+
 import theme from './theme.json' with { type: 'json' }
 
 export default defineSkin({
@@ -116,9 +140,8 @@ export default defineSkin({
 **替换控件或整页**　在 `index.ts` 的皮肤定义旁具名导出 `settingsView`。例如，用下面的按钮替换示例的开关。自定义整页时改用 `Page` 组件，接收 `fields`、`values`、`title`、`change(key, value)`、`finish(key)` 和 `reset()`。两种入口都用 `change` 校验和试调，连续调整的控件在操作完成时调用 `finish`。
 
 ```ts
+import type { SkinSettingsView } from 'dss-ui-protocol'
 import { createElement } from 'react'
-
-import type { SkinSettingsView } from '../../ui/index.ts'
 
 export const settingsView: SkinSettingsView = {
   controls: {
@@ -137,9 +160,16 @@ pnpm run preview:skin explore-whale  # 只生成这款皮肤的离线图鉴
 pnpm run preview:native              # 只生成原生组件交互页
 ```
 
-不传 ID 时默认构建探索鲸影。`dist/protocol/` 是带类型声明和许可的本地 ESM 组件库。每次构建重建公共 `ui/` 和所选 `skins/<skin-id>/`，保留其他皮肤，不自动写入消费仓。消费方同步时整份替换所用目录，保留根 `package.json` 和 `LICENSE`，使用 Motion 时还要携带下面列出的完整动效目录。
+不传 ID 时默认构建探索鲸影。`dist/protocol/` 是带类型声明和许可的本地 ESM 组件库。每次只重建所选 `skins/<skin-id>/`，按差异更新所用的公共模块，保留其他皮肤。消费方同步时整份替换所用目录，保留根 `package.json` 和 `LICENSE`，使用 Motion 时还要携带下面列出的完整动效目录。
 
-[构建入口](scripts/baseline/bundle.ts)读取 `dist/baseline/` 的构建数据。没有这组数据时，组件库只提供本地样式与组件。已有数据残缺或过期时，正式构建会在替换产物前停止。
+纯配置皮肤也有组件库入口。从 `skins/my-skin/index.js` 默认导入或按名称导入 `skin`，从 `ui/index.js` 取用接口。下例在 `dist/protocol/` 下运行。
+
+```js
+import { skin } from './skins/my-skin/index.js'
+import { applySkinSettings } from './ui/index.js'
+
+const { variables } = applySkinSettings(skin, {})
+```
 
 ### 公共动效
 
@@ -256,7 +286,7 @@ pnpm run build:plugin my-skin
 
 **生效范围**　[适配表](packages/ui/dsh/targets.ts)识别部位和状态，[模块签名](packages/ui/dsh/modules.ts)用于核对原生样式。宿主启动或插件启用时会核对 DSH 的构建标识。标识缺失或与目标不符时保留原生外观。单个样式模块无法确认时，只跳过依赖它的规则。
 
-**已有自定义入口**　带 `plugin.ts` 的作品继续使用原来的客户端工厂。未声明作品版本时沿用协议仓版本。已有 `dsh/` 适配的作品仍需完整的宿主适配构建数据。例如 `pnpm run build:plugin explore-whale` 生成 `dist/plugins/explore-whale/`。
+**已有自定义入口**　带 `plugin.ts` 的作品继续使用原来的客户端工厂。已有 `dsh/parts.json` 的作品通过[构建入口](scripts/baseline/bundle.ts)核对 `dist/baseline/` 中的 `manifest.json` 与 `native.json`，仅计算当前作品的映射。两份文件都缺失时仍可构建本地组件库，交付宿主适配前先在协议仓运行 `pnpm run baseline:update`。例如 `pnpm run build:plugin explore-whale` 生成 `dist/plugins/explore-whale/`。
 
 需要归档已构建的鲸影 Bundle 时，在协议仓根目录运行 `npm pack ./dist/plugins/explore-whale --offline --ignore-scripts`。
 

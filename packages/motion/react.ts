@@ -1,8 +1,8 @@
 import { useIsPresent } from 'motion/react'
 import { useSyncExternalStore } from 'react'
 
-import { motionAction, type SkinAction, type SkinMotion, type MotionControl } from '../ui/index.js'
-import { prefersInstant, watchMotion } from '../ui/motion.js'
+import { motionAction, type SkinAction, type SkinMotion, type MotionControl } from '../ui/index.ts'
+import { prefersInstant, watchMotion } from '../ui/motion.ts'
 
 export { AnimatePresence, motion, useIsPresent, useMotionValue } from 'motion/react'
 

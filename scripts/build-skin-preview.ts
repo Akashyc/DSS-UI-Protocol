@@ -8,7 +8,7 @@ import { motionNotices } from './build-motion.ts'
 import { buildNativePreview } from './build-native-preview.ts'
 import type { SkinPreviewModule } from './preview/gallery-types.ts'
 import { prepareGallery, writeGallery, writeGalleryRecords, type Gallery } from './preview/prepare-gallery.ts'
-import { readSkinSource, resolveSkin } from './skin-target.ts'
+import { readSkinSource, resolveSkin, skinMetadata } from './skin-target.ts'
 
 /** 旧图鉴由 preview.ts 识别，清单中的目录别名只决定输出位置。 */
 export async function buildSkinPreview(target?: Awaited<ReturnType<typeof resolveSkin>>) {
@@ -16,11 +16,11 @@ export async function buildSkinPreview(target?: Awaited<ReturnType<typeof resolv
   const { id, directory, manifest } = skin
   const previewDirectory = manifest.previewDirectory ?? id
   if (!existsSync(new URL('preview.ts', directory))) {
-    return buildNativePreview({ name: manifest.name, previewDirectory, ...(await readSkinSource(skin)) })
+    return buildNativePreview({ ...skin, ...(await readSkinSource(skin)) })
   }
   const gallery = prepareGallery()
-  const output = new URL(`../dist/preview/${previewDirectory}/`, import.meta.url)
-  const dist = new URL('../dist/', import.meta.url)
+  const output = new URL(`dist/preview/${previewDirectory}/`, skin.root)
+  const dist = new URL('dist/', skin.root)
   await mkdir(dist, { recursive: true })
   const scratch = await mkdtemp(fileURLToPath(new URL('.gallery-', dist)))
   try {
@@ -28,6 +28,7 @@ export async function buildSkinPreview(target?: Awaited<ReturnType<typeof resolv
   } finally {
     await rm(scratch, { recursive: true, force: true })
   }
+  await writeFile(new URL('skin.json', output), `${JSON.stringify(skinMetadata(skin), null, 2)}\n`)
   await writeGalleryRecords(new URL('../native/', output), gallery)
   console.log(`已生成${manifest.name}图鉴：dist/preview/${previewDirectory}/index.html（${gallery.pages.size} 页）`)
 }
@@ -53,4 +54,11 @@ export async function writeSkinPreview(gallery: Gallery, directory: URL, compile
   await writeGallery(output, gallery, preview)
 }
 
-if (import.meta.main) await buildSkinPreview()
+export async function previewSkin() {
+  const args = process.argv.slice(2)
+  if (!args.includes('--watch')) return buildSkinPreview()
+  const { watchPreview } = await import('./preview/watch.ts')
+  await watchPreview(args.filter((arg) => arg !== '--watch'))
+}
+
+if (import.meta.main) await previewSkin()

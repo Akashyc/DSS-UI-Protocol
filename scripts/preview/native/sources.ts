@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'esbuild'
 import ts from 'typescript'
 
+import { protocolRoot } from '../../skin-target.ts'
+
 const primitives = '@deepseek-ai/dsh-client-ui-primitives'
 const client = dirname(fileURLToPath(import.meta.resolve(`${primitives}/src/client/index.ts`)))
 
@@ -112,7 +114,7 @@ function comparisonSource(path: string) {
 export const comparisonSources: Plugin = {
   name: 'dsh-comparison-state',
   setup(build) {
-    build.onResolve({ filter: /^#preview\/state$/ }, () => ({ path: fileURLToPath(new URL('./sample-state.ts', import.meta.url)) }))
+    build.onResolve({ filter: /^#preview\/state$/ }, () => ({ path: fileURLToPath(new URL('scripts/preview/native/sample-state.ts', protocolRoot)) }))
     build.onLoad(
       {
         filter:

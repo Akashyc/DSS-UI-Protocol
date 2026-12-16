@@ -1,18 +1,19 @@
-import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { build } from 'esbuild'
 
 import { prepareSkinBundle } from './baseline/bundle.ts'
-import { resolveSkin } from './skin-target.ts'
+import { outputDirectory } from './baseline/publish.ts'
+import { protocolRoot, resolveSkin, skinAssets, skinMetadata } from './skin-target.ts'
 
 const skin = await resolveSkin()
 const { id, directory, manifest } = skin
-const { hostEntry, define, adapter, settings, viewEntry } = await prepareSkinBundle(new URL('../', import.meta.url), skin, 'plugin')
+const { hostEntry, define, adapter, settings, viewEntry } = await prepareSkinBundle(skin, 'plugin')
 const name = `dsh-skin-${id}`
-const output = new URL(`../dist/plugins/${id}/`, import.meta.url)
-const version = manifest.version ?? JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version
+const output = new URL(`dist/plugins/${id}/`, skin.root)
+const external = ['react', 'react-dom', '@deepseek-ai/dsh-client-ui-*']
 const inject = ['@deepseek-ai/dsh-client-ui-theme']
 if (adapter) inject.push('@deepseek-ai/dsh-client-modules')
 if (settings) inject.push('@deepseek-ai/dsh-client-ui-slots', '@deepseek-ai/dsh-client-ui-primitives')
@@ -38,7 +39,7 @@ const client = await build({
   minify: true,
   legalComments: 'inline',
   jsx: 'automatic',
-  external: ['react', 'react-dom', '@deepseek-ai/dsh-client-ui-primitives/client'],
+  external,
   define,
   banner: { js: `window.__ModuleLoader__.load({id:${JSON.stringify(name)},factory(require){` },
   footer: { js: 'return skin.factory(require)}});' }
@@ -53,6 +54,7 @@ if (hostEntry) {
   const result = await build({
     stdin: { contents, resolveDir: dirname(hostEntry) },
     platform: 'node',
+    external,
     target: 'es2022',
     format: 'esm',
     bundle: true,
@@ -68,7 +70,7 @@ const metadata = (description: string) => json({ meta: { title: manifest.name, d
 const usesMotion = Object.keys(client.metafile.inputs).some((path) => /(?:^|\/)packages\/motion\//u.test(path))
 const files = {
   ...(usesMotion ? { 'THIRD-PARTY-NOTICES.txt': await (await import('./build-motion.ts')).motionNotices() } : {}),
-  LICENSE: await readFile(new URL('../LICENSE', import.meta.url), 'utf8'),
+  LICENSE: await readFile(new URL('LICENSE', protocolRoot), 'utf8'),
   'index.js': host,
   'client.js': client.outputFiles[0].text,
   'cordis.patch.yml': `- insert:\n    - id: ${name}\n      name: ${JSON.stringify(name)}\n      config: {}\n`,
@@ -77,23 +79,20 @@ const files = {
   'icon.svg':
     '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><path fill="#8796ae" d="m6 21 12 6 12-6v3l-12 6-12-6z"/><path fill="#607da8" d="m6 15 12-6 12 6-12 6z"/></svg>\n'
 }
-const assets = new URL('assets/', directory)
-const hasAssets = (
-  await stat(assets).catch((error: NodeJS.ErrnoException) => {
-    if (error.code !== 'ENOENT') throw error
-  })
-)?.isDirectory()
+const assets = skinAssets(skin)
 const pkg = {
   name,
-  version,
+  version: manifest.version,
+  dss: skinMetadata(skin),
   private: true,
   type: 'module',
   exports: { '.': './index.js', './client': './client.js', './locale/*.json': './locale/*.json', './icon': './icon.svg' },
-  files: [...Object.keys(files), ...(hasAssets ? ['assets/'] : [])],
+  files: [...Object.keys(files), ...(assets ? ['assets/'] : [])],
   dsh: { bundle: { patch: './cordis.patch.yml' }, client: { platform: 'web', immediately: true, inject } }
 }
+outputDirectory(skin.root, `dist/plugins/${id}`, false)
 await rm(output, { recursive: true, force: true })
 await mkdir(new URL('locale/', output), { recursive: true })
-if (hasAssets) await cp(assets, new URL('assets/', output), { recursive: true })
+if (assets) await cp(assets, new URL('assets/', output), { recursive: true })
 for (const [path, content] of Object.entries({ ...files, 'package.json': json(pkg) })) await writeFile(new URL(path, output), content)
 console.log(`已构建 ${name}：${fileURLToPath(output)}`)

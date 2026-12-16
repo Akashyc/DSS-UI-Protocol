@@ -55,7 +55,7 @@ function requirements(bytes: Buffer, id: string): Requirements {
 }
 
 /** 皮肤版本覆盖清单、选择器、交互和设计规则，忽略与绑定无关的图片等资源。 */
-function readSkin(skin: Skin) {
+export function readSkin(skin: Skin) {
   const root = fileURLToPath(skin.directory)
   const hash = createHash('sha256')
   let parts: Buffer | undefined
@@ -63,6 +63,7 @@ function readSkin(skin: Skin) {
   function visit(prefix: string) {
     const dir = join(root, prefix)
     for (const item of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      if (!prefix && ['dist', 'node_modules', '.git'].includes(item.name)) continue
       const name = prefix + item.name
       if (name === 'dsh') hasHost = true
       if (item.isDirectory()) visit(`${name}/`)

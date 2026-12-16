@@ -1,15 +1,17 @@
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { build, type Metafile } from 'esbuild'
 
 import { skinModules } from '../packages/ui/dsh/catalog.ts'
 import type { SkinDefinition } from '../packages/ui/index.ts'
+import { outputDirectory } from './baseline/publish.ts'
 import { escapeHtml } from './preview/markup.ts'
 import { comparisonSources, nativeSources, webStylesheet } from './preview/native/sources.ts'
+import { protocolRoot, skinMetadata, type SkinTarget } from './skin-target.ts'
 
-const root = fileURLToPath(new URL('../', import.meta.url))
+const root = fileURLToPath(protocolRoot)
 
 /** 只随页面保留实际打包的依赖许可，包括网页入口字体。 */
 async function notices(metafile: Metafile) {
@@ -32,9 +34,9 @@ async function notices(metafile: Metafile) {
 }
 
 /** 编译为可直接从磁盘打开的单页，不请求宿主服务或额外资源。 */
-export async function buildNativePreview(skin?: { name: string; previewDirectory: string; definition: SkinDefinition; viewEntry?: string }) {
-  const name = skin?.name ?? '原生组件'
-  const directory = skin?.previewDirectory ?? 'native'
+export async function buildNativePreview(skin?: SkinTarget & { definition: SkinDefinition; viewEntry?: string }) {
+  const name = skin?.manifest.name ?? '原生组件'
+  const directory = skin?.manifest.previewDirectory ?? skin?.id ?? 'native'
   const sheets = skin ? Object.entries(skinModules({ ...skin.definition, motion: skin.definition.motion ?? { preset: 'instant' } })) : []
   const imports = sheets.map(([name, ref]) => `import css_${name} from ${JSON.stringify(`${ref.package}/${ref.file}`)}`).join('\n')
   const bindings = sheets.map(([name]) => `${name}:css_${name}`).join(',')
@@ -79,7 +81,7 @@ export async function buildNativePreview(skin?: { name: string; previewDirectory
       'process.env.DSH_CLIENT_COMMIT_HASH': 'undefined',
       'process.env.DSH_CLIENT_GIT_DIRTY': 'undefined'
     },
-    nodePaths: [join(root, 'node_modules')],
+    nodePaths: [join(root, 'node_modules'), dirname(root)],
     platform: 'browser',
     target: 'es2022',
     jsx: 'automatic',
@@ -100,6 +102,7 @@ export async function buildNativePreview(skin?: { name: string; previewDirectory
 <html lang="zh-CN" data-platform="win32">
 <head>
 <meta charset="utf-8">
+${skin ? `<meta name="dss-skin" content="${escapeHtml(JSON.stringify(skinMetadata(skin)))}">` : ''}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';${skin ? " frame-src 'self';" : ''} script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
 <title>DSH · ${escapeHtml(name)}${skin ? ' · 组件对照' : ''}</title>
@@ -114,8 +117,7 @@ ${await notices(metafile)}
 </body>
 </html>
 `
-  const output = join(root, 'dist/preview', directory)
-  await mkdir(output, { recursive: true })
+  const output = outputDirectory(skin?.root ?? protocolRoot, `dist/preview/${directory}`)
   await writeFile(join(output, 'index.html'), html)
   console.log(`已生成${name}离线预览：dist/preview/${directory}/index.html`)
 }

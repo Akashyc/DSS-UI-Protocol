@@ -1,7 +1,7 @@
 import { animate as animateElement } from 'motion/mini'
 
-import { motionAction, type MotionControl, type SkinMotion, type ActionFrame, type SkinAction } from '../ui/index.js'
-import { prefersInstant, watchMotion } from '../ui/motion.js'
+import { motionAction, type MotionControl, type SkinMotion, type ActionFrame, type SkinAction } from '../ui/index.ts'
+import { prefersInstant, watchMotion } from '../ui/motion.ts'
 
 export { animate } from 'motion'
 

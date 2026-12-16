@@ -1,13 +1,31 @@
+import { lstatSync, readFileSync } from 'node:fs'
 import { readFile, readdir, stat } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
+import { registerHooks } from 'node:module'
+import { resolve, sep } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
 
 import { defineSkin } from '../packages/ui/index.ts'
 
-const skins = new URL('../packages/skins/', import.meta.url)
+export const protocolRoot = new URL('./', import.meta.resolve('dss-ui-protocol/package.json'))
+const protocol = JSON.parse(readFileSync(new URL('package.json', protocolRoot), 'utf8'))
+const skins = new URL('packages/skins/', protocolRoot)
 const validId = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(value) && !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/u.test(value)
 
-type SkinManifest = { id: string; name: string; version?: string; author?: string; previewDirectory?: string }
+type SkinManifest = { id: string; name: string; version: string; author: string; previewDirectory?: string }
+
+async function readTarget(directory: URL, expected?: string) {
+  const manifest: SkinManifest = JSON.parse(await readFile(new URL('skin.json', directory), 'utf8'))
+  if (!validId(manifest?.id) || (expected && manifest.id !== expected))
+    throw new Error(`${fileURLToPath(directory)}skin.json 的 id 必须有效${expected ? '且与目录名相同' : ''}。`)
+  const { id, previewDirectory = id } = manifest
+  for (const key of ['name', 'version', 'author'] as const) {
+    if (typeof manifest[key] !== 'string' || !manifest[key].trim()) throw new Error(`${id}/skin.json 的 ${key} 不能为空。`)
+  }
+  if (!validId(previewDirectory) || previewDirectory === 'native') throw new Error(`无效的图鉴目录：${previewDirectory}`)
+  return { id, directory, manifest }
+}
 
 /** 按 ID 稳定列出根目录下带 skin.json 的皮肤，读取全部清单时统一校验图鉴目录。 */
 export async function listSkins(root: URL = skins) {
@@ -21,33 +39,48 @@ export async function listSkins(root: URL = skins) {
   const targets = []
   for (const id of folders) {
     const directory = new URL(`${encodeURIComponent(id)}/`, base)
-    let manifest: SkinManifest
     try {
-      manifest = JSON.parse(await readFile(new URL('skin.json', directory), 'utf8'))
+      const target = await readTarget(directory, id)
+      const preview = target.manifest.previewDirectory ?? id
+      const other = previews.get(preview)
+      if (other) throw new Error(`皮肤 ${id} 与 ${other} 使用了相同的图鉴目录：${preview}`)
+      previews.set(preview, id)
+      targets.push(target)
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue
-      throw error
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     }
-    if (!validId(id) || manifest?.id !== id || typeof manifest.name !== 'string' || !manifest.name.trim())
-      throw new Error(`${id}/skin.json 的 id 必须有效且与目录名相同，name 不能为空。`)
-    const preview = manifest.previewDirectory === undefined ? id : manifest.previewDirectory
-    if (!validId(preview) || preview === 'native') throw new Error(`无效的图鉴目录：${preview}`)
-    const other = previews.get(preview)
-    if (other) throw new Error(`皮肤 ${id} 与 ${other} 使用了相同的图鉴目录：${preview}`)
-    previews.set(preview, id)
-    targets.push({ id, directory, manifest })
   }
   return targets
 }
 
-/** 按构建参数选择一款皮肤，省略 ID 时沿用探索鲸影。 */
+/** 单款构建直接定位作品，只有整批更新才枚举其他清单。 */
 export async function resolveSkin(args = process.argv.slice(2)) {
-  const [id = 'explore-whale'] = args
-  if (args.length > 1 || !validId(id)) throw new Error('用法：[skin-id]；ID 使用小写字母、数字和短横线。')
-  const targets = await listSkins()
-  const target = targets.find((skin) => skin.id === id)
-  if (!target) throw new Error(`未找到皮肤 ${id}。可选：${targets.map((skin) => skin.id).join('、')}`)
-  return target
+  const {
+    values: { project },
+    positionals
+  } = parseArgs({ args, allowPositionals: true, options: { project: { type: 'string' } } })
+  const [id = 'explore-whale'] = positionals
+  if (positionals.length > 1 || !validId(id) || (project !== undefined && (!project || positionals.length)))
+    throw new Error('用法：[skin-id] 或 --project <皮肤项目目录>')
+  if (project) {
+    const root = pathToFileURL(resolve(project) + sep)
+    return { ...(await readTarget(root)), root }
+  }
+  return { ...(await readTarget(new URL(`${id}/`, skins), id)), root: protocolRoot }
+}
+
+export type SkinTarget = Awaited<ReturnType<typeof resolveSkin>>
+
+export function skinMetadata({ manifest: { id, version } }: SkinTarget) {
+  return { id, version, protocolVersion: protocol.version as string, dsh: protocol.dssTarget as { version: string; commit: string; fingerprint: string } }
+}
+
+export function skinAssets({ directory }: SkinTarget) {
+  const assets = new URL('assets/', directory)
+  const entry = lstatSync(assets, { throwIfNoEntry: false })
+  if (!entry) return
+  if (!entry.isDirectory()) throw new Error('assets 应为普通目录')
+  return assets
 }
 
 // memo 与 forwardRef 返回可渲染的对象，不能仅用 typeof function 判断组件。
@@ -58,16 +91,20 @@ function isViewComponent(value: unknown) {
 }
 
 /** 代码入口决定是否读取配置。入口内部依赖缺失时保留原始错误，不回退到配置。 */
-export async function readSkinSource({ id, directory, manifest }: Awaited<ReturnType<typeof resolveSkin>>) {
-  for (const key of ['version', 'author'] as const) {
-    if (typeof manifest[key] !== 'string' || !manifest[key].trim()) throw new Error(`${id}/skin.json 的 ${key} 不能为空。`)
-  }
+export async function readSkinSource({ id, directory }: SkinTarget) {
   const entry = new URL('index.ts', directory)
   const code = await stat(entry).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== 'ENOENT') throw error
   })
   if (code) {
-    const module = await import(entry.href)
+    // 从仓内指定独立项目时，作者和工具也要共用同一个 defineSkin，避免再次解析已展开的参数。
+    const sdk = import.meta.resolve('dss-ui-protocol')
+    const hooks = registerHooks({
+      resolve(specifier, context, next) {
+        return next(specifier === 'dss-ui-protocol' ? sdk : specifier, context)
+      }
+    })
+    const module = await import(entry.href).finally(() => hooks.deregister())
     const definition = defineSkin(module.default ?? module.skin)
     const view = module.settingsView
     if (view !== undefined) {
@@ -80,5 +117,6 @@ export async function readSkinSource({ id, directory, manifest }: Awaited<Return
     }
     return { definition, viewEntry: view ? fileURLToPath(entry) : undefined }
   }
-  return { definition: defineSkin(JSON.parse(await readFile(new URL('theme.json', directory), 'utf8'))), viewEntry: undefined }
+  const theme = JSON.parse(await readFile(new URL('theme.json', directory), 'utf8'))
+  return { definition: defineSkin(theme), theme, viewEntry: undefined }
 }
