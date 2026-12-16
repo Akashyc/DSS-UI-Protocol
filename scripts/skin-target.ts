@@ -50,6 +50,13 @@ export async function resolveSkin(args = process.argv.slice(2)) {
   return target
 }
 
+// memo 与 forwardRef 返回可渲染的对象，不能仅用 typeof function 判断组件。
+function isViewComponent(value: unknown) {
+  if (typeof value === 'function') return true
+  if (!value || typeof value !== 'object' || !('$$typeof' in value)) return false
+  return value.$$typeof === Symbol.for('react.memo') || value.$$typeof === Symbol.for('react.forward_ref')
+}
+
 /** 代码入口决定是否读取配置。入口内部依赖缺失时保留原始错误，不回退到配置。 */
 export async function readSkinSource({ id, directory, manifest }: Awaited<ReturnType<typeof resolveSkin>>) {
   for (const key of ['version', 'author'] as const) {
@@ -66,9 +73,9 @@ export async function readSkinSource({ id, directory, manifest }: Awaited<Return
     if (view !== undefined) {
       if (!definition.settings || !view || typeof view !== 'object' || !(view.Page || view.controls))
         throw new TypeError(`${id} 的 settingsView 需要已声明的参数和 Page 或 controls`)
-      if (view.Page !== undefined && typeof view.Page !== 'function') throw new TypeError(`${id} 的 Page 应为组件`)
+      if (view.Page !== undefined && !isViewComponent(view.Page)) throw new TypeError(`${id} 的 Page 应为组件`)
       for (const [key, component] of Object.entries(view.controls ?? {})) {
-        if (!Object.hasOwn(definition.settings, key) || typeof component !== 'function') throw new TypeError(`${id} 的自定义设置控件 ${key} 无效`)
+        if (!Object.hasOwn(definition.settings, key) || !isViewComponent(component)) throw new TypeError(`${id} 的自定义设置控件 ${key} 无效`)
       }
     }
     return { definition, viewEntry: view ? fileURLToPath(entry) : undefined }

@@ -77,6 +77,7 @@ import { defineSkin } from '../../ui/index.ts'
 import theme from './theme.json' with { type: 'json' }
 
 export default defineSkin({
+  ...theme,
   rules: [...theme.rules, { part: 'button.surface', variant: 'primary', state: 'hover', scene: 'dialog.actions', light: { background: false } }]
 })
 ```
@@ -126,7 +127,7 @@ export const settingsView: SkinSettingsView = {
 }
 ```
 
-**接入组件库**　从 [公共入口](packages/ui/index.ts) 导入 `validateSkinSettings(skin.settings, saved)` 补齐默认值，或直接调用 `applySkinSettings(skin, saved)` 获取校验后的 `values`、容器 CSS 变量 `variables`、`motion` 和 `title`。要复用自动保存，调用 `createSkinSettings(skin, saved, save)`。用 `getSnapshot()` 读取初始状态，`subscribe` 订阅变化，`unsaved` 列出写入失败的键。接入方按皮肤读取 `saved`，用 `save(values)` 写入整份选择，失败时抛错或拒绝 Promise。
+**接入组件库**　从 [公共入口](packages/ui/index.ts) 导入 `validateSkinSettings(skin.settings, saved)` 补齐默认值，或直接调用 `applySkinSettings(skin, saved)` 获取校验后的 `values`、容器 CSS 变量 `variables`、`motion` 和 `title`。要复用自动保存，调用 `createSkinSettings(skin, saved, save)`。用 `getSnapshot()` 读取初始状态，`subscribe` 订阅变化，`unsaved` 列出写入失败的键。接入方按皮肤读取 `saved`，`save(values, changed)` 接收整份有效选择和本次改动的键。按 `changed` 合并到最新记录，恢复默认时覆盖全部键。失败时抛错或拒绝 Promise，可用 `finish()` 重试。
 
 ## 构建皮肤组件库
 

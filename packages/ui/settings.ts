@@ -53,7 +53,7 @@ export function variableSheet({ variables }: SkinAppearance) {
     .join(';')}}`
 }
 
-type Save = (values: SkinValues) => void | Promise<void>
+type Save = (values: SkinValues, changed: readonly string[]) => void | Promise<void>
 
 /** 拖动中的值只用于显示。完整快照依次写入，等待期间只保留最后一次确认的选择。 */
 export function createSkinSettings(config: Config, initial?: unknown, save?: Save) {
@@ -64,11 +64,13 @@ export function createSkinSettings(config: Config, initial?: unknown, save?: Sav
   let saved = snapshot.values
   let committed = saved
   let writing = false
+  let replaceAll = false
 
   function persist() {
     if (!save || writing) return
     writing = true
     const batch = committed
+    const changed = Object.keys(fields).filter((key) => replaceAll || batch[key] !== saved[key])
     function complete(ok: boolean) {
       writing = false
       if (ok) saved = batch
@@ -76,14 +78,15 @@ export function createSkinSettings(config: Config, initial?: unknown, save?: Sav
         persist()
         return
       }
-      const unsaved = Object.keys(fields).filter((key) => batch[key] !== saved[key])
+      if (ok) replaceAll = false
+      const unsaved = ok ? [] : changed.filter((key) => batch[key] !== saved[key])
       if (unsaved.length || snapshot.unsaved.length) {
         snapshot = { ...snapshot, unsaved }
         notify()
       }
     }
     try {
-      const result = save(batch)
+      const result = save(batch, changed)
       if (result)
         void result.then(
           () => complete(true),
@@ -99,7 +102,7 @@ export function createSkinSettings(config: Config, initial?: unknown, save?: Sav
     if (key !== undefined && !Object.hasOwn(fields, key)) return
     const values = snapshot.values
     if (key === undefined ? Object.keys(fields).every((k) => committed[k] === values[k]) : committed[key] === values[key]) {
-      if (key && snapshot.unsaved.includes(key)) persist()
+      if (key === undefined ? snapshot.unsaved.length : snapshot.unsaved.includes(key)) persist()
       return
     }
     committed = key === undefined ? values : Object.freeze({ ...committed, [key]: values[key] })
@@ -117,6 +120,7 @@ export function createSkinSettings(config: Config, initial?: unknown, save?: Sav
   function reset() {
     snapshot = { ...applySkinSettings(config), unsaved: snapshot.unsaved }
     committed = snapshot.values
+    replaceAll = true
     notify()
     persist()
   }

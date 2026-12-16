@@ -43,3 +43,17 @@ test('连续试调只写最终值，慢写入、失败与恢复默认不串到�
   assert.deepEqual(writes[2], preview.getSnapshot().values)
   assert.deepEqual(createSkinSettings(skin, writes[2]).getSnapshot(), preview.getSnapshot())
 })
+
+test('自定义整页保存失败后，结束操作可直接重试原值', () => {
+  let attempts = 0
+  const config = defineSkin({ rules: [], settings: { title: { type: 'text', label: '标题', maxLength: 8, default: '初始' } } })
+  const store = createSkinSettings(config, undefined, () => {
+    if (++attempts === 1) throw new Error('写入失败')
+  })
+  store.change('title', '更新')
+  store.finish()
+  assert.deepEqual(store.getSnapshot().unsaved, ['title'])
+  store.finish()
+  assert.deepEqual(store.getSnapshot().unsaved, [])
+  assert.equal(attempts, 2)
+})
