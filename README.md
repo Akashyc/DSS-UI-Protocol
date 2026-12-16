@@ -44,7 +44,16 @@ pnpm run preview:whale
 
 ## 独立项目
 
-从发行页取得工具包，或在协议仓根目录执行 `pnpm pack --pack-destination dist`。将 `dss-ui-protocol-2.0.0.tgz` 放在自己项目的上一级目录。在项目目录运行以下命令，尚未初始化的项目先运行 `pnpm init`，并放好下方的作品文件。
+从发行页取得工具包，或在协议仓根目录执行 `pnpm pack --pack-destination dist`。将 `dss-ui-protocol-2.0.0.tgz` 放在自己项目的上一级目录。尚未初始化的项目先运行 `pnpm init`，再放好作品文件。
+
+使用 pnpm 12 新建独立项目时，在项目根目录的 `pnpm-workspace.yaml` 中加入以下配置。它与[仓内配置](pnpm-workspace.yaml)相同，明确跳过 esbuild 的安装脚本，避免安装时出现 `ERR_PNPM_IGNORED_BUILDS`。已有工作区按原有依赖策略合并这一项，保留其他设置。
+
+```yaml
+allowBuilds:
+  esbuild: false
+```
+
+然后在项目目录安装并构建。插件打包需要本机安装可供核对的 DSH。
 
 ```sh
 pnpm add -D ../dss-ui-protocol-2.0.0.tgz
