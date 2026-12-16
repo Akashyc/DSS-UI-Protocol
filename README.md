@@ -41,7 +41,7 @@ pnpm run preview
 - **复制组件库的插件**应重新[构建](#构建皮肤组件库)，整目录替换 `ui/`、所用的 `skins/<skin-id>/` 和依赖的 `motion/`，同时保留组件库根目录的 `package.json` 与许可文件。混用不同版本时，早期协议会拒绝带 `exitEase` 的动作声明。
 - **保存自定义强调色的插件**需自行读取并保留用户偏好。鲸影入口已移除 `readExploreWhaleCustomAccent`。将当前生效的颜色字符串传给 `createExploreWhaleSkin(color)`，只需校验和规范化颜色时使用 `parseExploreWhaleAccent(color)`。切换预设时需保留的自定义色由插件另存。
 - **直接引用内部源码的项目**需将 `packages/ui/notifications.tsx` 的通知逻辑放回自己的页面或服务。用 `pnpm run preview:native` 生成原生交互页，用 `pnpm run preview:skin <skin-id>` 生成皮肤图鉴，避免依赖内部脚本文件名和已移除的 `native/specimens.json`。
-- **独立插件作者**重新[构建 Bundle](#构建-dsh-皮肤插件)即可。版本取自本仓根 `package.json`，React 和 ReactDOM 由宿主提供。
+- **独立插件作者**重新[构建 Bundle](#构建-dsh-皮肤插件)即可。版本优先读取 `skin.json`。旧作品缺少版本时沿用仓库根 `package.json` 的版本。React 和 ReactDOM 由宿主提供。
 
 ## 控件索引
 

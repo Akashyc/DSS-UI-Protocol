@@ -24,14 +24,20 @@ export function prepareButtonStyles(skin: SkinDefinition, mapping: HostMapping) 
   const rules = primaryButtonRules(skin)
   const { parts } = mapping
   const overrides: Record<string, { light: string; dark: string }> = {}
+  const styles: { requires: Module[]; css: string }[] = []
   for (const key of ['foreground', 'background'] as const) {
     const light = skin.global?.light?.[key]
     const dark = skin.global?.dark?.[key]
     const token = themeColors[key]
-    if (light && dark && mapping.tokens.includes(token)) overrides[token] = { light, dark }
+    if (!mapping.tokens.includes(token)) continue
+    if (light && dark) overrides[token] = { light, dark }
+    else if (light || dark) {
+      // 主题服务要求明暗成对。只声明一侧时，另一侧继续使用宿主配色。
+      const rule = { part: token, when: light ? 'light' : 'dark', css: `${token}:${light || dark};` } as const
+      styles.push({ requires: [], css: renderSurfaceRules([rule], { [token]: ':scope' }, scopes) })
+    }
   }
 
-  const styles: { requires: Module[]; css: string }[] = []
   for (const owner of ['Button', 'ModelsSection'] as const) {
     const bindings = primaryButtonBindings({
       button: owner === 'Button' ? (parts['Button.button'] ?? '') : '',

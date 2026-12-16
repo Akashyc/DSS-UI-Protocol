@@ -45,14 +45,18 @@ function mountButtons(ctx: Client, adapter: Adapter) {
     else if (!style.isConnected) document.head.append(style)
   }
 
+  update(adapter.sheets)
+  if (!adapter.sheets.length) return () => style.remove()
+
   const observer = new MutationObserver((records) => {
     const changed = new Set<Sheet>()
     function collect(node: Node, change?: MutationRecord) {
       if (!(node instanceof HTMLStyleElement) || node === style) return
       for (const ref of adapter.sheets) {
-        const owner = node.dataset.plugin === ref.owner || (change?.attributeName === 'data-plugin' && change.oldValue === ref.owner)
-        const path = node.dataset.path === ref.file || (change?.attributeName === 'data-path' && change.oldValue === ref.file)
-        if (owner && path) changed.add(ref)
+        // 两个属性可能在同一批变更中被替换，此时节点上已没有旧值。
+        const wasOwner = change?.attributeName === 'data-plugin' && change.oldValue === ref.owner
+        const wasPath = change?.attributeName === 'data-path' && change.oldValue === ref.file
+        if (wasOwner || wasPath || (node.dataset.plugin === ref.owner && node.dataset.path === ref.file)) changed.add(ref)
       }
     }
     for (const record of records) {
@@ -62,7 +66,6 @@ function mountButtons(ctx: Client, adapter: Adapter) {
     }
     if (changed.size) update(changed)
   })
-  update(adapter.sheets)
   observer.observe(document.head, {
     childList: true,
     subtree: true,
