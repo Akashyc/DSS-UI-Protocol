@@ -82,8 +82,17 @@ export async function resolveSkin(args = process.argv.slice(2)) {
 
 export type SkinTarget = Awaited<ReturnType<typeof resolveSkin>>
 
-export function skinMetadata({ manifest: { id, version } }: SkinTarget) {
-  return { id, version, protocolVersion: protocol.version as string, dsh: protocol.dssTarget as { version: string; commit: string; fingerprint: string } }
+type DshTarget = { version: string; commit: string; fingerprint: string }
+
+export function skinMetadata({ manifest: { id, version } }: SkinTarget, verifiedHost?: { version: string | null; commit: string | null; fingerprint: string }) {
+  const dsh = protocol.dssTarget as DshTarget
+  return {
+    id,
+    version,
+    protocolVersion: protocol.version as string,
+    dsh,
+    ...(verifiedHost && verifiedHost.fingerprint !== dsh.fingerprint && { verifiedHost })
+  }
 }
 
 export function skinAssets({ directory }: SkinTarget) {

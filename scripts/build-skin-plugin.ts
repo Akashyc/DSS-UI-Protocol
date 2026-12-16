@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import { build } from 'esbuild'
 
-import { prepareSkinBundle } from './baseline/bundle.ts'
+import { adapterSource, prepareSkinBundle } from './baseline/bundle.ts'
 import { outputDirectory } from './baseline/publish.ts'
 import { authorReport } from './baseline/report.ts'
 import { protocolRoot, resolveSkin, skinAssets, skinMetadata } from './skin-target.ts'
@@ -22,10 +22,9 @@ const client = await build({
   stdin: adapter
     ? {
         contents: `import { createSkinPlugin } from './client.ts'
-        ${adapter.motion ? "import { installMotion } from './transitions.ts'" : ''}
+        ${adapterSource(adapter)}
         ${settings ? "import { openPreferences } from './preferences.ts'" : ''}
         ${viewEntry ? `import { settingsView } from ${JSON.stringify(viewEntry)}` : ''}
-        const adapter = {...${JSON.stringify(adapter)}${adapter.motion ? ',installMotion' : ''}}
         export const factory = () => createSkinPlugin(${JSON.stringify(name)}, adapter${settings ? `, slots => openPreferences(slots, ${JSON.stringify(name)}, ${JSON.stringify(manifest.name)}, { settings: ${JSON.stringify(settings)}, motion: adapter.motion }${viewEntry ? ', settingsView' : ''})` : ''})`,
         resolveDir: dirname(hostEntry)
       }
@@ -81,11 +80,10 @@ const files = {
     '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><path fill="#8796ae" d="m6 21 12 6 12-6v3l-12 6-12-6z"/><path fill="#607da8" d="m6 15 12-6 12 6-12 6z"/></svg>\n'
 }
 const assets = skinAssets(skin)
-const meta = skinMetadata(skin)
 const pkg = {
   name,
   version: manifest.version,
-  dss: { ...meta, ...(report && report.dsh.fingerprint !== meta.dsh.fingerprint && { verifiedHost: report.dsh }) },
+  dss: skinMetadata(skin, report?.dsh),
   private: true,
   type: 'module',
   exports: { '.': './index.js', './client': './client.js', './locale/*.json': './locale/*.json', './icon': './icon.svg' },

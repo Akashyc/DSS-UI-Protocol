@@ -1,5 +1,11 @@
 import type { SurfaceBindings } from './component-surfaces.ts'
 
+/** 外观引擎只需提供宿主已有的主题和模块服务。 */
+export type SkinHost = {
+  theme: { overrideTokens(source: string, values: Record<string, { light: string; dark: string }>): () => void }
+  modules: { activeRecords(): Iterable<{ ownerId: string }> }
+}
+
 /** 交付数据只含身份、单个类名和可用词元。控件关系、选择器和行为由皮肤源码定义。 */
 export type HostMapping = Readonly<{
   schemaVersion: 1

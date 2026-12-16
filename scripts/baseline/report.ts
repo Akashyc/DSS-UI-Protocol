@@ -134,7 +134,7 @@ export function authorReport(skin: SkinTarget, check: Check | { error: string })
     `构建指纹 ${target.fingerprint}`,
     ...(target.fingerprint === dsh.fingerprint
       ? []
-      : ['', `预览和组件库使用工具锁定的 DSH ${dsh.version}（${dsh.commit.slice(0, 12)}）。插件已按上述安装包核对。`]),
+      : ['', `预览使用工具锁定的 DSH ${dsh.version}（${dsh.commit.slice(0, 12)}）。插件和组件库的宿主样式按上述安装包核对。`]),
     ''
   ]
   const files = new Map<string, Buffer>()

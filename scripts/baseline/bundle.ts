@@ -12,6 +12,7 @@ import { nativeBaseline, scanNative } from './native.ts'
 import { outputDirectory, readInputs } from './publish.ts'
 import { authorReport } from './report.ts'
 import { prepareSkins, readSkin } from './skins.ts'
+import { HostNotFoundError } from './source.ts'
 
 const buildKey = (digests: string[]) => createHash('sha256').update(digests.join('')).digest('hex')
 
@@ -89,12 +90,24 @@ async function prepareAdapter(skin: SkinTarget) {
   return { adapter, settings: definition.settings, viewEntry, dsh, result, needs, index, notes }
 }
 
+/** 客户端插件与组件库共用同一份绑定。没有动效的作品不编入过渡运行时。 */
+export function adapterSource(adapter: Awaited<ReturnType<typeof prepareAdapter>>['adapter']) {
+  return `${adapter.motion ? "import { installMotion } from './transitions.ts'" : ''}
+    const adapter = {...${JSON.stringify(adapter)}${adapter.motion ? ',installMotion' : ''}}`
+}
+
 export async function prepareSkinBundle(skin: SkinTarget, target: 'library' | 'plugin' = 'library') {
   const { root } = skin
   const hostEntry = join(fileURLToPath(protocolRoot), 'packages/ui/dsh/host.ts')
-  if (target === 'plugin' && !lstatSync(new URL('plugin.ts', skin.directory), { throwIfNoEntry: false })) {
-    const { adapter, settings, viewEntry, ...report } = await prepareAdapter(skin)
-    return { hostEntry, adapter, settings, viewEntry, report }
+  if (!lstatSync(new URL('plugin.ts', skin.directory), { throwIfNoEntry: false })) {
+    try {
+      const { adapter, settings, viewEntry, ...report } = await prepareAdapter(skin)
+      return { hostEntry, adapter, settings, viewEntry, report }
+    } catch (error) {
+      if (target !== 'library' || !(error instanceof HostNotFoundError)) throw error
+      console.warn('未安装 DSH，仅生成本地组件。安装后重新构建可启用宿主样式。')
+      return { hostEntry }
+    }
   }
 
   // 已有自定义入口的作品继续使用原来的交付校验。

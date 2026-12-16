@@ -1,4 +1,4 @@
-import { classSelector, rematchClasses, selectorTokens } from '../host-bindings.ts'
+import { classSelector, rematchClasses, selectorTokens, type SkinHost } from '../host-bindings.ts'
 import { variableSheet, type SkinSettings } from '../settings.ts'
 import type { prepareStyles } from './catalog.ts'
 import type { openPreferences } from './preferences.ts'
@@ -6,10 +6,8 @@ import type { openPreferences } from './preferences.ts'
 type Styles = ReturnType<typeof prepareStyles>
 type Sheet = Styles['sheets'][number] & { reference?: string; tokens?: { name: string; selectors: string[] }[] }
 type Adapter = Omit<Styles, 'sheets'> & { hostKey: string; sheets: Sheet[]; installMotion?: typeof import('./transitions.ts').installMotion }
-type Client = {
+type Client = SkinHost & {
   slots: Parameters<typeof openPreferences>[0]
-  theme: { overrideTokens(source: string, values: Styles['overrides']): () => void }
-  modules: { activeRecords(): Iterable<{ ownerId: string }> }
   effect(mount: () => () => void): unknown
 }
 
@@ -21,7 +19,7 @@ function* selectors(rules: CSSRuleList, scope = ''): Generator<{ selector: strin
 }
 
 /** DSH 在 head 中按包和路径维护样式表。只检查发生变化的表，控件增删和状态交给 CSS。 */
-function mountStyles(ctx: Client, name: string, adapter: Adapter, upgraded: boolean, settings?: SkinSettings) {
+export function mountStyles(ctx: SkinHost, name: string, adapter: Adapter, upgraded: boolean, settings?: SkinSettings) {
   const style = document.createElement('style')
   const matched = new Set<string>()
   const replacements = new Map<string, string>()
@@ -192,14 +190,18 @@ function mountStyles(ctx: Client, name: string, adapter: Adapter, upgraded: bool
   }
 }
 
+export function currentHostBuild(current?: unknown) {
+  const initial = (globalThis as { __DSS_DSH_BUILD__?: unknown }).__DSS_DSH_BUILD__
+  const key = initial === undefined ? current : initial
+  if (typeof key === 'string' && /^[a-f0-9]{64}$/u.test(key) && (current === undefined || current === key)) return key
+}
+
 export function createSkinPlugin(name: string, adapter: Adapter, preferences?: (slots: Client['slots']) => SkinSettings) {
   return {
     inject: ['theme', 'modules', ...(preferences ? ['slots'] : [])],
     apply(ctx: Client, config?: { hostBuild?: { get(): unknown } }) {
-      const initial = (globalThis as { __DSS_DSH_BUILD__?: unknown }).__DSS_DSH_BUILD__
-      const current = config?.hostBuild?.get()
-      const key = initial === undefined ? current : initial
-      if (typeof key !== 'string' || !/^[a-f0-9]{64}$/u.test(key) || (current !== undefined && current !== key)) return
+      const key = currentHostBuild(config?.hostBuild?.get())
+      if (!key) return
       const settings = preferences?.(ctx.slots)
       if (adapter.styles.length || adapter.motion || settings || Object.keys(adapter.overrides).length)
         ctx.effect(() => mountStyles(ctx, name, adapter, key !== adapter.hostKey, settings))

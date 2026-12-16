@@ -5,6 +5,7 @@ if (!built.ok) throw new Error(built.error)
 export const skin = built.skin
 export { settingsView } from './settings.ts'
 export * from './explore-whale.ts'
+export { mountWhaleScrollbars } from './motion/scrollbars.ts'
 export { bindWhaleSidebar, bindWhaleToolFeedback } from './motion/feedback.ts'
 export { bindWhaleOverlay, type WhaleOverlay } from './motion/overlay.ts'
 export { bindWhaleSelection, type WhaleSignal } from './motion/selection.ts'

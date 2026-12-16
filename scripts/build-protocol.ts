@@ -2,16 +2,17 @@ import { cp, readFile, rm } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { transform } from 'esbuild'
+import { build, transform } from 'esbuild'
 import ts from 'typescript'
 
-import { prepareSkinBundle } from './baseline/bundle.ts'
+import { adapterSource, prepareSkinBundle } from './baseline/bundle.ts'
 import { changes, outputDirectory, publish } from './baseline/publish.ts'
+import { authorReport } from './baseline/report.ts'
 import { protocolRoot, readSkinSource, resolveSkin, skinAssets, skinMetadata } from './skin-target.ts'
 
 const skin = await resolveSkin()
 const { id, directory } = skin
-const { hostEntry, define } = await prepareSkinBundle(skin)
+const { hostEntry, define, adapter, settings, report } = await prepareSkinBundle(skin)
 const assets = skinAssets(skin)
 const out = new URL('dist/protocol/', skin.root)
 const target = new URL(`skins/${id}/`, out)
@@ -104,6 +105,43 @@ await Promise.all(
     files.set(relative(fileURLToPath(out), fileName).replaceAll('\\', '/'), Buffer.from(content))
   })
 )
+// 按需导入的宿主入口不加载作品的设置界面，也不接管使用方的偏好存储。
+if (adapter) {
+  const path = `skins/${id}/host`
+  if (files.has(`${path}.js`)) throw new Error(`皮肤 ${id} 的 host.ts 与组件库宿主入口重名，请更名后重新构建`)
+  const runtime = await build({
+    stdin: {
+      resolveDir: dirname(hostEntry),
+      contents: `import { currentHostBuild, mountStyles } from './client.ts'
+        ${adapterSource(adapter)}
+        ${settings ? "import { createSkinSettings } from '../settings.ts'" : ''}
+        export const hostKey = adapter.hostKey
+        export { currentHostBuild }
+        export function mountSkin(ctx, name, settings) {
+          const key = currentHostBuild()
+          if (!key) return
+          return mountStyles(ctx, name, adapter, key !== hostKey, settings${settings ? ` ?? createSkinSettings({settings:${JSON.stringify(settings)},motion:adapter.motion})` : ''})
+        }`
+    },
+    platform: 'browser',
+    target: 'es2022',
+    format: 'esm',
+    bundle: true,
+    write: false,
+    minify: true,
+    legalComments: 'inline'
+  })
+  files.set(`${path}.js`, Buffer.from(runtime.outputFiles[0].contents))
+  files.set(
+    `${path}.d.ts`,
+    Buffer.from(`import type { SkinHost, SkinSettings } from '../../ui/index.js'
+export declare const hostKey: string
+export declare function currentHostBuild(): string | undefined
+export declare function mountSkin(ctx: SkinHost, name: string, settings?: SkinSettings): (()=>void) | undefined
+`)
+  )
+}
+
 const used = (['dom', 'react'] as const).filter((entry) => program.getSourceFile(`${motionRoot}${entry}.ts`))
 if (used.length) {
   const { buildMotion } = await import('./build-motion.ts')
@@ -113,7 +151,7 @@ if (used.length) {
   await buildMotion(used)
 }
 const { name, author } = skin.manifest
-files.set(`skins/${id}/skin.json`, Buffer.from(`${JSON.stringify({ ...skinMetadata(skin), name, author }, null, 2)}\n`))
+files.set(`skins/${id}/skin.json`, Buffer.from(`${JSON.stringify({ ...skinMetadata(skin, report?.dsh), name, author }, null, 2)}\n`))
 files.set('LICENSE', await readFile(new URL('LICENSE', protocolRoot)))
 files.set('package.json', Buffer.from('{\n  "type": "module"\n}\n'))
 // 仅清空选中的作品。公共文件按差异写入，其他皮肤使用的可选模块继续保留。
@@ -121,4 +159,5 @@ outputDirectory(skin.root, `dist/protocol/skins/${id}`, false)
 await rm(target, { recursive: true, force: true })
 publish(changes(skin.root, files, 'dist/protocol/'))
 if (assets) await cp(assets, new URL('assets/', target), { recursive: true })
+if (report) authorReport(skin, report)
 console.log(`已构建 ${id}：dist/protocol/skins/${id}/index.js`)

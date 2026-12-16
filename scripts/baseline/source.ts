@@ -1,6 +1,8 @@
 import { closeSync, fstatSync, lstatSync, openSync, readSync, realpathSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 
+export class HostNotFoundError extends Error {}
+
 type Target = { path: string; label: string; kind: 'asar' | 'directory' }
 export type Source = { read: (name: string) => Buffer; close: () => void }
 
@@ -42,7 +44,7 @@ export function locateHost(input?: string): Target {
     }
   }
   const candidates = [...found.values()]
-  if (!candidates.length) throw new Error('未找到 DSH 桌面应用。请用 --source 指定 app.asar 或已解包的应用根目录。')
+  if (!candidates.length) throw new HostNotFoundError('未找到 DSH 桌面应用。请用 --source 指定 app.asar 或已解包的应用根目录。')
   if (candidates.length > 1) throw new Error(`找到多个 DSH 来源，请用 --source 明确选择其中一个：\n${candidates.map(({ label }) => label).join('\n')}`)
   return candidates[0]
 }
