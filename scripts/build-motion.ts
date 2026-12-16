@@ -1,6 +1,6 @@
 import { copyFile, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { findPackageJSON } from 'node:module'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { build } from 'esbuild'
@@ -46,8 +46,11 @@ export async function buildMotion(requested: ('react' | 'dom')[] = ['react', 'do
   program.emit(undefined, (path, text) => declarations.set(resolve(path), text))
   const protocol = dirname(output)
   const ui = join(protocol, 'ui')
-  await mkdir(ui, { recursive: true })
-  for (const [path, text] of declarations) if (dirname(path) === ui) await writeFile(path, text)
+  for (const [path, text] of declarations) {
+    if (!path.startsWith(ui + sep)) continue
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, text)
+  }
   await copyFile(join(root, 'LICENSE'), join(protocol, 'LICENSE'))
   await writeFile(join(protocol, 'package.json'), '{\n  "type": "module"\n}\n')
   const printer = ts.createPrinter({ removeComments: true })

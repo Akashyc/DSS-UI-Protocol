@@ -39,14 +39,18 @@ test('纯 CSS 皮肤可构建库和独立插件，不安装也不复制可选项
   assert.deepEqual((await import(pathToFileURL(join(dir, 'dist/protocol/skins/css/index.js')).href)).skin, { rules: [] })
 })
 
+async function prepareMotionProject(dir: string) {
+  for (const path of ['scripts', 'package.json', 'LICENSE', 'packages/ui']) await cp(join(root, path), join(dir, path), { recursive: true })
+  await cp(join(root, 'packages/motion'), join(dir, 'packages/motion'), { recursive: true, filter: (p) => !p.endsWith('node_modules') })
+  for (const path of ['node_modules', 'packages/motion/node_modules']) await symlink(join(root, path), join(dir, path), 'junction')
+}
+
 test('自定义设置控件使用两种动效入口，独立插件只向宿主索取 React 和原生控件', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'dss-plugin-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const skin = join(dir, 'packages/skins/panel')
   await mkdir(skin, { recursive: true })
-  for (const path of ['scripts', 'package.json', 'LICENSE', 'packages/ui']) await cp(join(root, path), join(dir, path), { recursive: true })
-  await cp(join(root, 'packages/motion'), join(dir, 'packages/motion'), { recursive: true, filter: (p) => !p.endsWith('node_modules') })
-  for (const path of ['node_modules', 'packages/motion/node_modules']) await symlink(join(root, path), join(dir, path), 'junction')
+  await prepareMotionProject(dir)
   await writeFile(join(skin, 'skin.json'), '{"id":"panel","name":"Panel","version":"0.1.0","author":"DSS"}')
   await writeFile(
     join(skin, 'index.ts'),
@@ -94,10 +98,13 @@ test('自定义设置控件使用两种动效入口，独立插件只向宿主�
 })
 
 test('只复制产物和宿主 React 即可严格编译和执行双入口', async (t) => {
-  run(root, 'scripts/build-motion.ts')
+  const project = await mkdtemp(join(tmpdir(), 'dss-motion-project-'))
+  t.after(() => rm(project, { recursive: true, force: true }))
+  await prepareMotionProject(project)
+  run(project, 'scripts/build-motion.ts')
   const dir = await mkdtemp(join(tmpdir(), 'dss-motion-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
-  for (const path of ['ui', 'motion', 'package.json']) await cp(join(root, 'dist/protocol', path), join(dir, path), { recursive: true })
+  for (const path of ['ui', 'motion', 'package.json']) await cp(join(project, 'dist/protocol', path), join(dir, path), { recursive: true })
   const types = dirname(require.resolve('@types/react/package.json'))
   for (const name of ['react', '@types/react', '@types/prop-types', 'csstype']) {
     const manifest = require.resolve(`${name}/package.json`, { paths: [types, root] })
@@ -164,7 +171,7 @@ test('只复制产物和宿主 React 即可严格编译和执行双入口', asyn
       file
     )
   }
-  const meta: import('esbuild').Metafile = JSON.parse(await readFile(join(root, 'dist/motion-metafile.json'), 'utf8'))
+  const meta: import('esbuild').Metafile = JSON.parse(await readFile(join(project, 'dist/motion-metafile.json'), 'utf8'))
   const entries = Object.values(meta.outputs).filter(({ entryPoint }) => entryPoint)
   assert.equal(entries.length, 2)
   assert(entries[0].imports.some((i) => i.path.includes('/chunks/') && entries[1].imports.some((j) => j.path === i.path)))
