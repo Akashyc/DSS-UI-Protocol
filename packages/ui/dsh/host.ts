@@ -9,13 +9,17 @@ const sha256 = (bytes: Buffer | string) => createHash('sha256').update(bytes).di
 const localAbsolute = (path: string) =>
   typeof path === 'string' && isAbsolute(path) && !/^[\\/]{2}/u.test(path) && (process.platform !== 'win32' || /^[a-z]:[\\/]/iu.test(path))
 
-/** 只认桌面 Host 自身的入口和运行目录。与构建端按相同顺序核对三份清单，不读取项目或用户配置。 */
+/** 只认安装包自带的桌面和网页入口，按构建端的顺序核对三份清单。 */
 function readHostBuild() {
-  const [, entry, runtime] = process.argv
-  if (!localAbsolute(entry) || !localAbsolute(runtime)) return
+  const [, entry, arg, profile] = process.argv
+  if (!localAbsolute(entry)) return
+  // dsh web 传的是配置名，运行目录只能从官方 CLI 入口反推。
+  const web = arg === 'web' || arg === '--profile=web' || (arg === '--profile' && profile === 'web')
+  const runtime = web ? join(dirname(entry), '../../../..') : arg
+  if (!localAbsolute(runtime)) return
   const root = dirname(runtime)
   if (basename(runtime) !== 'dsh' || !['app.asar', 'app'].includes(basename(root))) return
-  if (relative(join(runtime, 'node_modules', '@deepseek-ai', 'dsh-desktop-host', 'lib', 'index.js'), entry)) return
+  if (relative(join(runtime, 'node_modules', '@deepseek-ai', 'dsh-desktop-host', 'lib', web ? 'cli.js' : 'index.js'), entry)) return
 
   try {
     const hashes: string[] = []
@@ -36,7 +40,7 @@ export function publishHostBuild(table: unknown): void {
   if (value) table.push({ kind: 'global', name, value })
 }
 
-/** 已打开的桌面窗口不会补发启动注入。用宿主自己的只读常量随插件激活同步同一份标识。 */
+/** 已打开的页面不会补发启动注入。用宿主自己的只读常量随插件激活同步同一份标识。 */
 export function createHostConfig(): object | undefined {
   const build = readHostBuild()
   if (!build) return

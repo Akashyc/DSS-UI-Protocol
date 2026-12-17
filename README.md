@@ -10,6 +10,8 @@
 | 自己做皮肤   | 下载 `dss-ui-protocol-2.0.0.tgz`，按[独立项目](#独立项目)安装。先写配色和常用控件，有需要再加代码。                                                                                                         |
 | 迁移旧皮肤   | 先查看[从 1.x 迁移](#从-1x-迁移)，核对原来单独维护的插件、图鉴和自定义样式。                                                                                                                                |
 
+桌面端和安装包自带的 `dsh web` 分别管理插件，请在实际使用的那一端添加。网页端若已加载旧版，原地更新文件后需重启 `dsh web`，再刷新浏览器，无需重新添加。
+
 启用鲸影后，在「设置 → 探索鲸影」选择七种预设色之一或输入自定义色。明暗跟随 DSH，恢复默认回到深海蓝。独立插件保存在当前 DSH 的本地存储中，和其他插件各自保留偏好。同一窗口建议只启用一款皮肤。
 
 ## 项目结构
@@ -82,7 +84,7 @@ pnpm exec dss-ui build:plugin
 
 复制组件库的插件应同步 `ui/`、所用 `skins/<skin-id>/` 和需要的完整 `motion/` 目录，保留根目录下的 `package.json` 与 `LICENSE`。旧鲸影 `dsh/index.js` 由生成的 `host.js` 接替。已有偏好由消费方继续读写，使用 `createExploreWhaleSkin(accent)` 传递所选颜色。
 
-**无 React 的服务端**　鲸影的 `index.js` 会导出设置控件，需要 React。只校验颜色或读取色板时，从 `skins/explore-whale/explore-whale.js` 导入 `parseExploreWhaleAccent`、`exploreWhalePalette` 或 `createExploreWhaleSkin`。桌面端构建标识仍使用 `ui/dsh/host.js`。
+**无 React 的服务端**　鲸影的 `index.js` 会导出设置控件，需要 React。只校验颜色或读取色板时，从 `skins/explore-whale/explore-whale.js` 导入 `parseExploreWhaleAccent`、`exploreWhalePalette` 或 `createExploreWhaleSkin`。桌面端和 `dsh web` 的构建标识均使用 `ui/dsh/host.js`。
 
 ## 控件索引
 
@@ -271,7 +273,7 @@ DSH 原生控件用 CSS 和浏览器动画接口。右键菜单从关闭信号�
 | [`skins/explore-whale/menu.js`](packages/skins/explore-whale/menu.ts)    | 只需要 `WhaleMenuSurface` 的 React 页面，使用浏览器原生动效，无需加载 Motion 面板                                                   |
 | [`skins/explore-whale/react.js`](packages/skins/explore-whale/react.tsx) | 需要 `WhalePanelPresence` 的 React 页面，也可从此处引入 `WhaleMenuSurface`                                                          |
 | `skins/<skin-id>/host.js`                                                | 安装了 DSH 时由[构建器](scripts/build-protocol.ts)生成。提供 `currentHostBuild`、`hostKey` 和 `mountSkin`，用于接入或撤销宿主外观。 |
-| [`ui/dsh/host.js`](packages/ui/dsh/host.ts)                              | 仅在桌面 Host 端调用 `publishHostBuild`，将清单摘要交给页面                                                                         |
+| [`ui/dsh/host.js`](packages/ui/dsh/host.ts)                              | 在桌面或网页服务端调用 `publishHostBuild`，将清单摘要交给页面                                                                       |
 
 ### 为自己的页面生成按钮样式
 
@@ -321,7 +323,7 @@ export function SettingsActions({ mode, lite, onSave }: PageProps) {
 - **控件属性。** `whaleButtonProps(variant, size)` 返回可展开的按钮属性。`whaleInputProps`、`whaleSwitchProps` 的值是绑定到对应元素的属性名，需逐个设置。
 - **样式作用域。** `renderWhaleButtonStyles(scopes)`、`renderWhaleInputStyles(skin, scopes)` 和 `renderWhaleSwitchStyles(skin, scopes)` 返回 CSS 字符串。`scopes` 必填 `base`、`light`、`dark`、`lite` 选择器，可另给 `motion`。普通页面使用自己的容器选择器。输入框、开关有直接匹配部位属性的基础规则，需要严格隔离时使用独立 Shadow Root。
 - **动效与状态。** 自有浮层可用 `bindWhaleOverlay`，滚动容器可用 `mountWhaleScrollbars`。选中、禁用、焦点与调用结果由控件自身决定。
-- **DSH 原生控件。** 独立插件已包含接入逻辑。自行接入的插件在桌面端通过 `publishHostBuild` 传递宿主标识，客户端在 `ctx.effect` 内调用 `mountSkin(ctx, name, settings)` 并返回清理函数。缺少 DSH 时组件库只生成本地能力，宿主接入需安装 DSH 后重新构建。
+- **DSH 原生控件。** 独立插件已包含接入逻辑。自行接入的插件在桌面或网页服务端通过 `publishHostBuild` 传递宿主标识，客户端在 `ctx.effect` 内调用 `mountSkin(ctx, name, settings)` 并返回清理函数。缺少 DSH 时组件库只生成本地能力，宿主接入需安装 DSH 后重新构建。
 
 ## 构建 DSH 皮肤插件
 
