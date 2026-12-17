@@ -12,8 +12,8 @@ export const whaleFloatPlane = `@media (prefers-reduced-motion:no-preference) {
   rotate:var(--dss-whale-float-rotate,${whaleProjection.float}deg);
 }`
 
-// 子框或未传送到 body 的固定提示使用视口坐标。此时父面板不能建立新的定位参照。
-export const whalePlaneTarget = `:not(:fullscreen,[data-fullscreen]:not([data-fullscreen="false"]),[data-shortcut-modal="platform"]):not(:has([aria-modal="true"]:not(dialog),[role="tooltip"][data-side]:not([data-portal]),${whaleViewportFixed}))`
+// 顶层提示和挂在 body 的提示直接按视口定位，不需要撤去父面板的透视。
+export const whalePlaneTarget = `:not(:fullscreen,[data-fullscreen]:not([data-fullscreen="false"]),[data-shortcut-modal="platform"]):not(:has([aria-modal="true"]:not(dialog),[role="tooltip"][data-side]:not([data-portal],[popover]),${whaleViewportFixed}))`
 
 /** 居中弹窗保留原有定位偏移。大窗口增加透视距离，避免把近侧边角推出视口。 */
 export const whaleDialogPlane = (offset = '') => `

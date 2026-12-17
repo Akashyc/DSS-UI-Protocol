@@ -94,9 +94,9 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.drawer-closed', `transition:transform ${layout},visibility 0s linear ${whaleActions.layout.durationMs}ms;`, 'motion'),
   rule('shell.drawer-mask', 'transition:none;'),
   rule('shell.drawer-mask', `transition:opacity ${layout};`, 'motion'),
-  // 绝对定位的 grid 列末线不能用 auto（会取外框 padding 边）；右柄从右列末线扣实际面板宽。
   rule('shell.left-handle', 'grid-column:1 / 2;left:100% !important;'),
-  rule('shell.right-handle', 'grid-column:3 / 4;left:calc(100% - var(--dss-whale-dock-span,100%)) !important;'),
+  // DSH 按整窗宽度实时写入右柄的 left。以外框为原点，只扣掉鲸影给右栏斜面预留的空间。
+  rule('shell.right-handle', 'grid-column:auto;translate:calc(-1 * var(--dss-whale-room-r,8px));'),
   rule('shell.sidebar-paint', 'background-color:var(--dss-whale-overlay-solid);'),
   rule('shell.left', `position:relative;${sidePaint}`),
   rule('shell.left-plane', leftHinge),

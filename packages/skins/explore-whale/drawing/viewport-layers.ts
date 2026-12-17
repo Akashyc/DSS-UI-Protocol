@@ -3,7 +3,7 @@ const marker = 'data-dss-whale-viewport-fixed'
 export const whaleViewportFixed = `[${marker}]:not([hidden], [hidden] *, [popover], [popover] *, :modal, :modal *)`
 
 export function watchWhaleViewportLayers(body: HTMLElement, left: HTMLElement | null, regions: string) {
-  const watched = new Map<Element, MutationObserver>()
+  const watched = new Map<Element, () => void>()
   const marked = new Set<Element>()
 
   function release(node: Element) {
@@ -19,13 +19,29 @@ export function watchWhaleViewportLayers(body: HTMLElement, left: HTMLElement | 
   }
   function watch(region: Element) {
     if (watched.has(region)) return
+    // DSH 的就地提示已按视口算好坐标。提升到顶层，保留原来的 DOM 归属和悬停、焦点事件。
+    if (region instanceof HTMLElement && region.matches('span[role="tooltip"][data-side]')) {
+      if (!region.showPopover || region.matches('[data-portal],[popover]') || !region.parentElement || !inside(region.parentElement)) return
+      region.popover = 'manual'
+      const restore = () => {
+        if (region.popover === 'manual') region.removeAttribute('popover')
+      }
+      try {
+        region.showPopover()
+        if (region.matches(':popover-open')) watched.set(region, restore)
+        else restore()
+      } catch {
+        restore()
+      }
+      return
+    }
     const styles = new MutationObserver((records) => {
       for (const { target } of records) {
         if (target !== region && target instanceof Element && region.contains(target)) sync(target)
       }
     })
     styles.observe(region, { subtree: true, attributeFilter: ['style'] })
-    watched.set(region, styles)
+    watched.set(region, () => styles.disconnect())
     region.querySelectorAll('[style]').forEach(sync)
   }
   function inside(node: Element) {
@@ -64,9 +80,9 @@ export function watchWhaleViewportLayers(body: HTMLElement, left: HTMLElement | 
     }
     // 同一批变更可能把浮层移到另一列。按最终归属清理，避免误删仍在使用的标记。
     if (prune) {
-      for (const [region, observer] of watched) {
+      for (const [region, dispose] of watched) {
         if (body.contains(region) && (region === left || region.matches(regions))) continue
-        observer.disconnect()
+        dispose()
         watched.delete(region)
       }
       for (const node of marked) {
@@ -84,7 +100,7 @@ export function watchWhaleViewportLayers(body: HTMLElement, left: HTMLElement | 
   body.querySelectorAll(regions).forEach(watch)
   return () => {
     mounts.disconnect()
-    for (const observer of watched.values()) observer.disconnect()
+    for (const dispose of watched.values()) dispose()
     watched.clear()
     for (const node of marked) release(node)
   }

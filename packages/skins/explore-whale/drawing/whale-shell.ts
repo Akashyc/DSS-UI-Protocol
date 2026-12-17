@@ -58,7 +58,7 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
   const rail = `${leftFace} ${sidebarRoot}${collapsed}`
   const railToggle = `${rail} button[data-sidebar-toggle]`
   // 非 portal 的浮层和拖放必须保留视口坐标；这些状态不投影其祖先。
-  const safePlane = `:not(:has([role="menu"],[role="dialog"],[role="tooltip"],[data-dockkit-float]:not([hidden]),[data-dockkit-dock-scrim],${whaleViewportFixed}))`
+  const safePlane = `:not(:has([role="menu"],[role="dialog"],[role="tooltip"]:not([popover]),[data-dockkit-float]:not([hidden]),[data-dockkit-dock-scrim],${whaleViewportFixed}))`
   const inner = `div${sidebarRoot}:has(> [data-window-drag]):has(> ${scrollRegion} > ${host.part('SidebarRoot.scrollArea')})`
   const win = ':scope:is(html[data-windows-titlebar] body)'
   const drawer = `${frame}[data-sidebar-drawer]:not([data-sidebar-instant],[data-dragging])`
@@ -316,7 +316,7 @@ function mountGeometry(
     rightNode: HTMLElement | null = null
   let measuredPanel: HTMLElement | undefined
   let measuredLeftWidth = -1
-  const vars = ['--dss-whale-tilt-r', '--dss-whale-room-r', '--dss-whale-dock-span', '--dss-whale-rake-l', '--dss-whale-rake-r'] as const
+  const vars = ['--dss-whale-tilt-r', '--dss-whale-room-r', '--dss-whale-rake-l', '--dss-whale-rake-r'] as const
   const priorGeometry = new Map<string, { value: string; priority: string }>()
   function measure() {
     if (!holder || !leftNode || !rightNode) return
@@ -339,7 +339,7 @@ function mountGeometry(
     const accountRoom = anchored && !fixed && !holder.hasAttribute('data-sidebar-collapsed') && holder.clientWidth - leftNode.offsetLeft - l >= 300
     body.toggleAttribute('data-dss-whale-account-room', accountRoom)
     const style = holder.style
-    const values = [rp.angle, rp.room, `${r}px`, leftRake, rp.rake]
+    const values = [rp.angle, rp.room, leftRake, rp.rake]
     vars.forEach((key, i) => {
       const next = values[i]!
       const prev = style.getPropertyValue(key)
