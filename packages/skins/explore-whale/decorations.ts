@@ -12,9 +12,8 @@
  * IN THE SOFTWARE.
  */
 import type { SkinDecoration } from '../../ui/index.ts'
-import { whaleInputFrame, whaleInputFocus } from './whale-primitives.ts'
+import { whaleInputFrame, whaleInputFocus, whaleProgressGrid } from './whale-primitives.ts'
 
-const grid = 'mask-image:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px)'
 const line = 'var(--dss-whale-line)'
 const selected = `background-color:var(--dss-whale-control-selected);box-shadow:inset 0 2px ${line}`
 
@@ -33,6 +32,5 @@ export const decorations: SkinDecoration[] = [
   { part: 'navigation.item', state: 'selected', css: selected },
   { part: 'sidebar.session', state: 'selected', css: selected },
   { part: 'tree.item', state: 'selected', css: selected },
-  { part: 'progress.track', css: `height:4px;${grid}` },
-  { part: 'progress.fill', css: grid }
+  { part: 'progress.track', css: `${whaleProgressGrid}background-color:var(--dss-whale-edge-3)` }
 ]

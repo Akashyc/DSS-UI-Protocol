@@ -124,15 +124,32 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
   const outsideComposer = ':not(:where([data-slot="conversation.composer"] *,[data-composer-card] *))'
   const outsideNavigation = ':not(:where(nav *,[data-sidebar-scrollport] *,[data-slot^="sidebar."] *,[role="tablist"] *))'
   const outsidePlugin = ':not(:where([data-plugin]:not([data-plugin^="@deepseek-ai/"]) *))'
-  // 只接管有明确语义的状态。普通徽标和加载环保留各自的样式。
+  // 仅匹配宿主自己的控件，保留第三方插件与本地组件的外观。
   const statusScope = `${outsideLocal}${outsidePlugin}`
   const mark = `span:is(${host.part('StateDot.step')},${host.part('StateDot.dot')})${statusScope}`
   const connection = `${host.part('ConnectionIndicator.indicator')}${statusScope}`
+  const tag = `span${host.part('Tag.tag')}[data-tone]${statusScope}`
+  const pill = `:is(button,span)${host.part('Pill.pill')}${statusScope}`
+  const activePill = host.part('Pill.active')
+  const preparation = `section[data-speech-provider] [data-step][data-step-state] progress[value][max]${host.part('VoiceInput.progress')}`
+  // 反馈与任务示例用原生 progress，宿主只接管语音准备卡里的确定进度。
+  const nativeProgress = `:is([data-preview-pane] progress[value],${preparation})${statusScope}`
   const whaleHostStatus: SurfaceBindings = {
     // 通知底色与文字色只在原生通知内成对覆盖，避免其他浮层继承浅底通知的深色文字。
     'toast.tokens':
       host.token('--dsw-alias-toast-bg') && host.token('--dsw-alias-toast-label') ? `div${host.part('Toast.toast')}[role="alert"]${statusScope}` : '',
-    'label.tag': `span${host.part('Tag.tag')}${statusScope}:is([data-tone="success"],[data-tone="info"],[data-tone="warning"],[data-tone="danger"])`,
+    'label.tag': `${tag}, ${pill}`,
+    'label.tag.outline': `${tag}[data-tone="outline"]`,
+    'label.tag.solid': `${tag}[data-tone="solid"]`,
+    'label.tag.quiet': `${tag}[data-tone="quiet"]`,
+    'choice.pill.hover': `${pill}${host.part('Pill.interactive')}:enabled:hover:not(${activePill})`,
+    'choice.pill.active': `${pill}${activePill}`,
+    'control.edge': `button${host.part('TurnNavigator.mark')}[data-index]${statusScope},
+      ${host.part('QuotePreview.quote')}[data-quote-preview][data-removable]${statusScope} > button[type="button"][aria-label]`,
+    'progress.native': nativeProgress,
+    'progress.native.track': `${nativeProgress}::-webkit-progress-bar`,
+    'progress.native.fill.webkit': `${nativeProgress}::-webkit-progress-value`,
+    'progress.native.fill.moz': `${nativeProgress}::-moz-progress-bar`,
     'label.dot-badge': `span${host.part('ToolDetails.badge')}${statusScope}:is([data-tone="success"],[data-tone="info"],[data-tone="warning"],[data-tone="error"])`,
     'status.step': `span${host.part('StateDot.step')}${statusScope}[data-state]`,
     'status.dot': `span${host.part('StateDot.dot')}${statusScope}:is([data-state="done"],[data-state="warning"],[data-state="error"],[data-state="idle"])`,
@@ -417,8 +434,6 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
   const action = `:is(${fieldButton},${toggleRow},${pluginRow})`
 
   const contextBreakdown = `div[role="dialog"]${host.part('ContextMeter.panel')}:has(> dl${host.part('ContextMeter.rows')} dt > span${host.part('ContextMeter.colorSystem')}) > div${host.part('ContextMeter.bar')}`
-  const fileProgress = `div[title]${host.part('FileCard.card')} > span[aria-hidden="true"]${host.part('FileCard.progressTrack')}:has(> span${host.part('FileCard.progressBar')})`
-  const preparationProgress = `section[data-speech-provider] [data-step][data-step-state] progress[value][max]${host.part('VoiceInput.progress')}`
 
   /** 仅绑定静态有证的宿主元素；所用 CSS Module 类属于此版适配器，不是皮肤或公开接口。 */
   const whalePrimitiveBindings: SurfaceBindings = {
@@ -436,7 +451,7 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
     'host.button.split-start': `${splitStart}${markedButton}`,
     'host.button.split-end': `${splitEnd}${markedButton}`,
     'host.button.plugin-label': `:is(${addStart},${pluginAction})${markedButton}`,
-    'progress.grid': `${contextBreakdown}, ${fileProgress}, ${preparationProgress}`,
+    'progress.grid': `${contextBreakdown}, ${nativeProgress}`,
     'progress.breakdown': contextBreakdown,
     'host.switch.thumb': `${nativeSwitch} > ${switchThumb}`,
     'material.elevation': ':scope',

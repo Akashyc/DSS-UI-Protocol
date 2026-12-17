@@ -34,6 +34,8 @@ export function createExploreWhaleSkin(input?: unknown):
       },
       rules: [
         { part: 'button.surface', light: square, dark: square },
+        { part: 'icon.button', light: square, dark: square },
+        { part: 'icon.button', state: 'disabled', light: square, dark: square },
         {
           part: 'button.surface',
           variant: 'primary',
@@ -54,6 +56,9 @@ export function createExploreWhaleSkin(input?: unknown):
         { part: 'navigation.item', state: 'hover', ...hover },
         { part: 'segment.surface', light: square, dark: square },
         { part: 'segment.indicator', light: square, dark: square },
+        { part: 'tabs.surface', light: square, dark: square },
+        { part: 'tabs.item', light: square, dark: square },
+        { part: 'tabs.indicator', light: square, dark: square },
         { part: 'menu.surface', ...panel },
         { part: 'menu.item', light: square, dark: square },
         { part: 'menu.item', state: 'hover', ...hover },

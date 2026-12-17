@@ -252,6 +252,7 @@ export const whaleConversationProjection: readonly SurfaceRule[] = [
     part: 'chat.send',
     css: '--dsw-alias-button-info-fill:var(--dss-chat-send-fill);--dsw-alias-button-info-hover:var(--dss-chat-send-hover);--dsw-alias-label-on-color:var(--dss-chat-send-ink);'
   },
+  { part: 'chat.output-surface', css: '--dsl-code-block-border-radius:var(--dss-whale-radius-xs);' },
   { part: 'chat.code-block', css: '--dsl-code-block-background:var(--dss-chat-code-fill);' },
   { part: 'dock.guide-column', css: 'box-sizing:border-box; width:100%; max-width:380px;' },
   { part: 'dock.guide-box', css: 'box-sizing:border-box; width:100%; max-width:100%;' },

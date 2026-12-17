@@ -14,7 +14,7 @@ function Accent({ value, change, finish, children }: SkinFieldProps) {
         title: name,
         'aria-label': name,
         'aria-pressed': String(value).toLowerCase() === accent,
-        style: { backgroundColor: accent },
+        style: { backgroundColor: accent, borderRadius: 'var(--dss-whale-radius-xs, 2px)' },
         onClick: () => {
           if (change(accent)) finish()
         }

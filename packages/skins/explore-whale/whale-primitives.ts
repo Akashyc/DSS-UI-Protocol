@@ -157,17 +157,20 @@ function cornerMarks(width: number, height: number, inset: number) {
   return `content:"";position:absolute;inset:${inset}px;z-index:2;pointer-events:none;background:${marks.join(',')};`
 }
 
+// 格纹固定在整条轨道上，内层进度变化时只移动颜色分界。
+export const whaleProgressGrid = 'block-size:4px;border-radius:0;mask-image:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px);'
+
 /** 旧操作终端的基础材质与通用控件终态；部位名称可单独绑定，CSS 仅含声明。 */
 export const whalePrimitiveRules: readonly SurfaceRule[] = [
   ...whaleOverlayRules,
-  { part: 'progress.grid', css: 'block-size:4px;border-radius:0;mask-image:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px);' },
+  { part: 'progress.grid', css: whaleProgressGrid },
   { part: 'progress.breakdown', css: 'gap:0;& > * {min-inline-size:0;border-radius:0;}' },
   {
     part: 'material.palette',
     css: `--dss-whale-focus:var(--dss-whale-focus-ink); --dss-whale-button-dim:${tint(35)};
     --dss-whale-tag-info:${tint(10)};
-    --dss-whale-radius-panel:4px; --dss-whale-radius-xl:6px; --dss-whale-radius-lg:6px;
-    --dss-whale-radius-md:4px; --dss-whale-radius-sm:3px; --dss-whale-radius-xs:2px;
+    --dss-whale-radius-panel:4px; --dss-whale-radius-xl:var(--dss-whale-radius-panel); --dss-whale-radius-lg:var(--dss-whale-radius-panel);
+    --dss-whale-radius-xs:2px; --dss-whale-radius-sm:var(--dss-whale-radius-xs); --dss-whale-radius-md:var(--dss-whale-radius-xs);
     --dss-whale-stroke-size:.5px; --dss-whale-elevation-stroke:0 0 0 var(--dss-whale-stroke-size) var(--dss-whale-elevation-ink);
     --dss-whale-rail-size:5px; --dss-whale-scroll-thumb:var(--dss-whale-line);`
   },
