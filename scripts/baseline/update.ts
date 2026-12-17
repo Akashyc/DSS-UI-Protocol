@@ -23,9 +23,12 @@ type Report = ReturnType<typeof prepareSkins>
 type Skins = Awaited<ReturnType<typeof projectSkins>>
 
 function progress(inputs: Skins, report: Report, baseline: ReturnType<typeof prepareNative>['baseline'], previous: ReturnType<typeof verifiedDelivery>) {
+  // 对照时两边使用同一版作品，避免把作者新增的规则算作 DSH 升级造成的变化。
+  const changedHost = previous && previous.manifest.fingerprint !== report.fingerprint
+  const before = changedHost ? prepareSkins(previous.baseline, inputs) : previous?.report
   return report.skins.flatMap((skin, index) => {
     const { mapping, unavailable } = skin
-    const old = previous?.report.skins.find((item) => item.mapping.skinId === mapping.skinId)
+    const old = before?.skins.find((item) => item.mapping.skinId === mapping.skinId)
     const prior = old?.mapping
     const active = Object.entries(mapping.parts).filter(([, value]) => value !== null)
     const reused = active.filter(([part, value]) => prior?.parts[part] === value).length
@@ -33,7 +36,7 @@ function progress(inputs: Skins, report: Report, baseline: ReturnType<typeof pre
     const name = `${input.name}（${input.id}）`
     if ('pending' in input) return [`${name} · TypeScript 依赖待核对，请先运行 pnpm run build:plugin ${input.id}`]
     let impact: string[] = []
-    if (previous && prior && previous.manifest.fingerprint !== mapping.fingerprint) {
+    if (changedHost && prior) {
       impact = skinChanges(input.needs, prior, mapping, previous.baseline, baseline)
       if (!impact.length && JSON.stringify(old.unavailable) === JSON.stringify(unavailable)) return [`${name} · 使用的变量和部位无变化，无需重建`]
     }

@@ -33,16 +33,8 @@ export function generatedFiles(root: URL) {
 
 type Change = { name: string; path: string; previous: Buffer | undefined; content: Buffer }
 
-const adoptedInputs = [
-  'native/source.json',
-  'native/data/components.json',
-  'native/data/tokens.json',
-  'native/data/host-mappings.json',
-  'packages/ui/foundation-tokens.ts'
-]
-
-/** 用生成开始时的原件做比较，避免覆盖另一轮生成或人工修改。默认只读取候选流程的现用文件。 */
-export function readInputs(root: URL, files: readonly string[] = adoptedInputs) {
+/** 调用方明确给出本轮要核验的文件，读取时不创建目录。 */
+export function readInputs(root: URL, files: readonly string[]) {
   const original = new Map<string, Buffer | undefined>()
   for (const name of files) {
     const path = join(fileURLToPath(root), name)

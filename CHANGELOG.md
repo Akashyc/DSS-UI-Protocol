@@ -9,7 +9,8 @@
 - 一份 `skin.json` 配合 `index.ts` 或 `theme.json` 同时生成双栏预览、独立插件和组件库。默认作品为 `my-skin`。安装 `dss-ui-protocol-2.0.0.tgz` 后可在自己的项目运行 `pnpm exec dss-ui preview:skin`、`build:plugin` 和 `build`。
 - 基础控件按部位、变体、状态和场景继承。TypeScript 可用 `defineSkin` 的第二个参数补充材质和伪元素。可选的第三个参数通过声明部位和主题变量实现专属绘制，接入相同的升级报告、预览和停用清理。常用过渡直接选「柔和」等预设，Motion 仍按需引入。
 - 作者报告列出失配的部位、受影响规则和回退结果。制作工具锁定 DSH `0.3.0-rc.2`，本次安装包核对使用 `0.3.0-rc.3`。插件与宿主组件库另记实际核对的构建。
-- **迁移要求**　旧 `plugin.ts`、`preview.ts` 和作品自带的 `dsh/parts.json` 由统一构建取代。移除旧主按钮和手写宿主绑定接口，旧鲸影窗口入口改为 `skins/explore-whale/host.js`。详见[迁移步骤](README.md#从-1x-迁移)。升级审阅仍保留原生样本、来源与许可。
+- **迁移要求**　旧 `plugin.ts`、`preview.ts` 和作品自带的 `dsh/parts.json` 由统一构建取代。移除旧主按钮和手写宿主绑定接口，旧鲸影窗口入口改为 `skins/explore-whale/host.js`。详见[迁移步骤](README.md#从-1x-迁移)。
+- 预览直接编译 DSH 官方组件包。移除第三方图鉴、样式和生成流程。维护命令和开发索引改读 DSH 安装包，升级审阅只生成报告。仅在需要保留升级对照时运行 `baseline:update`。
 
 ### 探索鲸影
 

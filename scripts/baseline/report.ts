@@ -1,111 +1,76 @@
-import { compareTokens, hostModules, type Extraction, type Frozen } from './catalog.ts'
-import { compareControls } from './controls.ts'
-import type { SourceEvidence } from './evidence.ts'
-import { compareModules } from './parts.ts'
+import { parseArgs } from 'node:util'
 
-/** 每条记录只计入一个主状态。样式细节可同时含多项变化，不与控件和标本混计。 */
-function counts(rows: readonly { status: string }[]) {
-  const byStatus: Record<string, number> = {}
-  for (const row of rows) byStatus[row.status] = (byStatus[row.status] ?? 0) + 1
-  return { total: rows.length, byStatus }
-}
+import { json, matchesCache, paths, readOutputs, verifiedNative } from './delivery.ts'
+import { prepareNative, scanNative } from './native.ts'
+import { changes, publish } from './publish.ts'
 
-/** 汇总当前采用的冻结资料与本轮安装包。报告不写回原生清单、插件索引或皮肤。 */
-export function compareBaseline(frozen: Frozen, host: Extraction, proofs: Map<string, SourceEvidence>) {
-  const modules = compareModules(frozen.modules, hostModules(host))
-  const components = compareControls(frozen, host, proofs, modules)
-  const byId = new Map(components.map((item) => [item.id, item]))
-  const tokens = compareTokens(frozen.tokens, host)
-  const cards = frozen.materials.cards.map((card) => {
-    const links = card.componentIds.map((id) => byId.get(id))
-    const linked =
-      links.length > 0 &&
-      new Set(card.componentIds).size === card.members.length &&
-      links.every((row) => row?.current) &&
-      frozen.materials.cards.filter((other) => other.reference === card.reference).length === 1 &&
-      card.specimens.length === card.expectedSamples &&
-      card.specimens.every((sample) => sample.reference)
-    return { ...card, status: linked ? 'linked' : 'review' }
+export type Baseline = ReturnType<typeof prepareNative>['baseline']
+const root = new URL('../../', import.meta.url)
+
+/** 审阅和索引只读安装包，缓存必须属于已核实的基线。 */
+export function inspectHost(compare: boolean, allowDryRun = false) {
+  const { values } = parseArgs({
+    options: {
+      source: { type: 'string', multiple: true },
+      ...(allowDryRun && { 'dry-run': { type: 'boolean' } })
+    }
   })
-  const plugin = frozen.materials.plugin.map((entry) => {
-    const item = entry.componentIds.length === 1 ? byId.get(entry.componentIds[0]) : undefined
-    const current = item?.hostPackage === entry.hostModule ? item.clientExports.filter((exp) => exp.name === entry.exportName) : []
-    return { ...entry, clientExports: current, status: current.length === 1 ? 'export-found' : 'review', runtimeVerified: false }
-  })
-  const parts = modules.flatMap<{ status: string }>((row) => row.parts)
-  const issues = { frozen: frozen.issues, host: host.issues }
-  const review =
-    host.status !== 'ok' ||
-    issues.frozen.length > 0 ||
-    components.some((item) => item.status !== 'matched' || item.clientStatus === 'review' || item.clientStatus === 'ambiguous') ||
-    modules.some((item) => item.status !== 'same-rules') ||
-    tokens.some((item) => item.status !== 'same') ||
-    cards.some((item) => item.status === 'review') ||
-    plugin.some((item) => item.status === 'review')
-  return {
-    schemaVersion: 1,
-    status: host.status === 'incomplete' ? 'incomplete' : review ? 'review' : 'ok',
-    baseline: frozen.source,
-    target: { ...host.build, extraction: host.status, totals: host.totals },
-    totals: {
-      frozenComponents: frozen.components.length,
-      components: counts(components.filter((row) => row.previous)),
-      candidates: counts(components.filter((row) => !row.previous)),
-      clientReview: components.filter((item) => item.previous?.publicExport && item.clientStatus !== 'export-found').length,
-      modules: counts(modules),
-      parts: counts(parts),
-      tokens: counts(tokens),
-      cards: counts(cards),
-      specimens: cards.reduce((sum, row) => sum + row.specimens.length, 0),
-      plugin: counts(plugin)
-    },
-    issues,
-    components,
-    modules,
-    tokens,
-    materials: { cards, unlinked: frozen.materials.unlinked },
-    plugin
+  if (values.source && values.source.length > 1) throw new Error('每次只能指定一个 --source。')
+  const host = scanNative(values.source?.[0])
+  if (!compare) return { current: prepareNative(host, undefined, undefined).baseline, previous: undefined }
+  const files = readOutputs(root)
+  const prior = verifiedNative(files)
+  const native = files.get(paths.native)
+  if (!prior && (native || files.get(paths.manifest))) {
+    throw new Error('上次确认的安装包清单与原生数据不一致，无法对照。请核对 dist/baseline 下的 manifest.json 和 native.json。')
   }
+  const cache = files.get(paths.cache)
+  const reusable = prior && matchesCache(prior.manifest, cache)
+  const { baseline } = prepareNative(host, reusable ? native : undefined, reusable ? cache : undefined)
+  return { current: baseline, previous: prior?.baseline }
 }
 
-type Report = ReturnType<typeof compareBaseline>
+type Report = { data: { status: string }; lines: string[] }
 
-/** 报告展示指定来源的标识和受影响部位。源码引用和客户端入口的存在不能代替宿主交互验收。 */
-export function summary(report: Report) {
-  const { baseline, target, totals } = report
-  const ids = totals.components.byStatus
-  const code = (value: string) =>
-    `\`${value
-      .replaceAll('`', '&#96;')
-      .replaceAll('|', '&#124;')
-      .replace(/[\r\n]/gu, ' ')}\``
-  const rows = [
-    '# DSH 原生样式基线对照',
-    '',
-    `**${report.status}**　目标 DSH ${target.version ?? '未知版本'}（${target.platform ?? '?'} / ${target.arch ?? '?'}），提交 ${target.commit?.slice(0, 12) ?? '未知'}。仅作静态对照，未切换基线。`,
-    '',
-    `- 构建指纹 ${target.fingerprint}`,
-    `- 冻结图鉴 ${baseline.source} @ ${baseline.commit}，快照 ${baseline.dshSourceDate}，DSH 发行版${baseline.dshVersion ?? '未指定'}。`,
-    '',
-    '## 清单与资料',
-    '',
-    `- 冻结控件 ${totals.frozenComponents} 项。原位 ${ids.matched ?? 0}，移动 ${ids.moved ?? 0}，导出改名 ${ids.renamed ?? 0}，移除 ${ids.removed ?? 0}，待核 ${ids.unknown ?? 0}，同名歧义 ${ids.ambiguous ?? 0}。`,
-    `- 清单外候选 ${totals.candidates.total} 项，其中新增 ${totals.candidates.byStatus.added ?? 0} 项。`,
-    `- 已对账 ${totals.cards.total} 张原生卡和 ${totals.specimens} 个标本，其中 ${totals.cards.byStatus.linked ?? 0} 张卡可关联目标控件。`,
-    `- ${totals.clientReview} 个原公开导出未在目标入口取得唯一证据。独立保留 ${totals.plugin.total} 条插件接入记录，其中 ${totals.plugin.byStatus['export-found'] ?? 0} 条有对应的直接导出。`,
-    `- 目标 ${target.totals.localClasses} 个局部类中，${target.totals.mappedClasses} 个具有唯一编译映射。规则一致只表示对应部位的选择器和声明相同。`,
-    `- ${totals.modules.total} 张样式表中，${totals.modules.byStatus.structure ?? 0} 张有部位或选择器变化，${totals.modules.byStatus['target-only'] ?? 0} 张只有目标侧证据，${totals.modules.byStatus.unknown ?? 0} 张待核。`,
-    `- 默认主题声明改变 ${totals.tokens.byStatus.changed ?? 0} 项。变量的引用关系、运行时取值和视觉结果需分别确认。`,
-    '',
-    '## 需要复核的冻结控件',
-    '',
-    '| 控件 | 原文件 | 结论与依据 |',
-    '| --- | --- | --- |',
-    ...report.components
-      .filter((row) => row.previous && !['matched', 'moved'].includes(row.status))
-      .map((row) => `| ${code(row.id)} | ${code(row.previous?.file ?? '')} | ${row.reason} |`),
-    '',
-    '同目录 diff.json 保留逐项状态、原始来源、卡片与标本引用、插件调用证据和缺口。新增只表示冻结清单未收录。'
-  ]
-  return `${rows.join('\n')}\n`
+/** 审阅沿用 update 报告文件名。成功和失败都只替换本命令的两份报告。 */
+export async function runReport(
+  name: 'audit' | 'diff' | 'update',
+  title: string,
+  render: (current: Baseline, previous?: Baseline) => Report | Promise<Report>
+) {
+  const save = (data: object, lines: string[]) => {
+    const files = new Map([
+      [`${name}.json`, json({ schemaVersion: 3, ...data })],
+      [`${name}.md`, Buffer.from([`# ${title}`, '', ...lines, ''].join('\n'))]
+    ])
+    publish(changes(root, files, 'dist/baseline/'))
+  }
+  try {
+    const { current, previous } = inspectHost(name !== 'audit', name === 'update')
+    const { data, lines } = await render(current, previous)
+    const { build, totals, issues } = current
+    const label = `DSH ${build.version} · ${build.fingerprint}`
+    save({ target: { ...build, totals }, issues, ...data }, [
+      label,
+      '',
+      '仅核对安装包，未更新基线或启动宿主。',
+      '',
+      ...lines,
+      '',
+      `解析提示 ${issues.length} 条，详见同名 JSON。未展开的属性与未识别的部位需单独核对。`
+    ])
+    console.log(label)
+    if (data.status === 'uninitialized') console.log(lines[0])
+    console.log(`${data.status} · dist/baseline/${name}.md、${name}.json · 未更新基线`)
+  } catch (error) {
+    const reason =
+      (error as NodeJS.ErrnoException).code ?? (error instanceof SyntaxError ? '清单格式无效' : error instanceof Error ? error.message : '来源不可用')
+    console.error(`${title}未完成。${reason}`)
+    try {
+      save({ status: 'unavailable', issues: [reason] }, [`本次核对未完成。${reason}`])
+    } catch {
+      console.error('无法更新报告，请勿沿用上次的结果。')
+    }
+    process.exitCode = 1
+  }
 }

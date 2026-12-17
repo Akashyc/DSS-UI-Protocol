@@ -18,7 +18,6 @@
 packages/ui/                 公共部位契约、颜色工具与样式渲染函数
 packages/motion/             可选的 DOM 与 React 动效入口
 packages/skins/<skin-id>/    作品清单、皮肤定义及可选的设置控件、资源
-native/                      升级审阅的冻结样本、清单、来源和许可
 scripts/preview/native/      官方组件源码解析与离线交互页面
 scripts/                     生成三类产物，维护原生索引和升级报告
 design/                      皮肤视觉规范与动效指南
@@ -40,7 +39,7 @@ pnpm run preview:whale
 
 页顶可切换明暗和四个目录。全局视觉展示配色、文字、图标与层次。基础控件按 10 类归并尺寸、变体和状态。特殊组件分 5 组展示 18 项。组合场景复用这些实例，提供 7 类交互示例。文件、发送、审批、录音、浏览和终端使用本地示例，不连接真实服务。
 
-`pnpm run preview` 同时生成原生页和默认作品的双栏页。`pnpm run preview:whale` 只生成 `dist/preview/whale/index.html`。所有作品共用同一个双栏生成器，冻结样本只供[升级核对](#dsh-升级核对)。
+`pnpm run preview` 同时生成原生页和默认作品的双栏页。`pnpm run preview:whale` 只生成 `dist/preview/whale/index.html`。所有作品共用同一个双栏生成器，直接编译项目锁定的 DSH 官方包。预览、组件库和插件构建都无需先运行 `baseline:*`。
 
 ## 独立项目
 
@@ -87,8 +86,8 @@ pnpm exec dss-ui build:plugin
 
 ## 控件索引
 
-- **给 Agent 提供控件索引。** 运行 `pnpm run reference`，把 `dist/reference/dsh-native-components.json` 复制到插件仓的开发资料目录，并在该仓 `AGENTS.md` 指明位置。无需把索引或图鉴打入插件。
-- **读懂接入证据。** `plugin-use-evidence` 表示已有插件源码使用过该导出。按条目 `host` 中的 Client 工厂 `require`、`dsh.client.external` 和 `usedProps` 接入。`guarded: true` 的导出需先判断是否存在。`reference-only` 条目仅供查阅。`props: []` 表示尚未整理 Props。
+- **给 Agent 提供控件索引。** 在协议仓运行 `pnpm run reference`，从当前 DSH 安装包提取组件、图标和客户端导出。把 `dist/reference/dsh-native-components.json` 复制到插件仓的开发资料目录，并在该仓 `AGENTS.md` 指明位置。无需把索引打入插件。
+- **读懂接入证据。** `plugin-use-evidence` 表示项目有接入记录，且本次安装包能确认对应导出。按条目 `host` 中的 Client 工厂 `require`、`dsh.client.external` 和 `usedProps` 接入。`guarded: true` 的导出需先判断是否存在。`reference-only` 仅供查阅。`props: []` 不保证没有属性，未展开的类型见 `unresolvedProps`。
 
 ## 双栏对照
 
@@ -344,7 +343,7 @@ pnpm run build:plugin my-skin
 
 ## DSH 升级核对
 
-1. 在协议仓运行 `pnpm run baseline:update --dry-run`。命令只读安装包和现有基线，列出各款皮肤用到的部位、变量变化和回退项。已有缓存时只解析变化的包。确认后运行 `pnpm run baseline:update` 可更新本地基线。
+1. 预览使用工具锁定的官方组件包，实际窗口的编译类名可能不同。插件构建会直接核对当前 DSH 安装包。维护者若要先查看多款皮肤的影响，可在协议仓运行 `pnpm run baseline:update --dry-run`，查看部位、变量变化与局部回退。
 2. 按需运行 `pnpm run build:plugin my-skin`，独立项目使用 `pnpm exec dss-ui build:plugin`。只构建选中的作品。[作者报告](scripts/baseline/skin-report.ts)位于 `dist/reports/<作品 ID>.md`，与插件、预览和组件库分开保存。
 3. 在 DSH 中核对实际效果。安装包与工具锁定的构建不同时，插件清单中的 `dss.verifiedHost` 和报告记录本次核对的安装包，三种产物的版本记录仍保留制作时的目标构建。
 
@@ -357,14 +356,25 @@ pnpm run build:plugin my-skin
 
 批量检查直接读取 `theme.json`。仓内 TypeScript 作品在单独核对宿主并构建插件或组件库时生成同目录的依赖索引 `<作品 ID>.json`。适配规则更新时，检查器沿用索引中的声明，按当前规则重新计算依赖。作品源码改变或索引缺失、损坏时，检查器提示先构建该作品。批量检查不会执行作者代码。
 
-仓内维护者可用 `pnpm run baseline:scan`、`pnpm run baseline:diff` 和 `pnpm run baseline:audit` 查看来源、差异与部位覆盖。**只查看候选样本时运行 `pnpm run baseline:review --dry-run`**。候选图鉴保存在 `dist/baseline/candidate/`，核对结果见 `dist/baseline/update.md`。正式预览保持原样。
+### 可选的升级对照
 
-确认采用冻结资料时才去掉 `--dry-run`。没有阻塞项时，`pnpm run baseline:review` 会写回 `native/source.json`、`native/data/` 下的清单和映射、`packages/ui/foundation-tokens.ts` 与 `dist/reference/` 下的开发索引。该操作与上文 `baseline:update` 更新的当前安装包适配基线分开。
+以下命令在协议仓运行。默认读取本机 DSH，可加 `--source <安装目录、app.asar 或已解包目录>`。基线指上次确认的安装包解析记录，仅供对照和复用解析结果。报告与记录均在本地 `dist/baseline/`，不改写预览、皮肤或官方包。
+
+| 命令                                 | 用途                                                                                           |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `pnpm run baseline:scan`             | 查看当前安装包的版本、来源与文件清单，生成 `scan.json`。                                       |
+| `pnpm run baseline:diff`             | 与上次确认的安装包对照组件、图标、导出、样式和主题变量，生成 `diff.md` 和 `diff.json`。        |
+| `pnpm run baseline:audit`            | 仅核对当前安装包中的公共部位和各作品覆盖情况，生成 `audit.md` 和 `audit.json`。                |
+| `pnpm run baseline:review`           | 汇总差异、覆盖和各作品的升级影响。带或不带 `--dry-run` 都只生成 `update.md` 和 `update.json`。 |
+| `pnpm run baseline:update --dry-run` | 预检批量适配，输出到终端，不保存记录。                                                         |
+| `pnpm run baseline:update`           | 确认当前版本后，保存本次安装包解析结果、皮肤映射、清单、简报和缓存，供下次升级使用。           |
+
+首次使用可直接检查当前覆盖。没有上次记录时，差异和审阅会注明暂无对照。已保存的清单与数据不匹配时，比较会停止并报告原因。若要追踪版本变化，请在升级前保存一次记录，升级后先审阅，再决定是否更新记录。
 
 ## 许可证与第三方标注
 
 本项目原创部分采用 [MIT 许可证](LICENSE)，版权署名为 `Yuu (Akashyc) and DSS-UI-Protocol contributors`。构建时会将该许可证复制到 `dist/protocol/LICENSE` 和所选插件的 `dist/plugins/<skin-id>/LICENSE`。复制组件库或分发插件时保留该文件。
 
-冻结基线来自 DSH-UIUX，其[来源与提交](native/source.json)及[上游 MIT 许可证](native/DSH-UIUX-LICENSE)单独保留，上游版权署名为 `LiuKe`。其他素材、字体、标识等权利仍归各自权利人。添加或分发素材时，请按各自的许可条款附上来源和版权信息。
+[预览构建器](scripts/build-native-preview.ts)将实际打入页面的组件依赖许可和 Montserrat 字体许可嵌入 HTML。其他素材、字体、标识等权利仍归各自权利人。添加或分发素材时，请按各自的许可条款附上来源和版权信息。
 
 鲸影沿用 DSS-Operation-UI 的部分材质，保留 Paper Skin contributors 和 Yuu (Akashyc) 的 MIT 署名，见[材质源码](packages/skins/explore-whale/decorations.ts)。可选 Motion 的分发要求见[可选 Motion](#可选-motion)。

@@ -1,56 +1,78 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { parseArgs } from 'node:util'
+import { runReport, type Baseline } from './report.ts'
 
-import { readFrozen } from './catalog.ts'
-import { collectEvidence, type SourceEvidence } from './evidence.ts'
-import { extractHost } from './extract.ts'
-import { compareBaseline, summary } from './report.ts'
-import { locateHost, openHost } from './source.ts'
-
-/** 仅写独立对照目录。发生错误时用失败原因覆盖本次入口，避免沿用前一次成功报告。 */
-function save(report: object, markdown: string) {
-  const output = new URL('../../dist/baseline/', import.meta.url)
-  mkdirSync(output, { recursive: true })
-  writeFileSync(new URL('diff.json', output), `${JSON.stringify(report, null, 2)}\n`, 'utf8')
-  writeFileSync(new URL('diff.md', output), markdown, 'utf8')
-}
-
-/** 每轮直接对照同一组已核对字节，不依赖 dist 中的扫描清单、图鉴或上次提取结果。 */
-function diff() {
-  const { values } = parseArgs({ options: { source: { type: 'string', multiple: true } } })
-  if (values.source && values.source.length > 1) throw new Error('每次只能指定一个 --source。')
-  const frozen = readFrozen()
-  const target = locateHost(values.source?.[0])
-  const source = openHost(target)
-  try {
-    const records = new Map<string, SourceEvidence>()
-    const host = extractHost(source, (name) => collectEvidence(records, name))
-    const report = compareBaseline(frozen, host, records)
-    save(report, summary(report))
-    const { totals, status } = report
-    console.log(`冻结快照 ${frozen.source.commit.slice(0, 12)} → DSH ${host.build.version ?? '未知版本'} · ${host.build.fingerprint}`)
-    console.log(`冻结控件 ${totals.frozenComponents} 项 · ${totals.cards.total} 张卡 · ${totals.specimens} 个标本 · ${totals.plugin.total} 条插件证据`)
-    console.log('控件', totals.components.byStatus, '样式模块', totals.modules.byStatus, '部位', totals.parts.byStatus)
-    console.log(`对照报告  dist/baseline/diff.md、diff.json · ${status} · 未更换基线`)
-    if (status === 'incomplete') process.exitCode = 1
-  } finally {
-    source.close()
+/** 以包、文件和导出名定位。忽略行列号漂移，编译类名与样式声明分开对照。 */
+function inventory(source: Baseline) {
+  const index = {
+    packages: new Map<string, string>(),
+    components: new Map<string, string>(),
+    icons: new Map<string, string>(),
+    exports: new Map<string, string>(),
+    modules: new Map<string, string>(),
+    parts: new Map<string, string>(),
+    tokens: new Map<string, string>()
   }
-}
-
-if (import.meta.main) {
-  try {
-    diff()
-  } catch (error) {
-    const reason =
-      (error as NodeJS.ErrnoException).code ??
-      (error instanceof SyntaxError ? '无法解析安装包或基线数据' : error instanceof Error ? error.message : '无法对照基线')
-    console.error(`对照中止。${reason}`)
-    try {
-      save({ schemaVersion: 1, status: 'unavailable', issues: [reason] }, `# 基线对照未完成\n\n${reason}\n`)
-    } catch {
-      console.error('报告无法写入，请勿沿用上次结果。')
+  for (const pkg of source.packages) {
+    const prefix = `${pkg.name}/`
+    index.packages.set(pkg.name, JSON.stringify([pkg.version, pkg.repositoryDirectory, pkg.client]))
+    for (const item of pkg.components) {
+      index.components.set(`${prefix + item.file}#${item.exportName}`, JSON.stringify([item.structure, item.props, item.unresolvedProps, item.styles]))
     }
-    process.exitCode = 1
+    for (const icon of pkg.icons) index.icons.set(`${prefix + icon.file}#${icon.exportName}`, JSON.stringify([icon.glyph, icon.weight]))
+    for (const item of pkg.clientExports) index.exports.set(`${pkg.name}#${item.name}`, item.file)
+    for (const sheet of pkg.modules) {
+      const file = prefix + sheet.file
+      index.modules.set(
+        file,
+        JSON.stringify(sheet.rules ?? sheet.compiledRules, (key, value) => (key === 'line' ? undefined : value))
+      )
+      for (const item of sheet.classes) index.parts.set(`${file}#${item.local}`, item.className ?? item.status)
+    }
   }
+  for (const { name, light, dark, compiled } of source.theme?.tokens ?? []) {
+    index.tokens.set(name, JSON.stringify([light?.resolved, dark?.resolved, compiled.light, compiled.dark]))
+  }
+  return index
 }
+
+const labels = {
+  packages: '界面包',
+  components: '源码组件',
+  icons: '图标',
+  exports: '客户端导出',
+  modules: '样式模块',
+  parts: '局部类映射',
+  tokens: '主题变量'
+}
+
+export function compareBaseline(current: Baseline, previous?: Baseline) {
+  if (!previous) {
+    const message = '尚无上次确认的安装包记录，暂不计算差异。需要跟踪升级时，核对后运行 pnpm run baseline:update 保存首份记录。'
+    return { data: { status: 'uninitialized', baseline: null, changes: null }, lines: [message] }
+  }
+  const before = inventory(previous)
+  const after = inventory(current)
+  const lines = [
+    `上次确认的 DSH ${previous.build.version} · ${previous.build.fingerprint}`,
+    '',
+    '同一包内按文件和名称核对。移动或改名会分列为移除和新增，具体名称见同名 JSON。',
+    '',
+    '| 项目 | 新增 | 移除 | 变化 |',
+    '| --- | ---: | ---: | ---: |'
+  ]
+  const changes = Object.fromEntries(
+    (Object.keys(labels) as (keyof typeof labels)[]).map((key) => {
+      const prior = before[key]
+      const next = after[key]
+      const added = [...next.keys()].filter((id) => !prior.has(id))
+      const removed = [...prior.keys()].filter((id) => !next.has(id))
+      const changed = [...next.keys()].filter((id) => prior.has(id) && prior.get(id) !== next.get(id))
+      lines.push(`| ${labels[key]} | ${added.length} | ${removed.length} | ${changed.length} |`)
+      return [key, { added, removed, changed }] as const
+    })
+  )
+  const changed = Object.values(changes).some((group) => group.added.length || group.removed.length || group.changed.length)
+  const status = changed || current.build.fingerprint !== previous.build.fingerprint ? 'review' : 'unchanged'
+  return { data: { status, baseline: previous.build, changes }, lines }
+}
+
+if (import.meta.main) await runReport('diff', 'DSH 安装包差异', compareBaseline)

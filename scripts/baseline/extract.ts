@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 
 import { extractClient } from './client.ts'
-import { extractComponents, type InspectFile, type UnconfirmedComponent } from './components.ts'
+import { extractComponents, type UnconfirmedComponent } from './components.ts'
 import { collectIcons, type HostIcon } from './icons.ts'
 import { scanHost } from './inventory.ts'
 import { locateHost, openHost, type Source } from './source.ts'
@@ -12,7 +12,7 @@ const themePackage = '@deepseek-ai/dsh-client-ui-theme'
 type Scan = ReturnType<typeof scanHost>
 
 /** 只消费当前包已核对的字节，保留包内文件位置、主题和解析提示，供全量和增量提取共用。 */
-export function extractPackage(pkg: Scan['packages'][number], verified: Map<string, Buffer>, inspect?: InspectFile) {
+export function extractPackage(pkg: Scan['packages'][number], verified: Map<string, Buffer>) {
   const notes: string[] = []
   const root = `dsh/node_modules/${pkg.name}/`
   const files = new Map<string, string>()
@@ -26,15 +26,7 @@ export function extractPackage(pkg: Scan['packages'][number], verified: Map<stri
   const unconfirmed: UnconfirmedComponent[] = []
   const icons: HostIcon[] = []
   const inspectIcons = pkg.name === '@deepseek-ai/dsh-client-ui-primitives' ? collectIcons(icons) : undefined
-  const components = extractComponents(
-    files,
-    notes,
-    (source, index) => {
-      inspectIcons?.(source, index)
-      inspect?.(source, index)
-    },
-    unconfirmed
-  )
+  const components = extractComponents(files, notes, inspectIcons, unconfirmed)
   const client = extractClient(pkg.name, pkg.client, files, notes)
   const styles = extractStyles(files, client, notes)
   for (const component of components) {
@@ -96,12 +88,11 @@ export function assembleHost(scan: Scan, results: ReturnType<typeof extractPacka
   return { schemaVersion: 1, status, build: scan.build, metadata: scan.metadata, totals, issues, theme: theme ?? null, packages }
 }
 
-/** 每轮只扫描一次。保留原有的扫描通知和逐包文件检查，供对照命令收集同一批来源证据。 */
-export function extractHost(source: Source, inspect?: (name: string) => InspectFile, onScan?: (scan: Scan) => void) {
+/** 只从当前安装包中已核对的文件提取清单。 */
+export function extractHost(source: Source) {
   const verified = new Map<string, Buffer>()
   const scan = scanHost(source, (path, bytes) => verified.set(path, bytes))
-  onScan?.(scan)
-  const results = scan.packages.map((pkg) => extractPackage(pkg, verified, inspect?.(pkg.name)))
+  const results = scan.packages.map((pkg) => extractPackage(pkg, verified))
   return assembleHost(scan, results)
 }
 

@@ -11,7 +11,6 @@
     "dist/cli/**/*.js",
     "dist/cli/packages/ui/**/*.d.ts",
     "packages/ui",
-    "!packages/ui/foundation-tokens.ts",
     "scripts/preview/native",
     "tsconfig.build.json",
     "CHANGELOG.md"
