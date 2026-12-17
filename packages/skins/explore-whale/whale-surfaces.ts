@@ -10,11 +10,15 @@ const touchTarget =
   'min-block-size:44px;&:is(button,input,select,[role="button"],[role="switch"],a[href]) {min-inline-size:max(44px,var(--dss-whale-context-min-inline,0px));}'
 
 // 仅状态徽标有同色底。图标、提示和差异计数仍可单独取文字色。
+const infoBadge = 'color:var(--dss-whale-tag-info-text);background-color:var(--dss-whale-tag-info);'
 const badgeTones = `
   &[data-tone="success"] {color:var(--dss-whale-tag-success-text);background-color:var(--dss-whale-tag-success);}
-  &[data-tone="info"] {color:var(--dss-whale-tag-info-text);background-color:var(--dss-whale-tag-info);}
+  &[data-tone="info"] {${infoBadge}}
   &[data-tone="warning"] {color:var(--dss-whale-tag-warning-text);background-color:var(--dss-whale-tag-warning);}
   &:is([data-tone="danger"],[data-tone="error"]) {color:var(--dss-whale-tag-danger-text);background-color:var(--dss-whale-tag-danger);}`
+
+const sliderThumb = `box-sizing:border-box;width:12px;height:12px;border-radius:0;
+  border:1px solid var(--dss-whale-line);background:var(--dss-whale-accent);box-shadow:inset 0 0 0 2px var(--dss-whale-disabled-surface);`
 
 export const whaleSurfaceRules: readonly SurfaceRule[] = [
   ...whaleMotionRules,
@@ -57,7 +61,19 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'menu.tokens', css: '--dsw-menu-surface-fill:var(--dss-whale-overlay-bg); --dsw-menu-backdrop-filter:var(--dss-whale-overlay-filter);' },
   { part: 'popover.tokens', css: '--dsw-specific-menu:var(--dss-whale-overlay-fill); --dsw-menu-backdrop-filter:var(--dss-whale-overlay-filter);' },
   { part: 'image.scrim', when: 'lite', css: 'backdrop-filter:none;' },
-  { part: 'toast.tokens', css: '--dsw-alias-toast-bg:var(--dss-whale-toast); --dsw-alias-toast-label:var(--dss-whale-toast-text);' },
+  { part: 'field.override', css: infoBadge },
+  { part: 'zoom.action', css: '--dss-whale-label:var(--dss-whale-accent-text);--dss-whale-hover:var(--dss-whale-hover-accent);' },
+  {
+    part: 'link.action',
+    css: `color:var(--dss-whale-accent-text);text-decoration:underline 1px var(--dss-whale-accent);text-underline-offset:4px;
+    &:hover {text-decoration-thickness:2px;}
+    &:focus-visible {outline:2px solid var(--dss-whale-focus-ink);outline-offset:3px;}`
+  },
+  {
+    part: 'toast.tokens',
+    css: `--dsw-alias-toast-bg:var(--dss-whale-toast);--dsw-alias-toast-label:var(--dss-whale-toast-text);
+    --dsw-alias-state-success-primary:var(--dss-whale-mark-success);`
+  },
   { part: 'toast.surface', css: 'border-radius:var(--dss-whale-radius-panel);box-shadow:var(--dss-whale-elevation-soft);' },
   { part: 'toast.action', css: 'color:var(--dss-whale-accent-text);border-radius:var(--dss-whale-radius-xs);' },
   { part: 'toast.action.hot', css: 'text-decoration:underline;opacity:1;' },
@@ -208,6 +224,19 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'progress.fill', css: 'border-radius:0;background:var(--dss-whale-accent);' },
   { part: 'progress.native', css: 'appearance:none;border:0;border-radius:0;background-color:var(--dss-whale-edge-3);' },
   { part: 'progress.native.track', css: 'background:transparent;' },
+  {
+    part: 'progress.slider',
+    css: `appearance:none;block-size:20px;cursor:pointer;border-radius:0;
+    background:linear-gradient(var(--dss-whale-edge-3) 0 0) center/100% 4px no-repeat;
+    @supports (width:attr(value type(<number>),0%)) {
+      background-image:linear-gradient(to right,var(--dss-whale-accent) calc(attr(value type(<number>),0) * 1%),var(--dss-whale-edge-3) 0);
+    }
+    &::-webkit-slider-thumb {appearance:none;${sliderThumb}}
+    &::-moz-range-track {background:transparent;}
+    &::-moz-range-progress {height:4px;background:var(--dss-whale-accent);}
+    &::-moz-range-thumb {${sliderThumb}}
+    &:focus-visible {outline:2px solid var(--dss-whale-focus-ink);outline-offset:2px;}`
+  },
   ...['webkit', 'moz'].map((browser) => ({ part: `progress.native.fill.${browser}`, css: 'border-radius:0;background-color:var(--dss-whale-accent);' })),
   { part: 'progress.ring.track', css: 'stroke:var(--dss-whale-edge-3);' },
   { part: 'progress.ring.fill', css: 'stroke:var(--dss-whale-focus-ink);stroke-linecap:butt;' },

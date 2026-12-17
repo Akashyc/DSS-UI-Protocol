@@ -86,8 +86,8 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
   const newSessionRow = host.part('SidebarRoot.newSessionRow')
   const logoRow = host.part('SidebarRoot.logoRow')
   const panelNav = `[data-sidebar-scrollport] > nav${panelList}`
-  const nav = `${side} ${panelNav} button${panelRow}`
-  const newSession = `${left} ${newSessionRow} button${host.part('SidebarRoot.newSession')}`
+  const nav = `${sidebarRoot} ${panelNav} button${panelRow}`
+  const newSession = `${sidebarRoot}:not(${collapsed}) > ${newSessionRow} button${host.part('SidebarRoot.newSession')}`
   const account = `${side} button[data-signed-out][data-collapsed][aria-haspopup="menu"]`
   const expandedNav = `${left} ${panelNav}`
   const brandRow = `${left} ${logoRow}[data-window-drag]`

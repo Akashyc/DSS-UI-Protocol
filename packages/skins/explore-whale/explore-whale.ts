@@ -63,11 +63,6 @@ export function createExploreWhaleSkin(input?: unknown):
         { part: 'menu.item', light: square, dark: square },
         { part: 'menu.item', state: 'hover', ...hover },
         { part: 'hover.surface', ...panel },
-        {
-          part: 'toast.surface',
-          light: { foreground: '#f2f4f7', background: '#1b1c20f5', radius: 4 },
-          dark: { foreground: '#14181b', background: '#f2f3f6f5', radius: 4 }
-        },
         { part: 'progress.fill', light: { background: '$accent' }, dark: { background: '$accent' } }
       ]
     },

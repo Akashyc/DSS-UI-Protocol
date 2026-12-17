@@ -14,7 +14,6 @@ export function createWhaleOverlays(host: DrawingTargets) {
     'aside[data-session-panel="overlay"]',
     'aside[data-files-navigator-mode="overlay"]',
     'section[data-files-search-settings][role="dialog"]',
-    'div[data-document-zoom-controls][role="toolbar"]',
     `div${host.part('FontNotice.panel')}[role="dialog"][aria-describedby]`, // 缺失字体详情
     'fieldset[data-install-registry]',
     'div[data-forge-review-status-float][role="group"]',
@@ -34,7 +33,8 @@ export function createWhaleOverlays(host: DrawingTargets) {
     `div${host.part('TaskMenu.list')}[role="menu"]`
   ]
 
-  const surfaces = [...floatingSurfaces, 'section[data-testid="todo-panel"]']
+  const zoom = 'div[data-document-zoom-controls][role="toolbar"]'
+  const surfaces = [...floatingSurfaces, zoom, 'section[data-testid="todo-panel"]']
 
   // 这些底板由宿主的伪元素绘制。滤镜只落在底板，避免改变内容区的定位参照。
   const plates = [
@@ -62,8 +62,7 @@ export function createWhaleOverlays(host: DrawingTargets) {
     'form.timeline-annotation-editor[aria-busy]',
 
     `div${host.part('HoverCard.card')}`,
-    `span${host.part('Tooltip.bubble')}[role="tooltip"][data-side]`,
-    `div${host.part('Toast.toast')}[role="alert"]`
+    `span${host.part('Tooltip.bubble')}[role="tooltip"][data-side]`
   ]
   const floating = `:is(${floats.join(',')})${scope}`
   const floatPanel = `${floating}${whalePlaneTarget}`
@@ -110,12 +109,13 @@ export function createWhaleOverlays(host: DrawingTargets) {
     ...picker,
     ...whalePresetTagBindings(presetMain, presetTag),
     'control.palette': invalidRecorder,
+    'zoom.action': `${zoom}${scope} button${host.part('Button.button')}`,
     'field.invalid': invalidRecorder,
     'field.error': invalidRecorder,
     'material.elevation': ordinaryDialog,
     'popover.elevation': ordinaryDialog,
     'panel.edge': `${picker['panel.edge']}, ${ordinaryDialog}, ${menu}${scope}, div[data-menu-backing]${backing}${scope},
-    div[data-document-zoom-controls][role="toolbar"]${scope}, ${editor} ${host.part('TaskManagerPage.ruleRows')}, ${preset}`,
+    ${zoom}${scope}, ${editor} ${host.part('TaskManagerPage.ruleRows')}, ${preset}`,
     'control.edge': `${picker['control.edge']}, ${failure},
     [data-testid="task-manager-page"] :is(${row},${recommendation},${filterTab})${scope},
     ${editor} :is(${face},button${trigger})`,

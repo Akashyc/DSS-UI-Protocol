@@ -190,7 +190,7 @@ const colors = {
   '--dsw-alias-bg-overlay': exploreWhaleColors.overlay,
   '--dsw-alias-border-l1': exploreWhaleColors.edge1,
   '--dsw-alias-border-l2': exploreWhaleColors.edge2,
-  '--dsw-alias-brand-primary': { light: 'var(--dss-whale-accent-text)', dark: 'var(--dss-whale-accent)' },
+  '--dsw-alias-brand-primary': { light: 'var(--dss-whale-accent)', dark: 'var(--dss-whale-accent)' },
   '--dsw-alias-label-secondary': exploreWhaleColors.secondary,
   '--dsw-alias-state-error-primary': exploreWhaleColors.error,
   '--dsw-alias-state-idle-primary': exploreWhaleColors.idle,

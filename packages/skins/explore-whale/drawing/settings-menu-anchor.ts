@@ -113,7 +113,10 @@ export function createWhaleSettings(host: DrawingTargets) {
 
   const interaction = `${options} [data-slot="settings.general.group.interaction.item"] > [data-plugin="@deepseek-ai/dsh-client-ui-shortcuts"]`
   const shortcuts = `:is(${general},${interaction}) > div${host.part('Reference.setting')}:has(> button[aria-keyshortcuts])`
-  const saveFooter = `${body} div${host.part('SettingsForm.form')}${outsidePlugin} > div${host.part('SettingsForm.footer')}`
+  const form = `:is(${body},[data-preview-pane] [data-slot="main"]) div${host.part('SettingsForm.form')}${outsidePlugin}`
+  const saveFooter = `${form} > div${host.part('SettingsForm.footer')}`
+  const fieldHead = `${form} ${host.part('fields.field')} > ${host.part('fields.head')}`
+  const resetButton = `button${host.part('fields.reset')}`
   const settingsShortcutButton = `${shortcuts} > button[aria-keyshortcuts]`
   const settingsSaveButton = `${saveFooter} > button${host.part('SettingsForm.save')}`
   const modelActions = `${body} :is(div${host.part('ModelsSection.editorActions')},span${host.part('ModelsSection.rowActions')})${modelOwner}${outsidePlugin}`
@@ -173,6 +176,8 @@ export function createWhaleSettings(host: DrawingTargets) {
     settingsFieldBindings: host.bindings(bindings),
     settingsMenuAnchorStyles,
     settingsSaveButton,
+    settingsResetButton: `${fieldHead} ${resetButton}`,
+    overrideTag: `${fieldHead} span${host.part('Tag.tag')}[data-tone="neutral"]:has(+ ${resetButton})`,
     settingsShortcutButton,
     syncSettingsSelectionMenus
   }

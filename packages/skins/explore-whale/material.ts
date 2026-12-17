@@ -66,9 +66,10 @@ export const exploreWhaleColors = {
   edge2: { light: 'rgba(20, 22, 26, 0.17)', dark: 'rgba(255, 255, 255, 0.13)' },
   label: { light: '#14181b', dark: '#f2f4f7' },
   secondary: { light: '#565c66', dark: '#b9bfc7' },
-  error: { light: '#bd414a', dark: '#ff8580' },
-  success: { light: '#05756c', dark: '#54cfbe' },
-  warning: { light: '#96600c', dark: '#f2bc63' },
+  // 信号色块不随底色压暗，细线和小字另用 mark 与 text 色。
+  error: { light: '#ff8580', dark: '#ff8580' },
+  success: { light: '#54cfbe', dark: '#54cfbe' },
+  warning: { light: '#f2bc63', dark: '#f2bc63' },
   idle: { light: '#63758e', dark: '#9daec7' },
   sidebar: { light: 'rgba(240, 241, 244, 0.50)', dark: 'rgba(17, 18, 21, 0.45)' }
 } as const
@@ -145,7 +146,7 @@ export function whaleMaterial(accent: string): ExploreWhaleMaterial {
   const text = { light: accentText(accent, 'light', controlPressed), dark: accentText(accent, 'dark', controlPressed) }
   return {
     ...exploreWhaleColors,
-    brand: { light: text.light, dark: accent },
+    brand: { light: accent, dark: accent },
     accent,
     text,
     line: { light: accentLine(accent, 'light'), dark: accentLine(accent, 'dark') },

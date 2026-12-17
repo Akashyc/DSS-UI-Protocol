@@ -22,6 +22,8 @@ const privateTokens: Readonly<Record<string, string>> = {
   'alias-button-primary-fill': 'accent',
   'alias-button-primary-hover': 'button-tint-hover',
   'alias-button-primary-dimmed': 'button-dim',
+  'alias-button-tool-bar-fill': 'layer-3',
+  'alias-button-tool-bar-hover': 'control-hover',
   'alias-button-info-fill': 'accent',
   'alias-button-info-hover': 'button-tint-hover',
   'alias-label-deep-diving': 'accent-text',
@@ -116,7 +118,7 @@ export const modelPortal = 'div[data-document-portal][data-plugin="@deepseek-ai/
 
 /** 同一份解析结果同时生成控件样式、按钮识别和滚动区排除条件。 */
 export function createWhalePrimitives(host: DrawingTargets, settingsTargets: ReturnType<typeof createWhaleSettings>) {
-  const { settingsSaveButton, settingsShortcutButton } = settingsTargets
+  const { settingsSaveButton, settingsResetButton, settingsShortcutButton, overrideTag } = settingsTargets
 
   const { bindings: table } = host
   const { selector } = host
@@ -134,10 +136,17 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
   const preparation = `section[data-speech-provider]${host.part('VoiceInput.preparation')}`
   // 反馈与任务示例用原生 progress，宿主只接管语音准备卡里的确定进度。
   const nativeProgress = `:is([data-preview-pane] progress[value],${preparation} progress[value][max]${host.part('VoiceInput.progress')})${statusScope}`
+  const toast = `div${host.part('Toast.toast')}[role="alert"]${statusScope}`
+  const range = `:is([data-preview-pane] progress[value] + input[type="range"])${statusScope}`
   const whaleHostStatus: SurfaceBindings = {
     // 通知底色与文字色只在原生通知内成对覆盖，避免其他浮层继承浅底通知的深色文字。
-    'toast.tokens':
-      host.token('--dsw-alias-toast-bg') && host.token('--dsw-alias-toast-label') ? `div${host.part('Toast.toast')}[role="alert"]${statusScope}` : '',
+    'toast.tokens': host.token('--dsw-alias-toast-bg') && host.token('--dsw-alias-toast-label') ? toast : '',
+    'toast.surface': toast,
+    'toast.action': `${toast} button`,
+    'toast.action.hot': `${toast} button:hover`,
+    'field.override': overrideTag,
+    'link.action': `:is([data-preview-pane] .examples > a[href])${statusScope}`,
+    'progress.slider': range,
     'label.tag': `${tag}, ${pill}`,
     'label.tag.outline': `${tag}[data-tone="outline"]`,
     'label.tag.solid': `${tag}[data-tone="solid"]`,
@@ -261,7 +270,7 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
   const recommendation = exclude(host.part('TaskManagerPage.recommendation'), '[data-testid="schedule-recommendations"] *,li > button[aria-describedby]')
   const taskRow = exclude(host.part('TaskManagerPage.row'), 'ul[aria-busy] > li > button,li > button[aria-describedby]')
   const taskExclusion = `[data-testid="task-manager-page"] :is(${recommendation},${taskRow})`
-  const zoom = `[data-document-zoom-controls][role="toolbar"] button${host.part('ZoomControls.percent')}[aria-expanded]`
+  const zoom = `[data-document-zoom-controls][role="toolbar"] button:is(${host.part('ZoomControls.percent')}[aria-expanded],[aria-label]:has(> svg:only-child))`
   const market = `${host.part('DiscoverSection.toolbar')}[data-discover-toolbar] button${host.part('Button.ghost')}[aria-haspopup="menu"][aria-expanded]`
   const translation = `${host.part('Translation.toolbar')} > button${host.part('Translation.viewToggle')}`
   const inlineAction = `:is(${zoom},
@@ -309,6 +318,7 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
 
   const documentAction = `${settings} ${host.part('SettingsDocumentAction.action')} > button`
   const modelCancel = `${editorFooter} > ${modelSecondary}`
+  const dangerAction = `:is([data-preview-pane] .examples > button${baseButton}.danger)${statusScope}`
   const danger = `${modal} ${primaryButton}${host.part('CustomServers.dangerButton', 'PluginManagerPage.dangerButton')}`
   const uninstall = `${outline}${host.part('PluginManagerPage.danger')}:is([data-plugin-panel] ${host.part('PluginManagerPage.detailActions')} *)`
   const destructiveOutline = `${outline}${host.part('WorkspaceBrowser.deleteAction', 'TaskManagerPage.deleteButton', 'CustomServers.danger')}`
@@ -329,12 +339,12 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
   const markedButton = `[${hostButtonAttribute}~="button"]`
   const whaleHostButtons = {
     button: `:where(button):is(${primaryButton},${secondary},${documentAction},${settingsShortcutButton},${settingsSaveButton},
-    ${modelSubmit},${modelCancel},${modelEdit},${modelRemove},${modelAdd},${providerAdd})`,
-    compact: `:where(button):is(${compactButton},${documentAction},${modelEdit},${modelRemove},${modelAdd})`,
+    ${settingsResetButton},${dangerAction},${modelSubmit},${modelCancel},${modelEdit},${modelRemove},${modelAdd},${providerAdd})`,
+    compact: `:where(button):is(${compactButton},${documentAction},${settingsResetButton},${modelEdit},${modelRemove},${modelAdd})`,
     primary: `:where(button):is(${primaryButton},${modelSubmit},${settingsSaveButton})`,
     outline: `:where(button):is(${outline},${documentAction},${settingsShortcutButton},${modelAdd},${providerAdd})`,
     toolbar: `${mainButton}${toolbarPart}`,
-    danger: `:where(button):is(${danger},${modelRemove},${destructiveOutline},${taskDelete},${uninstall})`
+    danger: `:where(button):is(${danger},${dangerAction},${modelRemove},${destructiveOutline},${taskDelete},${uninstall})`
   }
 
   // 反馈类别仍是可选标签，不服从文字操作按钮的尺寸与描边。
