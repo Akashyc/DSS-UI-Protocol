@@ -131,9 +131,9 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
   const tag = `span${host.part('Tag.tag')}[data-tone]${statusScope}`
   const pill = `:is(button,span)${host.part('Pill.pill')}${statusScope}`
   const activePill = host.part('Pill.active')
-  const preparation = `section[data-speech-provider] [data-step][data-step-state] progress[value][max]${host.part('VoiceInput.progress')}`
+  const preparation = `section[data-speech-provider]${host.part('VoiceInput.preparation')}`
   // 反馈与任务示例用原生 progress，宿主只接管语音准备卡里的确定进度。
-  const nativeProgress = `:is([data-preview-pane] progress[value],${preparation})${statusScope}`
+  const nativeProgress = `:is([data-preview-pane] progress[value],${preparation} progress[value][max]${host.part('VoiceInput.progress')})${statusScope}`
   const whaleHostStatus: SurfaceBindings = {
     // 通知底色与文字色只在原生通知内成对覆盖，避免其他浮层继承浅底通知的深色文字。
     'toast.tokens':
@@ -144,7 +144,9 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
     'label.tag.quiet': `${tag}[data-tone="quiet"]`,
     'choice.pill.hover': `${pill}${host.part('Pill.interactive')}:enabled:hover:not(${activePill})`,
     'choice.pill.active': `${pill}${activePill}`,
+    'panel.edge': `${preparation}${statusScope}, ${preparation} > div${host.part('VoiceInput.setupEstimate')}${statusScope}`,
     'control.edge': `button${host.part('TurnNavigator.mark')}[data-index]${statusScope},
+      span${host.part('HeroShell.previewBadge')}${statusScope},
       ${host.part('QuotePreview.quote')}[data-quote-preview][data-removable]${statusScope} > button[type="button"][aria-label]`,
     'progress.native': nativeProgress,
     'progress.native.track': `${nativeProgress}::-webkit-progress-bar`,

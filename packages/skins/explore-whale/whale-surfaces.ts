@@ -190,11 +190,11 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'label.tag.danger', css: 'color:var(--dss-whale-danger-text);' },
   {
     part: 'label.preset.outline',
-    css: 'border:.5px solid var(--dss-whale-edge-4);border-radius:0;background-color:transparent;color:var(--dss-whale-host-ink);'
+    css: 'border:.5px solid var(--dss-whale-edge-4);background-color:transparent;color:var(--dss-whale-host-ink);'
   },
   {
     part: 'label.preset.default',
-    css: `border-radius:0;background-color:var(--dss-whale-control-selected);color:var(--dss-whale-accent-text);
+    css: `background-color:var(--dss-whale-control-selected);color:var(--dss-whale-accent-text);
     box-shadow:inset 0 0 0 .5px var(--dss-whale-line);`
   },
   // 轨迹事件保留原来的分类底色和图标。消息、上下文标签只混合不透明的文字色。

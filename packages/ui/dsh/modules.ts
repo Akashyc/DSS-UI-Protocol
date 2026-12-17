@@ -72,6 +72,7 @@ export const modules = {
     actions: 'a8gGIa9PsxmXD_Z0GrA0BS',
     action: 'nmlWiS76giv9pJO0j3R9Xv'
   }),
+  HeroShell: sheet('conversation', 'src/client/skeleton/HeroShell', { previewBadge: '9-BolO_UD175PGZ4jOniXU' }),
   ContextMeter: sheet('conversation', 'src/client/skeleton/ContextMeter', {
     trigger: 'g2rADQlNGL_HWB2jVUWk0a',
     fill: '99TliU1u1e0NXsGqXIaCUa',
@@ -438,6 +439,8 @@ export const modules = {
     waveform: '64rCj3rsatFYYO-xGLavcw',
     activityMessage: '8fH7JMQg81Bsl9ndULD3JM',
     preferences: 'ip26-AodpeAvfTVrO2lPNN',
+    preparation: 'Bd54lOzzQxDJUmmLt5fyoP',
+    setupEstimate: 'La7mVDXhfGKr73P2eiCQu_',
     progress: 'GqDO8Zqrjhg6mdJEQOL18V',
     sourceChoice: 'P9IK-uFQo_RqoRoLl7xuo0'
   }),

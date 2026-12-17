@@ -196,7 +196,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.account-anchor', 'anchor-name:--dss-whale-account-column;'),
   rule(
     'overlay.account-menu',
-    `left:calc(anchor(--dss-whale-account-column right) + 8px);bottom:max(12px,calc(anchor(--dss-whale-account-column bottom) + 8px));align-self:end;border-top:.5px solid var(--dsw-alias-border-l2);border-radius:3px;padding:8px;box-shadow:${popShadow};`
+    `left:calc(anchor(--dss-whale-account-column right) + 8px);bottom:max(12px,calc(anchor(--dss-whale-account-column bottom) + 8px));align-self:end;border-top:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dss-whale-radius-panel);padding:8px;box-shadow:${popShadow};`
   ),
   rule('overlay.account-marks', `content:"";position:absolute;inset:4px;pointer-events:none;background:${ticks.replaceAll('18px', '11px')};`),
   rule('shell.search', whaleInputFrame),
