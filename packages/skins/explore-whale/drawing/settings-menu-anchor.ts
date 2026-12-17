@@ -1,10 +1,46 @@
 import type { DrawingTargets, SurfaceBindings } from '../../../ui/index.ts'
 import { selectionMenuGapPx } from '../selection-menu.ts'
 
-// 宿主在锚盒外再留 4px。只伸展已展开单选的锚盒，用等量负外距保持按钮和整行原位。
-const nativeGapPx = 4
-const extension = selectionMenuGapPx - nativeGapPx
+// 宿主在锚盒外再留 4px。
+const extension = selectionMenuGapPx - 4
 const menuFlag = 'data-dss-whale-settings-selection'
+
+/** 透视后的滚动容器会让 CSS 锚点偏移。用按钮的视口矩形作同名锚，仍由宿主决定对齐、翻转和避让。 */
+function projectSelectionAnchor(panel: HTMLElement, button: HTMLElement, name: string) {
+  const anchor = panel.ownerDocument.createElement('span')
+  anchor.style.cssText = 'position:fixed;pointer-events:none'
+  anchor.style.setProperty('anchor-name', name)
+  const place = () => {
+    const { left, top, width, height } = button.getBoundingClientRect()
+    anchor.style.left = `${left}px`
+    anchor.style.top = `${top - extension}px`
+    anchor.style.width = `${width}px`
+    anchor.style.height = `${height + 2 * extension}px`
+  }
+  place()
+  panel.before(anchor)
+  const dialog = button.closest('[role="dialog"]')!
+  const sizes = new ResizeObserver(place)
+  sizes.observe(button)
+  sizes.observe(dialog)
+  // 视口锚不受设置滚动区裁切，需让它跟随原按钮的可见性，保留宿主自动隐藏菜单的行为。
+  const visibility = new IntersectionObserver(([entry]) => {
+    anchor.style.visibility = entry?.isIntersecting ? '' : 'hidden'
+  })
+  visibility.observe(button)
+  dialog.addEventListener('scroll', place, true)
+  window.addEventListener('resize', place)
+  return {
+    button,
+    dispose() {
+      sizes.disconnect()
+      visibility.disconnect()
+      dialog.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
+      anchor.remove()
+    }
+  }
+}
 
 /** 设置单选的定位、识别与选项样式共用同一份映射。 */
 export function createWhaleSettings(host: DrawingTargets) {
@@ -46,18 +82,10 @@ export function createWhaleSettings(host: DrawingTargets) {
 )`
 
   const portal = host.selector(`${host.part('MenuSurface.surface')}${host.part('Menu.list')}${host.part('Menu.portal')}[data-menu-material][role="menu"]`)
-  /** 选项锚与脚本查询引用相同的行和触发键，独立退出缺失的组合。 */
-  function selectionTarget(expanded: boolean) {
-    if (!portal) return ''
-    const variants = fields.map(([target, selector]) => {
-      const base = `${target} > span${host.part('Menu.root')}`
-      const button = `button${host.part(selector)}[aria-haspopup="menu"]`
-      return expanded ? `${base}:has(> ${button}[aria-expanded="true"])` : `${base} > ${button}[aria-expanded]`
-    })
-    return host.selector(`${section} :is(${variants.join(',')})`)
-  }
-  const openAnchor = selectionTarget(true)
-  const query = selectionTarget(false)
+  const triggers = fields.map(
+    ([target, selector]) => `${target} > span${host.part('Menu.root')} > button${host.part(selector)}[aria-haspopup="menu"][aria-expanded]`
+  )
+  const query = portal && host.selector(`${section} :is(${triggers.join(',')})`)
   const trigger = !query ? host.part() : query
   const font = `${row} > ${host.part('FontSizeRow.control')}`
   const stepper = `${font} > ${host.part('FontSizeRow.stepper')}`
@@ -93,19 +121,24 @@ export function createWhaleSettings(host: DrawingTargets) {
   const item = `${menu} > ${host.part('Menu.viewport')} > ${host.part('Menu.itemWrap')} > button${host.part('Menu.item')}[role="menuitem"]`
   const selected = `${item}${host.part('Menu.selected')}`
 
-  /** 用宿主写入的锚名认领设置单选菜单。锚点或面板缺失时不再写标记。 */
+  const anchors = new Map<HTMLElement, ReturnType<typeof projectSelectionAnchor>>()
   function syncSettingsSelectionMenus(root: HTMLElement, clear = false) {
     if (!query || !portal) return
-    for (const panel of root.querySelectorAll<HTMLElement>(`:scope > :is(${portal}, [${menuFlag}])`)) {
+    const panels = root.querySelectorAll<HTMLElement>(`:scope > ${portal}`)
+    for (const panel of new Set([...anchors.keys(), ...panels])) {
       const name = panel.style.getPropertyValue('position-anchor')
-      const owner =
-        !clear &&
-        name &&
-        panel.matches(portal) &&
-        [...root.querySelectorAll<HTMLElement>(`${query}[aria-expanded="true"]`)].some(
-          (button) => button.parentElement?.style.getPropertyValue('anchor-name') === name
-        )
-      panel.toggleAttribute(menuFlag, Boolean(owner))
+      const button =
+        !clear && name && panel.parentElement === root && panel.matches(portal)
+          ? [...root.querySelectorAll<HTMLElement>(`${query}[aria-expanded="true"]`)].find(
+              (node) => node.parentElement?.style.getPropertyValue('anchor-name') === name
+            )
+          : undefined
+      const previous = anchors.get(panel)
+      if (previous?.button === button) continue
+      previous?.dispose()
+      panel.toggleAttribute(menuFlag, Boolean(button))
+      if (button) anchors.set(panel, projectSelectionAnchor(panel, button, name))
+      else anchors.delete(panel)
     }
   }
 
@@ -117,7 +150,8 @@ export function createWhaleSettings(host: DrawingTargets) {
   const saveFooter = `${form} > div${host.part('SettingsForm.footer')}`
   const fieldHead = `${form} ${host.part('fields.field')} > ${host.part('fields.head')}`
   const resetButton = `button${host.part('fields.reset')}`
-  const settingsShortcutButton = `${shortcuts} > button[aria-keyshortcuts]`
+  const importRow = `${body} [data-slot="settings.general.group.data.item"] > [data-slot-item][data-plugin="@deepseek-ai/dsh-deepseek-chat-import"] > div`
+  const settingsOutlineButton = `:is(${shortcuts} > button[aria-keyshortcuts], ${importRow} > button[type="button"])`
   const settingsSaveButton = `${saveFooter} > button${host.part('SettingsForm.save')}`
   const modelActions = `${body} :is(div${host.part('ModelsSection.editorActions')},span${host.part('ModelsSection.rowActions')})${modelOwner}${outsidePlugin}`
   const reasoningHead = `${section} [data-plugin="@deepseek-ai/dsh-client-ui-settings-models"] div${host.part('ModelsSection.modelReasoningHead')}`
@@ -129,7 +163,7 @@ export function createWhaleSettings(host: DrawingTargets) {
 
   const permission = `${general} > div${host.part('PermissionRow.row')} > div${host.part('PermissionRow.rowText')}`
   const bindings: SurfaceBindings = {
-    'size.form': `${row}, ${rows}, ${font}, ${fontRows}, ${shortcuts}, ${toggleRow}, ${field}, ${body} ${config}, ${saveFooter}, ${modelActions},
+    'size.form': `${row}, ${rows}, ${font}, ${fontRows}, ${shortcuts}, ${importRow}, ${toggleRow}, ${field}, ${body} ${config}, ${saveFooter}, ${modelActions},
     ${body} :is(label,div):has(> ${modelInput}), ${body} [data-voice-input-device]${outsidePlugin}, ${body} ${preferences},
     ${body} ${sourceChoice}`,
     'size.control': `${trigger}, ${stepper}, ${expander}, ${fontWrap}, ${fontInput}, ${toggleRow} > ${toggle},
@@ -162,23 +196,12 @@ export function createWhaleSettings(host: DrawingTargets) {
     'control.focus': `${selection}:focus-visible, ${fontActions}:focus-visible`
   }
 
-  const settingsMenuAnchorStyles = openAnchor
-    ? `
-@media (forced-colors: none) {
-  html[data-windows-titlebar] body ${openAnchor} {
-    padding-block: ${extension}px;
-    margin-block: ${-extension}px;
-  }
-}`
-    : ''
-
   return {
     settingsFieldBindings: host.bindings(bindings),
-    settingsMenuAnchorStyles,
     settingsSaveButton,
     settingsResetButton: `${fieldHead} ${resetButton}`,
     overrideTag: `${fieldHead} span${host.part('Tag.tag')}[data-tone="neutral"]:has(+ ${resetButton})`,
-    settingsShortcutButton,
+    settingsOutlineButton,
     syncSettingsSelectionMenus
   }
 }

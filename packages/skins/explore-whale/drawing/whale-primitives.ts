@@ -118,7 +118,7 @@ export const modelPortal = 'div[data-document-portal][data-plugin="@deepseek-ai/
 
 /** 同一份解析结果同时生成控件样式、按钮识别和滚动区排除条件。 */
 export function createWhalePrimitives(host: DrawingTargets, settingsTargets: ReturnType<typeof createWhaleSettings>) {
-  const { settingsSaveButton, settingsResetButton, settingsShortcutButton, overrideTag } = settingsTargets
+  const { settingsSaveButton, settingsResetButton, settingsOutlineButton, overrideTag } = settingsTargets
 
   const { bindings: table } = host
   const { selector } = host
@@ -338,11 +338,11 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
 
   const markedButton = `[${hostButtonAttribute}~="button"]`
   const whaleHostButtons = {
-    button: `:where(button):is(${primaryButton},${secondary},${documentAction},${settingsShortcutButton},${settingsSaveButton},
+    button: `:where(button):is(${primaryButton},${secondary},${documentAction},${settingsOutlineButton},${settingsSaveButton},
     ${settingsResetButton},${dangerAction},${modelSubmit},${modelCancel},${modelEdit},${modelRemove},${modelAdd},${providerAdd})`,
     compact: `:where(button):is(${compactButton},${documentAction},${settingsResetButton},${modelEdit},${modelRemove},${modelAdd})`,
     primary: `:where(button):is(${primaryButton},${modelSubmit},${settingsSaveButton})`,
-    outline: `:where(button):is(${outline},${documentAction},${settingsShortcutButton},${modelAdd},${providerAdd})`,
+    outline: `:where(button):is(${outline},${documentAction},${settingsOutlineButton},${modelAdd},${providerAdd})`,
     toolbar: `${mainButton}${toolbarPart}`,
     danger: `:where(button):is(${danger},${dangerAction},${modelRemove},${destructiveOutline},${taskDelete},${uninstall})`
   }

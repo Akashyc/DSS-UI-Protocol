@@ -65,7 +65,7 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
   const sideRoot = `${side} ${inner}`
   const enteringRail = `${sideRoot}${host.part('SidebarRoot.railIn')}`
   const captionLeft = `${win} ${wide} > ${leftCol}`
-  const captionContent = `${win} ${wide}:not([data-dragging]) > ${leftCol}${safePlane} ${inner}:not(${collapsed})`
+  const captionContent = `${captionLeft}${safePlane} ${inner}:not(${collapsed})`
   const surface = `[data-sidebar-right-session] > ${host.part('SidebarRight.panelBody')} > [data-dockkit-surface] > ${host.part('dockkit.tabLayout')}`
   const dockGrid = `${right} ${dock}${surface}`
   const dockCell = `${dockGrid} > [data-dockkit-host="dock"]:not([hidden])`
@@ -138,7 +138,7 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
     'shell.left-handle': `${openLeft} > [data-side="sidebar"]`,
     'shell.right-handle': `${openRight} > [data-side="rightbar"]`,
     'shell.left': `${leftFace}:not(html[data-windows-titlebar] *)`,
-    'shell.left-plane': `${wide}:not([data-dragging]) > ${leftCol}:not(html[data-windows-titlebar] *)${safePlane}`,
+    'shell.left-plane': `${wide} > ${leftCol}:not(html[data-windows-titlebar] *)${safePlane}`,
     'shell.left-inner': `${leftFace} ${inner},${captionLeft} ${inner}`,
     'shell.row-track': `${brandRow},${left} ${newSessionRow},${expandedNav},${launcherRow}`,
     'shell.row-span': `${expandedNav} ${host.part('SidebarRoot.panelEntryWide')},${expandedNav} ${moreAnchor},${expandedNav} ${moreAnchor} > :first-child,${expandedNav} button${panelRow},${launcherRow} ${signedOut}`,
@@ -163,13 +163,13 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
       `${captionContent} > ${logoRow}[data-window-drag] > ${brand}`,
       `${captionContent} > :is(${newSessionRow},${scrollRegion},${footArea})`
     ].join(','),
-    'shell.left-face-plane': `${win} ${wide}:not([data-dragging])::after`,
+    'shell.left-face-plane': `${win} ${wide}::after`,
     'shell.caption-logo-fade': `${captionLeft} ${inner}${fading} > ${logoRow}[data-window-drag]`,
     'shell.caption-brand-fade': `${captionLeft} ${inner}${fading} > ${logoRow}[data-window-drag] > ${brand}`,
     'shell.center': center,
     'shell.corner-marks': `${center}:not(:has(${conversationContent}))::before,${center} ${conversation}:not([data-sidebar-right-panel] *)::after`,
     'shell.right': `${right} ${dock}`,
-    'shell.right-plane': `${right}:not([data-dragging] *) ${dock}${safePlane}`,
+    'shell.right-plane': `${right} ${dock}${safePlane}`,
     'shell.right-track': right,
     'shell.dock-clear': `${dockPane},${dockGrid} > [data-dockkit-empty],${dockGrid} > [data-dockkit-empty] > ${pane}`,
     'shell.fullscreen-sheet': full,
@@ -230,11 +230,11 @@ function projection(width: number, height: number) {
   const reach = Math.min(32, (rise * whaleProjection.depth) / (height / 2 + 10))
   const radians = width ? Math.min((whaleProjection.side * Math.PI) / 180, Math.asin(Math.min(1, reach / width))) : 0
   const depth = (width * Math.sin(radians)) / whaleProjection.depth
-  const projected = (width * Math.cos(radians)) / (1 - depth)
   return {
     angle: `${((radians * 180) / Math.PI).toFixed(2)}deg`,
     rake: `${Math.min(whaleProjection.sideRake, (Math.atan2(whaleProjection.sideRise * (1 - depth), width) * 180) / Math.PI).toFixed(2)}deg`,
-    room: `${Math.max(8, Math.ceil(projected - width) + 4)}px`
+    // 抵消透视对宽度的放大，保持网格和分隔线的基准边距不变。
+    scaleX: ((1 - depth) / Math.cos(radians)).toFixed(6)
   }
 }
 
@@ -316,7 +316,7 @@ function mountGeometry(
     rightNode: HTMLElement | null = null
   let measuredPanel: HTMLElement | undefined
   let measuredLeftWidth = -1
-  const vars = ['--dss-whale-tilt-r', '--dss-whale-room-r', '--dss-whale-rake-l', '--dss-whale-rake-r'] as const
+  const vars = ['--dss-whale-tilt-r', '--dss-whale-scale-r', '--dss-whale-rake-l', '--dss-whale-rake-r'] as const
   const priorGeometry = new Map<string, { value: string; priority: string }>()
   function measure() {
     if (!holder || !leftNode || !rightNode) return
@@ -339,12 +339,10 @@ function mountGeometry(
     const accountRoom = anchored && !fixed && !holder.hasAttribute('data-sidebar-collapsed') && holder.clientWidth - leftNode.offsetLeft - l >= 300
     body.toggleAttribute('data-dss-whale-account-room', accountRoom)
     const style = holder.style
-    const values = [rp.angle, rp.room, leftRake, rp.rake]
+    const values = [rp.angle, rp.scaleX, leftRake, rp.rake]
     vars.forEach((key, i) => {
       const next = values[i]!
       const prev = style.getPropertyValue(key)
-      // 收敛到 1px 容差，避免网格宽和外侧留白在取整边界来回改变。
-      if (key === '--dss-whale-room-r' && Math.abs(Number.parseFloat(next) - (Number.parseFloat(prev) || 8)) <= 1) return
       if (prev !== next) {
         if (!priorGeometry.has(key)) priorGeometry.set(key, { value: prev, priority: style.getPropertyPriority(key) })
         style.setProperty(key, next)
@@ -364,7 +362,8 @@ function mountGeometry(
       measure()
     })
   }
-  const sizes = new ResizeObserver(enqueue)
+  // 拖动时只随尺寸变化更新斜面，不等松手或下一帧再追赶列宽。
+  const sizes = new ResizeObserver((entries) => (holder?.hasAttribute('data-dragging') ? measure() : enqueue(entries)))
   let markedFrame: HTMLElement | undefined
   /** 换壳或停用时仅撤下本层持有的标记。 */
   function markFrame(next: HTMLElement | null) {

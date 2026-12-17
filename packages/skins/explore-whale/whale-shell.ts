@@ -59,7 +59,7 @@ const sideHinge = (transform: string, origin: string) => `@media (min-width:761p
 }`
 const leftHinge = sideHinge(`skewY(var(--dss-whale-rake-l,${whaleProjection.sideRake}deg))`, '100%')
 const rightHinge = sideHinge(
-  `perspective(${whaleProjection.depth}px) rotateY(calc(-1 * var(--dss-whale-tilt-r,${whaleProjection.side}deg))) skewY(calc(-1 * var(--dss-whale-rake-r,${whaleProjection.sideRake}deg)))`,
+  `scaleX(var(--dss-whale-scale-r,1)) perspective(${whaleProjection.depth}px) rotateY(calc(-1 * var(--dss-whale-tilt-r,${whaleProjection.side}deg))) skewY(calc(-1 * var(--dss-whale-rake-r,${whaleProjection.sideRake}deg)))`,
   '0%'
 )
 const sidePaint = `${shellShape}background:${ticks},${nodes},${plate};`

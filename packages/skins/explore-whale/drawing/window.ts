@@ -50,7 +50,7 @@ export function createWhaleWindow(host: DrawingTargets) {
     whalePrimitiveBindings
   } = primitives
   const { projectedPanels, whalePanelBindings, whaleOverlayBindings } = createWhaleOverlays(host)
-  const { settingsFieldBindings, settingsMenuAnchorStyles, syncSettingsSelectionMenus } = settings
+  const { settingsFieldBindings, syncSettingsSelectionMenus } = settings
   const { whaleCompactToolbarBindings, whaleConversationBindings, dockTab } = createWhaleConversation(host)
   const { whaleShellBindings, whaleWorkspaceSearch, mountWhaleShellGeometry } = createWhaleShell(host, {
     dockTab,
@@ -133,7 +133,6 @@ export function createWhaleWindow(host: DrawingTargets) {
       hostBindings,
       scopes
     ),
-    settingsMenuAnchorStyles,
     settingsFields
   ].join('\n')
   const center = host.selector(host.part('AppFrame.centerCol'))
