@@ -8,7 +8,7 @@ const clamp = (value: number, min = -1, max = 1) => Math.max(min, Math.min(max, 
 const radians = Math.PI / 180
 
 /** 不改变宿主子树和裁切边界。背板与真实窗面共用尺寸、旋转中心和变换。 */
-function mountDepth(panel: HTMLElement) {
+function mountDepth(panel: HTMLElement, draw: () => void) {
   const document = panel.ownerDocument
   const layer = document.createElement('span')
   layer.setAttribute('aria-hidden', 'true')
@@ -18,14 +18,22 @@ function mountDepth(panel: HTMLElement) {
   for (const tag of ['i', 'b']) for (let i = 0; i < 4; i++) sides.append(document.createElement(tag))
   layer.append(cast, sides)
   panel.after(layer)
+  const box = { width: 0, height: 0 }
   const size = () => {
-    layer.style.width = `${panel.offsetWidth}px`
-    layer.style.height = `${panel.offsetHeight}px`
+    box.width = panel.offsetWidth
+    box.height = panel.offsetHeight
+    layer.style.width = `${box.width}px`
+    layer.style.height = `${box.height}px`
   }
   size()
-  const observer = new document.defaultView!.ResizeObserver(size)
+  const observer = new document.defaultView!.ResizeObserver(() => {
+    size()
+    draw()
+  })
   observer.observe(panel)
   return {
+    element: layer,
+    box,
     cast,
     sides,
     dispose() {
@@ -53,12 +61,13 @@ function isBlank(target: HTMLElement, event: PointerEvent) {
 export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movable: () => boolean) {
   const document = body.ownerDocument
   const window = document.defaultView!
+  let root: HTMLElement | null = null
   let host: HTMLElement | null = null
   let water: HTMLElement | null = null
   let panel: HTMLElement | null = null
   let layer: ReturnType<typeof mountDepth> | undefined
   let mode = 'follow'
-  let drag: { id: number; x: number; y: number; yaw: number; pitch: number } | undefined
+  let drag: { id: number; x: number; y: number } | undefined
   let x = 0,
     y = 0,
     tx = 0,
@@ -111,10 +120,23 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     const scene = `perspective(1800px) translate3d(${lookX * 2.1}vw,${lookY * 1.9}vh,0) rotateY(${ry * 0.07}deg) rotateX(${rx * 0.07}deg)`
     paint(host, 'scene', scene)
     paint(host, 'rail', scene)
-    const z = 1 - 0.002 * Math.abs(yaw) - 0.003 * Math.abs(pitch) - 0.0001 * Math.abs(yaw * pitch)
     const dx = dynamic ? sy * 11 - 4 * x : 0
     const dy = dynamic ? -sx * 13 - 4 * y - 44 * sx * Math.abs(sy) : 0
-    const view = `translate3d(${dx}px,${dy}px,0) scale3d(${z},${z},${z}) perspective(max(1200px,200vh)) rotateY(${ry}deg) rotateX(${rx}deg)`
+    const perspective = Math.max(1200, 2 * window.innerHeight)
+    let z = 1 - 0.002 * Math.abs(yaw) - 0.003 * Math.abs(pitch) - 0.0001 * Math.abs(yaw * pitch)
+    // 宿主窗面可能比样稿更高。按 50% / 45% 的旋转中心投影四角，只在近角将越界时多退一点。
+    const { width, height } = layer.box
+    for (const u of [-width / 2, width / 2]) {
+      for (const v of [-0.45 * height, 0.55 * height]) {
+        const scale = 1 - (cy * sx * v - sy * u) / perspective
+        const px = cy * u + sy * sx * v
+        const py = cx * v
+        const roomX = window.innerWidth / 2 - 8 - Math.sign(px) * dx
+        const roomY = window.innerHeight / 2 - 8 - Math.sign(py) * (dy - 0.05 * height)
+        z = Math.min(z, (roomX * scale) / Math.max(1, Math.abs(px)), (roomY * scale) / Math.max(1, Math.abs(py)))
+      }
+    }
+    const view = `translate3d(${dx}px,${dy}px,0) scale3d(${z},${z},${z}) perspective(${perspective}px) rotateY(${ry}deg) rotateX(${rx}deg)`
     paint(panel, 'panel', view)
     layer.sides.style.transform = view
     const shadow = [cy - 0.13 * sy, -0.22 * sy, (sy + 0.13 * cy) * sx, cx + 0.22 * cy * sx]
@@ -148,7 +170,10 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
   function home() {
     const id = drag?.id
     drag = undefined
-    if (id !== undefined && panel?.hasPointerCapture(id)) panel.releasePointerCapture(id)
+    if (id !== undefined) {
+      layer?.element.removeAttribute('data-turning')
+      if (panel?.hasPointerCapture(id)) panel.releasePointerCapture(id)
+    }
     tx = ty = 0
     if (x || y || yaw || pitch) request()
   }
@@ -161,14 +186,17 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
   }
   function readMode() {
     const next = window.getComputedStyle(body).getPropertyValue('--dss-whale-settings-motion').trim() || 'follow'
+    layer?.element.setAttribute('data-dss-whale-depth', next)
     if (mode === next) return
     mode = next
     reset()
     draw()
   }
   const preferences = new window.MutationObserver(readMode)
-  function sync(root: HTMLElement | null) {
-    const active = movable() && !root?.matches('[data-dragging],[data-rightbar-fullscreen]')
+  function sync(current: HTMLElement | null) {
+    root = current
+    if (root?.hasAttribute('data-dragging')) hold()
+    const active = movable() && !root?.hasAttribute('data-rightbar-fullscreen')
     const dialog = settingsPanel ? body.querySelector<HTMLElement>(`:scope > ${settingsPanel}`) : null
     const fullscreen = window.innerWidth < 768 && !document.documentElement.matches('[data-windows-titlebar],[data-platform="darwin"]')
     const enabled = active && !(dialog && fullscreen)
@@ -182,7 +210,7 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     host = nextHost
     water = nextWater
     panel = nextPanel
-    layer = panel ? mountDepth(panel) : undefined
+    layer = panel ? mountDepth(panel, draw) : undefined
     if (panel) {
       preferences.observe(document.head, { childList: true, characterData: true, subtree: true })
       readMode()
@@ -206,12 +234,12 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
       const rate = 0.145 / clamp(Math.min(window.innerWidth / 942, window.innerHeight / 530), 0.5, 1)
       const bias = whaleProjection.panel + 2.6 * x,
         lean = 1.6 + 1.55 * y
-      yaw = clamp(drag.yaw + (event.clientX - drag.x) * rate, -42 + bias, 42 + bias)
-      pitch = clamp(drag.pitch - (event.clientY - drag.y) * rate, -23 - lean, 23 - lean)
+      yaw = clamp((event.clientX - drag.x) * rate, -42 + bias, 42 + bias)
+      pitch = clamp((drag.y - event.clientY) * rate, -23 - lean, 23 - lean)
       draw()
       return
     }
-    if ((!host && !panel) || event.buttons || event.pointerType === 'touch' || yaw || pitch) return
+    if ((!host && !panel) || event.buttons || event.pointerType === 'touch' || yaw || pitch || root?.hasAttribute('data-dragging')) return
     if (panel && (locked() || (event.target instanceof window.Element && event.target.closest(control)))) {
       hold()
       return
@@ -228,7 +256,8 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     if (event.pointerType === 'touch' && !target.closest('[data-shortcut-modal="settings"] > nav + div,[data-shortcut-modal="settings"] > div[id]')) return
     panel.setPointerCapture(event.pointerId)
     event.preventDefault()
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch }
+    layer?.element.setAttribute('data-turning', '')
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY }
   }
   function release(event: PointerEvent) {
     if (drag?.id === event.pointerId) home()
@@ -258,7 +287,7 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
   window.addEventListener(
     'resize',
     () => {
-      sync(document.querySelector<HTMLElement>('[data-dss-whale-frame],main[data-slot="main"]'))
+      sync(root)
       if (panel || host) draw()
     },
     { signal: events.signal }

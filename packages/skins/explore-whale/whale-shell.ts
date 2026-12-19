@@ -74,6 +74,8 @@ const depth = `
     box-shadow:inset 0 1px rgb(255 255 255 / .18),0 0 0 1px var(--dss-whale-edge-3),0 3px 5px -3px var(--dss-whale-depth-shade);
     & + [data-dss-whale-depth] {display:block}
   }
+  &:has(+ [data-dss-whale-depth="drag"]) > :is(div[id],nav + div) {cursor:grab;touch-action:none}
+  &:has(+ [data-dss-whale-depth][data-turning]) {cursor:grabbing}
   & + [data-dss-whale-depth] {
     & > span {position:absolute;inset:0;border-radius:inherit;transform-origin:50% 45%}
     & > span:first-child {background:var(--dss-whale-depth-shade);filter:blur(34px)}
