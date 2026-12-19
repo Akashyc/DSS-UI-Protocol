@@ -208,6 +208,7 @@ export const whaleDrawing: SkinDrawing = {
   colors(values) {
     const parsed = parseExploreWhaleAccent(values.accent)
     const material = whaleMaterial(parsed.ok ? parsed.options.accent : exploreWhalePalette[0].accent)
-    return `@media (forced-colors:none){${scopes.light}{${whalePaint(material, 'light')}}${scopes.dark}{${whalePaint(material, 'dark')}}}`
+    const mode = values.settingsMotion === 'drag' || values.settingsMotion === 'still' ? values.settingsMotion : 'follow'
+    return `${base}{--dss-whale-settings-motion:${mode}}@media (forced-colors:none){${scopes.light}{${whalePaint(material, 'light')}}${scopes.dark}{${whalePaint(material, 'dark')}}}`
   }
 }

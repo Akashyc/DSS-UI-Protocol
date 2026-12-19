@@ -27,7 +27,19 @@ export function createExploreWhaleSkin(input?: unknown):
     {
       actions: whaleActions,
       motion: whaleMotion,
-      settings: { accent: { type: 'color', label: '强调色', default: accent } },
+      settings: {
+        accent: { type: 'color', label: '强调色', default: accent },
+        settingsMotion: {
+          type: 'select',
+          label: '设置窗动效',
+          default: 'follow',
+          options: [
+            { value: 'follow', label: '轻微跟随' },
+            { value: 'drag', label: '允许拖转' },
+            { value: 'still', label: '仅动背景' }
+          ]
+        }
+      },
       global: {
         light: { foreground: exploreWhaleColors.label.light, background: exploreWhaleColors.base.light },
         dark: { foreground: exploreWhaleColors.label.dark, background: exploreWhaleColors.base.dark }

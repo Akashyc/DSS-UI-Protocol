@@ -13,7 +13,7 @@
  * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 import { type SurfaceRule } from '../../ui/component-surfaces.ts'
-import { whaleActions, whaleModalPlane, whaleProjection } from './material.ts'
+import { whaleActions, whaleModalPlane, whalePlaneTarget, whaleProjection } from './material.ts'
 import { whaleOverlayPanel, whaleSolidOverlaySurface } from './whale-overlay.ts'
 import { whaleInputFrame, whaleStuds } from './whale-primitives.ts'
 
@@ -57,14 +57,39 @@ const shellShape = `border:0;border-radius:4px;box-shadow:${popShadow};`
 const sideHinge = (transform: string, origin: string) => `@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference) {
   transform:${transform};transform-origin:${origin} 50%;
 }`
-const leftHinge = sideHinge(`skewY(var(--dss-whale-rake-l,${whaleProjection.sideRake}deg))`, '100%')
+const leftHinge = sideHinge(`var(--dss-whale-rail-view,) skewY(var(--dss-whale-rake-l,${whaleProjection.sideRake}deg))`, '100%')
 const rightHinge = sideHinge(
-  `scaleX(var(--dss-whale-scale-r,1)) perspective(${whaleProjection.depth}px) rotateY(calc(-1 * var(--dss-whale-tilt-r,${whaleProjection.side}deg))) skewY(calc(-1 * var(--dss-whale-rake-r,${whaleProjection.sideRake}deg)))`,
+  `var(--dss-whale-scene-view,) scaleX(var(--dss-whale-scale-r,1)) perspective(${whaleProjection.depth}px) rotateY(calc(-1 * var(--dss-whale-tilt-r,${whaleProjection.side}deg))) skewY(calc(-1 * var(--dss-whale-rake-r,${whaleProjection.sideRake}deg)))`,
   '0%'
 )
 const sidePaint = `${shellShape}background:${ticks},${nodes},${plate};`
 const noBlur = 'backdrop-filter:none;-webkit-backdrop-filter:none;'
 const rule = (part: string, css: string, when?: SurfaceRule['when']): SurfaceRule => (when ? { part, css, when } : { part, css })
+
+// 实际面板继续裁切滚动内容。等大的背面、侧边和投影独立放在它和遮罩之间。
+const depth = `
+  & + [data-dss-whale-depth] {display:none;position:absolute;z-index:0;pointer-events:none;border-radius:4px}
+  &${whalePlaneTarget}:has(+ [data-dss-whale-depth]) {
+    transform:var(--dss-whale-panel-view);transform-origin:50% 45%;
+    box-shadow:inset 0 1px rgb(255 255 255 / .18),0 0 0 1px var(--dss-whale-edge-3),0 3px 5px -3px var(--dss-whale-depth-shade);
+    & + [data-dss-whale-depth] {display:block}
+  }
+  & + [data-dss-whale-depth] {
+    & > span {position:absolute;inset:0;border-radius:inherit;transform-origin:50% 45%}
+    & > span:first-child {background:var(--dss-whale-depth-shade);filter:blur(34px)}
+    & > span:last-child {transform-style:preserve-3d;--depth:16px}
+    & > span:last-child::before {content:"";position:absolute;inset:0;border-radius:inherit;transform:translateZ(calc(-1 * var(--depth)));background:var(--dss-whale-depth-end);box-shadow:0 6px 13px -4px var(--dss-whale-depth-shade)}
+    & :is(i,b) {position:absolute;display:block;transform-origin:0 0;background:linear-gradient(var(--dss-whale-depth-side),var(--dss-whale-depth-end))}
+    & i:nth-child(-n+2) {top:3px;bottom:3px;left:0;width:var(--depth);transform:rotateY(90deg);background:linear-gradient(90deg,var(--dss-whale-depth-side),var(--dss-whale-depth-end))}
+    & i:nth-child(2) {left:100%}
+    & i:nth-child(n+3) {top:0;left:3px;right:3px;height:var(--depth);transform:rotateX(-90deg)}
+    & i:nth-child(4) {top:100%}
+    & b {height:var(--depth);width:5px;transform:rotate(var(--turn)) rotateX(-90deg)}
+    & b:nth-of-type(1) {top:3.5px;left:0;--turn:-45deg}
+    & b:nth-of-type(2) {top:0;left:calc(100% - 3.5px);--turn:45deg}
+    & b:nth-of-type(3) {top:100%;left:3.5px;--turn:-135deg}
+    & b:nth-of-type(4) {top:calc(100% - 3.5px);left:100%;--turn:135deg}
+  }`
 
 /** 鲸影外壳、列表、停靠与设置材质；几何量只读已挂载场景的实际列宽。 */
 export const whaleShellRules: readonly SurfaceRule[] = [
@@ -79,6 +104,9 @@ export const whaleShellRules: readonly SurfaceRule[] = [
     'dark'
   ),
   rule('shell.frame', 'background:var(--dss-whale-scrim) transparent;box-sizing:border-box;'),
+  rule('shell.frame', 'background-position:var(--dss-whale-far-view,50% 50%);background-size:118% 118%;', 'motion'),
+  rule('shell.background', 'transform:var(--dss-whale-water-view,none);', 'motion'),
+  rule('shell.behind', 'transform:var(--dss-whale-scene-view,none);', 'motion'),
   rule(
     'shell.frame-wide',
     'row-gap:0;column-gap:8px;padding:calc(6px + var(--dss-whale-caption,0px)) var(--dss-whale-room-r,8px) 8px var(--dss-whale-room-l,8px);'
@@ -220,6 +248,9 @@ export const whaleShellRules: readonly SurfaceRule[] = [
     'light'
   ),
   rule('settings.panel', whaleSolidOverlaySurface, 'lite'),
+  rule('settings.depth', '--dss-whale-depth-shade:#1518224d;--dss-whale-depth-side:#e4e6ed;--dss-whale-depth-end:#a6adbb;', 'light'),
+  rule('settings.depth', '--dss-whale-depth-shade:#000000a6;--dss-whale-depth-side:#42464f;--dss-whale-depth-end:#1b1c20;', 'dark'),
+  rule('settings.plane', depth, 'motion'),
   // 非桌面宿主在 767px 以下把设置铺满整个窗口，Windows 与 macOS 始终显示独立面板。
   rule(
     'settings.plane',

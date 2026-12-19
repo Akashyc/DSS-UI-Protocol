@@ -170,7 +170,7 @@ export const whaleConversationRules: readonly SurfaceRule[] = [
   {
     part: 'chat.composer',
     when: 'motion',
-    css: `@media (min-width:761px) and (pointer:fine) {transform:perspective(max(${whaleProjection.depth}px,400vw,400vh)) rotateX(${whaleProjection.chat}deg) skewY(atan2(5px,100vw));}`
+    css: `@media (min-width:761px) and (pointer:fine) {transform:var(--dss-whale-composer-view,perspective(max(${whaleProjection.depth}px,400vw,400vh)) rotateX(${whaleProjection.chat}deg) skewY(atan2(5px,100vw)));transform-origin:50% 55%;}`
   },
   { part: 'chat.composer', when: 'lite', css: 'transform:none;' },
   // Only in-tree fixed overlays need the viewport as containing block; portals and top-layer panels already have it.

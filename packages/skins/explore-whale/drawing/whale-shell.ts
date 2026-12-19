@@ -13,6 +13,7 @@
  */
 import type { DrawingTargets, SurfaceBindings } from '../../../ui/index.ts'
 import { whaleActions, whaleProjection } from '../material.ts'
+import { watchWhaleDepth } from '../motion/depth.ts'
 import { whaleMenuEdgeFrames } from '../motion/overlay.ts'
 import { watchWhaleSelection } from '../motion/selection-group.ts'
 import { whaleEnterCurve, whaleMenuAction } from '../motion/timing.ts'
@@ -101,6 +102,8 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
   const rows = [session, searchRow, nav, newSession, account]
   const states = (targets: readonly string[], suffix: string) => targets.map((target) => target + suffix).join(',')
   const settings = '[role="dialog"][data-shortcut-modal="settings"]'
+  const settingsLayer = `[role="presentation"]${host.part('SettingsRoot.overlay')}`
+  const settingsPanel = `${settingsLayer} > [aria-hidden="true"]${host.part('SettingsRoot.mask')} + ${settings}${host.part('SettingsRoot.panel')}`
   const settingsHeader = `${settings} > nav + div`
   const navChoice = `${settings} > nav > div > button`
   const themeCube = host.part('AppearanceRow.themeCube')
@@ -120,6 +123,8 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
   const whaleShellBindings: SurfaceBindings = {
     'shell.palette': ':scope',
     'shell.frame': frame,
+    'shell.background': ':scope > [data-dss-global-sonar-owner]',
+    'shell.behind': `${center}${safePlane}`,
     'shell.frame-wide': wide,
     'shell.caption-inset': `${win} ${wide}`,
     'shell.caption-band': `${win} ${frame}::before`,
@@ -193,6 +198,7 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
     'overlay.dock-float-active': '[data-sidebar-right-panel] [data-dockkit-float][data-dockkit-float-active]',
     'settings.mask': '[role="presentation"] > [aria-hidden="true"]:has(+ [role="dialog"][data-shortcut-modal="settings"])',
     'settings.panel': settings,
+    'settings.depth': settingsLayer,
     'settings.title': `${settings} > div[id]`,
     'settings.clear': `${settings} > nav,${settings} > nav + div,${settings} > nav + div + div`,
     'settings.header': settingsHeader,
@@ -215,6 +221,7 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
         host.selector(leftCol),
         host.selector(centerCol),
         host.selector(panelNav),
+        host.selector(settingsPanel),
         [pushPanel, settings, '[data-composer-card]', geometry.projectedPanels].filter(Boolean).join(','),
         geometry
       )
@@ -243,6 +250,7 @@ function mountGeometry(
   leftCol: string,
   centerCol: string,
   panelNav: string,
+  settingsPanel: string,
   regions: string,
   { dockTab, modelPane, syncSettingsSelectionMenus }: GeometryTargets
 ): Dispose {
@@ -283,6 +291,7 @@ function mountGeometry(
   const selections: ReturnType<typeof watchWhaleSelection>[] = []
 
   const movable = () => !document.hidden && !reduce.matches && !forced.matches && !body.hasAttribute('data-dss-hud-lite')
+  const depth = watchWhaleDepth(body, settingsPanel, movable)
   const anchored = typeof CSS !== 'undefined' && CSS.supports('left', 'anchor(--dss-whale-account-column right)')
   /** 宿主决定布局目标和能否过渡，点缀不延迟实际开合。 */
   function feedback() {
@@ -400,10 +409,12 @@ function mountGeometry(
   const flags = new MutationObserver((records) => {
     if (holder?.hasAttribute('data-dragging') || records.some(({ attributeName }) => attributeName === 'data-sidebar-drawer')) stopFeedback()
     else if (records.some(({ attributeName }) => attributeName === 'data-sidebar-collapsed')) feedback()
+    depth.sync(holder)
     enqueue()
   })
   function updatePolicy() {
     if (!movable()) stopFeedback()
+    depth.sync(holder ?? centerNode)
   }
   const policy = new MutationObserver(updatePolicy)
   policy.observe(body, { attributes: true, attributeFilter: ['data-dss-hud-lite'] })
@@ -436,6 +447,7 @@ function mountGeometry(
     const r = next?.querySelector<HTMLElement>(`:scope > ${rightCol}`) ?? null
     const sample = next ? null : body.querySelector<HTMLElement>('main[data-slot="main"]')
     const middle = sample ?? (centerCol ? (next?.querySelector<HTMLElement>(`:scope > ${centerCol}`) ?? null) : null)
+    depth.sync(next ?? sample)
     if (!viewportLayers || next !== holder || l !== leftNode || r !== rightNode || middle !== centerNode) {
       clear()
       flags.disconnect()
@@ -502,6 +514,7 @@ function mountGeometry(
   return () => {
     syncSettingsSelectionMenus(body, true)
 
+    depth.dispose()
     policy.disconnect()
 
     document.removeEventListener('visibilitychange', updatePolicy)
