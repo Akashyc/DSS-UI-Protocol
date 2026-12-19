@@ -54,10 +54,14 @@ const settingsChoice = `
   }`
 const layout = `${whaleActions.layout.durationMs}ms cubic-bezier(${whaleActions.layout.ease.join(',')})`
 const shellShape = `border:0;border-radius:4px;box-shadow:${popShadow};`
-const sideHinge = (transform: string, origin: string) => `@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference) {
+const sideMedia = '@media (min-width:761px) and (forced-colors:none) and (prefers-reduced-motion:no-preference)'
+const sideHinge = (transform: string, origin: string) => `${sideMedia} {
   transform:${transform};transform-origin:${origin} 50%;
 }`
-const leftHinge = sideHinge(`var(--dss-whale-rail-view,) skewY(var(--dss-whale-rake-l,${whaleProjection.sideRake}deg))`, '100%')
+const leftHinge = sideHinge(
+  `var(--dss-whale-scene-view,translate3d(var(--dss-whale-rail-x-view,0px),var(--dss-whale-rail-y-view,0px),0)) skewY(var(--dss-whale-rake-l,${whaleProjection.sideRake}deg))`,
+  '100%'
+)
 const rightHinge = sideHinge(
   `var(--dss-whale-scene-view,) scaleX(var(--dss-whale-scale-r,1)) perspective(${whaleProjection.depth}px) rotateY(calc(-1 * var(--dss-whale-tilt-r,${whaleProjection.side}deg))) skewY(calc(-1 * var(--dss-whale-rake-r,${whaleProjection.sideRake}deg)))`,
   '0%'
@@ -125,6 +129,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.drawer-mask', 'transition:none;'),
   rule('shell.drawer-mask', `transition:opacity ${layout};`, 'motion'),
   rule('shell.left-handle', 'grid-column:1 / 2;left:100% !important;'),
+  rule('shell.left-handle-plane', `${sideMedia} {translate:var(--dss-whale-rail-x-view,none);}`),
   // DSH 按整窗宽度实时写入右柄的 left。以外框为原点，只扣掉鲸影给右栏斜面预留的空间。
   rule('shell.right-handle', 'grid-column:auto;translate:calc(-1 * var(--dss-whale-room-r,8px));'),
   rule('shell.sidebar-paint', 'background-color:var(--dss-whale-overlay-solid);'),

@@ -67,7 +67,7 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
   let panel: HTMLElement | null = null
   let layer: ReturnType<typeof mountDepth> | undefined
   let mode = 'follow'
-  let drag: { id: number; x: number; y: number } | undefined
+  let drag: { id: number; x: number; y: number; yaw: number; pitch: number } | undefined
   let x = 0,
     y = 0,
     tx = 0,
@@ -101,7 +101,8 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
       if (window.innerWidth < 761 || !host) return
       const dx = -x * (window.innerWidth < 920 ? 3.1 : 4.5),
         dy = -y * (window.innerHeight < 630 ? 2 : 3)
-      paint(host, 'rail', `translate3d(${dx}px,${dy}px,0)`)
+      paint(host, 'rail-x', `${dx}px`)
+      paint(host, 'rail-y', `${dy}px`)
       if (!document.activeElement?.closest('[data-composer-card]')) {
         paint(host, 'composer', `perspective(1600px) translate3d(${dx * 1.95}px,${dy * 1.6}px,0) rotateY(${1.05 + x * 1.07}deg) rotateX(${2.8 - y * 1.1}deg)`)
       }
@@ -119,7 +120,6 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     background(lookX * 0.078 * window.innerWidth, lookY * 0.08 * window.innerHeight)
     const scene = `perspective(1800px) translate3d(${lookX * 2.1}vw,${lookY * 1.9}vh,0) rotateY(${ry * 0.07}deg) rotateX(${rx * 0.07}deg)`
     paint(host, 'scene', scene)
-    paint(host, 'rail', scene)
     const dx = dynamic ? sy * 11 - 4 * x : 0
     const dy = dynamic ? -sx * 13 - 4 * y - 44 * sx * Math.abs(sy) : 0
     const perspective = Math.max(1200, 2 * window.innerHeight)
@@ -229,10 +229,13 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
         body.querySelector(':scope > [role="menu"]:not([hidden]),:scope > [data-dss-whale-settings-selection]'))
     )
   }
+  function operating() {
+    return panel && (panel.matches(':active') || panel.querySelector(`:is(${control}):hover`) || locked())
+  }
   // 关菜单、松开控件或移走焦点时，只有不再操作窗内控件才能接续未完的回位。
   function resumeReturn() {
     if (!panel || drag || frame || (!yaw && !pitch) || root?.hasAttribute('data-dragging')) return
-    if (!panel.matches(':active') && !panel.querySelector(`:is(${control}):hover`) && !locked()) home()
+    if (!operating()) home()
   }
   function move(event: PointerEvent) {
     if (drag) {
@@ -240,8 +243,8 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
       const rate = 0.145 / clamp(Math.min(window.innerWidth / 942, window.innerHeight / 530), 0.5, 1)
       const bias = whaleProjection.panel + 2.6 * x,
         lean = 1.6 + 1.55 * y
-      yaw = clamp((event.clientX - drag.x) * rate, -42 + bias, 42 + bias)
-      pitch = clamp((drag.y - event.clientY) * rate, -23 - lean, 23 - lean)
+      yaw = clamp(drag.yaw + (event.clientX - drag.x) * rate, -42 + bias, 42 + bias)
+      pitch = clamp(drag.pitch + (drag.y - event.clientY) * rate, -23 - lean, 23 - lean)
       draw()
       return
     }
@@ -258,14 +261,14 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
   function down(event: PointerEvent) {
     if (!event.isPrimary || event.button || drag) return
     hold()
-    if (yaw || pitch) return
     const target = event.target
     if (!panel || mode !== 'drag' || locked() || !(target instanceof window.HTMLElement) || !panel.contains(target) || !isBlank(target, event)) return
     if (event.pointerType === 'touch' && !target.closest('[data-shortcut-modal="settings"] > nav + div,[data-shortcut-modal="settings"] > div[id]')) return
     panel.setPointerCapture(event.pointerId)
     event.preventDefault()
     layer?.element.setAttribute('data-turning', '')
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    // 回位中再次按下，以当前姿态为这次手势的起点。
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch }
   }
   function release(event: PointerEvent) {
     if (drag?.id === event.pointerId) home()
@@ -293,7 +296,7 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     },
     options
   )
-  window.addEventListener('blur', home, { signal: events.signal })
+  window.addEventListener('blur', () => (!drag && operating() ? hold() : home()), { signal: events.signal })
   window.addEventListener(
     'resize',
     () => {

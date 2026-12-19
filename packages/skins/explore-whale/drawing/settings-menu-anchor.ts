@@ -23,6 +23,15 @@ function projectSelectionAnchor(panel: HTMLElement, button: HTMLElement, name: s
   const sizes = new ResizeObserver(place)
   sizes.observe(button)
   sizes.observe(dialog)
+  // 只在菜单打开时观察窗面变换和使透视暂停的子浮层。二者都不一定改变布局尺寸。
+  const projection = new MutationObserver((records) => {
+    if (records.some(({ target, attributeName }) => target === dialog || attributeName !== 'style')) place()
+  })
+  projection.observe(dialog, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ['style', 'data-fullscreen', 'aria-modal', 'data-side', 'data-portal', 'popover', 'hidden', 'data-dss-whale-viewport-fixed']
+  })
   // 视口锚不受设置滚动区裁切，需让它跟随原按钮的可见性，保留宿主自动隐藏菜单的行为。
   const visibility = new IntersectionObserver(([entry]) => {
     anchor.style.visibility = entry?.isIntersecting ? '' : 'hidden'
@@ -32,8 +41,10 @@ function projectSelectionAnchor(panel: HTMLElement, button: HTMLElement, name: s
   window.addEventListener('resize', place)
   return {
     button,
+    place,
     dispose() {
       sizes.disconnect()
+      projection.disconnect()
       visibility.disconnect()
       dialog.removeEventListener('scroll', place, true)
       window.removeEventListener('resize', place)
@@ -134,7 +145,10 @@ export function createWhaleSettings(host: DrawingTargets) {
             )
           : undefined
       const previous = anchors.get(panel)
-      if (previous?.button === button) continue
+      if (previous?.button === button) {
+        previous?.place()
+        continue
+      }
       previous?.dispose()
       panel.toggleAttribute(menuFlag, Boolean(button))
       if (button) anchors.set(panel, projectSelectionAnchor(panel, button, name))

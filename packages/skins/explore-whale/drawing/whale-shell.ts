@@ -142,6 +142,8 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
     ].join(','),
     'shell.track-timing': `${wide}[data-animating]:not([data-dragging])`,
     'shell.left-handle': `${openLeft} > [data-side="sidebar"]`,
+    // 普通窗口跟随左栏本身，Windows 标题栏下跟随同一网格中的独立背板。
+    'shell.left-handle-plane': `${openLeft} > ${leftCol}${safePlane} ~ [data-side="sidebar"],${win} ${openLeft} > [data-side="sidebar"]`,
     'shell.right-handle': `${openRight} > [data-side="rightbar"]`,
     'shell.left': `${leftFace}:not(html[data-windows-titlebar] *)`,
     'shell.left-plane': `${wide} > ${leftCol}:not(html[data-windows-titlebar] *)${safePlane}`,
@@ -416,6 +418,8 @@ function mountGeometry(
   function updatePolicy() {
     if (!movable()) stopFeedback()
     depth.sync(holder ?? centerNode)
+    // 轻量模式下没有动态层，系统偏好仍可能单独改变 CSS 透视。
+    syncSettingsSelectionMenus(body)
   }
   const policy = new MutationObserver(updatePolicy)
   policy.observe(body, { attributes: true, attributeFilter: ['data-dss-hud-lite'] })
