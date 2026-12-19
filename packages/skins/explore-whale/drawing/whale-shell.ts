@@ -26,6 +26,7 @@ import { modelPortal } from './whale-primitives.ts'
 // 宿主重挂时识别一次外框。样式只读标记，避免每条布局规则都向下查找两列。
 const frameStructure = 'div:has(> [data-shell-overlay]):has(> [data-rightbar-col])'
 const frameAttribute = 'data-dss-whale-frame'
+const settingsPortal = 'div[data-document-portal][data-plugin="@deepseek-ai/dsh-client-ui-settings-general"]'
 const frame = `div[${frameAttribute}]`
 const wide = `${frame}:not([data-sidebar-drawer]):not([data-rightbar-fullscreen])`
 const openLeft = `${wide}:not([data-sidebar-collapsed])`
@@ -103,7 +104,7 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
   const states = (targets: readonly string[], suffix: string) => targets.map((target) => target + suffix).join(',')
   const settings = '[role="dialog"][data-shortcut-modal="settings"]'
   const settingsLayer = `[role="presentation"]${host.part('SettingsRoot.overlay')}`
-  const settingsPanel = `${settingsLayer} > [aria-hidden="true"]${host.part('SettingsRoot.mask')} + ${settings}${host.part('SettingsRoot.panel')}`
+  const settingsPanel = `:is(:scope,:scope > ${settingsPortal}) > ${settingsLayer} > [aria-hidden="true"]${host.part('SettingsRoot.mask')} + ${settings}${host.part('SettingsRoot.panel')}`
   const settingsHeader = `${settings} > nav + div`
   const navChoice = `${settings} > nav > div > button`
   const themeCube = host.part('AppearanceRow.themeCube')
@@ -404,7 +405,7 @@ function mountGeometry(
     }
     priorGeometry.clear()
   }
-  // 挂载后只观察 frame、祖先和模型菜单专属容器的直接子节点，不监听聊天消息子树。
+  // 挂载后只观察 frame、祖先和设置窗、模型菜单专属容器的直接子节点，不监听聊天消息子树。
   const mounts = new MutationObserver(bind)
   const flags = new MutationObserver((records) => {
     if (holder?.hasAttribute('data-dragging') || records.some(({ attributeName }) => attributeName === 'data-sidebar-drawer')) stopFeedback()
@@ -508,6 +509,9 @@ function mountGeometry(
     else {
       for (let el: HTMLElement | null = next; el; el = el.parentElement) mounts.observe(el, { childList: true })
       for (const portal of modelPortals) mounts.observe(portal, { childList: true })
+      if (settingsPanel) {
+        for (const portal of body.querySelectorAll(`:scope > ${settingsPortal}`)) mounts.observe(portal, { childList: true })
+      }
     }
   }
   bind()

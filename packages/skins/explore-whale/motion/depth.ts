@@ -148,6 +148,7 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
   }
   function tick(now: number) {
     frame = 0
+    if ((yaw || pitch) && locked()) return hold()
     const gain = 1 - Math.exp(-Math.min(50, last ? now - last : 16) / (panel ? 82 : 80))
     last = now
     x += (tx - x) * gain
@@ -197,13 +198,13 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     root = current
     if (root?.hasAttribute('data-dragging')) hold()
     const active = movable() && !root?.hasAttribute('data-rightbar-fullscreen')
-    const dialog = settingsPanel ? body.querySelector<HTMLElement>(`:scope > ${settingsPanel}`) : null
+    const dialog = settingsPanel ? body.querySelector<HTMLElement>(settingsPanel) : null
     const fullscreen = window.innerWidth < 768 && !document.documentElement.matches('[data-windows-titlebar],[data-platform="darwin"]')
     const enabled = active && !(dialog && fullscreen)
     const nextPanel = enabled ? dialog : null
     const nextHost = enabled ? root : null
     const nextWater = enabled && (dialog || root) ? body.querySelector<HTMLElement>(':scope > [data-dss-global-sonar-owner]') : null
-    if (host === nextHost && panel === nextPanel && water === nextWater) return
+    if (host === nextHost && panel === nextPanel && water === nextWater) return resumeReturn()
     reset()
     preferences.disconnect()
     layer?.dispose()
@@ -223,10 +224,15 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     return (
       panel &&
       (!panel.matches(whalePlaneTarget) ||
-        (panel.contains(active) && active?.matches(editor)) ||
+        (panel.contains(active) && active?.matches(`${editor},:is(${control}):focus-visible`)) ||
         panel.querySelector(opened) ||
         body.querySelector(':scope > [role="menu"]:not([hidden]),:scope > [data-dss-whale-settings-selection]'))
     )
+  }
+  // 关菜单、松开控件或移走焦点时，只有不再操作窗内控件才能接续未完的回位。
+  function resumeReturn() {
+    if (!panel || drag || frame || (!yaw && !pitch) || root?.hasAttribute('data-dragging')) return
+    if (!panel.matches(':active') && !panel.querySelector(`:is(${control}):hover`) && !locked()) home()
   }
   function move(event: PointerEvent) {
     if (drag) {
@@ -239,18 +245,20 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
       draw()
       return
     }
-    if ((!host && !panel) || event.buttons || event.pointerType === 'touch' || yaw || pitch || root?.hasAttribute('data-dragging')) return
+    if ((!host && !panel) || event.buttons || event.pointerType === 'touch' || root?.hasAttribute('data-dragging')) return
     if (panel && (locked() || (event.target instanceof window.Element && event.target.closest(control)))) {
       hold()
       return
     }
+    if (yaw || pitch) return home()
     tx = clamp((2 * event.clientX) / window.innerWidth - 1)
     ty = clamp((2 * event.clientY) / window.innerHeight - 1)
     request()
   }
   function down(event: PointerEvent) {
-    if (!event.isPrimary || event.button || drag || yaw || pitch) return
+    if (!event.isPrimary || event.button || drag) return
     hold()
+    if (yaw || pitch) return
     const target = event.target
     if (!panel || mode !== 'drag' || locked() || !(target instanceof window.HTMLElement) || !panel.contains(target) || !isBlank(target, event)) return
     if (event.pointerType === 'touch' && !target.closest('[data-shortcut-modal="settings"] > nav + div,[data-shortcut-modal="settings"] > div[id]')) return
@@ -261,6 +269,7 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
   }
   function release(event: PointerEvent) {
     if (drag?.id === event.pointerId) home()
+    else resumeReturn()
   }
   const events = new window.AbortController()
   const options = { capture: true, signal: events.signal }
@@ -272,10 +281,11 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
   document.addEventListener(
     'focusin',
     () => {
-      if (panel && !drag && !yaw && !pitch) hold()
+      if (panel && !drag) hold()
     },
     options
   )
+  document.addEventListener('focusout', resumeReturn, options)
   document.addEventListener(
     'pointerleave',
     (event) => {
