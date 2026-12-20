@@ -31,7 +31,7 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
   { part: 'size.touch', css: `@media (pointer:coarse) {${touchTarget}}` },
   {
     part: 'size.control',
-    css: `box-sizing:border-box;block-size:var(--dss-whale-context-height);min-block-size:var(--dss-whale-context-height);
+    css: `box-sizing:border-box;block-size:var(--dss-whale-context-height,32px);min-block-size:var(--dss-whale-context-height,32px);
     @media (pointer:coarse) {${touchTarget}}`
   },
   {

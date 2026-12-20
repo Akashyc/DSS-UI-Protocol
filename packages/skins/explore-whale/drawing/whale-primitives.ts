@@ -293,6 +293,12 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
   const toolbarPart = baseButton + host.part('Button.toolbar')
   const secondary = `${mainButton}:is(${ghostPart},${outlinePart},${toolbarPart})`
   const outline = `${mainButton}${outlinePart}`
+  // Menu 用描边 Button 显示当前值。只认带下拉箭头的选值入口，保留普通操作和分拆按钮。
+  const menuRoot = `span${host.part('Menu.root')}`
+  const valuePart = `${outlinePart}[aria-haspopup="menu"][aria-expanded]`
+  const chevron = 'svg[data-icon="dsw-icon-chevron-down-outline-regular"]:last-child'
+  const menuSelect = `${menuRoot} > ${buttonScope}${valuePart}:has(> ${chevron})`
+  const valueButton = selector(menuSelect)
   const iconOwner = selector(baseButton)
   const icon = selector(`svg,${host.part('Button.icon')}`)
   const splitTarget = selector(splitEnd)
@@ -305,7 +311,7 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
     .join(',')
   /** 过滤证据不完整的组合操作，独立按钮沿用自己的范围。 */
   function skipButton(button: Element) {
-    return Boolean(invalidGroups && button.closest(invalidGroups)) || isHostIconButton(button)
+    return Boolean(invalidGroups && button.closest(invalidGroups)) || Boolean(valueButton && button.matches(valueButton)) || isHostIconButton(button)
   }
 
   /** :only-child 忽略裸文字。只在唯一子元素是图标时检查其同级文字，不读取布局或把 SVG 的 title 当文案。 */
@@ -427,9 +433,11 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
   [role="dialog"][data-menu-material] input[role="combobox"]${host.part('Inspector.typeFilterInput')}
 )${hostStep}`
   const whaleHostFields: SurfaceBindings = {
+    'size.control': `${menuSelect}, :has(> ${menuRoot} > button${valuePart} > ${chevron}) > ${wrappedInput}${ordinary}${outsidePlugin}`,
+    'field.select': menuSelect,
     'search.field': searchFields,
     'field.text': textFields,
-    'field.disabled': `${textFields}:is(:disabled,:has(> input:disabled))`,
+    'field.disabled': `${textFields}:is(:disabled,:has(> input:disabled)), ${menuSelect}:disabled`,
     'field.invalid': `${textFields}:is([aria-invalid="true"],:has(> input[aria-invalid="true"]))`
   }
   const toggleRow = `${settingsBody} ${host.part('SubagentModelSelectionFields.toggleRow')}:has(> button[role="switch"])${outsideLocal}`

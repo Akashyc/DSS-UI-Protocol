@@ -23,7 +23,7 @@
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
 import { exploreWhaleColors as colors, whaleModalFrame, whalePlaneRim } from './material.ts'
 import { whaleOverlayPanel, whaleOverlaySurface, whaleSolidOverlaySurface } from './whale-overlay.ts'
-import { whaleStuds, whaleTextField } from './whale-primitives.ts'
+import { whaleInputFocus, whaleInputFrame, whaleStuds, whaleTextField } from './whale-primitives.ts'
 
 const fieldChrome = 'border: 1px solid var(--dss-whale-edge-3); border-radius: 2px; color: var(--dss-whale-label);'
 const studdedControl = `--dss-whale-control-decoration: ${whaleStuds}; background: var(--dss-whale-control-decoration);`
@@ -167,7 +167,21 @@ export const whaleControlRules = [
   { part: 'field.text', css: whaleTextField },
   { part: 'field.copy', css: 'background: transparent; font-variant-numeric: normal;' },
   { part: 'field.copy.placeholder', css: 'color: var(--dss-whale-muted); opacity: 1;' },
-  { part: 'field.select', css: 'background-color: var(--dss-whale-input-major);' },
+  {
+    part: 'field.select',
+    css: `
+    &:where(:not(button,select)) {background-color:var(--dss-whale-input-major);}
+    &:where(select) {background-color:var(--dss-whale-layer-3);}
+    &:where(button) {
+      ${whaleInputFrame}
+      display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;
+      color:var(--dss-whale-host-ink,CanvasText);font:inherit;font-size:14px;font-weight:400;line-height:22px;text-align:start;
+      & > svg:last-child {flex:none;color:var(--dss-whale-muted);}
+    }
+    &:enabled:hover {border-color:var(--dss-whale-edge-4);}
+    &:enabled:is(:focus-visible,[aria-expanded="true"]) {border-color:var(--dss-whale-focus-ink);${whaleInputFocus}}
+  `
+  },
   {
     part: 'field.select.native-chevron',
     css: `
