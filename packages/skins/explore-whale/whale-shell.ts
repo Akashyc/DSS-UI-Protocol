@@ -166,7 +166,8 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('shell.rail-icon', 'display:none;grid-area:1/1;'),
   rule('shell.rail-icon-show', 'display:block;'),
   rule('shell.rail-mark-hide', 'display:none;'),
-  rule('shell.center', `position:relative;${shellShape}background:var(--dss-whale-main-sheet);${noBlur}`),
+  // 左栏拖动时阻断斜率向长对话继承，避免每帧重算整棵消息树。
+  rule('shell.center', `--dss-whale-rake-l:initial;position:relative;${shellShape}background:var(--dss-whale-main-sheet);${noBlur}`),
   rule('shell.corner-marks', `content:"";position:absolute;inset:0;z-index:8;pointer-events:none;background:${ticks},${nodes};`),
   rule('shell.right', sidePaint),
   rule('shell.right-track', 'background:transparent;'),

@@ -328,8 +328,16 @@ function mountGeometry(
     rightNode: HTMLElement | null = null
   let measuredPanel: HTMLElement | undefined
   let measuredLeftWidth = -1
-  const vars = ['--dss-whale-tilt-r', '--dss-whale-scale-r', '--dss-whale-rake-l', '--dss-whale-rake-r'] as const
-  const priorGeometry = new Map<string, { value: string; priority: string }>()
+  const priorGeometry = new Map<string, Dispose>()
+  function setGeometry({ style }: HTMLElement, key: string, value: string) {
+    const previous = style.getPropertyValue(key)
+    if (previous === value) return
+    if (!priorGeometry.has(key)) {
+      const priority = style.getPropertyPriority(key)
+      priorGeometry.set(key, () => style.setProperty(key, previous, priority))
+    }
+    style.setProperty(key, value)
+  }
   function measure() {
     if (!holder || !leftNode || !rightNode) return
     const fixed = holder.matches('[data-sidebar-drawer],[data-rightbar-fullscreen]')
@@ -350,16 +358,11 @@ function mountGeometry(
     // signedOutMenu 随包 max-width 280px，放不下完整菜单时继续使用宿主的碰撞避让。
     const accountRoom = anchored && !fixed && !holder.hasAttribute('data-sidebar-collapsed') && holder.clientWidth - leftNode.offsetLeft - l >= 300
     body.toggleAttribute('data-dss-whale-account-room', accountRoom)
-    const style = holder.style
-    const values = [rp.angle, rp.scaleX, leftRake, rp.rake]
-    vars.forEach((key, i) => {
-      const next = values[i]!
-      const prev = style.getPropertyValue(key)
-      if (prev !== next) {
-        if (!priorGeometry.has(key)) priorGeometry.set(key, { value: prev, priority: style.getPropertyPriority(key) })
-        style.setProperty(key, next)
-      }
-    })
+    // 右栏参数只在停靠列内继承。左栏背板在 Windows 标题栏模式下是外框的伪元素。
+    setGeometry(rightNode, '--dss-whale-tilt-r', rp.angle)
+    setGeometry(rightNode, '--dss-whale-scale-r', rp.scaleX)
+    setGeometry(rightNode, '--dss-whale-rake-r', rp.rake)
+    setGeometry(holder, '--dss-whale-rake-l', leftRake)
   }
   const settling = () => Boolean(holder?.hasAttribute('data-animating') || holder?.hasAttribute('data-dragging'))
   let raf = 0
@@ -401,10 +404,7 @@ function mountGeometry(
     cancelAnimationFrame(raf)
     raf = 0
     body.removeAttribute('data-dss-whale-account-room')
-    for (const [key, prior] of priorGeometry) {
-      if (prior.value) holder?.style.setProperty(key, prior.value, prior.priority)
-      else holder?.style.removeProperty(key)
-    }
+    for (const restore of priorGeometry.values()) restore()
     priorGeometry.clear()
   }
   // 挂载后只观察 frame、祖先和设置窗、模型菜单专属容器的直接子节点，不监听聊天消息子树。
