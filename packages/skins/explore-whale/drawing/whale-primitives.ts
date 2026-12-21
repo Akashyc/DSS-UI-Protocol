@@ -61,6 +61,9 @@ const privateTokens: Readonly<Record<string, string>> = {
 
 /** 只给宿主适配层：DSH 私有词元、公开颜色的只读别名、本地投影重绑；与皮肤层随同一 style 撤下。 */
 export const whalePrimitiveProjection: readonly SurfaceRule[] = [
+  { part: 'modal.layout', css: 'display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);max-block-size:calc(100dvh - 32px);overflow:hidden;' },
+  { part: 'modal.content', css: 'display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);min-block-size:0;overflow:hidden;' },
+  { part: 'modal.scroll', css: 'min-block-size:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;& > * {flex-shrink:0;}' },
   {
     part: 'host.material.tokens',
     css: `${Object.entries(privateTokens)

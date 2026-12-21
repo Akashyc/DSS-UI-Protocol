@@ -89,6 +89,10 @@ export function createWhaleOverlays(host: DrawingTargets) {
   const dialog = `div${host.part('Modal.dialog')}[role="dialog"][aria-modal="true"]:not([data-shortcut-modal="settings"])`
   const modal = `${mask} + ${dialog}${scope}`
   const ordinaryDialog = modal
+  // 仅限定宿主保留了标题、正文和独立底栏的普通弹窗。
+  const content = host.part('Modal.content')
+  const body = host.part('Modal.body')
+  const headed = `${modal}:has(> ${content}:first-child + ${host.part('Modal.footer')}:last-child):has(> ${content} > ${host.part('Modal.header')}:first-child + ${body}:last-child):has(> ${content} > ${host.part('Modal.header')} > h2)`
 
   const backing = host.part('MenuSurface.backing')
   // 任务页签与编辑器的外框和状态使用不同部位。编辑器托管条件缺失时整条禁用规则退出。
@@ -135,7 +139,10 @@ export function createWhaleOverlays(host: DrawingTargets) {
     'menu.group.heading': heading,
     'menu.group.stuck': `${heading}[data-stuck]`,
     'overlay.modal': modal,
-    'modal.frame': ordinaryDialog
+    'modal.frame': ordinaryDialog,
+    'modal.layout': headed,
+    'modal.content': `${headed} > ${content}`,
+    'modal.scroll': `${headed} > ${content} > ${body}`
   }
 
   return {
