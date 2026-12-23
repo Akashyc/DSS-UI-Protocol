@@ -134,7 +134,7 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
   const mark = `span:is(${host.part('StateDot.step')},${host.part('StateDot.dot')})${statusScope}`
   const connection = `${host.part('ConnectionIndicator.indicator')}${statusScope}`
   const tag = `span${host.part('Tag.tag')}[data-tone]${statusScope}`
-  const pill = `:is(button,span)${host.part('Pill.pill')}${statusScope}`
+  const pill = `:is(button,span)${host.part('Pill.pill')}:not([role="tab"])${statusScope}`
   const activePill = host.part('Pill.active')
   const preparation = `section[data-speech-provider]${host.part('VoiceInput.preparation')}`
   // 反馈与任务示例用原生 progress，宿主只接管语音准备卡里的确定进度。

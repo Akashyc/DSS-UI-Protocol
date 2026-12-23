@@ -1,4 +1,5 @@
 import { renderSurfaceRules, type SurfaceBindings, type SurfaceRule, type SurfaceScopes } from '../../ui/component-surfaces.ts'
+import { whaleFloatPlane } from './material.ts'
 import { renderWhaleSelectionStyles, whaleMotionRules } from './motion/surfaces.ts'
 import { renderSelectionPickerCss } from './selection-menu.ts'
 import { whaleControlRules } from './whale-controls.ts'
@@ -74,7 +75,7 @@ export const whaleSurfaceRules: readonly SurfaceRule[] = [
     css: `--dsw-alias-toast-bg:var(--dss-whale-toast);--dsw-alias-toast-label:var(--dss-whale-toast-text);
     --dsw-alias-state-success-primary:var(--dss-whale-mark-success);`
   },
-  { part: 'toast.surface', css: 'border-radius:var(--dss-whale-radius-panel);box-shadow:var(--dss-whale-elevation-soft);' },
+  { part: 'toast.surface', css: `${whaleFloatPlane}border-radius:var(--dss-whale-radius-panel);box-shadow:var(--dss-whale-elevation-soft);` },
   { part: 'toast.action', css: 'color:var(--dss-whale-accent-text);border-radius:var(--dss-whale-radius-xs);' },
   { part: 'toast.action.hot', css: 'text-decoration:underline;opacity:1;' },
   { part: 'tooltip.tokens', css: '--dsw-alias-tooltip-bg:var(--dss-whale-tooltip); --dsw-alias-tooltip-key-bg:var(--dss-whale-tooltip-key);' },

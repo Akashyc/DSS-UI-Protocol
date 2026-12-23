@@ -13,7 +13,7 @@
  * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 import { type SurfaceRule } from '../../ui/component-surfaces.ts'
-import { whaleActions, whaleModalPlane, whalePlaneTarget, whaleProjection } from './material.ts'
+import { whaleActions, whaleDialogView, whaleModalPlane, whalePlaneTarget, whaleProjection } from './material.ts'
 import { whaleOverlayPanel, whaleSolidOverlaySurface } from './whale-overlay.ts'
 import { whaleInputFrame, whaleStuds } from './whale-primitives.ts'
 
@@ -74,12 +74,9 @@ const rule = (part: string, css: string, when?: SurfaceRule['when']): SurfaceRul
 const depth = `
   & + [data-dss-whale-depth] {display:none;position:absolute;z-index:0;pointer-events:none;border-radius:4px}
   &${whalePlaneTarget}:has(+ [data-dss-whale-depth]) {
-    transform:var(--dss-whale-panel-view);transform-origin:50% 45%;
     box-shadow:inset 0 1px rgb(255 255 255 / .18),0 0 0 1px var(--dss-whale-edge-3),0 3px 5px -3px var(--dss-whale-depth-shade);
     & + [data-dss-whale-depth] {display:block}
   }
-  &:has(+ [data-dss-whale-depth="drag"]) > :is(div[id],nav + div) {cursor:grab;touch-action:none}
-  &:has(+ [data-dss-whale-depth][data-turning]) {cursor:grabbing}
   & + [data-dss-whale-depth] {
     & > span {position:absolute;inset:0;border-radius:inherit;transform-origin:50% 45%}
     & > span:first-child {background:var(--dss-whale-depth-shade);filter:blur(34px)}
@@ -258,7 +255,23 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule('settings.panel', whaleSolidOverlaySurface, 'lite'),
   rule('settings.depth', '--dss-whale-depth-shade:#1518224d;--dss-whale-depth-side:#e4e6ed;--dss-whale-depth-end:#a6adbb;', 'light'),
   rule('settings.depth', '--dss-whale-depth-shade:#000000a6;--dss-whale-depth-side:#42464f;--dss-whale-depth-end:#1b1c20;', 'dark'),
-  rule('settings.plane', depth, 'motion'),
+  rule(
+    'settings.plane',
+    `${depth}
+    &${whalePlaneTarget}:has(+ [data-dss-whale-depth]) {transform:var(--dss-whale-panel-view);transform-origin:50% 45%}
+    &:has(+ [data-dss-whale-depth="drag"]) > :is(div[id],nav + div) {cursor:grab;touch-action:none}
+    &:has(+ [data-dss-whale-depth][data-turning]) {cursor:grabbing}`,
+    'motion'
+  ),
+  // 斜投影只偏移背面，避免近正视角下正面完全遮住窄边。
+  rule(
+    'modal.depth',
+    `${depth}
+    &[data-shortcut-modal="shortcuts"] + [data-dss-whale-depth] {translate:0 30px}
+    & + [data-dss-whale-depth] > span:first-child {transform:translate(14px,24px) ${whaleDialogView};filter:blur(21px)}
+    & + [data-dss-whale-depth] > span:last-child {transform:${whaleDialogView} matrix3d(1,0,0,0,0,1,0,0,-.4,-.28,1,0,0,0,0,1)}`,
+    'motion'
+  ),
   // 非桌面宿主在 767px 以下把设置铺满整个窗口，Windows 与 macOS 始终显示独立面板。
   rule(
     'settings.plane',

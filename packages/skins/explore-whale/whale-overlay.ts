@@ -1,6 +1,6 @@
 import type { SurfaceRule } from '../../ui/component-surfaces.ts'
 import { whaleViewportFixed } from './drawing/viewport-layers.ts'
-import { exploreWhaleColors, whaleDialogPlane, whaleFloatPlane, whaleProjection } from './material.ts'
+import { exploreWhaleColors, whaleDialogPlane, whaleProjection } from './material.ts'
 
 // 高光与底漆分开，关闭磨砂时仍保留顶面的亮度变化。
 export const whaleOverlaySurface = 'background:var(--dss-whale-overlay-bg);backdrop-filter:var(--dss-whale-overlay-filter);'
@@ -46,7 +46,7 @@ export const whaleOverlayRules: readonly SurfaceRule[] = [
   { part: 'material.palette', when: 'lite', css: solid },
   { part: 'overlay.solid', css: solid },
   { part: 'overlay.dialog-plane', css: whaleDialogPlane() },
-  { part: 'overlay.plane', css: `${whaleFloatPlane} &[role="tooltip"][popover="manual"] {inset:auto;margin:0;border:0;}` },
+  { part: 'overlay.plane', css: '&[role="tooltip"][popover="manual"] {inset:auto;margin:0;border:0;}' },
   { part: 'overlay.surface', css: whaleOverlaySurface },
   { part: 'overlay.menu-backing', css: whaleOverlaySurface },
   { part: 'overlay.modal', css: whaleOverlayPanel }

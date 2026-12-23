@@ -45,6 +45,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(14px, 1.5vw, 28px);
   max-width: none;
+  margin: 0;
 }
 .comparison > section {
   display: grid;
@@ -69,6 +70,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 让并排的桌面样例在宿主的桌面断点内排版。 */
+.comparison.desktop > section {
+  container-type: inline-size;
+}
+.comparison.desktop iframe {
+  zoom: clamp(0.58, tan(atan2(100cqw, 848px)), 1);
+}
 .comparison iframe {
   width: 100%;
   height: 100%;
@@ -78,10 +86,11 @@
 }
 .catalog.sample-page {
   max-width: none;
-  padding: 0 clamp(15px, 4vw, 34px) 40px;
+  padding: clamp(16px, 3vw, 24px) clamp(15px, 4vw, 34px) 40px;
 }
-.sample-page > .sample:first-child {
+.catalog.sample-page > .sample:first-child {
   border-top: none;
+  padding-top: 0;
 }
 @media (min-width: 460px) {
   .sample-page > .sample:not(.wide) {
@@ -124,7 +133,7 @@ html[data-preview-pane] body[data-tone] {
   --dsw-alias-bg-layer-2: var(--tint);
   --dsw-menu-surface-fill: var(--tint);
 }
-@media (max-width: 1120px) {
+@media (max-width: 1260px) {
   .compare-catalog .catalog-panel {
     display: flex;
     flex-direction: column;
@@ -152,6 +161,15 @@ html[data-preview-pane] body[data-tone] {
   .compare-catalog .motion-entry {
     padding: 6px 7px;
     margin: 0;
+  }
+}
+@media (max-width: 1040px) {
+  .catalog.compare-catalog:has(.comparison.desktop) {
+    height: auto;
+  }
+  .compare-catalog .catalog-panel > .comparison.desktop {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max(480px, 74dvh);
   }
 }
 @media (max-width: 740px) {

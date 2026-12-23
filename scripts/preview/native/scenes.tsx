@@ -12,16 +12,19 @@ import {
   Tag,
   useDetailDocumentLabels
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { ReactNode } from 'react'
+
+import SettingsRoot from '#preview/host/settings-general/SettingsRoot'
 
 import { Appearance, Form, Notice, SecretField, Toggle } from './basics.tsx'
-import { Composer, Models } from './composer.tsx'
+import { Composer, Models, portal } from './composer.tsx'
 import { Changes, Source, Terminal, Tree, Search, Web } from './content.tsx'
 import { Approve, Ask, Messages, Reason, Timeline, Tools } from './execution.tsx'
-import { noop } from './fixtures.ts'
+import { noop, snapshot } from './fixtures.ts'
 import { Pickers } from './pickers.tsx'
-import { useSampleState, useTextField } from './sample-state.ts'
+import { SampleScope, useSampleState, useTextField } from './sample-state.ts'
 import { MenuSample, ModelFooter, Sample } from './shared.tsx'
-import { Workspace } from './workspace.tsx'
+import { Frame, Workspace } from './workspace.tsx'
 
 function Risk() {
   const [open, show] = useSampleState('risk.open', false)
@@ -59,35 +62,108 @@ function Risk() {
 }
 const accounts = ['个人账号', '工作账号'].map((label) => ({ id: label, label }))
 function Settings() {
+  const [open, show] = useSampleState('settings.open', false)
+  const [activeId, select] = useSampleState('settings.section', 'general')
   const name = useTextField('settings.name', '示例用户')
-  return (
+  const appearance = (
+    <Sample name="外观" wide>
+      <Appearance />
+    </Sample>
+  )
+  const extra = (
     <>
-      <Sample name="外观" wide>
-        <Appearance />
-      </Sample>
-      <Sample name="账号">
-        <Input aria-label="显示名称" {...name} />
-        <MenuSample choices={accounts} />
-      </Sample>
-      <Sample name="模型">
-        <Models />
-        <ModelFooter />
-      </Sample>
-      <Sample name="连接器" wide>
-        <div className="panel stack">
-          <div className="line">
-            工作区
-            <Toggle />
-          </div>
-          <SecretField />
-        </div>
-      </Sample>
       <Sample name="通知">
         <Notice />
       </Sample>
       <Sample name="设置表单" wide>
         <Form />
       </Sample>
+    </>
+  )
+  const sections = [
+    {
+      id: 'account',
+      label: '账号',
+      view: (
+        <Sample name="账号">
+          <Input aria-label="显示名称" {...name} />
+          <MenuSample choices={accounts} />
+        </Sample>
+      )
+    },
+    {
+      id: 'models',
+      label: '模型',
+      view: (
+        <Sample name="模型">
+          <Models />
+          <ModelFooter />
+        </Sample>
+      )
+    },
+    {
+      id: 'connectors',
+      label: '连接器',
+      view: (
+        <Sample name="连接器" wide>
+          <div className="panel stack">
+            <div className="line">
+              工作区
+              <Toggle />
+            </div>
+            <SecretField />
+          </div>
+        </Sample>
+      )
+    }
+  ]
+  return (
+    <>
+      <Sample name="设置窗口" wide>
+        <SettingsRoot
+          wide
+          useStore={snapshot({ open, activeId })}
+          useSections={snapshot([{ id: 'general', label: '通用' }, ...sections])}
+          useShortcuts={snapshot([])}
+          useOnboardingSteps={snapshot([])}
+          useSessions={snapshot({ byId: {}, phase: 'ready' })}
+          useDesktopUpdate={snapshot({})}
+          useConnectionState={snapshot('connected')}
+          useDocumentPortal={portal}
+          actions={{ close: () => show(false), select }}
+          t={() => '设置'}
+          renderSlot={(slot: string, _: unknown, options?: { fallback?: ReactNode }) => {
+            if (slot === 'settings.launcher')
+              return (
+                <Button aria-haspopup="dialog" onClick={() => show(true)}>
+                  打开设置窗
+                </Button>
+              )
+            if (slot === 'settings.header') return '设置'
+            if (slot === 'settings.close') return '关闭'
+            return options?.fallback
+          }}
+          renderFactorySlot={(_: string, { id }: { id: string }) => (
+            <SampleScope.Provider value="settings.">
+              <div className="catalog settings-preview">
+                {id === 'general' ? (
+                  <>
+                    <Appearance />
+                    {extra}
+                  </>
+                ) : (
+                  sections.find((s) => s.id === id)?.view
+                )}
+              </div>
+            </SampleScope.Provider>
+          )}
+        />
+      </Sample>
+      {appearance}
+      {sections.map(({ id, view }) => (
+        <div key={id}>{view}</div>
+      ))}
+      {extra}
     </>
   )
 }
@@ -140,14 +216,18 @@ function Market() {
 }
 function Chat() {
   return (
-    <div className="stack">
-      <Messages />
-      <Reason />
-      <Tools />
-      <Ask />
-      <Approve />
-      <Composer />
-    </div>
+    <Frame>
+      <div className="chat-preview">
+        <div className="stack">
+          <Messages />
+          <Reason />
+          <Tools />
+          <Ask />
+          <Approve />
+        </div>
+        <Composer />
+      </div>
+    </Frame>
   )
 }
 function Tasks() {

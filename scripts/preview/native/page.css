@@ -294,6 +294,27 @@ body {
   --dsh-conversation-viewport-height: 260px;
   --dsh-composer-height: 0px;
 }
+.catalog.settings-preview {
+  padding: 0 20px 20px;
+}
+.frame.chat-frame {
+  height: calc(100dvh - 64px);
+  min-height: 460px;
+}
+.chat-preview {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px 16px 20px;
+  gap: 16px;
+  box-sizing: border-box;
+}
+.chat-preview > .stack:first-child {
+  overflow: auto;
+  padding: 4px 12px 16px;
+  align-content: start;
+}
 .frame.terminal {
   height: 190px;
 }

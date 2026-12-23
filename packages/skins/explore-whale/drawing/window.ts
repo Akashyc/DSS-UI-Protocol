@@ -26,9 +26,9 @@ const scopes = {
 }
 const allRules = [...whalePrimitiveRules, ...whalePrimitiveProjection, ...whaleShellRules, ...whaleConversationRules, ...whaleConversationProjection]
 const standardScroll = (part: string) => part === 'scrollbar.viewport' || part === 'scrollbar.standard'
-const rules = allRules.filter(
-  ({ part }) => !standardScroll(part) && !part.startsWith('account.notice') && !part.startsWith('modal.') && !part.startsWith('settings.')
-)
+// 深度配色供设置窗和普通弹窗共用，不能等打开设置窗时才加载。
+const settingsOnly = (part: string) => part.startsWith('settings.') && part !== 'settings.depth'
+const rules = allRules.filter(({ part }) => !standardScroll(part) && !part.startsWith('account.notice') && !part.startsWith('modal.') && !settingsOnly(part))
 // 三条行序规则只随过程树挂载，关闭时不让它们参与窗口样式匹配。
 const whaleTreeEdgeStyles = renderSurfaceRules(whaleConversationRules, whaleTreeEdgeBindings, scopes)
 
@@ -52,13 +52,15 @@ export function createWhaleWindow(host: DrawingTargets) {
   const { projectedPanels, whalePanelBindings, whaleOverlayBindings } = createWhaleOverlays(host)
   const { settingsFieldBindings, syncSettingsSelectionMenus } = settings
   const { whaleCompactToolbarBindings, whaleConversationBindings, dockTab } = createWhaleConversation(host)
+  const dialogPanels = [whalePrimitiveBindings['modal.plane'], whalePrimitiveBindings['modal.shortcut-plane']].filter(Boolean).join(',')
   const { whaleShellBindings, whaleWorkspaceSearch, mountWhaleShellGeometry } = createWhaleShell(host, {
     dockTab,
     modelPane,
     syncSettingsSelectionMenus,
-    projectedPanels
+    projectedPanels,
+    dialogPanels
   })
-  const hostBindings = { ...whalePrimitiveBindings, ...whaleShellBindings, ...whaleOverlayBindings, ...whaleConversationBindings }
+  const hostBindings = { 'modal.depth': dialogPanels, ...whalePrimitiveBindings, ...whaleShellBindings, ...whaleOverlayBindings, ...whaleConversationBindings }
 
   /** 只过滤鲸影对宿主变量的赋值，保留设计变量、媒体条件及其他声明。 */
   const project = (css: string) => css.replace(/(?<=[;{])\s*(--dsw-[\w-]+)\s*:[^;{}]+;?/gu, (text, token: string) => (host.token(token) ? text : ''))
@@ -129,7 +131,7 @@ export function createWhaleWindow(host: DrawingTargets) {
   )
   const whaleSettingsStyles = [
     renderSurfaceRules(
-      allRules.filter(({ part }) => part.startsWith('settings.')),
+      allRules.filter(({ part }) => settingsOnly(part)),
       hostBindings,
       scopes
     ),

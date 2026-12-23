@@ -8,9 +8,10 @@ const clamp = (value: number, min = -1, max = 1) => Math.max(min, Math.min(max, 
 const radians = Math.PI / 180
 
 /** 不改变宿主子树和裁切边界。背板与真实窗面共用尺寸、旋转中心和变换。 */
-function mountDepth(panel: HTMLElement, draw: () => void) {
+export function mountDepth(panel: HTMLElement, draw?: () => void) {
   const document = panel.ownerDocument
   const layer = document.createElement('span')
+  layer.hidden = true
   layer.setAttribute('aria-hidden', 'true')
   layer.setAttribute('data-dss-whale-depth', '')
   const cast = document.createElement('span')
@@ -28,7 +29,7 @@ function mountDepth(panel: HTMLElement, draw: () => void) {
   size()
   const observer = new document.defaultView!.ResizeObserver(() => {
     size()
-    draw()
+    draw?.()
   })
   observer.observe(panel)
   return {

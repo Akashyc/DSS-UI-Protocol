@@ -158,13 +158,13 @@ function Side({ collapsed, width, toggle }: { collapsed: boolean; width: number;
     />
   )
 }
-export function Frame({ demo }: { demo?: { open: boolean; toggle: () => void } }) {
+export function Frame({ demo, children }: { children?: ReactNode; demo?: { open: boolean; toggle: () => void } }) {
   const [layout, update] = useSampleState('frame.layout', {
     viewportWidth: 840,
     sidebar: 238,
     rightbar: 220,
-    rightbarTrack: true,
-    rightbarShown: true,
+    rightbarTrack: !children,
+    rightbarShown: !children,
     narrowExpanded: true
   })
   const actions = useMemo(
@@ -177,7 +177,7 @@ export function Frame({ demo }: { demo?: { open: boolean; toggle: () => void } }
     [update]
   )
   return (
-    <div className="frame">
+    <div className={children ? 'frame chat-frame' : 'frame'}>
       <AppFrame
         useStore={snapshot({
           layoutInfo: demo
@@ -192,7 +192,7 @@ export function Frame({ demo }: { demo?: { open: boolean; toggle: () => void } }
         t={() => 'DSH · 原生组件'}
         renderSlot={(name: string, props: { collapsed: boolean; width: number }) => {
           if (name === 'sidebar') return <Side {...props} toggle={demo?.toggle ?? actions.toggleSidebar} />
-          if (demo) return null
+          if (demo || children) return name === 'main' ? (children ?? null) : null
           if (name === 'main')
             return (
               <div className="document">

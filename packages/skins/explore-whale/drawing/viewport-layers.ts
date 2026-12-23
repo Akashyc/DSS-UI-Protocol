@@ -2,7 +2,12 @@
 const marker = 'data-dss-whale-viewport-fixed'
 export const whaleViewportFixed = `[${marker}]:not([hidden], [hidden] *, [popover], [popover] *, :modal, :modal *)`
 
-export function watchWhaleViewportLayers(body: HTMLElement, left: HTMLElement | null, regions: string) {
+export function watchWhaleViewportLayers(
+  body: HTMLElement,
+  left: HTMLElement | null,
+  regions: string,
+  decorate: (region: Element) => (() => void) | undefined
+) {
   const watched = new Map<Element, () => void>()
   const marked = new Set<Element>()
 
@@ -41,7 +46,11 @@ export function watchWhaleViewportLayers(body: HTMLElement, left: HTMLElement | 
       }
     })
     styles.observe(region, { subtree: true, attributeFilter: ['style'] })
-    watched.set(region, () => styles.disconnect())
+    const dispose = decorate(region)
+    watched.set(region, () => {
+      styles.disconnect()
+      dispose?.()
+    })
     region.querySelectorAll('[style]').forEach(sync)
   }
   function inside(node: Element) {

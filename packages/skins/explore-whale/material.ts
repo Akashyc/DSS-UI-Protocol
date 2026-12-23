@@ -7,7 +7,7 @@ export { whaleActions }
 // 铰链放在近端，让宽面向内退，而不是将远角投出裁切边界。
 export const whaleProjection = { depth: 1000, side: 3.5, sideRake: 1.25, sideRise: 5, panel: 6.5, float: 0.85, chat: 3.5 } as const
 
-// 锚定浮层用独立的 rotate，保留宿主的定位、缩放和开合动画。
+// 只有通知轻倾，用独立的 rotate 保留宿主的开合动画。
 export const whaleFloatPlane = `@media (prefers-reduced-motion:no-preference) {
   rotate:var(--dss-whale-float-rotate,${whaleProjection.float}deg);
 }`
@@ -15,11 +15,13 @@ export const whaleFloatPlane = `@media (prefers-reduced-motion:no-preference) {
 // 顶层提示和挂在 body 的提示直接按视口定位，不需要撤去父面板的透视。
 export const whalePlaneTarget = `:not(:fullscreen,[data-fullscreen]:not([data-fullscreen="false"]),[data-shortcut-modal="platform"]):not(:has([aria-modal="true"]:not(dialog),[role="tooltip"][data-side]:not([data-portal],[popover]),${whaleViewportFixed}))`
 
+export const whaleDialogView = `perspective(max(${whaleProjection.depth}px,75vw,100vh)) rotateY(-${whaleProjection.panel}deg) rotateX(1.6deg)`
+
 /** 居中弹窗保留原有定位偏移。大窗口增加透视距离，避免把近侧边角推出视口。 */
 export const whaleDialogPlane = (offset = '') => `
   @media (prefers-reduced-motion:no-preference) {
     &${whalePlaneTarget} {
-      transform:${offset} perspective(max(${whaleProjection.depth}px,75vw,100vh)) rotateY(-${whaleProjection.panel}deg) rotateX(1.6deg);
+      transform:${offset} ${whaleDialogView};
       transform-origin:50% 45%;
     }
   }`

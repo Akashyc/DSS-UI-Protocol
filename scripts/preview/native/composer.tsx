@@ -22,7 +22,7 @@ const t = labels(conversation)
 function Portal({ children, onKeyDown }: HTMLAttributes<HTMLDivElement>) {
   return createPortal(onKeyDown ? <div onKeyDown={onKeyDown}>{children}</div> : children, globalThis.document.body)
 }
-const portal = () => Portal
+export const portal = () => Portal
 const fallback = (_slot: string, _data: unknown, options?: { fallback: ReactNode }) => options?.fallback
 const groups = ['本地模型', '云端模型'].map((name, i) => ({
   id: String(i),

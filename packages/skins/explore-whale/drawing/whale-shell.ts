@@ -13,7 +13,7 @@
  */
 import type { DrawingTargets, SurfaceBindings } from '../../../ui/index.ts'
 import { whaleActions, whaleProjection } from '../material.ts'
-import { watchWhaleDepth } from '../motion/depth.ts'
+import { mountDepth, watchWhaleDepth } from '../motion/depth.ts'
 import { whaleMenuEdgeFrames } from '../motion/overlay.ts'
 import { watchWhaleSelection } from '../motion/selection-group.ts'
 import { whaleEnterCurve, whaleMenuAction } from '../motion/timing.ts'
@@ -41,6 +41,7 @@ type GeometryTargets = Pick<ReturnType<typeof createWhaleSettings>, 'syncSetting
   dockTab: string
   modelPane: string
   projectedPanels: string
+  dialogPanels: string
 }
 
 export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets) {
@@ -201,7 +202,7 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
     'overlay.dock-float-active': '[data-sidebar-right-panel] [data-dockkit-float][data-dockkit-float-active]',
     'settings.mask': '[role="presentation"] > [aria-hidden="true"]:has(+ [role="dialog"][data-shortcut-modal="settings"])',
     'settings.panel': settings,
-    'settings.depth': settingsLayer,
+    'settings.depth': ':scope',
     'settings.title': `${settings} > div[id]`,
     'settings.clear': `${settings} > nav,${settings} > nav + div,${settings} > nav + div + div`,
     'settings.header': settingsHeader,
@@ -225,7 +226,7 @@ export function createWhaleShell(host: DrawingTargets, geometry: GeometryTargets
         host.selector(centerCol),
         host.selector(panelNav),
         host.selector(settingsPanel),
-        [pushPanel, settings, '[data-composer-card]', geometry.projectedPanels].filter(Boolean).join(','),
+        [pushPanel, settings, '[data-composer-card]', geometry.projectedPanels, geometry.dialogPanels].filter(Boolean).join(','),
         geometry
       )
   }
@@ -255,7 +256,7 @@ function mountGeometry(
   panelNav: string,
   settingsPanel: string,
   regions: string,
-  { dockTab, modelPane, syncSettingsSelectionMenus }: GeometryTargets
+  { dockTab, modelPane, syncSettingsSelectionMenus, dialogPanels }: GeometryTargets
 ): Dispose {
   if (typeof matchMedia !== 'function' || typeof ResizeObserver !== 'function' || typeof MutationObserver !== 'function') return () => {}
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -460,7 +461,9 @@ function mountGeometry(
       centerNode = middle
       leftNode = l
       rightNode = r
-      viewportLayers = watchWhaleViewportLayers(body, l, regions)
+      viewportLayers = watchWhaleViewportLayers(body, l, regions, (region) =>
+        dialogPanels && region instanceof HTMLElement && region.matches(dialogPanels) ? mountDepth(region).dispose : undefined
+      )
       if (next) {
         flags.observe(next, {
           attributes: true,

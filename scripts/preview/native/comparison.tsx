@@ -80,7 +80,7 @@ export function Comparison({
     }
   }
   return (
-    <main className="comparison" aria-label={scene.name}>
+    <main className={name === '完整会话' || name === '设置、账号、模型和连接器' ? 'comparison desktop' : 'comparison'} aria-label={name}>
       <section>
         <header>
           <h2>{debug ? '当前方案' : 'DSH 原生'}</h2>

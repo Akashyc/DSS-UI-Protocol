@@ -53,7 +53,7 @@ export function createWhaleOverlays(host: DrawingTargets) {
   const material = `div[aria-hidden="true"]:first-child${host.part('MenuSurface.material')}`
   const heading = `${menu} [data-menu-group] > [data-menu-group-heading]${scope}`
 
-  // 只倾斜可见外壳。菜单背板、装饰层和正文随外壳移动，停靠卡片、全屏预览与遮罩不接入。
+  // 锚定浮层跟随宿主定位，仍需识别这些外壳以避让视口定位的子层。
   const floats = [
     ...floatingSurfaces,
     `${menu}:not([data-menu-material="translucent"] *)`,
