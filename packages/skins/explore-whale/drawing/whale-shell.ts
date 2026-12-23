@@ -13,7 +13,7 @@
  */
 import type { DrawingTargets, SurfaceBindings } from '../../../ui/index.ts'
 import { whaleActions, whaleProjection } from '../material.ts'
-import { mountDepth, watchWhaleDepth } from '../motion/depth.ts'
+import { watchWhaleDepth } from '../motion/depth.ts'
 import { whaleMenuEdgeFrames } from '../motion/overlay.ts'
 import { watchWhaleSelection } from '../motion/selection-group.ts'
 import { whaleEnterCurve, whaleMenuAction } from '../motion/timing.ts'
@@ -462,7 +462,7 @@ function mountGeometry(
       leftNode = l
       rightNode = r
       viewportLayers = watchWhaleViewportLayers(body, l, regions, (region) =>
-        dialogPanels && region instanceof HTMLElement && region.matches(dialogPanels) ? mountDepth(region).dispose : undefined
+        dialogPanels && region instanceof HTMLElement && region.matches(dialogPanels) ? watchWhaleDepth(body, region, movable).dispose : undefined
       )
       if (next) {
         flags.observe(next, {

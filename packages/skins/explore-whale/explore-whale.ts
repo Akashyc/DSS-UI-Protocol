@@ -35,7 +35,7 @@ export function createExploreWhaleSkin(input?: unknown):
           default: 'follow',
           options: [
             { value: 'follow', label: '轻微跟随' },
-            { value: 'drag', label: '允许拖转' },
+            { value: 'drag', label: '仅拖转' },
             { value: 'still', label: '仅动背景' }
           ]
         }

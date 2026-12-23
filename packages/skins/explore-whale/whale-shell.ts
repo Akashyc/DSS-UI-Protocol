@@ -259,7 +259,7 @@ export const whaleShellRules: readonly SurfaceRule[] = [
     'settings.plane',
     `${depth}
     &${whalePlaneTarget}:has(+ [data-dss-whale-depth]) {transform:var(--dss-whale-panel-view);transform-origin:50% 45%}
-    &:has(+ [data-dss-whale-depth="drag"]) > :is(div[id],nav + div) {cursor:grab;touch-action:none}
+    &:is([data-shortcut-modal="settings"],:has(+ [data-dss-whale-depth="drag"])) > :is(div[id],nav + div) {cursor:grab;touch-action:none}
     &:has(+ [data-dss-whale-depth][data-turning]) {cursor:grabbing}`,
     'motion'
   ),
@@ -267,6 +267,8 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   rule(
     'modal.depth',
     `${depth}
+    &${whalePlaneTarget}:has(+ [data-dss-whale-depth="dialog"]) {cursor:grab}
+    &:has(+ [data-dss-whale-depth][data-turning]) {cursor:grabbing}
     &[data-shortcut-modal="shortcuts"] + [data-dss-whale-depth] {translate:0 30px}
     & + [data-dss-whale-depth] > span:first-child {transform:translate(14px,24px) ${whaleDialogView};filter:blur(21px)}
     & + [data-dss-whale-depth] > span:last-child {transform:${whaleDialogView} matrix3d(1,0,0,0,0,1,0,0,-.4,-.28,1,0,0,0,0,1)}`,

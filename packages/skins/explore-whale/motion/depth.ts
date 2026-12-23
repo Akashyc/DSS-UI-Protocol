@@ -8,7 +8,7 @@ const clamp = (value: number, min = -1, max = 1) => Math.max(min, Math.min(max, 
 const radians = Math.PI / 180
 
 /** 不改变宿主子树和裁切边界。背板与真实窗面共用尺寸、旋转中心和变换。 */
-export function mountDepth(panel: HTMLElement, draw?: () => void) {
+function mountDepth(panel: HTMLElement, draw?: () => void) {
   const document = panel.ownerDocument
   const layer = document.createElement('span')
   layer.hidden = true
@@ -58,8 +58,9 @@ function isBlank(target: HTMLElement, event: PointerEvent) {
   return true
 }
 
-/** 复用宿主外壳的挂卸与动态偏好监听。两种场景只共用指针和帧时钟。 */
-export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movable: () => boolean) {
+/** 普通弹窗只在自身接收拖转，设置窗和背景沿用外壳的指针跟随。 */
+export function watchWhaleDepth(body: HTMLElement, settingsPanel: string | HTMLElement, movable: () => boolean) {
+  const modal = typeof settingsPanel === 'string' ? null : settingsPanel
   const document = body.ownerDocument
   const window = document.defaultView!
   let root: HTMLElement | null = null
@@ -112,6 +113,16 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     const dynamic = mode !== 'still'
     const ry = -whaleProjection.panel + yaw - (dynamic ? 2.6 * x : 0)
     const rx = 1.6 + pitch + (dynamic ? 1.55 * y : 0)
+    if (modal) {
+      // 静止时用原透视。定位偏移和背板厚度仍由相应弹窗的样式提供。
+      const view =
+        yaw || pitch
+          ? `scale(${1 - 0.002 * Math.abs(yaw) - 0.003 * Math.abs(pitch)}) perspective(max(${whaleProjection.depth}px,75vw,100vh)) rotateY(${ry}deg) rotateX(${rx}deg)`
+          : ''
+      paint(panel, 'dialog', view)
+      layer.element.style.setProperty('--dss-whale-dialog-view', view)
+      return
+    }
     const cy = Math.cos(ry * radians),
       sy = Math.sin(ry * radians),
       cx = Math.cos(rx * radians),
@@ -199,12 +210,12 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     root = current
     if (root?.hasAttribute('data-dragging')) hold()
     const active = movable() && !root?.hasAttribute('data-rightbar-fullscreen')
-    const dialog = settingsPanel ? body.querySelector<HTMLElement>(settingsPanel) : null
+    const dialog = typeof settingsPanel === 'string' && settingsPanel ? body.querySelector<HTMLElement>(settingsPanel) : modal
     const fullscreen = window.innerWidth < 768 && !document.documentElement.matches('[data-windows-titlebar],[data-platform="darwin"]')
-    const enabled = active && !(dialog && fullscreen)
+    const enabled = !!modal || (active && !(dialog && fullscreen))
     const nextPanel = enabled ? dialog : null
     const nextHost = enabled ? root : null
-    const nextWater = enabled && (dialog || root) ? body.querySelector<HTMLElement>(':scope > [data-dss-global-sonar-owner]') : null
+    const nextWater = enabled && !modal && (dialog || root) ? body.querySelector<HTMLElement>(':scope > [data-dss-global-sonar-owner]') : null
     if (host === nextHost && panel === nextPanel && water === nextWater) return resumeReturn()
     reset()
     preferences.disconnect()
@@ -213,7 +224,8 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     water = nextWater
     panel = nextPanel
     layer = panel ? mountDepth(panel, draw) : undefined
-    if (panel) {
+    if (modal) layer?.element.setAttribute('data-dss-whale-depth', 'dialog')
+    else if (panel) {
       preferences.observe(document.head, { childList: true, characterData: true, subtree: true })
       readMode()
     }
@@ -249,7 +261,15 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
       draw()
       return
     }
-    if ((!host && !panel) || event.buttons || event.pointerType === 'touch' || root?.hasAttribute('data-dragging')) return
+    if (
+      modal ||
+      (mode === 'drag' && panel?.matches('[data-shortcut-modal="settings"]')) ||
+      (!host && !panel) ||
+      event.buttons ||
+      event.pointerType === 'touch' ||
+      root?.hasAttribute('data-dragging')
+    )
+      return
     if (panel && (locked() || (event.target instanceof window.Element && event.target.closest(control)))) {
       hold()
       return
@@ -263,8 +283,11 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     if (!event.isPrimary || event.button || drag) return
     hold()
     const target = event.target
-    if (!panel || mode !== 'drag' || locked() || !(target instanceof window.HTMLElement) || !panel.contains(target) || !isBlank(target, event)) return
-    if (event.pointerType === 'touch' && !target.closest('[data-shortcut-modal="settings"] > nav + div,[data-shortcut-modal="settings"] > div[id]')) return
+    if (!panel || !movable() || locked() || !(target instanceof window.HTMLElement) || !panel.contains(target) || !isBlank(target, event)) return
+    const settings = panel.matches('[data-shortcut-modal="settings"]')
+    if (!modal && !settings && mode !== 'drag') return
+    if (event.pointerType === 'touch' && !modal && !target.closest('[data-shortcut-modal="settings"] > nav + div,[data-shortcut-modal="settings"] > div[id]'))
+      return
     panel.setPointerCapture(event.pointerId)
     event.preventDefault()
     layer?.element.setAttribute('data-turning', '')
@@ -277,23 +300,24 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
   }
   const events = new window.AbortController()
   const options = { capture: true, signal: events.signal }
-  document.addEventListener('pointermove', move, options)
-  document.addEventListener('pointerdown', down, options)
-  document.addEventListener('pointerup', release, options)
-  document.addEventListener('pointercancel', release, options)
-  document.addEventListener('lostpointercapture', release, options)
-  document.addEventListener(
+  const surface = modal ?? document.documentElement
+  surface.addEventListener('pointermove', move, options)
+  surface.addEventListener('pointerdown', down, options)
+  surface.addEventListener('pointerup', release, options)
+  surface.addEventListener('pointercancel', release, options)
+  surface.addEventListener('lostpointercapture', release, options)
+  surface.addEventListener(
     'focusin',
     () => {
       if (panel && !drag) hold()
     },
     options
   )
-  document.addEventListener('focusout', resumeReturn, options)
-  document.addEventListener(
+  surface.addEventListener('focusout', resumeReturn, options)
+  surface.addEventListener(
     'pointerleave',
     (event) => {
-      if (event.target === document && !drag && !locked()) home()
+      if (event.target === document.documentElement && !drag && !locked()) home()
     },
     options
   )
@@ -306,6 +330,7 @@ export function watchWhaleDepth(body: HTMLElement, settingsPanel: string, movabl
     },
     { signal: events.signal }
   )
+  if (modal) sync(null)
   return {
     sync,
     dispose() {

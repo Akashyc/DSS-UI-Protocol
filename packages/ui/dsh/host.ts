@@ -13,8 +13,12 @@ const localAbsolute = (path: string) =>
 function readHostBuild() {
   const [, entry, arg, profile] = process.argv
   if (!localAbsolute(entry)) return
-  // dsh web 传的是配置名，运行目录只能从官方 CLI 入口反推。
-  const web = arg === 'web' || arg === '--profile=web' || (arg === '--profile' && profile === 'web')
+  // CLI 可以用自定义配置启动网页。配置名不参与定位安装目录。
+  const web = basename(entry) === 'cli.js'
+  if (web) {
+    const selected = arg === '--profile' ? profile : arg?.replace(/^--profile=/u, '')
+    if (!selected || arg === 'plugin' || selected.startsWith('-') || selected.toLowerCase() === 'desktop' || /[\\/]/u.test(selected)) return
+  }
   const runtime = web ? join(dirname(entry), '../../../..') : arg
   if (!localAbsolute(runtime)) return
   const root = dirname(runtime)
