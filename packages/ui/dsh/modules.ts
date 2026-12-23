@@ -24,23 +24,23 @@ export const modules = {
   }),
   AgentPresetComposerSeat: sheet('agent-preset', 'src/client/AgentPresetComposerSeat', { seat: 'jB4shr8F4XGeMENmxXs88T' }),
   ModelSelect: sheet('model-selection', 'src/client/ModelSelect', {
-    trigger: 'zcOrMEm35-UQhN6SHdcdEL',
-    triggerLabel: 'fDg-gG3MITGdg98784-JhQ',
-    triggerEffort: '7JkkQDVVP1CzPNqhnJe0BY',
-    cellValue: 'T20PDsvHoOFdYGRT0iF2PB',
-    cell: 'uafIgRVZ99SwN9Ubm9NIy7',
-    option: 'hDdZb1JYVulqLMgygprEX2',
-    optionActive: 'Z64f38GKq-xAIi-sAlbyU4',
-    modelOption: 'iMDwvhcq9Q3QSY1RQh9TMh',
-    check: 'jr_osOC7nZfl-7jhi9cMfq',
-    searchRow: 'UuAJDgJ5h7g8cprycHl3uH',
-    searchClear: 'yJco789wNx-nLPPViQ_qBV',
-    groups: 'wCSYpYSE_kCVf8hH2iQvF8',
-    cellChevron: 'e7M_bhA8z4f_9xcyWeRFPk',
-    chevron: 'kmwOvuH8uQgXbiyAysgGL8',
-    menu: 'kaNpJs99U_SUpiIsdlv7CR',
-    root: '2L_ktabxmW4Zee0gn3POuk',
-    search: '72iGakXC1C3IL9v3xeWUvq'
+    trigger: ['zcOrMEm35-UQhN6SHdcdEL', 'mavCLn7ZeflrdI0LorzrBL'],
+    triggerLabel: ['fDg-gG3MITGdg98784-JhQ', 'zdq4shW4CxtTUPoYnby6Hi'],
+    triggerCaption: 'nXzuhJ8cu9WV4GOkyy7TEF',
+    cellValue: ['T20PDsvHoOFdYGRT0iF2PB', 'oqdQ8nPBqaK54rLEoe0_J-'],
+    cell: ['uafIgRVZ99SwN9Ubm9NIy7', '43Adz0WVyoWLdq7YqlW6F4'],
+    option: ['hDdZb1JYVulqLMgygprEX2', 'So77zkGLy3rRP6cp0DQ05c'],
+    optionActive: ['Z64f38GKq-xAIi-sAlbyU4', 'aUGtebN4-dQ8MeBeTlLB94'],
+    modelOption: ['iMDwvhcq9Q3QSY1RQh9TMh', 'B04P0bUjp7xXEhRxZUuAMY'],
+    check: ['jr_osOC7nZfl-7jhi9cMfq', 'Nky4tmmJ3o7uyhslTuWZwq'],
+    searchRow: ['UuAJDgJ5h7g8cprycHl3uH', 'n2IccFsBVO3E3luMWvj7eV'],
+    searchClear: ['yJco789wNx-nLPPViQ_qBV', '5AxcWxuNtyRXEdMDnyl2DD'],
+    groups: ['wCSYpYSE_kCVf8hH2iQvF8', 'nNoKAKyDrrwFA7QzQU7UyI'],
+    cellChevron: ['e7M_bhA8z4f_9xcyWeRFPk', 'brkM06WMC-kGZ0KXL3WLNW'],
+    chevron: ['kmwOvuH8uQgXbiyAysgGL8', '9dmnFs7e__0Q6kfWaKyp-f'],
+    menu: ['kaNpJs99U_SUpiIsdlv7CR', '_3KcgfixWsICXddmVE3jlY'],
+    root: ['2L_ktabxmW4Zee0gn3POuk', 'bTCUq94zz4gfyKL0DkUXm9'],
+    search: ['72iGakXC1C3IL9v3xeWUvq', 'sIoZe4wI2kO8cW6gNId5pv']
   }),
   AttachmentRail: sheet('attachment', 'src/AttachmentRail', {
     root: 'K4lv5rR7vDEyBir_u7EuMu',
@@ -72,7 +72,7 @@ export const modules = {
     actions: 'a8gGIa9PsxmXD_Z0GrA0BS',
     action: 'nmlWiS76giv9pJO0j3R9Xv'
   }),
-  HeroShell: sheet('conversation', 'src/client/skeleton/HeroShell', { previewBadge: '9-BolO_UD175PGZ4jOniXU' }),
+  HeroShell: sheet('conversation', 'src/client/skeleton/HeroShell', { previewBadge: ['9-BolO_UD175PGZ4jOniXU', 'Nb6CudBe1zOQMXDLP7Cyzh'] }),
   ContextMeter: sheet('conversation', 'src/client/skeleton/ContextMeter', {
     trigger: 'g2rADQlNGL_HWB2jVUWk0a',
     fill: '99TliU1u1e0NXsGqXIaCUa',
@@ -92,11 +92,11 @@ export const modules = {
     rows: 'NV_vKtcHKcZYnYidQqg0NU',
     row: 'dtWA0eVlwnnF_Ln0yd01sb',
     rowFailure: 'B0ChWYuD09a1F5tpldK7hR',
-    toolbar: 'ifJF_PpyLwAShpk3Gvh9P0',
-    skeletonFill: '9vkem19-TFxIw8MvpfGfKD',
+    toolbar: ['ifJF_PpyLwAShpk3Gvh9P0', 's-x3GAgCGj4OOBsx7G7yKG'],
+    skeletonFill: ['9vkem19-TFxIw8MvpfGfKD', 'y9ZqjTb89zJZSmocRtOA21'],
     dangerButton: 'G3RnEqlsLLu6cjISJjGiDb',
     danger: 'aAyt40o3zWcTf-kONUqbRt',
-    addButton: 'IOex3LwBsAacmtUZK2L9kx',
+    addButton: ['IOex3LwBsAacmtUZK2L9kx', 'Jxu6o7-59x7iXPOnNCFz6U'],
     bundleToggle: 'FM80b78G33s0p7AQGVYXXO',
     detailActions: '3KwynYk0tEqJC7pvwCIMIC',
     optionsRow: 'DODOaiZQJAUYBccUmlLHAl'
@@ -116,32 +116,32 @@ export const modules = {
     secondaryButton: 'Tt0ZvUyPRIgi6kFsYip7Pl',
     dangerButton: 'CPh1CS70tCzpYDMy6T1MUT',
     addButton: '0oG06ZFmq5h78CzDwktpnF',
-    iconButton: 'dPX-5G_LeCUe1cfviE8Lil',
-    iconButtonDanger: 'NK9MDon_2224IKqb0A977h',
+    iconButton: ['dPX-5G_LeCUe1cfviE8Lil', 'Z0tbD6k5PDaAHFgT3s_iRM'],
+    iconButtonDanger: ['NK9MDon_2224IKqb0A977h', 'FlgyLbEJERpQW0Vk6YENAi'],
     keyInput: 'qUAr_LkfRA-Tczdf0mgjL5',
     keyToggle: 'EAGNfTjzedJOfTtyUJTxeY',
     foldToggle: '9Ym4umTdr0xcM-zovOe846',
-    input: '-19ivqQHYD4WqV185coKcI',
-    error: '2saYKG_D2hq48wZTmfqrXq',
+    input: ['-19ivqQHYD4WqV185coKcI', 'GGulADG9aaOa9VSDMBTRNG'],
+    error: ['2saYKG_D2hq48wZTmfqrXq', 'xFN9xtlYZYZIshFUzBMwT1'],
     addActions: 'RAEM7Gw4beZLpWGmzlqEmX',
     addBlock: 'PQqDW5qYXFPKDiWftMbvKX',
-    addModelButton: 'KGq6QBmtmpabAY2mgY3ovu',
+    addModelButton: ['KGq6QBmtmpabAY2mgY3ovu', 'uGep7L1EuYIH_lv5Shw4OZ'],
     candidateSearch: 'Het7eVm1pznctenD7pmtaD',
     editor: 'Gx6t3jMVzNzIYggm4w8jeZ',
     fold: 'GGvPjeZ0BRCBIlZw5jOM5c',
     foldBody: 'yCiaW6Cyv7mIiBEkaQ6q4q',
-    helpButton: 'B6xJEm0OP7Ds5MvaIlaTB5',
-    modelReasoningHead: 'mWCjlErVpvCtm8aWLfbvlx',
-    modelReasoningLabel: 'RZB3wSdQ9KO5cRt9Yd3K3d',
+    helpButton: ['B6xJEm0OP7Ds5MvaIlaTB5', '9621l8hxjKxfooNbThe6IJ'],
+    modelReasoningHead: ['mWCjlErVpvCtm8aWLfbvlx', 'aXMTz_eWkBOMl9FJuaRH05'],
+    modelReasoningLabel: ['RZB3wSdQ9KO5cRt9Yd3K3d', '34WoKGpGeai9qNOmKPKdgy'],
     rowActions: 'iD-VOa_HEziK7YDjBaQK0b',
     section: '0ALdjMLzNiz2L1yxbS5Q8R',
-    selectInput: 'OHm2Si5EGEy9CFgqPsnwkC'
+    selectInput: ['OHm2Si5EGEy9CFgqPsnwkC', 'gtzxjg1n4om8kbwZAmyPbu']
   }),
   SettingsForm: sheet('primitives', 'src/client/settings-form/SettingsForm', {
-    footer: 'lnh6ib32gaRzW4lSBJ16Ze',
-    save: '3sBqtFvQZTcKH7g5462DW4',
-    form: 'TGXmlWgm4eIZV6U-xkzWV6',
-    failed: 'Q76XvB9-IvmbGxDLG0MKwK'
+    footer: ['lnh6ib32gaRzW4lSBJ16Ze', 'Kf7HCchrJphzQZQwV3SvZP'],
+    save: ['3sBqtFvQZTcKH7g5462DW4', 'Ms44gNrzUbXSKuAN-lc00g'],
+    form: ['TGXmlWgm4eIZV6U-xkzWV6', 'MXohbqN77NU5wQqHYLYxnu'],
+    failed: ['Q76XvB9-IvmbGxDLG0MKwK', 'Bu8vhDwDVcH527H4Bq8OEd']
   }),
   InspectButton: sheet('primitives', 'src/client/InspectButton', { button: 'SXrqQsA41pYvVpGz0D4nLT' }),
   SearchBlock: sheet('primitives', 'src/client/SearchBlock', {
@@ -219,30 +219,30 @@ export const modules = {
     signedOutMenu: 'ulMWusoQ9yWfvgJgg8ufRb'
   }),
   SidebarRoot: sheet('sidebar', 'src/client/SidebarRoot', {
-    newSession: '8IccjGjrdEXeHUgGaqrr-d',
-    newSessionRow: 'OjrVQjqRjxT3KbddxDWvO9',
+    newSession: ['8IccjGjrdEXeHUgGaqrr-d', 'NkF0FG0HNeyqn7Bbh_lkhA'],
+    newSessionRow: ['OjrVQjqRjxT3KbddxDWvO9', 'AH6YOzyCQQ2n6RDi9vUBO_'],
     panelEntry: '4RiIcW8VX4_r5GuI18RCNU',
     panelRow: 'U9GEmGryZ_rDzg4absgYdP',
     panelEntryActive: 'eh_OFSBfEcMzCeGJ67_cwb',
-    root: 'sNBemSLJF80mITnErKHpCV',
-    logoRow: 'NAtV_gSDAOub1j5UhwkA5F',
-    collapsed: 'f5s6DDLTc5DWl-avlq-P43',
-    brand: 'HVPshFP58NepbLNCcZedXy',
-    buildVersion: 'BvyvoKwxEqJyIFdGM6kxeP',
-    fading: 'KX7slJYKQC_NUohEzk1wCF',
-    footArea: '_jDwuIahalz9MLfJH3dPeu',
-    iconButton: 'qk68ypG5lkHVHRJSVhaG57',
-    localBuildBrand: 'LEveAlm6mP8R44gnxoNq9t',
+    root: ['sNBemSLJF80mITnErKHpCV', 'yr_ISn47eiLsG0SQ7qZ_qo'],
+    logoRow: ['NAtV_gSDAOub1j5UhwkA5F', 'NEGmaETnt8Kn95wvbk8_ip'],
+    collapsed: ['f5s6DDLTc5DWl-avlq-P43', 'k3a_rHf0kLRWUKxsRF-tFK'],
+    brand: ['HVPshFP58NepbLNCcZedXy', '5n5hrFN5JHNGidRThbwDCl'],
+    buildVersion: ['BvyvoKwxEqJyIFdGM6kxeP', 'y5yHF0qxwBjCrDXYg3IYxS'],
+    fading: ['KX7slJYKQC_NUohEzk1wCF', 'HcrBzbeU1TlyNd7DEPr-kW'],
+    footArea: ['_jDwuIahalz9MLfJH3dPeu', 'X9ITF5Bfoj1w6bU5F-Nk4L'],
+    iconButton: ['qk68ypG5lkHVHRJSVhaG57', 'bopo3wWhT5BfnbPG9JSDjT'],
+    localBuildBrand: ['LEveAlm6mP8R44gnxoNq9t', '7-pkH9C1IrZsZXkLHIgROL'],
     moreAnchor: 'kahoUKvU0DOYfIOJp0hYMR',
     panelEntryWide: 'gVgo_aJxJlrEV3kDX11oQe',
-    panelList: 'eM9E_yON61QH45N1pctKf7',
-    railIn: 'BQYoz4v-mgy6Puu3CZ_2x1',
-    railMark: '85nF3DbTXfVytp9bIv5MAU',
-    regionArea: 'oDeaH-FVTNnTirGsOl4l-V',
-    scrollArea: 'rB8Lyq2lDo6qxxdnkvC2Ls',
-    scrollRegion: '271NFOowG6PoATGxdNSFqR',
-    settingsArea: 'atuB5IbtsomrkFrdXFjHPY',
-    wide: 'CTQRmZyWZokZuZpdGBehmZ'
+    panelList: ['eM9E_yON61QH45N1pctKf7', 'OS12xaR8BxrUH8kZSh-tjN'],
+    railIn: ['BQYoz4v-mgy6Puu3CZ_2x1', 'G7XCWwnC0LnQzjxnmDlkfz'],
+    railMark: ['85nF3DbTXfVytp9bIv5MAU', 'ktLf58RXslJ4HDSLo8QNDA'],
+    regionArea: ['oDeaH-FVTNnTirGsOl4l-V', 'i2Ett_6AcXmaJ2ndLSbJBK'],
+    scrollArea: ['rB8Lyq2lDo6qxxdnkvC2Ls', 'eC70kqC55u3EzdjnBJ2P1k'],
+    scrollRegion: ['271NFOowG6PoATGxdNSFqR', 'Z6ngEJ6qfk7WJdbwA4CBP5'],
+    settingsArea: ['atuB5IbtsomrkFrdXFjHPY', 'gbHdBc4EjtaahkohDvutEk'],
+    wide: ['CTQRmZyWZokZuZpdGBehmZ', '-WAX9KiFR_6_w7n5BoFRr3']
   }),
   FileTree: sheet('sidebar-files', 'src/client/FileTree', {
     row: 'RsiPA-1HIR4k2I8kmFE6Q-',
@@ -415,7 +415,7 @@ export const modules = {
     number: '8dn6VhmK464YjFjhoooe3e'
   }),
   TextPreview: sheet('sidebar-documentpreview', 'src/client/TextPreview', { preview: 'AcVmM-R0VPha2b0sQJsfuR', header: '8dMMTXeQTxYsKmZzCY-1bi' }),
-  ZoomViewport: sheet('sidebar-documentpreview', 'src/client/zoom/ZoomViewport', { frame: 'qZtPAJQp8VyUw86fhcL49W' }),
+  ZoomViewport: sheet('sidebar-documentpreview', 'src/client/zoom/ZoomViewport', { frame: ['qZtPAJQp8VyUw86fhcL49W', 'iEd9hNLUUFoJKHKLTpfQjw'] }),
   Browser: sheet('sidebar-browser', 'src/client/view/Browser', {
     addressBox: 'fVIwJIl6FxqiVLQaTKDuWO',
     toolbar: 'I42m40KGqe2c_fDxNvO4e-',
@@ -444,7 +444,10 @@ export const modules = {
     progress: 'GqDO8Zqrjhg6mdJEQOL18V',
     sourceChoice: 'P9IK-uFQo_RqoRoLl7xuo0'
   }),
-  CustomServers: sheet('connectors', 'src/client/CustomServers', { dangerButton: 'ZY5hm2w6WGjdjUK1z8rI0h', danger: 'EnLQ6fhQ3N5lUV3kiYcj9n' }),
+  CustomServers: sheet('connectors', 'src/client/CustomServers', {
+    dangerButton: ['ZY5hm2w6WGjdjUK1z8rI0h', 'aNuDIRm3dAdIGMETt8TvV7'],
+    danger: ['EnLQ6fhQ3N5lUV3kiYcj9n', 'KAGV2-j52V7G4w3Z-rK3Ca']
+  }),
   AccountNotifications: sheet('account-notifications', 'src/client/AccountNotifications', { actions: 'djRndqCsvLNbpq4j3R7GtB' }),
   ActionSettingsRow: sheet('action-cards', 'src/client/SettingsRow', { row: 'h8ysR7O8De2uqkBY0HXhEv' }),
   AgentPresetSection: sheet('agent-preset', 'src/client/AgentPresetSection', {
@@ -464,11 +467,11 @@ export const modules = {
   }),
   ConversationRoot: sheet('conversation', 'src/client/skeleton/ConversationRoot', {
     crumb: 'qSERoXoOwsCvRsB6GAuEUI',
-    embeddedBody: 'PMVT17138fZlb2-CPfGAVF',
+    embeddedBody: ['PMVT17138fZlb2-CPfGAVF', 'SWMPdFG7Q2N4S_9OxQMChV'],
     headerActions: 'L2VoeidRfa5UwDNJOeVF0F',
     headerUtilities: 'OiVhEEVrrc6yeryra7YWUg',
     root: '-0tVLjvjwEQT0_v78TbViq',
-    scrollBody: 'c63IClhWcuNHe69Ej1X0bc',
+    scrollBody: ['c63IClhWcuNHe69Ej1X0bc', 'G9bXsKXo_PP_Rlgt3HqFz9'],
     titleRow: 'xAalZLFO9eZYiD5nONMi-H'
   }),
   DesktopChannelRow: sheet('settings-general', 'src/client/DesktopChannelRow', { row: 'fDx-iAdQPDbkkhOGctxNiu', selector: 'LYJnHFtWCq2Xb2xe8i85gZ' }),
@@ -483,7 +486,7 @@ export const modules = {
   Editor: sheet('office-frame-forwarding', 'src/client/Editor', { playbackControls: 'AEQHlxTz3wVtlGHdhJwnzX', viewport: 'Xit25K7HgDcnAW9k5q7c48' }),
   EnterBehaviorRow: sheet('conversation', 'src/client/settings/EnterBehaviorRow', { row: 'ZE5xhCxPy5rSBB-LdZ40uM', selector: 'hZk5PFyXiHfs7P6hdaRw1j' }),
   FontFamilyRow: sheet('theme', 'src/client/FontFamilyRow', { field: '7kZNtQy2exST4WNX-ORlvG' }),
-  FontNotice: sheet('sidebar-documentpreview', 'src/client/office/FontNotice', { panel: 'M9S8VHZBCzqDYlypxVQD2o' }),
+  WarningNotice: sheet('sidebar-documentpreview', 'src/client/WarningNotice', { panel: 'BRijbtTk4umBxaC-apZQ-v' }),
   FontSizeRow: sheet('theme', 'src/client/FontSizeRow', {
     arrow: 'FPBNq-E-Ao45JCa4V0R-_p',
     arrows: '_oY3Dtxaqf6ml6I7p9A2Sx',
@@ -518,7 +521,6 @@ export const modules = {
   PlatformOverlay: sheet('settings-account', 'src/client/PlatformOverlay', { viewport: 'j3Oe4ds148W42ODihztszA' }),
   PreferenceRow: sheet('chat', 'src/client/settings/PreferenceRow', { row: '6utmK6Z_kU351aAhf3BREM', selector: 'iuTD9ZB5wpPl6Gg_oNnj4N' }),
   PresetGuideDialog: sheet('agent-preset', 'src/client/PresetGuideDialog', { guideClose: 'uQ_HX0NDgsWhJjfJ1jmByd' }),
-  PreviewSettingsRow: sheet('sidebar-documentpreview', 'src/client/source/SettingsRow', { row: 'Hvfe3x_Th25aZP3ZE6ynuW' }),
   RecoveryCard: sheet('@deepseek-ai/dsh-session-auto-resume', 'src/client/RecoveryCard', { panel: 'qwm7apUNCRZ7c1KCR3vuX1' }),
   Reference: sheet('shortcuts', 'src/client/Reference', {
     invalid: 'TEsQmth8yWC7n1ispNFJ3x',
@@ -532,8 +534,8 @@ export const modules = {
   StatDialog: sheet('chat', 'src/client/chat/stat-dialog', { panel: 'tltOhmJfZRkDhgBpnL-P3X' }),
   SubagentLimitsFields: sheet('settings-subagent', 'src/client/SubagentLimitsFields', { limit: '0XDeCRgb4UZuVi-XrZ-zPF', limits: '9iGN1wVYRXJHvI0NfRpX43' }),
   SubagentModelSelectionFields: sheet('settings-subagent', 'src/client/SubagentModelSelectionFields', {
-    toggleLabel: 'cE5EJgtFjB8br0a4WJ8FiU',
-    toggleRow: 'zUJsU6BUyySCiIhJkOfsUB'
+    toggleLabel: ['cE5EJgtFjB8br0a4WJ8FiU', 'pIEON0jZQAhhA6YXuvUSai'],
+    toggleRow: ['zUJsU6BUyySCiIhJkOfsUB', 'KM_5or0BRqz32JdQsLdwvQ']
   }),
   TaskManagerPage: sheet('schedule', 'src/client/TaskManagerPage', {
     confirmActions: '8tieh-GnKMkWOXhj6IHb4e',
@@ -546,24 +548,24 @@ export const modules = {
     deleteButton: 'G5peFg9DYYyJP9tUTQKeBz',
     detail: '6aVOztG3lDokUPfUdoKntE',
     detailHeader: '2ykC1L0a4ZvPoPjWJ_wBrr',
-    editorField: 'm1tPOJbUsFrQYNvXUssh5A',
-    editorHeld: 'ZNLM5nRDtfrmheOGY0IJry',
+    editorField: ['m1tPOJbUsFrQYNvXUssh5A', '31AOoMGrmGNyDp9l_2NVLA'],
+    editorHeld: ['ZNLM5nRDtfrmheOGY0IJry', '-_2ep7z4QhxwGisbBSi2df'],
     empty: 'vBa5zNIW711s_vIA_g1Sgl',
     filterTab: 'M0YVf-eD5gHfo2MxvfRZ05',
-    instruction: 'TGDQ8mc1yV_BWLWq3OV0gl',
+    instruction: ['TGDQ8mc1yV_BWLWq3OV0gl', 'nv9-tAM_fjLILBnMmGJpNZ'],
     nextRun: '1kWDVP1KB9ul-1n0Nfkcwi',
-    pickerTrigger: 'jrXxJMkbi4VFmh4ssoEcST',
+    pickerTrigger: ['jrXxJMkbi4VFmh4ssoEcST', 'hRtgNmiZDcEZtIX57etann'],
     recommendation: 'Jdj9IYQCllLCECVcgDx1Yj',
     row: 'RsiPA-1HIR4k2I8kmFE6Q-',
-    ruleInput: '2yifDK8FDQmSdiUe3RMFc_',
+    ruleInput: ['2yifDK8FDQmSdiUe3RMFc_', 'Spq9oO547lyR6M-b1W8w4T'],
     ruleIntervalStepper: '801nVinUhilgvkeyBCn33n',
-    ruleRows: 'lGc3vetwh0w2BYaI2kiiXb',
+    ruleRows: ['lGc3vetwh0w2BYaI2kiiXb', 'ejRh-lV6ofOUgbLFUp3cRs'],
     ruleValue: 'HuNPeuHaUBxMPwHJv5rM6c',
     ruleValueFace: 'HkefRlqgzIgmImpAYIjOtY',
     saveNotice: 'xhvw1ozTLKfOfn6ocCharj',
     searchField: 'jgkW1pWdMfoHpI52szW6vJ',
     tabBody: 'ibj3LhlxVK0zOh7K8DT1M6',
-    taskEditor: 'hQ3uQeygxgRYb14aykzGoe'
+    taskEditor: ['hQ3uQeygxgRYb14aykzGoe', 'JwalkDwcgL4Y-Z16wI28YO']
   }),
   TaskMenu: sheet('schedule', 'src/client/TaskMenu', { list: 'JK8rNtTP694hptasYhACTu', viewport: 'VyIbgKgDaZv5yAufCvw-lw' }),
   TerminalGuide: sheet('sidebar-terminal', 'src/client/TerminalGuide', {
@@ -576,24 +578,24 @@ export const modules = {
   }),
   ToolDetails: sheet('tool', 'src/client/tool/components/ToolDetails', { badge: 'dcA1zET0Mn2U9SBK272O8x' }),
   Translation: sheet('@deepseek-ai/dsh-experimental-client-ui-cot-translation', 'src/client/Translation', {
-    toolbar: '-cSY4LMWVxwe5_-D3mam30',
+    toolbar: ['-cSY4LMWVxwe5_-D3mam30', 'B-cze3RBK0gSSzVpHJsn3n'],
     viewToggle: 't5wzj_KTM3MGAhO98p3Ju4'
   }),
   UploadRow: sheet('settings-session-log', 'src/client/UploadRow', { row: 'L8fqUDoQEGZOZC_m1aCSq0' }),
   WelcomeNotice: sheet('settings-models', 'src/client/WelcomeNotice', { actions: 'H6g4-FmTFTEgE2vLZAdAzb', copy: 'HtCGZGm7Yk92EYSsKA40XJ' }),
   WorkspaceBrowser: sheet('workspace', 'src/client/rows/WorkspaceBrowser', {
     archiveActivity: '8RvbSGLVx9X_hiecjJJ_Si',
-    deleteAction: 'ELMtwFuRZihKcudubn_ldP',
-    iconButton: '66GStBetjSGZPviF1K6tXl',
-    listArea: '96AVSwpvEVf2-UKCuiJmx9',
-    renameInput: '1UnmhiCL4rYSI2ONrn6ruf',
-    search: 'PpV4HKYGSCJST8rr-3-0FZ',
-    searchExpanded: 'xTJA8gPZR7A66uSUPbFC3a',
-    searchInput: 'Gk4gTHfqtVBd6RAFGWa5_j',
+    deleteAction: ['ELMtwFuRZihKcudubn_ldP', '_E_9F__S2nanY8IWd2L52m'],
+    iconButton: ['66GStBetjSGZPviF1K6tXl', 'ms67rjBJwl9s9i0JGV_-_g'],
+    listArea: ['96AVSwpvEVf2-UKCuiJmx9', 'K3aA6mMFbCWJIafasZCEhu'],
+    renameInput: ['1UnmhiCL4rYSI2ONrn6ruf', 'lETNdib5NNMW9-S9-lKg0A'],
+    search: ['PpV4HKYGSCJST8rr-3-0FZ', '5bFFfw25djlP--3uYn4ess'],
+    searchExpanded: ['xTJA8gPZR7A66uSUPbFC3a', 'rIJhzfu9rOKrNhluD9uJsR'],
+    searchInput: ['Gk4gTHfqtVBd6RAFGWa5_j', 'ixy4u_r7IuVd8qGNdDQ-92'],
     searchTree: 'FxNE4TzX0RrCPq2f1Nm9lL',
-    wide: '2-Fxvq77Z5XcGApiw_MqnU'
+    wide: ['2-Fxvq77Z5XcGApiw_MqnU', 'cFl9I7Qsvg9P3fEGAsmoGr']
   }),
-  WorktreeProgress: sheet('@deepseek-ai/dsh-experimental-client-ui-forge', 'src/client/WorktreeProgress', { card: '9cejM8VPGRYuc7hB2okHMR' })
+  WorktreeProgress: sheet('worktree', 'src/client/WorktreeProgress', { card: '9cejM8VPGRYuc7hB2okHMR' })
 }
 export type Module = keyof typeof modules
 export type ModuleRef = (typeof modules)[Module]

@@ -311,7 +311,7 @@ export function whaleModelSelectBindings(trigger: string, menu: string, part: (k
     'choice.option.hover': `${option}:enabled:hover:not(${keyboard} *, ${menu}:has(button${current}) *)`,
     'choice.option.selected': active,
     'menu.item.selected.check': `${radio}[aria-checked="true"] > ${part('check')} > ${check}`,
-    'label.secondary': `${cell} > ${part('cellValue')}, ${trigger} > ${part('triggerEffort')}`,
+    'label.secondary': `${cell} > ${part('cellValue')}, ${trigger} > ${part('triggerCaption')}`,
     'icon.ink': `${trigger} > ${part('chevron')}, ${cell} > ${part('cellChevron')}`,
     'control.focus.inset': focus,
     'field.system-focus': focus,

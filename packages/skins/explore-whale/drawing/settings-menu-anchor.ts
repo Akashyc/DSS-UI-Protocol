@@ -172,7 +172,7 @@ export function createWhaleSettings(host: DrawingTargets) {
   const reasoningLabel = `${reasoningHead} > span${host.part('ModelsSection.modelReasoningLabel')}`
   const reasoningHelp = `button${host.part('ModelsSection.helpButton')}[type="button"][aria-label]:only-child`
   const toggle = `button${host.part('Switch.switch')}[role="switch"]:is([aria-checked="true"],[aria-checked="false"])`
-  const switchRow = host.part('DeveloperToolsRow.row', 'UploadRow.row', 'ActionSettingsRow.row', 'PreviewSettingsRow.row')
+  const switchRow = host.part('DeveloperToolsRow.row', 'UploadRow.row', 'ActionSettingsRow.row')
   const toggleRow = `${body} :is(div${switchRow},div${host.part('SubagentModelSelectionFields.toggleRow')},div${host.part('ModelsSection.modelReasoningHead')}):has(> ${toggle})${outsidePlugin}`
 
   const permission = `${general} > div${host.part('PermissionRow.row')} > div${host.part('PermissionRow.rowText')}`

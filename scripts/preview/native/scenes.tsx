@@ -211,6 +211,6 @@ export const scenePages = {
   '插件管理、市场和引导页': Market,
   工作区与停靠面板: Workspace,
   完整会话: Chat,
-  '任务、计划、团队与工作流': Tasks,
+  '任务、计划与团队': Tasks,
   '工具结果、交付与诊断': Results
 }

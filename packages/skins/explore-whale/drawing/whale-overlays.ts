@@ -14,7 +14,7 @@ export function createWhaleOverlays(host: DrawingTargets) {
     'aside[data-session-panel="overlay"]',
     'aside[data-files-navigator-mode="overlay"]',
     'section[data-files-search-settings][role="dialog"]',
-    `div${host.part('FontNotice.panel')}[role="dialog"][aria-describedby]`, // 缺失字体详情
+    `div${host.part('WarningNotice.panel')}[role="dialog"][aria-describedby]`, // 文档预览警告详情
     'fieldset[data-install-registry]',
     'div[data-forge-review-status-float][role="group"]',
     'div[data-forge-change-status-menu][role="group"]',

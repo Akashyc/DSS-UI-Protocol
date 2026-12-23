@@ -31,7 +31,7 @@ export const targets: readonly Target[] = [
   ['AgentPresetComposerSeat', 'select.trigger', 'button.seat', trigger],
   ['ModelSelect', 'select.trigger', 'button.trigger[aria-haspopup="menu"]', trigger],
   ['ModelSelect', 'model.name', '.trigger .triggerLabel'],
-  ['ModelSelect', 'model.effort', '.trigger .triggerEffort'],
+  ['ModelSelect', 'model.effort', '.trigger .triggerCaption'],
   ['ModelSelect', 'model.pane', '[data-model-menu] .cellValue'],
   ['ModelSelect', 'menu.item', '[data-model-menu] button.cell[role="menuitem"]', action],
   [

@@ -57,6 +57,7 @@ export function Models() {
       }}
       t={labels(model)}
       renderSlot={fallback}
+      useProjection={projected}
       useMobile={() => false}
       useDocumentPortal={portal}
     />
