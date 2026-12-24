@@ -224,7 +224,10 @@ export const whaleShellRules: readonly SurfaceRule[] = [
   ),
   rule('shell.session-title-current', 'font-weight:600;'),
   rule('shell.navigation', `${row(2, true)}min-height:30px;`),
-  rule('shell.new-session', `${row(2, true)}color:${ink};box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .06);`),
+  rule(
+    'shell.new-session',
+    `${row(2, true)}--dss-whale-row-fill:var(--dss-whale-disabled-surface);color:${ink};box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .06);`
+  ),
   rule('shell.account', row(2, true)),
   rule('shell.account-anchor', 'anchor-name:--dss-whale-account-column;'),
   rule(

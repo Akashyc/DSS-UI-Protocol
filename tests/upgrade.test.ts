@@ -39,6 +39,19 @@ test('鲸影的文字开关、语言选择器与分组材质随同一份部位�
   const css = skin.drawing!.render(targets()).css
   assert.match(css, /开 · On/u)
   assert.match(css, /关 · Off/u)
+  const { createWhaleSettings } = await import('../packages/skins/explore-whale/drawing/settings-menu-anchor.ts')
+  const { createWhalePrimitives } = await import('../packages/skins/explore-whale/drawing/whale-primitives.ts')
+  const buttons = (host: ReturnType<typeof targets>) => createWhalePrimitives(host, createWhaleSettings(host)).whaleHostButtons
+  const { primary, outline } = buttons(targets())
+  for (const selector of [primary, outline]) {
+    assert.ok(selector?.includes('[data-plugin-detail]') && selector.includes('[role="switch"][aria-checked]'))
+  }
+  const more = '[aria-haspopup="menu"][aria-expanded][aria-label]:has(> svg:only-child)'
+  assert.ok(outline?.includes(more))
+  const trigger = styles.find(({ css }) => css.includes('.Button_button[aria-haspopup="menu"]'))
+  assert.ok(trigger?.css.includes(':not(:where(:is([data-plugin-detail] > [data-has-preview],'))
+  assert.ok(trigger.css.includes('[data-testid="task-manager-page"] [role="group"] > button:first-child + span) button[aria-label]:has(> svg:only-child)))'))
+  assert.ok(!buttons(targets('Button.outline')).button?.includes(more))
   const partial = skin.drawing!.render(targets('Switch.thumb')).css
   assert.doesNotMatch(partial, /开 · On|关 · Off/u)
   assert.equal(partial.includes('\0'), false)

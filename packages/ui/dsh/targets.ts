@@ -71,7 +71,13 @@ export const targets: readonly Target[] = [
   ['Button', 'button.icon', 'button.button > .icon'],
   ['Button', 'icon.button', 'button.button.toolbar:has(> svg:only-child)', action],
   ['Button', 'icon.button', 'button.button.ghost[aria-label]:has(> svg:only-child)', action],
-  ['Button', 'select.trigger', 'button.button[aria-haspopup="menu"]', trigger],
+  // 插件详情的「更多」和自动化新建的下拉键打开操作菜单。悬停与展开时都由按钮绘制。
+  [
+    'Button',
+    'select.trigger',
+    'button.button[aria-haspopup="menu"]:not(:where(:is([data-plugin-detail] > [data-has-preview],[data-testid="task-manager-page"] [role="group"] > button:first-child + span) button[aria-label]:has(> svg:only-child)))',
+    trigger
+  ],
   ['ModelsSection', 'button.surface', '.editorActions > button.primaryButton', action, 'primary'],
   ['ModelsSection', 'button.surface', '.editorActions > button.secondaryButton:not(.dangerButton)', action, 'outline'],
   ['ModelsSection', 'button.surface', 'button.addButton:not(.dangerButton)', action, 'outline'],

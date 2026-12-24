@@ -92,6 +92,7 @@ export const whalePrimitiveProjection: readonly SurfaceRule[] = [
     css: 'inline-size:32px;padding-inline:0;border-left-width:0;border-top-left-radius:0;border-bottom-left-radius:0;background-size:0 0,0 0,3px 3px,3px 3px;'
   },
   { part: 'host.button.plugin-label', css: '@container plugin-page-bar (width < 600px) {padding-inline:0;}' },
+  { part: 'host.button.detail-more', css: 'padding-inline:0;background-image:none;' },
   { part: 'host.switch.thumb', css: 'display:none;' },
   { part: 'host.scrollbar.standard', css: '@supports selector(::-webkit-scrollbar) {scrollbar-width:auto;scrollbar-color:auto;}' },
   // 每个滑块自行取色，嵌套滚动口不会继承父层状态。原生 :hover / :active 仍直接控制背景图。
@@ -302,9 +303,15 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
   const chevron = 'svg[data-icon="dsw-icon-chevron-down-outline-regular"]:last-child'
   const menuSelect = `${menuRoot} > ${buttonScope}${valuePart}:has(> ${chevron})`
   const valueButton = selector(menuSelect)
+  // 插件详情把文字启停键标为开关，「更多」则是独立的方形图标键。只认领宿主标题下的操作区。
+  const detail = '[data-plugin-panel] [data-plugin-detail] > [data-has-preview] > div > div'
+  const detailToggle = `${detail} > button${ordinary}${outsidePlugin}${baseButton}[role="switch"][aria-checked][aria-label]`
+  const detailPrimary = detailToggle + primary
+  const detailOutline = detailToggle + host.part('Button.outline')
+  const detailMore = `${detail} > span > ${menuRoot} > button${ordinary}${outsidePlugin}${valuePart}[aria-label]:has(> svg:only-child)`
   const iconOwner = selector(baseButton)
   const icon = selector(`svg,${host.part('Button.icon')}`)
-  const splitTarget = selector(splitEnd)
+  const framedIcon = selector(`:is(${splitEnd},${detailMore})`)
   // 两个操作目标需要同时成立。仅撤掉组合外观还会让主键被普通 Button 重新认领。
   const invalidGroups = [
     !selector(`${createStart} + span > ${createEnd}`) && (selector(createGroup) || '[data-testid="task-manager-page"] span[role="group"]'),
@@ -322,7 +329,7 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
     if (!iconOwner || button.childElementCount !== 1 || !button.matches(iconOwner)) return false
     if (!button.firstElementChild?.matches(icon)) return false
     if ([...button.childNodes].some((node) => node.nodeType === 3 && node.nodeValue?.trim())) return false
-    return !splitTarget || !button.matches(splitTarget)
+    return !framedIcon || !button.matches(framedIcon)
   }
 
   const documentAction = `${settings} ${host.part('SettingsDocumentAction.action')} > button`
@@ -347,11 +354,11 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
 
   const markedButton = `[${hostButtonAttribute}~="button"]`
   const whaleHostButtons = {
-    button: `:where(button):is(${primaryButton},${secondary},${documentAction},${settingsOutlineButton},${settingsSaveButton},
+    button: `:where(button):is(${primaryButton},${secondary},${detailPrimary},${detailOutline},${detailMore},${documentAction},${settingsOutlineButton},${settingsSaveButton},
     ${settingsResetButton},${dangerAction},${modelSubmit},${modelCancel},${modelEdit},${modelRemove},${modelAdd},${providerAdd})`,
     compact: `:where(button):is(${compactButton},${documentAction},${settingsResetButton},${modelEdit},${modelRemove},${modelAdd})`,
-    primary: `:where(button):is(${primaryButton},${modelSubmit},${settingsSaveButton})`,
-    outline: `:where(button):is(${outline},${documentAction},${settingsOutlineButton},${modelAdd},${providerAdd})`,
+    primary: `:where(button):is(${primaryButton},${detailPrimary},${modelSubmit},${settingsSaveButton})`,
+    outline: `:where(button):is(${outline},${detailOutline},${detailMore},${documentAction},${settingsOutlineButton},${modelAdd},${providerAdd})`,
     toolbar: `${mainButton}${toolbarPart}`,
     danger: `:where(button):is(${danger},${dangerAction},${modelRemove},${destructiveOutline},${taskDelete},${uninstall})`
   }
@@ -474,6 +481,7 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
     'host.button.split-start': `${splitStart}${markedButton}`,
     'host.button.split-end': `${splitEnd}${markedButton}`,
     'host.button.plugin-label': `:is(${addStart},${pluginAction})${markedButton}`,
+    'host.button.detail-more': `${detailMore}${markedButton}`,
     'progress.grid': `${contextBreakdown}, ${nativeProgress}`,
     'progress.breakdown': contextBreakdown,
     'host.switch.thumb': `${nativeSwitch} > ${switchThumb}`,
