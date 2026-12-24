@@ -29,7 +29,7 @@ export async function prepareSkinBundle(skin: SkinTarget, { definition, exportNa
   const owners = new Set(Object.values(needs.modules).map((sheet) => sheet.package))
   const theme = '@deepseek-ai/dsh-client-ui-theme'
   owners.add(theme)
-  const { scan, verified } = scanNative()
+  const { scan, verified } = scanNative(skin.source)
   const target = { ...scan, packages: scan.packages.filter((pkg) => owners.has(pkg.name)) }
   outputDirectory(skin.root, 'dist/baseline', false)
   const cache = readInputs(skin.root, [paths.cache]).get(paths.cache)

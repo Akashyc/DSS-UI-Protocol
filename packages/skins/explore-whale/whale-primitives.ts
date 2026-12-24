@@ -38,6 +38,8 @@ export function whaleScrollbarBindings(scroller: string, sizeRail = true) {
 
 // 按钮方案对照与实际控件共用危险文字的亮、暗前景。
 export const whaleDangerText = ['#a62c3e', '#ff9e98'] as const
+export const whaleButtonSurface = ['#ffffff', '#1b1c20'] as const
+export const whaleControlHover = ['#e1e4ea', '#363941'] as const
 
 // C6–148：亮／暗为两份独立设计值。公开主题、用户强调色与背景效果各有自己的所有者。
 const palette = {
@@ -55,7 +57,7 @@ const palette = {
   'nav-active': [tint(12), tint(18)],
   'nav-active-accent': [tint(20), tint(26)],
   hover: ['rgb(20 22 26 / 5%)', 'rgb(255 255 255 / 6%)'],
-  'control-hover': ['#e1e4ea', '#363941'],
+  'control-hover': whaleControlHover,
   'control-pressed': [controlPressed.light, controlPressed.dark],
   'button-tone': [exploreWhaleColors.label.light, exploreWhaleColors.label.dark],
   // 亮色的小图形、徽标字与淡底分别取色。正文和差异计数还会落在较深的底上，保留原有对比度。
@@ -74,7 +76,7 @@ const palette = {
   'success-text': ['#075b56', '#81e0cf'],
   'error-on-tint': ['#912735', '#ffb6b0'],
   'disabled-text': ['#646c79', '#a2a9b6'],
-  'disabled-surface': ['#ffffff', '#1b1c20'],
+  'disabled-surface': whaleButtonSurface,
   'danger-text': whaleDangerText,
   'danger-hover': ['#fbe6e6', '#3b252b'],
   'danger-pressed': ['#f7d7da', '#482a31'],

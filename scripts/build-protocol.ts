@@ -11,7 +11,7 @@ import { authorReport } from './baseline/skin-report.ts'
 import { HostNotFoundError } from './baseline/source.ts'
 import { protocolRoot, resolveSkin, skinAssets, skinMetadata } from './skin-target.ts'
 
-const skin = await resolveSkin()
+const skin = await resolveSkin({ build: true })
 const { id, directory } = skin
 const source = await readBundleSource(skin)
 const {
@@ -20,7 +20,7 @@ const {
   definition: { settings }
 } = source
 const { adapter, report } = await prepareSkinBundle(skin, source).catch((error) => {
-  if (!(error instanceof HostNotFoundError)) throw error
+  if (skin.source !== undefined || !(error instanceof HostNotFoundError)) throw error
   console.warn('未安装 DSH，仅生成本地组件。安装后重新构建可启用宿主样式。')
   return { adapter: undefined, report: undefined }
 })

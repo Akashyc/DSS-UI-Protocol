@@ -21,9 +21,11 @@ test('鲸影的文字开关、语言选择器与分组材质随同一份部位�
   const needs = skinRequirements(skin)
   const parts = Object.fromEntries(Object.keys(needs.uses).map((id) => [id, id.replace('.', '_')]))
   const { styles } = prepareStyles(skin, { parts, tokens: needs.tokens })
-  for (const id of ['Button.primary', 'ModelsSection.primaryButton', 'SettingsForm.save']) {
+  for (const id of ['Button.primary', 'PluginManagerPage.addPrimary', 'ModelsSection.primaryButton', 'SettingsForm.save']) {
     const control = styles.find(({ requires }) => requires.includes(id))
     assert.ok(control?.css.includes('color:var(--dss-whale-accent-text)'), id)
+    assert.match(control.css, /background-color:#ffffff\b/u, id)
+    assert.match(control.css, /background-color:#1b1c20\b/u, id)
   }
   assert.ok(needs.modules.LanguageRow?.parts.selector)
   assert.ok(needs.tokens.includes('--dsw-alias-settings-card-fill'))

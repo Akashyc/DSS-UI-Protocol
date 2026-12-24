@@ -13,5 +13,5 @@ switch (command) {
     await (await import('./build-skin-preview.ts')).previewSkin()
     break
   default:
-    throw new Error('用法：dss-ui <build | build:plugin | preview:skin> [--project 皮肤项目目录]')
+    throw new Error('用法：dss-ui <build | build:plugin | preview:skin> [--project 皮肤项目目录]。build 和 build:plugin 可加 --source <DSH 来源>')
 }

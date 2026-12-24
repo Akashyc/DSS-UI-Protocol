@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { execPath } from 'node:process'
+import { dirname, join, resolve } from 'node:path'
+import { env, execPath } from 'node:process'
 import { test } from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { runInNewContext } from 'node:vm'
@@ -14,6 +14,7 @@ import ts from 'typescript'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const require = createRequire(import.meta.url)
 const run = (cwd: string, ...args: string[]) => execFileSync(execPath, args, { cwd, stdio: 'inherit' })
+const source = env.DSH_TEST_SOURCE ? ['--source', resolve(env.DSH_TEST_SOURCE)] : []
 
 test('纯 CSS 皮肤可构建库和独立插件，不安装也不复制可选项目', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'dss-css-'))
@@ -28,8 +29,8 @@ test('纯 CSS 皮肤可构建库和独立插件，不安装也不复制可选项
   await writeFile(join(skin, 'theme.json'), '{"rules":[]}')
   await mkdir(join(dir, 'packages/skins/unrelated'))
   await writeFile(join(dir, 'packages/skins/unrelated/skin.json'), '{')
-  run(dir, 'scripts/build-protocol.ts', 'css')
-  run(dir, 'scripts/build-skin-plugin.ts', 'css')
+  run(dir, 'scripts/build-protocol.ts', 'css', ...source)
+  run(dir, 'scripts/build-skin-plugin.ts', 'css', ...source)
   assert.deepEqual((await readdir(join(dir, 'dist/protocol'))).sort(), ['LICENSE', 'package.json', 'skins', 'ui'])
   assert(!(await readdir(join(dir, 'dist/plugins/css'))).includes('THIRD-PARTY-NOTICES.txt'))
   const { dss, version } = JSON.parse(await readFile(join(dir, 'dist/plugins/css/package.json'), 'utf8'))
@@ -56,7 +57,7 @@ test('自定义设置控件使用两种动效入口，独立插件只向宿主�
     join(skin, 'index.ts'),
     `import {motion} from '../../motion/react.ts'; import {animate} from '../../motion/dom.ts'; export const skin = {rules: [], settings: {accent: {type: 'color', label: '颜色', default: '#123456'}}}; export const settingsView = {controls: {accent: () => {if (!motion.section || !animate) throw new Error('missing motion'); return null}}}`
   )
-  run(dir, 'scripts/build-skin-plugin.ts', 'panel')
+  run(dir, 'scripts/build-skin-plugin.ts', 'panel', ...source)
   const bundle = join(dir, 'dist/plugins/panel')
   const pkg = JSON.parse(await readFile(join(bundle, 'package.json'), 'utf8'))
   assert(pkg.files.includes('THIRD-PARTY-NOTICES.txt'))
@@ -83,14 +84,14 @@ test('自定义设置控件使用两种动效入口，独立插件只向宿主�
   // 组件库共用 motion 目录。单独构建第二款皮肤后，第一款的导入仍须可用。
   await cp(join(root, 'tsconfig.build.json'), join(dir, 'tsconfig.build.json'))
   await writeFile(join(skin, 'index.ts'), `export const skin = {rules: []}; export { motion } from '../../motion/react.ts'`)
-  run(dir, 'scripts/build-protocol.ts', 'panel')
+  run(dir, 'scripts/build-protocol.ts', 'panel', ...source)
   const protocol = join(dir, 'dist/protocol')
   assert(!(await readdir(join(protocol, 'motion'))).includes('dom.js'))
   const toolbar = join(dir, 'packages/skins/toolbar')
   await mkdir(toolbar)
   await writeFile(join(toolbar, 'skin.json'), '{"id":"toolbar","name":"Toolbar","version":"0.1.0","author":"DSS"}')
   await writeFile(join(toolbar, 'index.ts'), `export const skin = {motion: {preset: 'soft'}}; export { bindAction } from '../../motion/dom.ts'`)
-  run(dir, 'scripts/build-protocol.ts', 'toolbar')
+  run(dir, 'scripts/build-protocol.ts', 'toolbar', ...source)
   assert((await import(pathToFileURL(join(protocol, 'skins/panel/index.js')).href)).motion.section)
   const library = await import(pathToFileURL(join(protocol, 'skins/toolbar/index.js')).href)
   assert.equal(typeof library.bindAction, 'function')

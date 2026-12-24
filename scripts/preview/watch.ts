@@ -10,7 +10,7 @@ import { resolveSkin } from '../skin-target.ts'
 
 /** 仅在本机提供当前对照页，自动刷新脚本不会写入交付的 HTML。 */
 export async function watchPreview(args: string[]) {
-  const { directory } = await resolveSkin(args)
+  const { directory } = await resolveSkin({ args })
   const script = fileURLToPath(new URL(`../build-skin-preview${extname(import.meta.filename)}`, import.meta.url))
   const clients = new Set<ServerResponse>()
   const types = new Map([
@@ -23,7 +23,7 @@ export async function watchPreview(args: string[]) {
   async function rebuild() {
     // 每次在新进程中装载作者代码，连同它引用的 JSON 和子模块一起更新。
     const { stdout } = await promisify(execFile)(process.execPath, [script, ...args])
-    const { root, manifest } = await resolveSkin(args)
+    const { root, manifest } = await resolveSkin({ args })
     const output = new URL(`dist/preview/${manifest.previewDirectory ?? manifest.id}/`, root)
     files = generatedFiles(output)
     process.stdout.write(stdout)

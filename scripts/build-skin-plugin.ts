@@ -9,7 +9,7 @@ import { outputDirectory } from './baseline/publish.ts'
 import { authorReport } from './baseline/skin-report.ts'
 import { protocolRoot, resolveSkin, skinAssets, skinMetadata } from './skin-target.ts'
 
-const skin = await resolveSkin()
+const skin = await resolveSkin({ build: true })
 const { id, manifest } = skin
 const source = await readBundleSource(skin)
 const {

@@ -106,7 +106,17 @@ pnpm exec dss-ui build:plugin
 | 组件库   | `pnpm run build my-skin`        | `dist/protocol/skins/my-skin/skin.json`                      |
 | DSH 插件 | `pnpm run build:plugin my-skin` | `dist/plugins/my-skin/package.json` 的 `dss` 字段            |
 
-独立项目默认在当前目录生成 `dist/`。指定其他目录时，仓内和独立命令均可使用 `--project ./作品目录` 代替 ID。三个产物共用 `skin.json` 的 ID 和版本，并记录工具版本与目标 DSH 构建。预览和组件库无需安装 DSH，生成插件时核对目标安装包。作品的 `assets/` 随插件和组件库交付，对照页内嵌所用的样式、字体和图标。
+独立项目默认在当前目录生成 `dist/`。指定其他目录时，仓内和独立命令均可使用 `--project ./作品目录` 代替 ID。三个产物共用 `skin.json` 的 ID 和版本，并记录工具版本与目标 DSH 构建。预览使用协议锁定的组件。没有安装 DSH 时，组件库可只生成本地组件，插件必须核对目标安装包。作品的 `assets/` 随插件和组件库交付，对照页内嵌所用的样式、字体和图标。
+
+**指定 DSH 来源**　若同时找到 `app.asar` 和解包目录，先选定与目标宿主对应的一份。以下 PowerShell 示例使用 Windows 安装包。
+
+```powershell
+$dsh = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\app.asar'
+pnpm exec dss-ui build --source "$dsh"
+pnpm exec dss-ui build:plugin --source "$dsh"
+```
+
+仓内同样支持 `pnpm run build explore-whale --source "$dsh"` 和 `pnpm run build:plugin explore-whale --source "$dsh"`。每次只指定一个本地安装目录、`app.asar` 或已解包的应用目录。指定后若目标缺失或不唯一，构建会停止。未指定时自动查找。仓内运行 `node --test` 的构建测试可先设置 `$env:DSH_TEST_SOURCE = $dsh`。
 
 **实时对照**　运行 `pnpm run preview:skin my-skin --watch` 或 `pnpm exec dss-ui preview:skin --watch`，打开终端显示的本机地址。保存当前作品后页面自动刷新。按 `Ctrl+C` 停止监听。直接打开生成的 HTML 仍能独立使用。
 

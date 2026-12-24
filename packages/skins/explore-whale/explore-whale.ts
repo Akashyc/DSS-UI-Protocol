@@ -3,6 +3,7 @@ import { decorations } from './decorations.ts'
 import { whaleDrawing } from './drawing/window.ts'
 import { controlPressed, exploreWhaleColors, parseExploreWhaleAccent, whaleMaterial, type ExploreWhaleMaterial } from './material.ts'
 import { whaleActions, whaleMotion } from './motion/timing.ts'
+import { whaleButtonSurface, whaleControlHover } from './whale-primitives.ts'
 
 export * from './material.ts'
 
@@ -48,13 +49,9 @@ export function createExploreWhaleSkin(input?: unknown):
         { part: 'button.surface', light: square, dark: square },
         { part: 'icon.button', light: square, dark: square },
         { part: 'icon.button', state: 'disabled', light: square, dark: square },
-        {
-          part: 'button.surface',
-          variant: 'primary',
-          light: { background: '#0000' },
-          dark: { background: '#0000' }
-        },
-        { part: 'button.surface', state: 'hover', ...hover },
+        // DSH 主操作默认继承页面底色。组合键的两段和普通按钮共用实底。
+        { part: 'button.surface', variant: 'primary', light: { background: whaleButtonSurface[0] }, dark: { background: whaleButtonSurface[1] } },
+        { part: 'button.surface', state: 'hover', light: { background: whaleControlHover[0] }, dark: { background: whaleControlHover[1] } },
         { part: 'button.surface', state: 'pressed', light: { background: controlPressed.light }, dark: { background: controlPressed.dark } },
         { part: 'input.surface', property: 'borderColor', state: 'focus', value: '$accent' },
         { part: 'select.trigger', state: 'hover', ...hover },

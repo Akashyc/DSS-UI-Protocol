@@ -73,19 +73,19 @@ export async function listSkins(root: URL = skins) {
 }
 
 /** 单款构建直接定位作品，只有整批更新才枚举其他清单。 */
-export async function resolveSkin(args = process.argv.slice(2)) {
+export async function resolveSkin({ args = process.argv.slice(2), build = false }: { args?: string[]; build?: boolean } = {}) {
   const {
-    values: { project },
+    values: { project, source },
     positionals
-  } = parseArgs({ args, allowPositionals: true, options: { project: { type: 'string' } } })
+  } = parseArgs({ args, allowPositionals: true, options: { project: { type: 'string' }, source: { type: 'string', multiple: true } } })
+  if (source && !build) throw new Error('预览使用协议锁定的组件，--source 仅用于构建组件库和插件。')
+  if (source && source.length > 1) throw new Error('每次只能指定一个 --source。')
   const [id = 'my-skin'] = positionals
   if (positionals.length > 1 || !validId(id) || (project !== undefined && (!project || positionals.length)))
     throw new Error('用法：[skin-id] 或 --project <皮肤项目目录>')
-  if (project) {
-    const root = pathToFileURL(resolve(project) + sep)
-    return { ...(await readTarget(root)), root }
-  }
-  return { ...(await readTarget(new URL(`${id}/`, skins), id)), root: protocolRoot }
+  const root = project ? pathToFileURL(resolve(project) + sep) : protocolRoot
+  const target = project ? await readTarget(root) : await readTarget(new URL(`${id}/`, skins), id)
+  return { ...target, root, source: source?.[0] }
 }
 
 export type SkinTarget = Awaited<ReturnType<typeof resolveSkin>>
