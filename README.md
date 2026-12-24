@@ -14,13 +14,15 @@
 
 ## 安装探索鲸影
 
-1. 解压插件 ZIP，保留整个 `dsh-skin-explore-whale` 目录。打开目录应能直接看到 `package.json` 和 `cordis.patch.yml`。
-2. 在要使用的 DSH 配置中打开「插件 → 添加插件」，选择本地 Bundle，选中上一步的目录并启用「探索鲸影」。桌面端与 `dsh web` 分别管理插件。
+1. 解压插件 ZIP，把 `dsh-skin-explore-whale` 放到准备长期保留的位置。打开该目录应能直接看到 `package.json` 和 `cordis.patch.yml`。复制目录的完整路径，例如 `C:\Plugins\dsh-skin-explore-whale`。
+2. 在要使用的 DSH 配置中打开「插件 → 添加插件」，在「包名或地址」粘贴刚才复制的目录路径，点「安装」。核对来源并按提示确认，安装后检查「探索鲸影」已启用。桌面端与 `dsh web` 分别管理插件。
 3. 进入「设置 → 探索鲸影」。选择七种预设色之一或输入自定义色，明暗跟随 DSH。选项自动保存，恢复默认会回到深海蓝和「轻微跟随」。停用插件可恢复原生界面。
 
 **设置窗动效**　「轻微跟随」让窗面随指针小幅倾斜，「仅拖转」让窗面在拖动前保持静止，「仅动背景」让背景随指针移动。三种模式都可以按住设置窗的空白处拖转，松手回位。普通立体弹窗和风险确认窗也可拖转。开启系统「减少动态」后，透视和附加动效暂停。
 
-**启用后没有变化**　先核对当前网页使用的配置和插件目录，同一窗口建议只启用一款皮肤。若更新了已加载的本地目录，重启对应的 `dsh web` 并刷新浏览器。宿主构建标识无法核实时，插件会保留原生外观，详见[生效范围](#构建-dsh-皮肤插件)。
+**更新已有插件**　若 DSH 已链接到同一个本地目录，原地更新文件后重启对应的 `dsh web` 并刷新浏览器。若要换目录安装同一款皮肤，在「插件」中核对旧版来源，按宿主提示卸载旧版，再填写新目录路径安装。
+
+**启用后没有变化**　先核对当前使用的 DSH 配置和插件目录，同一窗口建议只启用一款皮肤。宿主构建标识无法核实时，插件会保留原生外观，详见[生效范围](#构建-dsh-皮肤插件)。
 
 ## 项目结构
 
@@ -57,7 +59,9 @@ pnpm run preview:whale
 
 使用 Node.js 24 和 pnpm 12.22.0。从发行页取得工具包，或在已安装依赖的协议仓根目录执行 `pnpm pack --pack-destination dist`。将 `dss-ui-protocol-2.0.0.tgz` 放在自己项目的上一级目录。尚未初始化的项目先运行 `pnpm init`。
 
-工具包提供 `dss-ui` 命令和公共协议。新项目可从[示例皮肤源码](https://github.com/Akashyc/DSS-UI-Protocol/tree/main/packages/skins/my-skin)复制 `skin.json` 和 `theme.json` 到项目根目录，也可直接用下面两份文件。这个例子只改输入卡获得焦点时的边框颜色。
+工具包提供 `dss-ui` 命令和公共协议。示例皮肤、鲸影作品和设计文档保存在[源码仓库](https://github.com/Akashyc/DSS-UI-Protocol)，阅读工具包内的 README 时可到仓库查看文中的源码链接。
+
+新项目可从[示例皮肤源码](https://github.com/Akashyc/DSS-UI-Protocol/tree/main/packages/skins/my-skin)复制 `skin.json` 和 `theme.json` 到项目根目录，也可直接用下面两份文件。这个例子只改输入卡获得焦点时的边框颜色。
 
 `skin.json`
 
@@ -73,7 +77,7 @@ pnpm run preview:whale
 }
 ```
 
-使用 pnpm 12 新建独立项目时，在项目根目录的 `pnpm-workspace.yaml` 中加入以下配置。它与[仓内配置](pnpm-workspace.yaml)相同，明确跳过 esbuild 的安装脚本，避免安装时出现 `ERR_PNPM_IGNORED_BUILDS`。已有工作区按原有依赖策略合并这一项，保留其他设置。
+使用 pnpm 12 新建独立项目时，在项目根目录的 `pnpm-workspace.yaml` 中加入以下配置，明确跳过 esbuild 的安装脚本，避免安装时出现 `ERR_PNPM_IGNORED_BUILDS`。已有工作区按原有依赖策略合并这一项，保留其他设置。
 
 ```yaml
 allowBuilds:
@@ -364,13 +368,13 @@ pnpm run build:plugin my-skin
 
 [打包器](scripts/build-skin-plugin.ts)读取作品版本，按[公共适配规则](packages/ui/dsh/catalog.ts)核对本机安装包，生成 `dist/plugins/my-skin/`。目录内含宿主与客户端入口、包清单、Cordis 补丁、图标、中英文元数据、许可文件和可选的 `assets/`。无需手写 `plugin.ts` 或 `dsh/parts.json`，也无需先构建组件库。
 
-**在 DSH 里查看**　添加本地 Bundle 时，选择包含 `package.json` 和 `cordis.patch.yml` 的整个 `dist/plugins/my-skin/` 目录。启用「示例皮肤」后，先看输入卡和模型菜单，再分别悬停插件页的「添加插件」和「设置 → 模型」里的「保存」。两处浅色时为青绿色，深色时为薄荷绿。无需点击保存。停用后检查原生外观是否恢复。
+**在 DSH 里查看**　打开「插件 → 添加插件」，在「包名或地址」粘贴 `dist/plugins/my-skin/` 的完整路径，点「安装」并按提示确认。启用仓内的「示例皮肤」后，先看输入卡和模型菜单，再分别悬停插件页的「添加插件」和「设置 → 模型」里的「保存」。两处浅色时为青绿色，深色时为薄荷绿。无需点击保存。停用后检查原生外观是否恢复。
 
 **在「设置 → 示例皮肤」调整**　选择立即生效，滑块和输入框只保存最后的有效值。插件按皮肤 ID 在当前 DSH 的本地存储中保留选择，停用再启用会自动读取。「恢复默认设置」只重置这款皮肤。保存失败时显示未保存的项目，下一次成功写入会一并保存。
 
 **生效范围**　[适配表](packages/ui/dsh/targets.ts)识别部位和状态，[模块签名](packages/ui/dsh/modules.ts)用于核对原生样式。宿主启动或插件启用时会核对 DSH 的构建标识。标识缺失、无效或互相矛盾时保留原生外观。核实为另一构建时，按当前窗口的包名与样式文件路径重查局部类、控件结构和状态。匹配唯一的部位继续换肤，缺失或冲突的部位沿用原生外观。
 
-**构建鲸影**　在协议仓运行 `pnpm run build:plugin explore-whale`。选择 `dist/plugins/explore-whale/` 即可安装。该插件的版本取自[作品清单](packages/skins/explore-whale/skin.json)，发行版解压后目录名为 `dsh-skin-explore-whale`。
+**构建鲸影**　在协议仓运行 `pnpm run build:plugin explore-whale`。按[安装探索鲸影](#安装探索鲸影)的步骤，在「包名或地址」粘贴 `dist/plugins/explore-whale/` 的完整路径。插件版本取自[作品清单](packages/skins/explore-whale/skin.json)，发行版解压后目录名为 `dsh-skin-explore-whale`。
 
 ## DSH 升级核对
 

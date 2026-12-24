@@ -8,7 +8,7 @@
 
 ### 从 1.x 升级
 
-- **鲸影用户**　独立插件保留原 ID。解压后在目标 DSH 配置中选择含 `package.json` 和 `cordis.patch.yml` 的目录。网页端原地替换旧文件后，重启对应的 `dsh web` 并刷新浏览器。
+- **鲸影用户**　独立插件保留原 ID。原地更新已链接的目录后，重启对应的 `dsh web` 并刷新浏览器。换目录安装时，按宿主提示卸载旧版，再到「插件 → 添加插件」，在「包名或地址」粘贴新目录的完整路径并安装。
 - **皮肤作者**　用 `skin.json` 配合 `theme.json` 或 `index.ts` 生成三种产物。旧的 `plugin.ts`、`preview.ts` 和 `dsh/parts.json` 需要迁移。旧主按钮及手写宿主绑定接口已移除，主按钮改用 `button.surface` 的 `primary` 变体。详见[迁移步骤](README.md#从-1x-迁移)。
 - **组件库使用者**　鲸影宿主入口由 `skins/explore-whale/dsh/index.js` 改为 `skins/explore-whale/host.js`。更新时同步公共 `ui/`、所选皮肤及用到的完整 `motion/`，保留根目录的 `package.json` 和 `LICENSE`。
 
