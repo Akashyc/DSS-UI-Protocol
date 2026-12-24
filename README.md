@@ -1,18 +1,26 @@
-# DSS·UI协议与皮肤库
+# DSS UI 协议与皮肤库
 
-用一份皮肤定义生成 DeepSeek Harness（DSH）独立插件、双栏预览和组件库。先从[示例皮肤](packages/skins/my-skin/)调整一个基础按钮，模型设置的提交按钮会一起更新。要看 TypeScript 怎么画角钉、文字开关和整窗斜面，可以打开[探索鲸影](packages/skins/explore-whale/)。版本见[项目清单](package.json)和[更新日志](CHANGELOG.md)。
+为 DeepSeek Harness（DSH）制作皮肤。一份定义可以生成双栏预览、独立插件和组件库。想直接换肤，安装「探索鲸影」即可。想自己做皮肤，可以从两份 JSON 文件开始。
 
-[准备环境](#准备环境) · [独立项目](#独立项目) · [双栏对照](#双栏对照) · [皮肤设置](#皮肤设置与自动保存) · [构建皮肤组件库](#构建皮肤组件库) · [使用组件库](#使用皮肤组件库) · [构建 DSH 皮肤插件](#构建-dsh-皮肤插件)
+**2.0.0 的适配范围**　制作工具锁定 DSH `0.4.0-alpha.1`（`30555dc7f7cc`）。探索鲸影已在该版本的 Windows x64 网页端验证，支持默认配置和自定义名称的配置。其他构建按[宿主匹配规则](#dsh-升级核对)逐项应用。详见[更新日志](CHANGELOG.md)。
 
-| 我要做什么   | 从哪里开始                                                                                                                                                                                                  |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 使用探索鲸影 | 从 [2.0.0 发行页](https://github.com/Akashyc/DSS-UI-Protocol/releases/tag/v2.0.0) 取 `dsh-skin-explore-whale-2.0.0.zip`，解压后在 DSH 添加本地 Bundle，选择含 `package.json` 和 `cordis.patch.yml` 的目录。 |
-| 自己做皮肤   | 下载 `dss-ui-protocol-2.0.0.tgz`，按[独立项目](#独立项目)安装。先写配色和常用控件，有需要再加代码。                                                                                                         |
-| 迁移旧皮肤   | 先查看[从 1.x 迁移](#从-1x-迁移)，核对原来单独维护的插件、图鉴和自定义样式。                                                                                                                                |
+| 使用场景     | 在 [GitHub Releases](https://github.com/Akashyc/DSS-UI-Protocol/releases) 中选择 | 下一步                                                                                                          |
+| ------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 给 DSH 换肤  | `dsh-skin-explore-whale-2.0.0.zip`                                               | [安装探索鲸影](#安装探索鲸影)，无需 Node.js 或 pnpm                                                             |
+| 自己制作皮肤 | `dss-ui-protocol-2.0.0.tgz`                                                      | [在独立项目中安装](#独立项目)，无需解压工具包                                                                   |
+| 从源码构建   | 对应版本的源码                                                                   | [准备环境](#准备环境)，运行[双栏对照](#双栏对照)、[构建组件库](#构建皮肤组件库)或[构建插件](#构建-dsh-皮肤插件) |
 
-桌面端和安装包自带的 `dsh web` 分别管理插件，请在实际使用的那一端添加。网页端若已加载旧版，原地更新文件后需重启 `dsh web`，再刷新浏览器，无需重新添加。
+请按版本名查找附件。若发行页尚未列出所需版本，可从对应源码构建。已有 1.x 作品请先看[迁移步骤](#从-1x-迁移)。
 
-启用鲸影后，在「设置 → 探索鲸影」选择七种预设色之一或输入自定义色。明暗跟随 DSH，恢复默认回到深海蓝。独立插件保存在当前 DSH 的本地存储中，和其他插件各自保留偏好。同一窗口建议只启用一款皮肤。
+## 安装探索鲸影
+
+1. 解压插件 ZIP，保留整个 `dsh-skin-explore-whale` 目录。打开目录应能直接看到 `package.json` 和 `cordis.patch.yml`。
+2. 在要使用的 DSH 配置中打开「插件 → 添加插件」，选择本地 Bundle，选中上一步的目录并启用「探索鲸影」。桌面端与 `dsh web` 分别管理插件。
+3. 进入「设置 → 探索鲸影」。选择七种预设色之一或输入自定义色，明暗跟随 DSH。选项自动保存，恢复默认会回到深海蓝和「轻微跟随」。停用插件可恢复原生界面。
+
+**设置窗动效**　「轻微跟随」让窗面随指针小幅倾斜，「仅拖转」让窗面在拖动前保持静止，「仅动背景」让背景随指针移动。三种模式都可以按住设置窗的空白处拖转，松手回位。普通立体弹窗和风险确认窗也可拖转。开启系统「减少动态」后，透视和附加动效暂停。
+
+**启用后没有变化**　先核对当前网页使用的配置和插件目录，同一窗口建议只启用一款皮肤。若更新了已加载的本地目录，重启对应的 `dsh web` 并刷新浏览器。宿主构建标识无法核实时，插件会保留原生外观，详见[生效范围](#构建-dsh-皮肤插件)。
 
 ## 项目结构
 
@@ -37,6 +45,8 @@ pnpm run preview
 pnpm run preview:whale
 ```
 
+如果安装时报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`，请查看报错里列出的依赖和发布时间，等这些版本满足 [pnpm 的最短发布时长](https://pnpm.io/settings/dependency-resolution#minimumreleaseage)后重试。直接安装鲸影 ZIP 无需这一步。
+
 只看原生组件时，在根目录安装依赖后运行 `pnpm run preview:native`，直接打开 `dist/preview/native/index.html`。页面内含官方组件、主题、字体和图标，可断网使用，无需启动 DSH。
 
 页顶可切换明暗和四个目录。全局视觉展示配色、文字、图标与层次。基础控件按 10 类归并尺寸、变体和状态。特殊组件分 5 组展示 18 项。组合场景复用这些实例，提供 7 类交互示例。文件、发送、审批、录音、浏览和终端使用本地示例，不连接真实服务。
@@ -45,7 +55,23 @@ pnpm run preview:whale
 
 ## 独立项目
 
-从发行页取得工具包，或在协议仓根目录执行 `pnpm pack --pack-destination dist`。将 `dss-ui-protocol-2.0.0.tgz` 放在自己项目的上一级目录。尚未初始化的项目先运行 `pnpm init`，再放好作品文件。
+使用 Node.js 24 和 pnpm 12.22.0。从发行页取得工具包，或在已安装依赖的协议仓根目录执行 `pnpm pack --pack-destination dist`。将 `dss-ui-protocol-2.0.0.tgz` 放在自己项目的上一级目录。尚未初始化的项目先运行 `pnpm init`。
+
+工具包提供 `dss-ui` 命令和公共协议。新项目可从[示例皮肤源码](https://github.com/Akashyc/DSS-UI-Protocol/tree/main/packages/skins/my-skin)复制 `skin.json` 和 `theme.json` 到项目根目录，也可直接用下面两份文件。这个例子只改输入卡获得焦点时的边框颜色。
+
+`skin.json`
+
+```json
+{ "id": "my-skin", "name": "我的皮肤", "version": "1.0.0", "author": "Studio" }
+```
+
+`theme.json`
+
+```json
+{
+  "rules": [{ "part": "composer.surface", "state": "focus", "light": { "border": "#00806f" }, "dark": { "border": "#55dbbf" } }]
+}
+```
 
 使用 pnpm 12 新建独立项目时，在项目根目录的 `pnpm-workspace.yaml` 中加入以下配置。它与[仓内配置](pnpm-workspace.yaml)相同，明确跳过 esbuild 的安装脚本，避免安装时出现 `ERR_PNPM_IGNORED_BUILDS`。已有工作区按原有依赖策略合并这一项，保留其他设置。
 
@@ -54,16 +80,21 @@ allowBuilds:
   esbuild: false
 ```
 
-然后在项目目录安装并构建。插件打包需要本机安装可供核对的 DSH。
+在项目目录安装工具并生成双栏。打开 `dist/preview/my-skin/index.html`，切到「特殊组件 → 会话输入」，点击右侧输入框，检查聚焦边框。左栏保留原生样式。
 
 ```sh
 pnpm add -D ../dss-ui-protocol-2.0.0.tgz
 pnpm exec dss-ui preview:skin
+```
+
+按需要构建组件库或插件。插件打包需要本机安装可供核对的 DSH。
+
+```sh
 pnpm exec dss-ui build
 pnpm exec dss-ui build:plugin
 ```
 
-首个作品可以直接采用[示例](packages/skins/my-skin/)的 `skin.json` 和 `theme.json`，放在项目根目录。独立项目的目录名可以与作品 ID 不同。用 TypeScript 时，在同目录创建 `index.ts`，从 `dss-ui-protocol` 导入 `defineSkin` 和所需类型。使用 React 编写控件时，在作者项目安装 `react@18` 和 `@types/react@18` 作为开发依赖。
+独立项目的目录名可以与作品 ID 不同。用 TypeScript 时，在项目 `package.json` 中设置 `"type": "module"`，在作品目录创建 `index.ts`，从 `dss-ui-protocol` 导入 `defineSkin` 和所需类型。构建器优先读取 `index.ts`。如需沿用 JSON 规则，请在入口文件中显式导入。使用 React 编写控件时，在作者项目安装 `react@18` 和 `@types/react@18` 作为开发依赖。
 
 | 产物     | 仓内命令                        | 版本记录                                                     |
 | -------- | ------------------------------- | ------------------------------------------------------------ |
@@ -99,13 +130,11 @@ pnpm exec dss-ui build:plugin
 - 在「基础控件 → 浮层」打开菜单或弹窗。两栏同步显示，在操作栏按 Esc 返回触发按钮。切换场景会清除当前示例的操作状态。
 - 在「特殊组件 → 会话输入」键入文字，切换模型，再发送和停止。输入卡只画一层外框。下方文件和图片展示同一套上传进度颜色。预览只在页面内回显，不发送请求。
 
-[示例皮肤](packages/skins/my-skin/)只需两份文件。[skin.json](packages/skins/my-skin/skin.json) 填写 `id`（仓内需与目录同名）、名称 `name`、版本 `version` 和作者 `author`。[theme.json](packages/skins/my-skin/theme.json) 演示完整目录。新皮肤可以只写需要改的部位，例如下列定义就能改输入卡的聚焦描边。
+**查看探索鲸影**　运行 `pnpm run preview:whale` 并打开 `dist/preview/whale/index.html`。在「基础控件 → 导航」切换页签，在「浮层」对比水平菜单和可拖转弹窗，在「反馈」显示倾斜通知。「组合场景 → 风险确认弹窗」可对比两栏的留白和右栏窗体的侧面与投影。拖动窗内空白处即可旋转，正文仍可选中，菜单和遮罩保持水平。
 
-```json
-{
-  "rules": [{ "part": "composer.surface", "state": "focus", "light": { "border": "#00806f" }, "dark": { "border": "#55dbbf" } }]
-}
-```
+### 编写部位规则
+
+[示例皮肤](packages/skins/my-skin/)只需两份文件。[skin.json](packages/skins/my-skin/skin.json) 填写 `id`（仓内需与目录同名）、名称 `name`、版本 `version` 和作者 `author`。[theme.json](packages/skins/my-skin/theme.json) 演示完整规则。新皮肤可以只写需要改的部位，参见[输入卡示例](#独立项目)。
 
 在[部位和状态表](packages/ui/style-parts.ts)查找 `part` 和 `state`。同类按钮用 `button.surface`，选择器用 `select.trigger`，命令候选和菜单选项共用 `menu.item`。组合场景复用这些部位。改完后重新运行预览命令即可，无需先构建组件库。
 
