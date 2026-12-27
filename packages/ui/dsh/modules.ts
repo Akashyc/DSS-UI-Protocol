@@ -5,16 +5,16 @@ function sheet(owner: string, path: string, parts: Record<string, string | strin
 
 export const modules = {
   InputBar: sheet('conversation', 'src/client/skeleton/InputBar', {
-    card: 'ZellptDzdEbhFPdhoofH1E',
-    cardWorkspaceTrigger: '3finJqNTOh3QX4xuEpW2wJ',
-    row: 'OFa1u3gVAWGyjjWkbTXFr2',
-    primary: 'f83ObGeQzp6HmFe2GiksD_',
-    add: 'rr1JTfVvIRs717AzUlmW_h',
+    card: ['ZellptDzdEbhFPdhoofH1E', 'kZNc487TxONYSqZ2m-A6WS', 'zzYZZwW-jyqaM2TY0M4oej'],
+    cardWorkspaceTrigger: ['3finJqNTOh3QX4xuEpW2wJ', '9QsVshu4jEP5UBg8V2CVav', '40oK96QaT5WNVrU4WPdDrh'],
+    row: ['OFa1u3gVAWGyjjWkbTXFr2', 'XB5fEzStQdvUqRCAL-lpej', 'LceIHCsFdQwAfn6rYpmTbX'],
+    primary: ['f83ObGeQzp6HmFe2GiksD_', 'HhJ0un3SujjRsZ8wm74P7U', 'iDdr7Fy9fS2Ke207kHJV5e'],
+    add: ['rr1JTfVvIRs717AzUlmW_h', '6Dz9YyJX6gUt9uDwyy7E-s', 'sIgXL8FiLyqjmpCBn4Ocqe'],
     select: 't4Eg4M5Q5I-d182J4QIZUc',
-    notice: 'XoBkm5-o0dPg79zcsDVsOX',
-    scroll: '24N1Eb3nX3s59Mf24ca6RE',
-    modes: 'uSBnNQkuBDDjxlIidqq9WY',
-    tools: 'NKq1snp5SY04jSq0wgW3NS'
+    notice: ['XoBkm5-o0dPg79zcsDVsOX', '4Mfp0aT1iRjukmxbfyqn4f', 'C4dq8xpD8xHag4sTmhM23Q'],
+    scroll: ['24N1Eb3nX3s59Mf24ca6RE', '0ykuxyv1SRiqLsCbBsFpXX'],
+    modes: ['uSBnNQkuBDDjxlIidqq9WY', 'OJmuWx52S6HssCXpmuPpw8', 'T_UEDuB7b7MCxyAa2XpMBL'],
+    tools: ['NKq1snp5SY04jSq0wgW3NS', '2KRVbcFq8udg53t4T0OzI1', 'x703REOUh_pl2zOVKkJxNQ']
   }),
   PermissionSelect: sheet('permission-presets', 'src/client/PermissionSelect', {
     trigger: 'OGnFgOubtl3Oy95wXxgzfd',
@@ -219,30 +219,30 @@ export const modules = {
     signedOutMenu: 'ulMWusoQ9yWfvgJgg8ufRb'
   }),
   SidebarRoot: sheet('sidebar', 'src/client/SidebarRoot', {
-    newSession: ['8IccjGjrdEXeHUgGaqrr-d', 'NkF0FG0HNeyqn7Bbh_lkhA'],
-    newSessionRow: ['OjrVQjqRjxT3KbddxDWvO9', 'AH6YOzyCQQ2n6RDi9vUBO_'],
+    newSession: ['8IccjGjrdEXeHUgGaqrr-d', 'NkF0FG0HNeyqn7Bbh_lkhA', 'aPxSPWvCZMy36u_lZV7j8-'],
+    newSessionRow: ['OjrVQjqRjxT3KbddxDWvO9', 'AH6YOzyCQQ2n6RDi9vUBO_', '56BzkrM9JDzKlll3cH02nt'],
     panelEntry: '4RiIcW8VX4_r5GuI18RCNU',
     panelRow: 'U9GEmGryZ_rDzg4absgYdP',
     panelEntryActive: 'eh_OFSBfEcMzCeGJ67_cwb',
-    root: ['sNBemSLJF80mITnErKHpCV', 'yr_ISn47eiLsG0SQ7qZ_qo'],
-    logoRow: ['NAtV_gSDAOub1j5UhwkA5F', 'NEGmaETnt8Kn95wvbk8_ip'],
-    collapsed: ['f5s6DDLTc5DWl-avlq-P43', 'k3a_rHf0kLRWUKxsRF-tFK'],
-    brand: ['HVPshFP58NepbLNCcZedXy', '5n5hrFN5JHNGidRThbwDCl'],
-    buildVersion: ['BvyvoKwxEqJyIFdGM6kxeP', 'y5yHF0qxwBjCrDXYg3IYxS'],
-    fading: ['KX7slJYKQC_NUohEzk1wCF', 'HcrBzbeU1TlyNd7DEPr-kW'],
-    footArea: ['_jDwuIahalz9MLfJH3dPeu', 'X9ITF5Bfoj1w6bU5F-Nk4L'],
-    iconButton: ['qk68ypG5lkHVHRJSVhaG57', 'bopo3wWhT5BfnbPG9JSDjT'],
-    localBuildBrand: ['LEveAlm6mP8R44gnxoNq9t', '7-pkH9C1IrZsZXkLHIgROL'],
+    root: ['sNBemSLJF80mITnErKHpCV', 'yr_ISn47eiLsG0SQ7qZ_qo', 'Jkt_e0QVb57jJOrOm_9W9-'],
+    logoRow: ['NAtV_gSDAOub1j5UhwkA5F', 'NEGmaETnt8Kn95wvbk8_ip', 'wkwGabe73UD2DHvt9uJ2EQ'],
+    collapsed: ['f5s6DDLTc5DWl-avlq-P43', 'k3a_rHf0kLRWUKxsRF-tFK', '0U77YfHhQyNAyOG6fNGsGz'],
+    brand: ['HVPshFP58NepbLNCcZedXy', '5n5hrFN5JHNGidRThbwDCl', 'pFIMpguwwLhqh7fub-mPvt'],
+    buildVersion: ['BvyvoKwxEqJyIFdGM6kxeP', 'y5yHF0qxwBjCrDXYg3IYxS', 'hpao2T1tFJa1uFgfkk9NEz'],
+    fading: ['KX7slJYKQC_NUohEzk1wCF', 'HcrBzbeU1TlyNd7DEPr-kW', 'xV0DEHuOR4wSboV0YVKsOX'],
+    footArea: ['_jDwuIahalz9MLfJH3dPeu', 'X9ITF5Bfoj1w6bU5F-Nk4L', '3IYklzbyi9KIlgOE9hlx9S'],
+    iconButton: ['qk68ypG5lkHVHRJSVhaG57', 'bopo3wWhT5BfnbPG9JSDjT', 'OCUlUQX2ePzMcM0uPvPW3T'],
+    localBuildBrand: ['LEveAlm6mP8R44gnxoNq9t', '7-pkH9C1IrZsZXkLHIgROL', 'dnFXpuqlNM5JQXwFAV3LJ_'],
     moreAnchor: 'kahoUKvU0DOYfIOJp0hYMR',
     panelEntryWide: 'gVgo_aJxJlrEV3kDX11oQe',
-    panelList: ['eM9E_yON61QH45N1pctKf7', 'OS12xaR8BxrUH8kZSh-tjN'],
-    railIn: ['BQYoz4v-mgy6Puu3CZ_2x1', 'G7XCWwnC0LnQzjxnmDlkfz'],
-    railMark: ['85nF3DbTXfVytp9bIv5MAU', 'ktLf58RXslJ4HDSLo8QNDA'],
-    regionArea: ['oDeaH-FVTNnTirGsOl4l-V', 'i2Ett_6AcXmaJ2ndLSbJBK'],
-    scrollArea: ['rB8Lyq2lDo6qxxdnkvC2Ls', 'eC70kqC55u3EzdjnBJ2P1k'],
-    scrollRegion: ['271NFOowG6PoATGxdNSFqR', 'Z6ngEJ6qfk7WJdbwA4CBP5'],
-    settingsArea: ['atuB5IbtsomrkFrdXFjHPY', 'gbHdBc4EjtaahkohDvutEk'],
-    wide: ['CTQRmZyWZokZuZpdGBehmZ', '-WAX9KiFR_6_w7n5BoFRr3']
+    panelList: ['eM9E_yON61QH45N1pctKf7', 'OS12xaR8BxrUH8kZSh-tjN', 'us1IRtrjJVcYQVVAfOUiIJ'],
+    railIn: ['BQYoz4v-mgy6Puu3CZ_2x1', 'G7XCWwnC0LnQzjxnmDlkfz', 'DXJ8Cui_UkXyuWULy10DSV'],
+    railMark: ['85nF3DbTXfVytp9bIv5MAU', 'ktLf58RXslJ4HDSLo8QNDA', '3lbLgEAJQ-X2f3s4itj3ov'],
+    regionArea: ['oDeaH-FVTNnTirGsOl4l-V', 'i2Ett_6AcXmaJ2ndLSbJBK', '3KbwmgIe3dXmWVOaTcR16i'],
+    scrollArea: ['rB8Lyq2lDo6qxxdnkvC2Ls', 'eC70kqC55u3EzdjnBJ2P1k', 'faLnFfj5oS8e48hCH5dk55'],
+    scrollRegion: ['271NFOowG6PoATGxdNSFqR', 'Z6ngEJ6qfk7WJdbwA4CBP5', '6GRV4W8iHagljBO6sNQ_pA'],
+    settingsArea: ['atuB5IbtsomrkFrdXFjHPY', 'gbHdBc4EjtaahkohDvutEk', '8vHSJ7dEsGjbTNt2qXIRXs'],
+    wide: ['CTQRmZyWZokZuZpdGBehmZ', '-WAX9KiFR_6_w7n5BoFRr3', 'MLJxukdl5XCWRFbqRHQv8u']
   }),
   FileTree: sheet('sidebar-files', 'src/client/FileTree', {
     row: 'RsiPA-1HIR4k2I8kmFE6Q-',
@@ -252,7 +252,10 @@ export const modules = {
     action: 'zEEMCcKqF7Xa7xxEiF4twI',
     name: 'iAcKO1WG5hb278I4JA-ASL'
   }),
-  DisclosureRow: sheet('primitives', 'src/client/DisclosureRow', { header: 'lDyrLywbhWu1o2G8pjavlv', row: 'uVGimTa0GN0AkirVYoepnV' }),
+  DisclosureRow: sheet('primitives', 'src/client/DisclosureRow', {
+    header: ['lDyrLywbhWu1o2G8pjavlv', 'BBACXonq8Px44Wftpv9aA9'],
+    row: ['uVGimTa0GN0AkirVYoepnV', 'vW9vRdSRRz-gAtrq82OQSJ']
+  }),
   AppFrame: sheet('layout', 'src/client/AppFrame', {
     frame: 'FMqmINKtYZv_iUe7WEJcB3',
     sidebarCol: '-dV458Va_k1flntfz2HLMS',
@@ -342,12 +345,15 @@ export const modules = {
     sessionRow: 'ea-ivtA2Tzqq77WShgRHZR',
     projectRow: 'skgicZ8Q-ZHmtLng9kky8A',
     renameInput: 'M0aygQWKoNm9xyL7nfAXK9',
-    iconButton: '1QTZzNcYRSyDCURcbaedDu',
-    searchResultRow: 'sV2kohzkbIgENlAgmb3K-W',
-    searchResultTitle: 'rCf3TvQ-JbiWY5PQtqBXEJ',
+    iconButton: ['1QTZzNcYRSyDCURcbaedDu', 'EcmC4Izc14kgUzksF4s-jB'],
+    searchResultRow: ['sV2kohzkbIgENlAgmb3K-W', 'Gv4xSGRqeEiPx2TIO8jVkv'],
+    searchResultTitle: ['rCf3TvQ-JbiWY5PQtqBXEJ', 'D-XI0C8WljuKxB8d9JotiN'],
     title: 'rpcywuD6i1SHPg3ElZ1xfg'
   }),
-  SessionPanel: sheet('session-panel', 'src/client/SessionPanel', { panel: '4xpUZMBrvitPJnLKf2ZnFV', head: 'D20Znk2WBOpEft7ucHHjVD' }),
+  SessionPanel: sheet('session-panel', 'src/client/SessionPanel', {
+    panel: ['4xpUZMBrvitPJnLKf2ZnFV', 'L_nHByuyfY8drId-q21gKf'],
+    head: ['D20Znk2WBOpEft7ucHHjVD', 'rc9JG_D3H8UordTGv8_pBD']
+  }),
   dockkit: sheet('dockkit', 'src/client/components/dockkit', {
     pane: '_jP7t3orPhAn-CoROvERV0',
     tabStrip: 'l-ouJfhczYapfQ3qzUQHuf',
@@ -459,19 +465,22 @@ export const modules = {
     cardMain: 'ggWJI9NW8lJn5NyHTS4pH_'
   }),
   AssistantMarkdown: sheet('chat', 'src/client/chat/AssistantMarkdown', { body: 'ipRxOt3KP_wp7lP4Ao71P5' }),
-  ChatView: sheet('chat', 'src/client/chat/ChatView', { toBottom: 'DxMMLieyoTjTEYw5xJdtBK', toBottomSlot: '6If5VSPcxsYSHJSKB1Y0vD' }),
+  ChatView: sheet('chat', 'src/client/chat/ChatView', {
+    toBottom: ['DxMMLieyoTjTEYw5xJdtBK', 'sCz3zZTFtBZbV7-dG9ICXC'],
+    toBottomSlot: ['6If5VSPcxsYSHJSKB1Y0vD', 'XbgTeC-38YdT5UHmKkVIQW']
+  }),
   CodeBlock: sheet('primitives', 'src/client/markdown/CodeBlock', {
-    block: 'JlqcnURNUV4A9zvzgPfkHK',
+    block: ['JlqcnURNUV4A9zvzgPfkHK', 'pHvkLfxLMftp-KGPBej43Y'],
     action: 'zEEMCcKqF7Xa7xxEiF4twI',
-    diffFence: 'rtOjTPu47WKPwvgg0vX8tB'
+    diffFence: ['rtOjTPu47WKPwvgg0vX8tB', 'P6O8tqTRPFs6V8HxMh_nov']
   }),
   ConversationRoot: sheet('conversation', 'src/client/skeleton/ConversationRoot', {
     crumb: 'qSERoXoOwsCvRsB6GAuEUI',
     embeddedBody: ['PMVT17138fZlb2-CPfGAVF', 'SWMPdFG7Q2N4S_9OxQMChV'],
     headerActions: 'L2VoeidRfa5UwDNJOeVF0F',
     headerUtilities: 'OiVhEEVrrc6yeryra7YWUg',
-    root: '-0tVLjvjwEQT0_v78TbViq',
-    scrollBody: ['c63IClhWcuNHe69Ej1X0bc', 'G9bXsKXo_PP_Rlgt3HqFz9'],
+    root: ['-0tVLjvjwEQT0_v78TbViq', 'lhOp9-xmXNWRSvzejx_BPE'],
+    scrollBody: ['c63IClhWcuNHe69Ej1X0bc', 'G9bXsKXo_PP_Rlgt3HqFz9', 'l2kf5Jr_hkS5mjc67Nd79S'],
     titleRow: 'xAalZLFO9eZYiD5nONMi-H'
   }),
   DesktopChannelRow: sheet('settings-general', 'src/client/DesktopChannelRow', { row: 'fDx-iAdQPDbkkhOGctxNiu', selector: 'LYJnHFtWCq2Xb2xe8i85gZ' }),
@@ -582,18 +591,21 @@ export const modules = {
     viewToggle: 't5wzj_KTM3MGAhO98p3Ju4'
   }),
   UploadRow: sheet('settings-session-log', 'src/client/UploadRow', { row: 'L8fqUDoQEGZOZC_m1aCSq0' }),
-  WelcomeNotice: sheet('settings-models', 'src/client/WelcomeNotice', { actions: 'H6g4-FmTFTEgE2vLZAdAzb', copy: 'HtCGZGm7Yk92EYSsKA40XJ' }),
+  WelcomeNotice: sheet('settings-models', 'src/client/WelcomeNotice', {
+    actions: 'H6g4-FmTFTEgE2vLZAdAzb',
+    copy: ['HtCGZGm7Yk92EYSsKA40XJ', 'DASWtcXAUPbWPxpcO7VIm8']
+  }),
   WorkspaceBrowser: sheet('workspace', 'src/client/rows/WorkspaceBrowser', {
     archiveActivity: '8RvbSGLVx9X_hiecjJJ_Si',
     deleteAction: ['ELMtwFuRZihKcudubn_ldP', '_E_9F__S2nanY8IWd2L52m'],
-    iconButton: ['66GStBetjSGZPviF1K6tXl', 'ms67rjBJwl9s9i0JGV_-_g'],
-    listArea: ['96AVSwpvEVf2-UKCuiJmx9', 'K3aA6mMFbCWJIafasZCEhu'],
+    iconButton: ['66GStBetjSGZPviF1K6tXl', 'ms67rjBJwl9s9i0JGV_-_g', 'q_SYwyOuJNLaTK3HCpVqz5', 'hO9a0tzOFUUdOfZpYdy3Y0'],
+    listArea: ['96AVSwpvEVf2-UKCuiJmx9', 'K3aA6mMFbCWJIafasZCEhu', 'I301TGUld84HtU3k0hqTQJ', 'cXef0tTAYbNEQ6aYfQChbS'],
     renameInput: ['1UnmhiCL4rYSI2ONrn6ruf', 'lETNdib5NNMW9-S9-lKg0A'],
-    search: ['PpV4HKYGSCJST8rr-3-0FZ', '5bFFfw25djlP--3uYn4ess'],
-    searchExpanded: ['xTJA8gPZR7A66uSUPbFC3a', 'rIJhzfu9rOKrNhluD9uJsR'],
-    searchInput: ['Gk4gTHfqtVBd6RAFGWa5_j', 'ixy4u_r7IuVd8qGNdDQ-92'],
+    search: ['PpV4HKYGSCJST8rr-3-0FZ', '5bFFfw25djlP--3uYn4ess', 'bRTOv08tArXf59-EyBt7BQ', 'aGQ-CDwKlDtSA6ZhXQTi62'],
+    searchExpanded: ['xTJA8gPZR7A66uSUPbFC3a', 'rIJhzfu9rOKrNhluD9uJsR', 'bX2WpPhPb0cdaxeou5iOCF', 'RzmzhYOcjHCnY8RozQ2u7z'],
+    searchInput: ['Gk4gTHfqtVBd6RAFGWa5_j', 'ixy4u_r7IuVd8qGNdDQ-92', 'jd8Sb0IWZan-cvIckMjCyx', 'aCO__XCzlAuYiOJNB3mT7d'],
     searchTree: 'FxNE4TzX0RrCPq2f1Nm9lL',
-    wide: ['2-Fxvq77Z5XcGApiw_MqnU', 'cFl9I7Qsvg9P3fEGAsmoGr']
+    wide: ['2-Fxvq77Z5XcGApiw_MqnU', 'cFl9I7Qsvg9P3fEGAsmoGr', 'q8zhv3Z0_EGrvQnkfx16zt', 'mNKx9GN4-ijjftaYe4q3m_']
   }),
   WorktreeProgress: sheet('worktree', 'src/client/WorktreeProgress', { card: '9cejM8VPGRYuc7hB2okHMR' })
 }

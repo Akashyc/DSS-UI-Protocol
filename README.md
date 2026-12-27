@@ -2,7 +2,9 @@
 
 为 DeepSeek Harness（DSH）制作皮肤。一份定义可以生成双栏预览、独立插件和组件库。想直接换肤，安装「探索鲸影」即可。想自己做皮肤，可以从两份 JSON 文件开始。
 
-**2.0.0 的适配范围**　制作工具锁定 DSH `0.4.0-alpha.1`（`30555dc7f7cc`）。探索鲸影已在该版本的 Windows x64 网页端验证，支持默认配置和自定义名称的配置。其他构建按[宿主匹配规则](#dsh-升级核对)逐项应用。详见[更新日志](CHANGELOG.md)。
+**当前源码**　制作工具锁定 DSH `0.4.0-rc.1`（`ffc697bec91f`）。公共协议、探索鲸影和示例皮肤已分别对照 Windows x64 的 `0.4.0-rc.1` 与 `0.4.0-alpha.2` 安装包核对。为指定构建制作插件或组件库时，用 [`--source` 指定 DSH 来源](#指定-dsh-来源)。
+
+**已发布的 2.0.0**　发行包锁定 DSH `0.4.0-alpha.1`（`30555dc7f7cc`）。探索鲸影已在该版本的 Windows x64 网页端验证，支持默认配置和自定义名称的配置。其他构建按[宿主匹配规则](#dsh-升级核对)逐项应用。详见[更新日志](CHANGELOG.md)。
 
 | 使用场景     | 在 [GitHub Releases](https://github.com/Akashyc/DSS-UI-Protocol/releases) 中选择 | 下一步                                                                                                          |
 | ------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -98,7 +100,7 @@ pnpm exec dss-ui build
 pnpm exec dss-ui build:plugin
 ```
 
-独立项目的目录名可以与作品 ID 不同。用 TypeScript 时，在项目 `package.json` 中设置 `"type": "module"`，在作品目录创建 `index.ts`，从 `dss-ui-protocol` 导入 `defineSkin` 和所需类型。构建器优先读取 `index.ts`。如需沿用 JSON 规则，请在入口文件中显式导入。使用 React 编写控件时，在作者项目安装 `react@18` 和 `@types/react@18` 作为开发依赖。
+独立项目的目录名可以与作品 ID 不同。用 TypeScript 时，在项目 `package.json` 中设置 `"type": "module"`，在作品目录创建 `index.ts`，从 `dss-ui-protocol` 导入 `defineSkin` 和所需类型。构建器优先读取 `index.ts`。如需沿用 JSON 规则，请在入口文件中显式导入。使用 React 编写控件时，在作者项目安装与目标宿主主版本一致的 `react` 和 `@types/react` 作为开发依赖。DSH `0.4.0-rc.1` 使用 React 19。
 
 | 产物     | 仓内命令                        | 版本记录                                                     |
 | -------- | ------------------------------- | ------------------------------------------------------------ |
@@ -108,7 +110,9 @@ pnpm exec dss-ui build:plugin
 
 独立项目默认在当前目录生成 `dist/`。指定其他目录时，仓内和独立命令均可使用 `--project ./作品目录` 代替 ID。三个产物共用 `skin.json` 的 ID 和版本，并记录工具版本与目标 DSH 构建。预览使用协议锁定的组件。没有安装 DSH 时，组件库可只生成本地组件，插件必须核对目标安装包。作品的 `assets/` 随插件和组件库交付，对照页内嵌所用的样式、字体和图标。
 
-**指定 DSH 来源**　若同时找到 `app.asar` 和解包目录，先选定与目标宿主对应的一份。以下 PowerShell 示例使用 Windows 安装包。
+### 指定 DSH 来源
+
+若同时找到 `app.asar` 和解包目录，先选定与目标宿主对应的一份。以下 PowerShell 示例使用 Windows 安装包。
 
 ```powershell
 $dsh = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\app.asar'

@@ -13,7 +13,7 @@ export function WhaleMenuSurface({ open, enabled, children, ...props }: WhaleMen
   const panel = useRef<HTMLDivElement>(null)
   const edgeX = useRef<HTMLSpanElement>(null)
   const edgeY = useRef<HTMLSpanElement>(null)
-  const change = useRef<(next: boolean) => void>()
+  const change = useRef<((next: boolean) => void) | undefined>(undefined)
   const wasOpen = useRef(false)
 
   useLayoutEffect(() => {

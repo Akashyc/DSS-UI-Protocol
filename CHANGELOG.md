@@ -2,6 +2,11 @@
 
 记录 DSS UI 协议、皮肤制作工具、可选 Motion 动效包和「探索鲸影」的版本变更。正式发布日期和下载附件以 [GitHub Releases](https://github.com/Akashyc/DSS-UI-Protocol/releases) 为准。
 
+## 尚未发布
+
+- 制作工具和原生组件预览同步至 DSH `0.4.0-rc.1`（`ffc697bec91f`）。输入栏、侧栏、会话面板等 10 个组件共更新 48 处结构匹配，保留已确认的旧版结构。使用 `0.4.0-alpha.2` 与 `0.4.0-rc.1` 分别核对，公共协议、探索鲸影和示例皮肤均无局部回退。
+- 双栏预览使用 React 19。Motion 组件跟随宿主的 React 18 或 19 设置退场时的 `inert` 属性，避免已退出的面板继续接收焦点。
+
 ## 2.0.0
 
 本版统一皮肤的预览、插件和组件库构建入口，适配 DSH `0.4.0-alpha.1`（`30555dc7f7cc`）。使用鲸影请选 `dsh-skin-explore-whale-2.0.0.zip`，制作皮肤请选 `dss-ui-protocol-2.0.0.tgz`。[安装与使用](README.md#安装探索鲸影) · [制作第一款皮肤](README.md#独立项目)

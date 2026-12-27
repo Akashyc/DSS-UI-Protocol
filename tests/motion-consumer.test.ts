@@ -106,9 +106,9 @@ test('只复制产物和宿主 React 即可严格编译和执行双入口', asyn
   const dir = await mkdtemp(join(tmpdir(), 'dss-motion-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   for (const path of ['ui', 'motion', 'package.json']) await cp(join(project, 'dist/protocol', path), join(dir, path), { recursive: true })
-  const types = dirname(require.resolve('@types/react/package.json'))
-  for (const name of ['react', '@types/react', '@types/prop-types', 'csstype']) {
-    const manifest = require.resolve(`${name}/package.json`, { paths: [types, root] })
+  const types = require.resolve('@types/react/package.json')
+  for (const name of ['react', '@types/react', ...Object.keys(require(types).dependencies)]) {
+    const manifest = require.resolve(`${name}/package.json`, { paths: [dirname(types), root] })
     await cp(dirname(manifest), join(dir, 'node_modules', name), { recursive: true })
   }
   assert.throws(() => createRequire(join(dir, 'package.json')).resolve('motion'), { code: 'MODULE_NOT_FOUND' })
