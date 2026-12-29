@@ -77,7 +77,8 @@ export const nativeSources: Plugin = {
 /** 只在编译对照页时接入官方组件未提供受控参数的状态，保留各栏的焦点和定位逻辑。 */
 const viewFields: Record<string, string[]> = {
   ModelSelect: ['open', 'pane', 'query'],
-  PermissionSelect: ['pick', 'open', 'confirmation', 'acknowledged'],
+  PermissionSelect: ['pick', 'open'],
+  PermissionConfirmationHost: ['checks'],
   QueueDock: ['collapsed', 'editing', 'busy'],
   JsonBlock: ['open'],
   JsonTree: ['copyStore', 'expanded'],
@@ -88,7 +89,9 @@ function comparisonSource(path: string) {
   const component = basename(path).split('.')[0]
   const fields = new Set(viewFields[component])
   const file = sourceFile(path)
-  const views = component === 'JsonTree' ? ['JsonTree', 'JsonTreeNode'] : [component]
+  const views = [component]
+  if (component === 'JsonTree') views.push('JsonTreeNode')
+  if (component === 'PermissionConfirmationHost') views.push('OpenConfirmationDialog')
   const statements = file.statements.flatMap((node) =>
     ts.isFunctionDeclaration(node) && node.name && views.includes(node.name.text) ? (node.body?.statements ?? []) : []
   )
@@ -118,7 +121,7 @@ export const comparisonSources: Plugin = {
     build.onLoad(
       {
         filter:
-          /[\\/]dsh-client-ui-[\w-]+[\\/]src[\\/]client[\\/]((queue|markdown)[\\/])?(ModelSelect|PermissionSelect|QueueDock|JsonTree|JsonBlock|useMenuSubmenu)\.tsx?$/
+          /[\\/]dsh-client-ui-[\w-]+[\\/]src[\\/]client[\\/]((queue|markdown)[\\/])?(ModelSelect|PermissionSelect|PermissionConfirmationHost|QueueDock|JsonTree|JsonBlock|useMenuSubmenu)\.tsx?$/
       },
       ({ path }) => ({ contents: comparisonSource(path), loader: 'tsx' })
     )

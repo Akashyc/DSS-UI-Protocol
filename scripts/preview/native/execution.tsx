@@ -113,7 +113,7 @@ export function Tools() {
     <div data-chat-flow="">
       <ToolCallTree
         node={tree}
-        renderSlot={(_name: string, _props: unknown, { fallback }: { fallback: ReactNode }) => fallback}
+        renderSlot={(_name: string, _props: unknown, options?: { fallback: ReactNode }) => options?.fallback}
         useContextMenu={() => ({ getTriggerProps: () => ({}) })}
         useHostInfo={snapshot({ home: '/workspace' })}
         usePresentation={snapshot({ programCallsOpen: true })}

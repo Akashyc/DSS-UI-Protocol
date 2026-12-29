@@ -1,10 +1,20 @@
 import { zh as conversation } from '@deepseek-ai/dsh-client-ui-conversation/src/client/locales.ts'
 import { zh as model } from '@deepseek-ai/dsh-client-ui-model-selection/src/client/locales.ts'
 import { accessZh as permissions } from '@deepseek-ai/dsh-client-ui-permission-presets/src/client/locales.ts'
-import { Button, QuotePreview, UserMessageBubble } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  Button,
+  PermissionIconFullAccessMedium,
+  PermissionIconFullAccessRegular,
+  PermissionIconReadOnlyMedium,
+  PermissionIconReadOnlyRegular,
+  PermissionIconWorkspaceWriteMedium,
+  PermissionIconWorkspaceWriteRegular,
+  QuotePreview,
+  UserMessageBubble
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { registerPlainText } from '@lexical/plain-text'
 import { $getRoot, createEditor, $getSelection, $isRangeSelection, $createParagraphNode, $createTextNode, SKIP_DOM_SELECTION_TAG } from 'lexical'
-import { useEffect, useState, type ReactNode, type HTMLAttributes } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type HTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 
 import ComposerAttachments from '#preview/host/attachment/ComposerAttachments'
@@ -12,6 +22,7 @@ import QueueDock from '#preview/host/conversation/queue/QueueDock'
 import ContextMeter from '#preview/host/conversation/skeleton/ContextMeter'
 import InputBar from '#preview/host/conversation/skeleton/InputBar'
 import ModelSelect from '#preview/host/model-selection/ModelSelect'
+import PermissionConfirmationHost from '#preview/host/permission-presets/PermissionConfirmationHost'
 import PermissionSelect from '#preview/host/permission-presets/PermissionSelect'
 
 import { labels, noop, picture, snapshot } from './fixtures.ts'
@@ -72,21 +83,68 @@ function projected(name: string, select?: (data: unknown) => unknown) {
   return select ? select(context[name]) : context[name]
 }
 
-const options = [
-  { value: 'read-only', name: '只读' },
-  { value: 'workspace-write', name: '工作区写入' },
-  { value: 'danger-full-access', name: '完全访问' }
-]
+const access = labels(permissions)
+const full = { value: 'danger-full-access', name: '完全访问', requiresConfirmation: true }
+const options = [{ value: 'read-only', name: '只读' }, { value: 'workspace-write', name: '工作区写入' }, full]
+const modes = new Map([
+  ['read-only', () => ({ icons: { menu: PermissionIconReadOnlyRegular, trigger: PermissionIconReadOnlyMedium } })],
+  ['workspace-write', () => ({ icons: { menu: PermissionIconWorkspaceWriteRegular, trigger: PermissionIconWorkspaceWriteMedium } })],
+  [
+    full.value,
+    () => ({
+      icons: { menu: PermissionIconFullAccessRegular, trigger: PermissionIconFullAccessMedium },
+      confirmation: { title: access('confirm.title'), description: access('confirm.description'), confirmLabel: access('confirm.enable') }
+    })
+  ]
+])
+const request = { option: full, request: { target: 'session', sessionId: 'preview', preset: full.value } }
+type Checks = { pending: typeof request; acknowledged: boolean; remembered: boolean }
 function Permissions() {
   const [currentValue, select] = useSampleState('permissions.currentValue', 'read-only')
+  // 两栏共享新版确认框的勾选和请求对象。只在发起选择的窗口兑现答复，不写宿主设置。
+  const [checks, show] = useSampleState<Checks | null>('PermissionConfirmationHost.checks', null)
+  const [approved, answer] = useSampleState('permissions.approved', false)
+  const resolve = useRef<((value: boolean) => void) | null>(null)
+  useEffect(() => {
+    if (checks) return
+    resolve.current?.(approved)
+    resolve.current = null
+  }, [checks, approved])
+  function finish(value: boolean) {
+    answer(value)
+    show(null)
+  }
+  const modeProps = { usePendingConfirmation: snapshot(checks?.pending ?? null), usePermissionModes: snapshot(modes), t: access }
   return (
-    <PermissionSelect
-      locked={false}
-      usePermissionCatalog={snapshot({ value: { options } })}
-      useProjection={() => ({ currentValue })}
-      select={async (id: string) => select(id)}
-      t={labels(permissions)}
-    />
+    <>
+      <PermissionSelect
+        {...modeProps}
+        locked={false}
+        sessionId="preview"
+        ensureSettings={noop}
+        usePermissionCatalog={snapshot({ value: { options } })}
+        useProjection={() => ({ currentValue })}
+        confirm={(id: string) => {
+          if (id !== full.value) return Promise.resolve(true)
+          return new Promise<boolean>((done) => {
+            resolve.current = done
+            show({ pending: request, acknowledged: false, remembered: false })
+          })
+        }}
+        cancelConfirmation={() => finish(false)}
+        select={async (id: string) => {
+          select(id)
+          return true
+        }}
+      />
+      <PermissionConfirmationHost
+        {...modeProps}
+        usePermissionSkip={snapshot({ writable: false })}
+        renderSlot={noop}
+        confirm={() => finish(true)}
+        cancel={() => finish(false)}
+      />
+    </>
   )
 }
 function message(text: string, id: number) {
@@ -99,6 +157,7 @@ type QueueAction = { kind: 'remove' | 'steer' } | { kind: 'edit'; content: Messa
 function useMessages(running: boolean, initial: Message[] = []) {
   const [items, update] = useSampleState('useMessages.items', initial)
   const [sent, show] = useSampleState<Message[]>('useMessages.sent', [])
+  const useSession = snapshot({ running, openState: 'open', subagent: null, inbox: { queue: items, hasUnsettled: false } })
   function submit(text: string, mode: 'queue' | 'steer') {
     const row = message(text, Math.max(-1, ...items.map((m) => +m.id), ...sent.map((m) => +m.id)) + 1)
     if (running && mode === 'queue') update([...items, row])
@@ -126,8 +185,7 @@ function useMessages(running: boolean, initial: Message[] = []) {
         <UserMessageBubble key={item.id}>{item.content.map((block) => block.text).join('')}</UserMessageBubble>
       ))}
       <QueueDock
-        useSession={snapshot({ pendingSubmissions: [], running, subagent: null })}
-        useProjection={() => ({ 'next-turn': items })}
+        useSession={useSession}
         updateQueue={updateQueue}
         t={t}
         appendToDraft={() => false}
@@ -136,7 +194,7 @@ function useMessages(running: boolean, initial: Message[] = []) {
       />
     </>
   )
-  return { items, submit, steerQueue, reset, view }
+  return { items, useSession, submit, steerQueue, reset, view }
 }
 
 const quote = { title: 'src/theme.ts', label: 'theme.ts', detail: '第 1 行', body: "const theme = 'light'" }
@@ -214,7 +272,7 @@ export function Composer() {
             </Button>
           )
         }
-        useSession={snapshot({ running, openState: 'open', pendingSubmissions: [], subagent: null })}
+        useSession={messages.useSession}
         useInput={snapshot({ draft, phase: 'plain', queue: messages.items, attachmentIds: [] })}
         keyboard={keyboard}
         inputActions={{}}
