@@ -5,16 +5,16 @@ function sheet(owner: string, path: string, parts: Record<string, string | strin
 
 export const modules = {
   InputBar: sheet('conversation', 'src/client/skeleton/InputBar', {
-    card: ['ZellptDzdEbhFPdhoofH1E', 'kZNc487TxONYSqZ2m-A6WS', 'zzYZZwW-jyqaM2TY0M4oej'],
-    cardWorkspaceTrigger: ['3finJqNTOh3QX4xuEpW2wJ', '9QsVshu4jEP5UBg8V2CVav', '40oK96QaT5WNVrU4WPdDrh'],
-    row: ['OFa1u3gVAWGyjjWkbTXFr2', 'XB5fEzStQdvUqRCAL-lpej', 'LceIHCsFdQwAfn6rYpmTbX'],
-    primary: ['f83ObGeQzp6HmFe2GiksD_', 'HhJ0un3SujjRsZ8wm74P7U', 'iDdr7Fy9fS2Ke207kHJV5e'],
-    add: ['rr1JTfVvIRs717AzUlmW_h', '6Dz9YyJX6gUt9uDwyy7E-s', 'sIgXL8FiLyqjmpCBn4Ocqe'],
+    card: ['ZellptDzdEbhFPdhoofH1E', 'kZNc487TxONYSqZ2m-A6WS', 'zzYZZwW-jyqaM2TY0M4oej', 'QjySW54hO16cbjnDc5jkUd'],
+    cardWorkspaceTrigger: ['3finJqNTOh3QX4xuEpW2wJ', '9QsVshu4jEP5UBg8V2CVav', '40oK96QaT5WNVrU4WPdDrh', 'LYOi095ygCy7ywgH52JXjl'],
+    row: ['OFa1u3gVAWGyjjWkbTXFr2', 'XB5fEzStQdvUqRCAL-lpej', 'LceIHCsFdQwAfn6rYpmTbX', 'Sqqd_CBPHOEigeKxPBlOGq'],
+    primary: ['f83ObGeQzp6HmFe2GiksD_', 'HhJ0un3SujjRsZ8wm74P7U', 'iDdr7Fy9fS2Ke207kHJV5e', '6S01Z1Hz1FsJ_YLzw2sXfk'],
+    add: ['rr1JTfVvIRs717AzUlmW_h', '6Dz9YyJX6gUt9uDwyy7E-s', 'sIgXL8FiLyqjmpCBn4Ocqe', '7hyYlJnyGmUeCUbIJwMHxv'],
     select: 't4Eg4M5Q5I-d182J4QIZUc',
-    notice: ['XoBkm5-o0dPg79zcsDVsOX', '4Mfp0aT1iRjukmxbfyqn4f', 'C4dq8xpD8xHag4sTmhM23Q'],
-    scroll: ['24N1Eb3nX3s59Mf24ca6RE', '0ykuxyv1SRiqLsCbBsFpXX'],
-    modes: ['uSBnNQkuBDDjxlIidqq9WY', 'OJmuWx52S6HssCXpmuPpw8', 'T_UEDuB7b7MCxyAa2XpMBL'],
-    tools: ['NKq1snp5SY04jSq0wgW3NS', '2KRVbcFq8udg53t4T0OzI1', 'x703REOUh_pl2zOVKkJxNQ']
+    notice: ['XoBkm5-o0dPg79zcsDVsOX', '4Mfp0aT1iRjukmxbfyqn4f', 'C4dq8xpD8xHag4sTmhM23Q', 'nH4JcThg5APpiP4KF-nqkB'],
+    scroll: ['24N1Eb3nX3s59Mf24ca6RE', '0ykuxyv1SRiqLsCbBsFpXX', 'CogeuHDW4KALZqR08Ivruk'],
+    modes: ['uSBnNQkuBDDjxlIidqq9WY', 'OJmuWx52S6HssCXpmuPpw8', 'T_UEDuB7b7MCxyAa2XpMBL', 'r-hPgYAHlSZLaI7eE1EB54'],
+    tools: ['NKq1snp5SY04jSq0wgW3NS', '2KRVbcFq8udg53t4T0OzI1', 'x703REOUh_pl2zOVKkJxNQ', '7aOmICYhNfrt3DBZ7jAFzs']
   }),
   PermissionSelect: sheet('permission-presets', 'src/client/PermissionSelect', {
     trigger: ['OGnFgOubtl3Oy95wXxgzfd', 'BJ4k0nzafOnaQ0nAfL5QuX'],
@@ -359,21 +359,24 @@ export const modules = {
   }),
   dockkit: sheet('dockkit', 'src/client/components/dockkit', {
     pane: '_jP7t3orPhAn-CoROvERV0',
-    tabStrip: 'l-ouJfhczYapfQ3qzUQHuf',
-    floatHeader: 'eEkyzrKIuzN5qt0-fBocxQ',
-    floatTitle: 'BucKhjx7ngiL5KbuL1FRoR',
+    tabStrip: ['l-ouJfhczYapfQ3qzUQHuf', 'dpbox_DdiRNM9qYs3VfaDJ'],
+    floatHeader: ['eEkyzrKIuzN5qt0-fBocxQ', 'V5q7e2KqsJSKyuXL6Y8pBp'],
+    floatTitle: ['BucKhjx7ngiL5KbuL1FRoR', 'yyU_t0rPNrKl6tDNm8Q_mx'],
     dockHint: 'X3CF6ttH0vhOcG309eSuRx',
     dockHintCard: 'jaCb2FB-bPxoCoSXMCipCZ',
-    tab: 'ZCjJY6fAj56kcV4wdrlBVy',
-    tabActive: 'Ah9eDWBj5B6tsR7_bWorY-',
-    iconButton: 'of8LUnw7xVyspFX5aXmajT',
+    tab: ['ZCjJY6fAj56kcV4wdrlBVy', 'S-fWS2VaHziD21kD7Y8Mu1'],
+    tabActive: ['Ah9eDWBj5B6tsR7_bWorY-', 'YvWPoXV9es1d9zHPHV4cGt'],
+    iconButton: ['of8LUnw7xVyspFX5aXmajT', 'JI51b1Z5ZkPn1kpIN5mIcG'],
     tabHostBody: '-L3Z12O6AYhnBytf95OfRr',
     tabLayout: 'Pk2ddItiD8vKIcP4U13Kwf',
-    tabQuiet: 'aww66gi0e0Qzjgb5tzEoUm',
-    tabTitle: 'jpe1JMoqMTkdkn1Gof05Ue'
+    tabQuiet: ['aww66gi0e0Qzjgb5tzEoUm', 'nL40dPDt6Vml59vDs1XNwf'],
+    tabTitle: ['jpe1JMoqMTkdkn1Gof05Ue', 'Ibr-ODuhFFbVkN4G5ydy8T']
   }),
-  UserMessageBubble: sheet('primitives', 'src/client/UserMessageBubble', { bubble: 'mXL9z4Be-afINgbKti7nmB' }),
-  MessageItem: sheet('chat', 'src/client/chat/MessageItem', { userRow: 'eEmbG1OnpoTKKtkJ30eFCA', userStack: 'hs82-JHUV2e_Q5p5YbQUO-' }),
+  UserMessageBubble: sheet('primitives', 'src/client/UserMessageBubble', { bubble: ['mXL9z4Be-afINgbKti7nmB', 'svtjSJJ2-pKRfxY1pP_8wr'] }),
+  MessageItem: sheet('chat', 'src/client/chat/MessageItem', {
+    userRow: 'eEmbG1OnpoTKKtkJ30eFCA',
+    userStack: ['hs82-JHUV2e_Q5p5YbQUO-', 'iQg_K9hCNec-3xwPh7XrkU']
+  }),
   TurnNavigator: sheet('chat', 'src/client/chat/TurnNavigator', { mark: 'fdqAci02pgQWtoQpAQdh_M' }),
   ReasoningRow: sheet('chat', 'src/client/chat/ReasoningRow', {
     root: 't0lxHMoNUDJXEfkobvfHmi',
@@ -382,7 +385,10 @@ export const modules = {
   }),
   TurnProcessNodeView: sheet('chat', 'src/client/chat/TurnProcessNodeView', { root: 'USkLT0CJaBi7y5aYaE9W1P' }),
   ToolCallTree: sheet('tool', 'src/client/tool/ToolCallTree', { nested: 'kc0w7q5Qp_MeU63qf2ez4e' }),
-  ToolRow: sheet('tool', 'src/client/tool/components/ToolRow', { root: 'L_wTTj-M0um7fIvxJDkCTk', title: 'pHl02MdAcfdr85KR4ymtHk' }),
+  ToolRow: sheet('tool', 'src/client/tool/components/ToolRow', {
+    root: ['L_wTTj-M0um7fIvxJDkCTk', 'RHRM82EA94sj3o-iPsNNX5'],
+    title: ['pHl02MdAcfdr85KR4ymtHk', 'owQYJp6Onx8lvokeDkGIe6']
+  }),
   QuestionComposer: sheet('user-questions', 'src/client/QuestionComposer', {
     frame: '4Xu3xxFk5uml4nt0GPY-RB',
     progress: 'GqDO8Zqrjhg6mdJEQOL18V',
@@ -397,7 +403,10 @@ export const modules = {
     customBlock: 'VK7NhyrpobJCO3EFsvgpB8',
     fieldInput: 'SFAOa1k6iCldWiz-WcT_PD'
   }),
-  QuestionReplyView: sheet('user-questions', 'src/client/QuestionReplyView', { answer: 'E8AdNOOBDE32kmHPbNWohp', bubble: 'MZEtjDbZrVOchfwZGuxG2G' }),
+  QuestionReplyView: sheet('user-questions', 'src/client/QuestionReplyView', {
+    answer: ['E8AdNOOBDE32kmHPbNWohp', 'uEkBMTLPk_chJ0Kl_6eeXk'],
+    bubble: ['MZEtjDbZrVOchfwZGuxG2G', 'Tquo8UcLqCATAYAt0_RoHy']
+  }),
   ApprovalPanel: sheet('approval', 'src/client/ApprovalPanel', {
     subject: 'yS_jAl7j3tmmBGJoFNxDGN',
     command: 'VTkx12GMyznQkkE8RRk_49',
@@ -423,7 +432,10 @@ export const modules = {
     context: 'tZFYP-0uKdyQ_WZ2n55g-i',
     number: '8dn6VhmK464YjFjhoooe3e'
   }),
-  TextPreview: sheet('sidebar-documentpreview', 'src/client/TextPreview', { preview: 'AcVmM-R0VPha2b0sQJsfuR', header: '8dMMTXeQTxYsKmZzCY-1bi' }),
+  TextPreview: sheet('sidebar-documentpreview', 'src/client/TextPreview', {
+    preview: ['AcVmM-R0VPha2b0sQJsfuR', '2bfY4PFlRhiqVEoe9dJAWF'],
+    header: ['8dMMTXeQTxYsKmZzCY-1bi', 'lDeF44W8F2iusHM4BxyPMv']
+  }),
   ZoomViewport: sheet('sidebar-documentpreview', 'src/client/zoom/ZoomViewport', { frame: ['qZtPAJQp8VyUw86fhcL49W', 'iEd9hNLUUFoJKHKLTpfQjw'] }),
   Browser: sheet('sidebar-browser', 'src/client/view/Browser', {
     addressBox: 'fVIwJIl6FxqiVLQaTKDuWO',
@@ -469,8 +481,8 @@ export const modules = {
   }),
   AssistantMarkdown: sheet('chat', 'src/client/chat/AssistantMarkdown', { body: 'ipRxOt3KP_wp7lP4Ao71P5' }),
   ChatView: sheet('chat', 'src/client/chat/ChatView', {
-    toBottom: ['DxMMLieyoTjTEYw5xJdtBK', 'sCz3zZTFtBZbV7-dG9ICXC', 'tJ8_VHnNEf8K7I3IS5zXNG'],
-    toBottomSlot: ['6If5VSPcxsYSHJSKB1Y0vD', 'XbgTeC-38YdT5UHmKkVIQW', 'FJ7mROOHaISJeaOhx6xYob']
+    toBottom: ['DxMMLieyoTjTEYw5xJdtBK', 'sCz3zZTFtBZbV7-dG9ICXC', 'tJ8_VHnNEf8K7I3IS5zXNG', 'J7fLYQmSTr0WhlqJamBxx3'],
+    toBottomSlot: ['6If5VSPcxsYSHJSKB1Y0vD', 'XbgTeC-38YdT5UHmKkVIQW', 'FJ7mROOHaISJeaOhx6xYob', 'YkdMLp9jUD31PzK-r0Ti5p']
   }),
   CodeBlock: sheet('primitives', 'src/client/markdown/CodeBlock', {
     block: ['JlqcnURNUV4A9zvzgPfkHK', 'pHvkLfxLMftp-KGPBej43Y'],
@@ -599,16 +611,16 @@ export const modules = {
     copy: ['HtCGZGm7Yk92EYSsKA40XJ', 'DASWtcXAUPbWPxpcO7VIm8']
   }),
   WorkspaceBrowser: sheet('workspace', 'src/client/rows/WorkspaceBrowser', {
-    archiveActivity: '8RvbSGLVx9X_hiecjJJ_Si',
-    deleteAction: ['ELMtwFuRZihKcudubn_ldP', '_E_9F__S2nanY8IWd2L52m'],
-    iconButton: ['66GStBetjSGZPviF1K6tXl', 'ms67rjBJwl9s9i0JGV_-_g', 'q_SYwyOuJNLaTK3HCpVqz5', 'hO9a0tzOFUUdOfZpYdy3Y0'],
-    listArea: ['96AVSwpvEVf2-UKCuiJmx9', 'K3aA6mMFbCWJIafasZCEhu', 'I301TGUld84HtU3k0hqTQJ', 'cXef0tTAYbNEQ6aYfQChbS'],
+    archiveActivity: ['8RvbSGLVx9X_hiecjJJ_Si', 'MKiMoIBy2z6N7swbI_1kWH'],
+    deleteAction: ['ELMtwFuRZihKcudubn_ldP', '_E_9F__S2nanY8IWd2L52m', 'rD3eb77eLzPvgL6iFPmDHs'],
+    iconButton: ['66GStBetjSGZPviF1K6tXl', 'ms67rjBJwl9s9i0JGV_-_g', 'q_SYwyOuJNLaTK3HCpVqz5', 'hO9a0tzOFUUdOfZpYdy3Y0', '5AxrysJcJLr5KzW-ssi4tc'],
+    listArea: ['96AVSwpvEVf2-UKCuiJmx9', 'K3aA6mMFbCWJIafasZCEhu', 'I301TGUld84HtU3k0hqTQJ', 'cXef0tTAYbNEQ6aYfQChbS', 'ghmm3sYjFdwTNzTvsh7ODy'],
     renameInput: ['1UnmhiCL4rYSI2ONrn6ruf', 'lETNdib5NNMW9-S9-lKg0A'],
-    search: ['PpV4HKYGSCJST8rr-3-0FZ', '5bFFfw25djlP--3uYn4ess', 'bRTOv08tArXf59-EyBt7BQ', 'aGQ-CDwKlDtSA6ZhXQTi62'],
-    searchExpanded: ['xTJA8gPZR7A66uSUPbFC3a', 'rIJhzfu9rOKrNhluD9uJsR', 'bX2WpPhPb0cdaxeou5iOCF', 'RzmzhYOcjHCnY8RozQ2u7z'],
-    searchInput: ['Gk4gTHfqtVBd6RAFGWa5_j', 'ixy4u_r7IuVd8qGNdDQ-92', 'jd8Sb0IWZan-cvIckMjCyx', 'aCO__XCzlAuYiOJNB3mT7d'],
+    search: ['PpV4HKYGSCJST8rr-3-0FZ', '5bFFfw25djlP--3uYn4ess', 'bRTOv08tArXf59-EyBt7BQ', 'aGQ-CDwKlDtSA6ZhXQTi62', 'Oez1OTnrp3mEwU5GdIN_4Q'],
+    searchExpanded: ['xTJA8gPZR7A66uSUPbFC3a', 'rIJhzfu9rOKrNhluD9uJsR', 'bX2WpPhPb0cdaxeou5iOCF', 'RzmzhYOcjHCnY8RozQ2u7z', 'jSwfgsATpiLb7EmplWVJpz'],
+    searchInput: ['Gk4gTHfqtVBd6RAFGWa5_j', 'ixy4u_r7IuVd8qGNdDQ-92', 'jd8Sb0IWZan-cvIckMjCyx', 'aCO__XCzlAuYiOJNB3mT7d', 'CIwiRUJ3YkB1l9NLumJAGI'],
     searchTree: 'FxNE4TzX0RrCPq2f1Nm9lL',
-    wide: ['2-Fxvq77Z5XcGApiw_MqnU', 'cFl9I7Qsvg9P3fEGAsmoGr', 'q8zhv3Z0_EGrvQnkfx16zt', 'mNKx9GN4-ijjftaYe4q3m_']
+    wide: ['2-Fxvq77Z5XcGApiw_MqnU', 'cFl9I7Qsvg9P3fEGAsmoGr', 'q8zhv3Z0_EGrvQnkfx16zt', 'mNKx9GN4-ijjftaYe4q3m_', 'zvZR2wrL0NgD94eVqUG2E7']
   }),
   WorktreeProgress: sheet('worktree', 'src/client/WorktreeProgress', { card: '9cejM8VPGRYuc7hB2okHMR' })
 }

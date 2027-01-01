@@ -11,6 +11,7 @@ import { zh as browserText } from '@deepseek-ai/dsh-client-ui-sidebar-browser/sr
 import { zh as files } from '@deepseek-ai/dsh-client-ui-sidebar-files/src/client/locales.ts'
 import { zh as terminalText } from '@deepseek-ai/dsh-client-ui-sidebar-terminal/src/client/locales.ts'
 import { zh as sidebar } from '@deepseek-ai/dsh-client-ui-sidebar/src/client/locales.ts'
+import { zh as workspace } from '@deepseek-ai/dsh-client-ui-workspace/src/client/locales.ts'
 import { useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 
 import DockSurface from '#preview/host/dockkit/components/DockSurface'
@@ -21,6 +22,7 @@ import PreviewFrame from '#preview/host/sidebar-documentpreview/PreviewFrame'
 import FileTree from '#preview/host/sidebar-files/FileTree'
 import TerminalBody from '#preview/host/sidebar-terminal/terminal#TerminalBody'
 import SidebarRoot from '#preview/host/sidebar/SidebarRoot'
+import SessionDeleteConfirmDialog from '#preview/host/workspace/session-actions/DeleteSession#SessionDeleteConfirmDialog'
 
 import { Changes, Source, Text } from './content.tsx'
 import { labels, noop, snapshot } from './fixtures.ts'
@@ -58,6 +60,7 @@ function Document({ path = 'docs/README.md' }: { path?: string }) {
       <PreviewFrame
         path={path}
         pathTrigger={{}}
+        onNavigate={noop}
         renderFactorySlot={() => null}
         useTabInfo={() => ({ tab: { actions: {} } })}
         tools={
@@ -253,6 +256,27 @@ function SidebarPanel() {
     </div>
   )
 }
+// 两栏共用虚构请求，只关闭样例，不连接任何会话服务。
+function DeleteSession() {
+  const [target, select] = useSampleState<'main' | 'side' | null>('session.delete', null)
+  const side = target === 'side'
+  return (
+    <>
+      <Button variant="outline" onClick={() => select('main')}>
+        删除会话
+      </Button>
+      <Button variant="outline" onClick={() => select('side')}>
+        删除侧边对话
+      </Button>
+      <SessionDeleteConfirmDialog
+        useDeleteRequest={snapshot(target && { sessionId: target, blank: false, title: side ? '配色讨论' : '组件预览', sideConversation: side })}
+        settleSessionDelete={() => select(null)}
+        deleteSession={noop}
+        t={labels(workspace)}
+      />
+    </>
+  )
+}
 export function Shell() {
   return (
     <>
@@ -261,6 +285,9 @@ export function Shell() {
       </Sample>
       <Sample name="会话侧栏与活动面板" wide>
         <SidebarPanel />
+      </Sample>
+      <Sample name="会话删除确认" wide>
+        <DeleteSession />
       </Sample>
       <Sample name="停靠窗格" wide>
         <Dock />

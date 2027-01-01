@@ -2,14 +2,14 @@
 
 为 DeepSeek Harness（DSH）制作皮肤。一份定义可以生成双栏预览、独立插件和组件库。想直接换肤，安装「探索鲸影」即可。想自己做皮肤，可以从两份 JSON 文件开始。
 
-**当前版本 2.0.1**　制作工具和探索鲸影锁定 DSH `0.4.1-alpha.1`（`dbc578bf0c06`）。公共协议、探索鲸影和示例皮肤已分别核对 Windows x64 的 `0.4.1-alpha.1` 与 `0.4.0-rc.1` 安装包。详见[更新日志](CHANGELOG.md)。
+**当前版本 2.0.2**　制作工具和探索鲸影锁定 DSH `0.4.1-alpha.2`（`e40ccda6b15b`）。公共协议、探索鲸影和示例皮肤已分别核对 Windows x64 的 `0.4.1-alpha.2` 与 `0.4.1-alpha.1` 安装包。详见[更新日志](CHANGELOG.md)。
 
 **其他 DSH 构建**　用 [`--source` 指定 DSH 来源](#指定-dsh-来源)。宿主更新时，插件会按[匹配结果](#dsh-升级核对)应用仍然适用的部位。
 
 | 使用场景     | 在 [GitHub Releases](https://github.com/Akashyc/DSS-UI-Protocol/releases) 中选择 | 下一步                                                                                                          |
 | ------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| 给 DSH 换肤  | `dsh-skin-explore-whale-2.0.1.zip`                                               | [安装探索鲸影](#安装探索鲸影)，无需 Node.js 或 pnpm                                                             |
-| 自己制作皮肤 | `dss-ui-protocol-2.0.1.tgz`                                                      | [在独立项目中安装](#独立项目)，无需解压工具包                                                                   |
+| 给 DSH 换肤  | `dsh-skin-explore-whale-2.0.2.zip`                                               | [安装探索鲸影](#安装探索鲸影)，无需 Node.js 或 pnpm                                                             |
+| 自己制作皮肤 | `dss-ui-protocol-2.0.2.tgz`                                                      | [在独立项目中安装](#独立项目)，无需解压工具包                                                                   |
 | 从源码构建   | 对应版本的源码                                                                   | [准备环境](#准备环境)，运行[双栏对照](#双栏对照)、[构建组件库](#构建皮肤组件库)或[构建插件](#构建-dsh-皮肤插件) |
 
 请按版本名查找附件。若发行页尚未列出所需版本，可从对应源码构建。已有 1.x 作品请先看[迁移步骤](#从-1x-迁移)。
@@ -49,7 +49,7 @@ pnpm run preview
 pnpm run preview:whale
 ```
 
-如果安装时报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`，请查看报错里列出的依赖和发布时间，等这些版本满足 [pnpm 的最短发布时长](https://pnpm.io/settings/dependency-resolution#minimumreleaseage)后重试。直接安装鲸影 ZIP 无需这一步。
+本仓与可选的 Motion 工作区都将 [pnpm 的最短发布时长](https://pnpm.io/settings/dependency-resolution#minimumreleaseage)设为 0 分钟。独立项目由自己的工作区配置决定。直接安装鲸影 ZIP 无需 pnpm。
 
 只看原生组件时，在根目录安装依赖后运行 `pnpm run preview:native`，直接打开 `dist/preview/native/index.html`。页面内含官方组件、主题、字体和图标，可断网使用，无需启动 DSH。
 
@@ -59,7 +59,7 @@ pnpm run preview:whale
 
 ## 独立项目
 
-使用 Node.js 24 和 pnpm 12.22.0。从发行页取得工具包，或在已安装依赖的协议仓根目录执行 `pnpm pack --pack-destination dist`。将 `dss-ui-protocol-2.0.1.tgz` 放在自己项目的上一级目录。尚未初始化的项目先运行 `pnpm init`。
+使用 Node.js 24 和 pnpm 12.22.0。从发行页取得工具包，或在已安装依赖的协议仓根目录执行 `pnpm pack --pack-destination dist`。将 `dss-ui-protocol-2.0.2.tgz` 放在自己项目的上一级目录。尚未初始化的项目先运行 `pnpm init`。
 
 工具包提供 `dss-ui` 命令和公共协议。示例皮肤、鲸影作品和设计文档保存在[源码仓库](https://github.com/Akashyc/DSS-UI-Protocol)，阅读工具包内的 README 时可到仓库查看文中的源码链接。
 
@@ -79,9 +79,10 @@ pnpm run preview:whale
 }
 ```
 
-使用 pnpm 12 新建独立项目时，在项目根目录的 `pnpm-workspace.yaml` 中加入以下配置，明确跳过 esbuild 的安装脚本，避免安装时出现 `ERR_PNPM_IGNORED_BUILDS`。已有工作区按原有依赖策略合并这一项，保留其他设置。
+使用 pnpm 12 新建独立项目时，在项目根目录的 `pnpm-workspace.yaml` 中加入以下配置，沿用本仓的依赖发布时间设置并跳过 esbuild 的安装脚本。已有工作区按项目的依赖策略合并，保留其他设置。
 
 ```yaml
+minimumReleaseAge: 0
 allowBuilds:
   esbuild: false
 ```
@@ -89,7 +90,7 @@ allowBuilds:
 在项目目录安装工具并生成双栏。打开 `dist/preview/my-skin/index.html`，切到「特殊组件 → 会话输入」，点击右侧输入框，检查聚焦边框。左栏保留原生样式。
 
 ```sh
-pnpm add -D ../dss-ui-protocol-2.0.1.tgz
+pnpm add -D ../dss-ui-protocol-2.0.2.tgz
 pnpm exec dss-ui preview:skin
 ```
 
@@ -100,7 +101,7 @@ pnpm exec dss-ui build
 pnpm exec dss-ui build:plugin
 ```
 
-独立项目的目录名可以与作品 ID 不同。用 TypeScript 时，在项目 `package.json` 中设置 `"type": "module"`，在作品目录创建 `index.ts`，从 `dss-ui-protocol` 导入 `defineSkin` 和所需类型。构建器优先读取 `index.ts`。如需沿用 JSON 规则，请在入口文件中显式导入。使用 React 编写控件时，在作者项目安装与目标宿主主版本一致的 `react` 和 `@types/react` 作为开发依赖。DSH `0.4.1-alpha.1` 使用 React 19。
+独立项目的目录名可以与作品 ID 不同。用 TypeScript 时，在项目 `package.json` 中设置 `"type": "module"`，在作品目录创建 `index.ts`，从 `dss-ui-protocol` 导入 `defineSkin` 和所需类型。构建器优先读取 `index.ts`。如需沿用 JSON 规则，请在入口文件中显式导入。使用 React 编写控件时，在作者项目安装与目标宿主主版本一致的 `react` 和 `@types/react` 作为开发依赖。DSH `0.4.1-alpha.2` 使用 React 19。
 
 | 产物     | 仓内命令                        | 版本记录                                                     |
 | -------- | ------------------------------- | ------------------------------------------------------------ |

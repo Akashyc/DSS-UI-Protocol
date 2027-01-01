@@ -496,7 +496,7 @@ export function createWhalePrimitives(host: DrawingTargets, settingsTargets: Ret
     'menu.item.hover': `${ordinaryItem}:is(:hover,${openSubmenu}):not(:active)`,
     'menu.item.pressed': `${item}:active${enabled}:not(${menuDanger})`,
     'menu.item.focus': `${item}:focus-visible`,
-    'menu.item.danger': dangerItem,
+    'menu.item.danger': `${dangerItem}, ${dangerItem} > span${host.part('Menu.itemIcon')}`,
     'menu.item.danger.hot': `${dangerItem}:is(:hover,:focus-visible,:active)`,
     'menu.item.disabled': `${item}${disabled},
 
